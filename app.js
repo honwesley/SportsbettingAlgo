@@ -10,6 +10,8 @@ const PRESETS={
  nfl:{awayName:'Chiefs',homeName:'Bills',as:17,hs:20,period:4,clock:'8:15',poss:'-1',ytg:'62',dd:'2, 6',runA:10,runH:0,runMin:9,preSp:'-2.5',preTot:'47.5',preMLh:.59,preMLa:.45,mlA:.33,mlH:.71,spLine:'-1.5',spA:.47,spH:.57,totLine:'45.5',ov:.50,un:.54,sdM:13.5,sdT:13},
  cfb:{awayName:'Ohio State',homeName:'Michigan',as:14,hs:10,period:2,clock:'3:10',poss:'1',ytg:'48',dd:'1, 10',runA:0,runH:0,runMin:0,preSp:'+7.5',preTot:'45.5',preMLh:.31,preMLa:.73,mlA:.73,mlH:.31,spLine:'+7.5',spA:.48,spH:.56,totLine:'50.5',ov:.51,un:.53,sdM:16,sdT:16.5}
 };
+// Empty game: what the page starts with, and what Clear game restores
+const BLANK=sp=>({awayName:'',homeName:'',as:'',hs:'',period:0,clock:'',poss:'0',ytg:'',dd:'',runA:'',runH:'',runMin:'',preSp:'',preTot:'',spLine:'',totLine:'',sdM:SPORTS[sp].sdM,sdT:SPORTS[sp].sdT,awayColor:'#ff7d63',homeColor:'#7898ff',rLine:'',rPrice:''});
 const ODDS=['preMLh','preMLa','mlA','mlH','spA','spH','ov','un','rPrice'];
 const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rSide','awayColor','homeColor','dd'];
 const SELS=['mlTeam','spTeam','rPick'];
@@ -124,8 +126,8 @@ function scoreboard(){const N=names(),c=SPORTS[st.sport],per=+$('period').value,
  let ddChip='';
  if(c.poss==='fb'&&!pre&&!over&&po!==0){const d=parseDD($('dd').value),y=Math.min(99,Math.max(1,num($('ytg').value)||75)),ord=['','1st','2nd','3rd','4th'],who=po>0?N.h:N.a;
   const dn=d?`${ord[d.down]} & ${!isFinite(d.dist)||d.dist>=y?'Goal':d.dist}`:'Ball';
-  ddChip=`<span class="sb-dd"><b>${esc(dn)}</b><small>${esc(who)} ball · ${y} yd${y===1?'':'s'} to goal</small></span>`}
- const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${!pre&&!over&&po===(k==='h'?1:-1)?'<i class="sb-ball" title="Has the ball"></i>':''}<span>${esc(name)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
+  ddChip=`<span class="sb-dd"><b>${esc(dn)}</b><small title="${esc(who)} ball">${y} yd${y===1?'':'s'} to goal</small></span>`}
+ const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${!pre&&!over&&po===(k==='h'?1:-1)?'<i class="sb-ball" title="Has the ball"></i>':''}<span title="${esc(name)}">${esc(name)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
  $('sb').innerHTML=`${team('a',N.a)}<b class="sb-pts ${as>hs?'ahead':''}">${pre?'–':as}</b><span class="sb-mid"><b>${over?'Final':lab}</b>${pre||over?'':`<span>${esc(clk)}</span>`}</span><b class="sb-pts ${hs>as?'ahead':''}">${pre?'–':hs}</b>${team('h',N.h)}${ddChip}`}
 function setMode(m){if(m===st.mode)return;if(m==='book'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}st.mode=m;pressed();update()}
 function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
@@ -137,7 +139,7 @@ function pressed(){document.querySelectorAll('#sports button').forEach(b=>b.setA
  $('work').classList.toggle('yn',st.mode==='yn');
  const ph={prob:'52',am:'-110',dec:'1.91'}[st.fmt];ODDS.forEach(k=>$(k).placeholder=ph);
  $('work').classList.toggle('fb',SPORTS[st.sport].poss==='fb')}
-function setSport(s){qDirty=false;qPrev=null;$('qUndo').disabled=true;if(s!==st.sport)st.saved[st.sport]=snap();st.sport=s;load(st.saved[s]||PRESETS[s]);pressed();update()}
+function setSport(s){qDirty=false;qPrev=null;$('qUndo').disabled=true;if(s!==st.sport)st.saved[st.sport]=snap();st.sport=s;load(st.saved[s]||BLANK(s));pressed();update()}
 function setFmt(f){ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);if(isFinite(p))$(k).value=fromProb(p,f)});st.fmt=f;pressed();update()}
 
 function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k);return isFinite(v)?v:0};
@@ -234,7 +236,8 @@ function stats(){const{N,r,P,I}=R,be=r.D.best;
   else{const pts=fb?7:6,unit=fb?'scores 7':`goes on a ${pts}-0 run`;
    const wh=over?NaN:winH(nextModel('h',pts)),wa=over?NaN:winH(nextModel('a',pts));
    h+=`<div class="hyp-out">`+cell(`If ${esc(N.h)} ${unit} next`,isFinite(wh)?chg(P.wH,wh):'—',`${esc(N.h)} win`)
-    +cell(`If ${esc(N.a)} ${unit} next`,isFinite(wa)?chg(P.wH,wa):'—',`${esc(N.h)} win`)+otc+`</div>`}}
+    +cell(`If ${esc(N.a)} ${unit} next`,isFinite(wa)?chg(P.wH,wa):'—',`${esc(N.h)} win`)+otc+`</div>`
+   if(fb&&!over)h+=I.period===0?`<p class="cap hyp-hint">Touchdown, field goal and kicker odds appear once the game is live and a team has the ball.</p>`:`<p class="cap hyp-hint">Who has the ball? <button type="button" data-setposs="1"><i class="dotH"></i>${esc(N.h)}</button><button type="button" data-setposs="-1"><i class="dotA"></i>${esc(N.a)}</button> to see touchdown, field goal and kicker odds.</p>`}}
  else{const team=st.hypTeam==='a'?'a':'h',ok=possiblePts(team);let pts=+st.hypPts||7;if(!ok.includes(pts)){pts=ok.includes(7)?7:ok[0];st.hypPts=pts}
   const T=team==='h'?N.h:N.a;
   h+=`<div class="hyp-h on"><div class="hseg">${['h','a'].map(k=>`<button type="button" data-hteam="${k}" aria-pressed="${k===team}"><i class="${k==='h'?'dotH':'dotA'}"></i>${esc(k==='h'?N.h:N.a)}</button>`).join('')}</div>
@@ -452,11 +455,11 @@ $('quick').addEventListener('keydown',e=>{if(e.key==='Escape'){qDirty=false;$('q
 $('qForm').addEventListener('submit',e=>{e.preventDefault();applyQuick()});
 $('qUndo').addEventListener('click',undoQuick);
 $('quad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.setposs){$('poss').value=b.dataset.setposs;update();return}
  if(b.dataset.hyp==='tog')st.hypOn=!st.hypOn;else if(b.dataset.hteam)st.hypTeam=b.dataset.hteam;else if(b.dataset.hpts)st.hypPts=+b.dataset.hpts;else return;
  save();stats();drawMap()});
-// Team colors set automatically from the team name. Add more teams here: 'name': '#rrggbb'.
-const TEAM_COLORS={'usc':'#990000','southern california':'#990000','usc trojans':'#990000','ucla':'#2774ae','ucla bruins':'#2774ae'};
-for(const[n,c]of[['awayName','awayColor'],['homeName','homeColor']])$(n).addEventListener('input',()=>{const hex=TEAM_COLORS[$(n).value.trim().toLowerCase()];if(hex&&$(c).value.toLowerCase()!==hex){$(c).value=hex}});
+// Team colors set automatically from the team name (see teams.js).
+for(const[n,c,o]of[['awayName','awayColor','homeColor'],['homeName','homeColor','awayColor']])$(n).addEventListener('input',()=>{const hex=teamColor($(n).value,$(o).value);if(hex&&$(c).value.toLowerCase()!==hex)$(c).value=hex});
 const slipGo=d=>{const{Rc}=R,list=Rc.best?[Rc.best,...Rc.others]:[];if(list.length<2)return;const i=Math.max(0,list.findIndex(x=>x.key===slipKey));slipKey=list[(i+d+list.length)%list.length].key;slip();table();const f=$('slip').querySelector(`.snav button[data-d="${d}"]`);f&&f.focus()};
 $('slip').addEventListener('click',e=>{const b=e.target.closest('.snav button');if(b)slipGo(+b.dataset.d);const j=e.target.closest('.sjump');if(j){slipKey=j.dataset.key;slip();table();const r=$('slip').querySelector('.srec');r&&r.focus()}});
 $('slip').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(!e.target.closest('.snav'))return;e.preventDefault();slipGo(e.key==='ArrowLeft'?-1:1)}});
@@ -470,6 +473,7 @@ $('spTeam').addEventListener('change',()=>flip('spLine'));
 $('rPick').addEventListener('change',()=>{if($('rMkt').value==='sp')flip('rLine')});
 $('rMkt').addEventListener('change',()=>fillRate(true));
 $('rFill').addEventListener('click',()=>{fillRate(false);update()});
+$('clear').addEventListener('click',()=>{load(BLANK(st.sport));qPrev=null;$('qUndo').disabled=true;qDirty=false;update()});
 $('reset').addEventListener('click',()=>{load(PRESETS[st.sport]);update()});
 $('miniBtn').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 $('copy').addEventListener('click',async()=>{const{I,N,r,P,Rc}=R,b=Rc.best;
@@ -477,7 +481,8 @@ $('copy').addEventListener('click',async()=>{const{I,N,r,P,Rc}=R,b=Rc.best;
  try{await navigator.clipboard.writeText(t);$('copied').textContent='Summary copied.'}catch(e){$('copied').textContent='Copy was blocked by the browser.'}});
 
 st.runOn=false; // recent run always starts off
+st.saved={};st.preOn=true; // every launch starts with an empty game and the pregame lines open
 const g=st.g||GDEF;GLOBAL.forEach(k=>$(k).value=g[k]??GDEF[k]);
-load(st.saved[st.sport]||PRESETS[st.sport]);pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();
+load(BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();
 $('qMsg').textContent='Edit the numbers that changed and press Enter. Esc resets.';
 }

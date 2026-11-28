@@ -30,6 +30,7 @@ npx serve .
 | `styles.css` | All styles, light and dark themes |
 | `model.js` | The pricing model: pure functions, no DOM. Works in the browser and in Node |
 | `app.js` | Reads inputs, runs the model, draws the charts and tables |
+| `teams.js` | Official colors for Big Ten, SEC, ACC, Big 12, Notre Dame and often-ranked teams, filled in when you type a team name |
 | `test/model.test.js` | Sanity tests for the model |
 
 ## Test the model
