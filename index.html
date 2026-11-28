@@ -8,12 +8,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
 </head>
 <body>
 <header class="top" id="top">
   <h1>Live line lab</h1>
   <div class="seg" id="sports" aria-label="Sport"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button></div>
   <div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob">Probability %</button><button data-f="am">American</button><button data-f="dec">Decimal</button></div>
+  <div class="seg sm" id="themes" aria-label="Color theme"><button data-th="dark">Dark</button><button data-th="light">Light</button></div>
   <div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div>
   <a class="more-link" href="#more">Every bet, checks and model ↓</a>
 </header>
@@ -28,24 +30,24 @@
       <div id="momC"></div>
     </div>
     <div class="panel mapbox">
-      <h3 id="mapT">Where the final score lands</h3>
+      <h3 id="mapT">Where the Final Score Lands</h3>
       <div class="leg"><span><i class="sw" style="background:var(--home)"></i><span id="lgH">Home</span> wins</span><span><i class="sw" style="background:var(--away)"></i><span id="lgA">Away</span> wins</span><span>Dashed: spread</span><span>Dotted: total</span><span>Ring: most likely</span></div>
-      <div class="fig" id="mapFig"><svg id="map" role="img" aria-label="Heat map of final score probabilities"></svg></div>
+      <div class="fig" id="mapFig"><svg id="map" role="img" aria-label="Heat map of final score probabilities"></svg><div class="mbadge" id="mapBadge" aria-live="polite"></div></div>
       <div class="quad" id="quad"></div>
     </div>
-    <div class="panel chart cm"><h3 id="mT">Final margin</h3><p class="cap" id="mL"></p><div class="fig"><svg id="mChart" role="img" aria-label="Final margin distribution"></svg></div></div>
-    <div class="panel chart ct"><h3 id="tT">Final total</h3><p class="cap" id="tL"></p><div class="fig"><svg id="tChart" role="img" aria-label="Final total distribution"></svg></div></div>
+    <div class="panel chart cm"><h3 id="mT">Final Margin</h3><p class="cap" id="mL"></p><div class="fig"><svg id="mChart" role="img" aria-label="Final margin distribution"></svg></div></div>
+    <div class="panel chart ct"><h3 id="tT">Final Total</h3><p class="cap" id="tL"></p><div class="fig"><svg id="tChart" role="img" aria-label="Final total distribution"></svg></div></div>
   </section>
 
   <aside class="inputs" id="inputs">
     <div class="tabs" role="tablist" aria-label="Input sections">
-      <button role="tab" id="t_state" data-t="state" aria-controls="p_state">Current state</button>
-      <button role="tab" id="t_rate" data-t="rate" aria-controls="p_rate">Rate a line</button>
-      <button role="tab" id="t_model" data-t="model" aria-controls="p_model">Model and staking</button>
+      <button role="tab" id="t_state" data-t="state" aria-controls="p_state">Current State</button>
+      <button role="tab" id="t_rate" data-t="rate" aria-controls="p_rate">Rate a Line</button>
+      <button role="tab" id="t_model" data-t="model" aria-controls="p_model">Model and Staking</button>
     </div>
     <div class="tp" role="tabpanel" id="p_state" aria-labelledby="t_state">
     <div class="card">
-      <h3>Game state</h3>
+      <h3>Game State</h3>
       <div class="score"><label><span><i class="dotA"></i>Away team</span><input id="awayName" autocomplete="off"></label><label>Color<input type="color" id="awayColor" aria-label="Away team color"></label><label>Score<input id="as" class="pts" inputmode="numeric"></label></div>
       <div class="score"><label><span><i class="dotH"></i>Home team</span><input id="homeName" autocomplete="off"></label><label>Color<input type="color" id="homeColor" aria-label="Home team color"></label><label>Score<input id="hs" class="pts" inputmode="numeric"></label></div>
       <div class="grid2">
@@ -57,7 +59,7 @@
         <label class="fbonly">Yards to goal<input id="ytg" inputmode="numeric"></label>
         <label class="fbonly">Down, yards<input id="dd" inputmode="text" placeholder="3, 7"></label>
       </div>
-      <div class="runh"><span class="sub">Recent run</span><button type="button" class="tog" id="runTog" aria-pressed="false"><i></i><span id="runTxt">Off</span></button></div>
+      <div class="runh"><span class="sub">Recent Run</span><button type="button" class="tog" id="runTog" aria-pressed="false"><i></i><span id="runTxt">Off</span></button></div>
       <div class="grid3" id="runBox" hidden>
         <label><span id="l_runA">Away pts</span><input id="runA" inputmode="numeric"></label>
         <label><span id="l_runH">Home pts</span><input id="runH" inputmode="numeric"></label>
@@ -65,7 +67,7 @@
       </div>
     </div>
     <div class="card">
-      <h3>Live lines</h3>
+      <h3>Live Lines</h3>
       <p class="sub first-sub">Moneyline</p>
       <label class="ynonly ctr">Contract<select id="mlTeam"></select></label>
       <div class="grid2">
@@ -87,7 +89,7 @@
       </div>
     </div>
     <div class="card">
-      <div class="runh" style="margin:0 0 6px"><h3 style="margin:0">Original pregame lines</h3><button type="button" class="tog" id="preTog" aria-pressed="false" aria-controls="preBox"><i></i><span id="preTxt">Hidden</span></button></div>
+      <div class="runh" style="margin:0 0 6px"><h3 style="margin:0">Original Pregame Lines</h3><button type="button" class="tog" id="preTog" aria-pressed="false" aria-controls="preBox"><i></i><span id="preTxt">Hidden</span></button></div>
       <p class="cap" id="preNote"></p>
       <div class="grid2" id="preBox" hidden>
         <label><span id="l_preSp">Home spread</span><input id="preSp" inputmode="decimal" placeholder="-4.5"></label>
@@ -99,7 +101,7 @@
     </div>
     <div class="tp" role="tabpanel" id="p_rate" aria-labelledby="t_rate" hidden>
     <div class="card rate" id="rateCard">
-      <div class="rate-h"><h3>Rate a line</h3><button class="btn sm" id="rFill" type="button">Use live line</button></div>
+      <div class="rate-h"><h3>Rate a Line</h3><button class="btn sm" id="rFill" type="button">Use live line</button></div>
       <div class="grid2">
         <label>Market<select id="rMkt"><option value="sp">Spread</option><option value="ml">Moneyline</option><option value="tot">Total</option></select></label>
         <label><span id="l_rPick">Pick</span><select id="rPick"></select></label>
@@ -112,7 +114,7 @@
     </div>
     <div class="tp" role="tabpanel" id="p_model" aria-labelledby="t_model" hidden>
     <div class="card">
-      <h3>Model and staking</h3>
+      <h3>Model and Staking</h3>
       <label>Momentum influence: <span id="momTxt" class="ink"></span><input id="mom" type="range" min="0" max="100" step="5"></label>
       <div class="grid3">
         <label>Min edge (pts)<input id="thresh" inputmode="decimal"></label>
@@ -120,7 +122,7 @@
         <label>Stake size<select id="kelly"><option value="1">Full Kelly</option><option value="0.5">½ Kelly</option><option value="0.25">¼ Kelly</option><option value="0.125">⅛ Kelly</option></select></label>
       </div>
       <details>
-        <summary>Advanced: spread of outcomes</summary>
+        <summary>Advanced: Spread of Outcomes</summary>
         <div class="grid2">
           <label>Full-game margin SD<input id="sdM" inputmode="decimal"></label>
           <label>Full-game total SD<input id="sdT" inputmode="decimal"></label>
@@ -139,7 +141,7 @@
 
 <section class="qband" aria-label="Quick entry">
   <div class="quick">
-    <h3>Quick entry</h3>
+    <h3>Quick Entry</h3>
     <form class="qrow" id="qForm" autocomplete="off"><input id="quick" spellcheck="false" autocapitalize="off" aria-label="Quick entry: whole game state on one line" aria-describedby="qMsg"><button class="btn" type="submit">Apply</button><button class="btn" type="button" id="qUndo" disabled title="Put back the state from just before the last Apply">Undo last apply</button></form>
     <span class="cap" id="qStamp"></span>
     <p class="cap" id="qMsg"></p>
@@ -150,30 +152,30 @@
 </section>
 
 <section class="band more" id="more">
+  </div>
+  <div class="sec">
+    <h2>Every Listed Bet, Priced</h2>
+    <p class="lead">No-vig is the market's probability with the bookmaker margin removed. Edge is model minus no-vig, in percentage points. Pushes are left out of probabilities and refund the stake in EV.</p>
+    <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Bet</th><th>Listed</th><th>No-vig</th><th>Model</th><th>Edge</th><th>Power</th><th>EV per $100</th><th>Stake</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="sec" id="checksSec">
+    <h2>Line Checks</h2>
+    <p class="lead">Lines that disagree with the model, with each other, or with the game so far.</p>
+    <ul class="checks" id="checks"></ul>
+  </div>
   <div class="two">
     <div class="sec">
-      <h2>Original vs live vs model</h2>
+      <h2>Original vs Live vs Model</h2>
       <p class="lead">Where the game started, where the market is now, and where the model disagrees. The yellow gap between the live market and the model is your edge. Click a key to show or hide it; hover or tap a marker for details.</p>
       <div class="lleg" id="ladLeg"></div>
       <div id="ladder"></div>
     </div>
     <div class="sec">
-      <h2>Momentum breakdown</h2>
+      <h2>Momentum Breakdown</h2>
       <div id="momD"></div>
     </div>
-  </div>
-  <div class="sec">
-    <h2>Every listed bet, priced</h2>
-    <p class="lead">No-vig is the market's probability with the bookmaker margin removed. Edge is model minus no-vig, in percentage points. Pushes are left out of probabilities and refund the stake in EV.</p>
-    <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Bet</th><th>Listed</th><th>No-vig</th><th>Model</th><th>Edge</th><th>Power</th><th>EV per $100</th><th>Stake</th></tr></thead><tbody></tbody></table></div>
-  </div>
-  <div class="sec" id="checksSec">
-    <h2>Line checks</h2>
-    <p class="lead">Lines that disagree with the model, with each other, or with the game so far.</p>
-    <ul class="checks" id="checks"></ul>
-  </div>
   <details class="how">
-    <summary>How the model works</summary>
+    <summary>How the Model Works</summary>
     <p><b>Baseline.</b> The pregame spread sets the expected margin (the pregame moneyline if no spread is entered) and the pregame total sets the scoring rate, both spread evenly over the game clock. If no pregame lines are entered, the baseline is backed out of the live spread (or moneyline) and live total, so the model starts from the market and edges come from momentum, possession, key numbers and disagreements between markets.</p>
     <p><b>Live projection.</b> Expected final margin = current margin + pregame margin rate × minutes left + momentum shift + possession value. The final total works the same way with scoring pace. Uncertainty is the full-game SD × √(fraction of game left).</p>
     <p><b>Momentum.</b> How far each team is running ahead of its pregame expectation, and the recent run, are shrunk toward zero (game flow by elapsed ÷ (elapsed + game length), runs much harder) and scaled by the momentum slider. Research finds in-game runs carry little predictive signal, so the default is modest; pace carries more and is shrunk less.</p>
