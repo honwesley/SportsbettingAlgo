@@ -478,8 +478,30 @@ $('qUndo').addEventListener('click',undoQuick);
 {const msg=(t,err)=>{const m=$('ioMsg');m.textContent=t;m.className='cap'+(err?' err':'')};
  const stamp=()=>new Date().toISOString().slice(0,16).replace('T','_').replace(':','');
  $('ioCopy').addEventListener('click',async()=>{const t=exportEntry();$('ioOut').value=t;try{await navigator.clipboard.writeText(t);msg('Entry copied. Paste it into a note or a .txt file to keep it.')}catch(x){$('ioOut').select();msg('Copy was blocked by the browser. The text is selected: press Cmd+C to copy it.',true)}});
- $('ioDl').addEventListener('click',()=>{const N=names(),t=exportEntry(),name=`live-line-lab_${N.a}-at-${N.h}_${stamp()}.txt`.replace(/[^\w.@-]+/g,'-');
-  try{const u=URL.createObjectURL(new Blob([t],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);msg(`Downloading ${name}. If nothing downloads (some viewers block it), use Copy instead.`)}catch(x){msg('Download was blocked here. Use Copy and paste into a .txt file.',true)}});
+ // Saving into a chosen folder (Documents/Sportsbetting Log). Chrome and Edge let a page write into a folder
+ // the user picks; the choice is remembered in IndexedDB. Other browsers fall back to a normal download.
+ const FS=typeof window.showDirectoryPicker==='function';
+ const kv=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})),
+   set:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}})();
+ const where=async()=>{if(!FS){$('ioWhere').textContent='This browser saves to your Downloads folder. In Chrome or Edge you can save straight into Documents/Sportsbetting Log.';return}
+  const h=await kv.get('logDir').catch(()=>null);$('ioDir').hidden=!h;
+  $('ioWhere').textContent=h?`Saves to: ${h.name}`:'First save: pick Documents, then your Sportsbetting Log folder (use New Folder if it does not exist yet).'};
+ const pickDir=async()=>{const h=await window.showDirectoryPicker({id:'sportsbetting-log',mode:'readwrite',startIn:'documents'});await kv.set('logDir',h).catch(()=>{});where();return h};
+ const logDir=async()=>{let h=await kv.get('logDir').catch(()=>null);
+  if(h){let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await h.requestPermission({mode:'readwrite'});if(p==='granted')return h}
+  return pickDir()};
+ const download=(name,t)=>{const u=URL.createObjectURL(new Blob([t],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+ $('ioDl').addEventListener('click',async()=>{const N=names(),t=exportEntry(),name=`live-line-lab_${N.a}-at-${N.h}_${stamp()}.txt`.replace(/[^\w.@-]+/g,'-');
+  if(FS){try{const dir=await logDir(),fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(t);await w.close();msg(`Saved ${name} to ${dir.name}.`);return}
+   catch(x){if(x&&x.name==='AbortError'){msg('Save cancelled.');return}}}
+  try{download(name,t);msg(`Downloading ${name} to your Downloads folder. If nothing downloads (some viewers block it), use Copy instead.`)}catch(x){msg('Saving was blocked here. Use Copy and paste into a .txt file.',true)}});
+ $('ioDir').addEventListener('click',async()=>{try{const h=await pickDir();msg(`Entries will save to ${h.name}.`)}catch(x){if(x&&x.name!=='AbortError')msg('Could not use that folder.',true)}});
+ $('ioOpen').addEventListener('click',async()=>{if(typeof window.showOpenFilePicker==='function'){try{const dir=await kv.get('logDir').catch(()=>null);
+   const[fh]=await window.showOpenFilePicker({id:'sportsbetting-log',startIn:dir||'documents',types:[{description:'Saved entries',accept:{'text/plain':['.txt'],'application/json':['.json']}}]});
+   const t=await (await fh.getFile()).text();$('ioIn').value=t;doLoad(t);return}catch(x){if(x&&x.name==='AbortError')return}}
+  $('ioFile').click()});
+ where();
  const doLoad=t=>{try{const e=importEntry(t);msg(`Loaded ${SPORTS[e.sport].name} entry${e.saved?' saved '+new Date(e.saved).toLocaleString():''}.${qPrev&&qPrev.sport===st.sport&&qPrev.fmt===st.fmt?' Undo last apply in Quick Entry puts back what you had.':''}`)}catch(x){msg(x.message,true)}};
  $('ioLoad').addEventListener('click',()=>{const t=$('ioIn').value;if(!t.trim()){msg('Paste a saved entry first, or open a .txt file.',true);return}doLoad(t)});
  $('ioFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('ioIn').value=t;doLoad(t)}).catch(()=>msg('Could not read that file.',true));e.target.value=''})}

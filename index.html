@@ -198,12 +198,13 @@
       <div class="iobox">
         <h3>Save</h3>
         <textarea id="ioOut" readonly spellcheck="false" aria-label="Saved entry"></textarea>
-        <div class="btns"><button class="btn" type="button" id="ioCopy">Copy</button><button class="btn" type="button" id="ioDl">Download .txt</button></div>
+        <div class="btns"><button class="btn" type="button" id="ioCopy">Copy</button><button class="btn" type="button" id="ioDl">Save .txt</button><button class="btn sm" type="button" id="ioDir" hidden>Change folder</button></div>
+        <p class="cap" id="ioWhere"></p>
       </div>
       <div class="iobox">
         <h3>Load</h3>
         <textarea id="ioIn" spellcheck="false" placeholder="Paste a saved entry here" aria-label="Entry to load"></textarea>
-        <div class="btns"><button class="btn" type="button" id="ioLoad">Load entry</button><label class="btn file">Open .txt file<input type="file" id="ioFile" accept=".txt,.json,text/plain,application/json"></label></div>
+        <div class="btns"><button class="btn" type="button" id="ioLoad">Load entry</button><button class="btn" type="button" id="ioOpen">Open .txt file</button><input type="file" id="ioFile" accept=".txt,.json,text/plain,application/json" hidden></div>
       </div>
     </div>
     <p class="cap" id="ioMsg" aria-live="polite"></p>
