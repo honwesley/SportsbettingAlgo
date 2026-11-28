@@ -124,6 +124,8 @@
         <label>Bankroll $<input id="bank" inputmode="decimal"></label>
         <label>Stake size<select id="kelly"><option value="1">Full Kelly</option><option value="0.5">½ Kelly</option><option value="0.25">¼ Kelly</option><option value="0.125">⅛ Kelly</option></select></label>
       </div>
+      <div class="runh"><span class="sub">Blowout slowdown</span><button type="button" class="tog" id="blowTog" aria-pressed="true"><i></i><span id="blowTxt">On</span></button></div>
+      <p class="cap">When a team leads big in the final period, expect the clock to run and fewer points the rest of the way.</p>
       <details>
         <summary>Advanced: Spread of Outcomes</summary>
         <div class="grid2">
@@ -183,6 +185,7 @@
     <p><b>Baseline.</b> The pregame spread sets the expected margin (the pregame moneyline if no spread is entered) and the pregame total sets the scoring rate, both spread evenly over the game clock. If no pregame lines are entered, the baseline is backed out of the live spread (or moneyline) and live total, so the model starts from the market and edges come from momentum, possession, key numbers and disagreements between markets.</p>
     <p><b>Live projection.</b> Expected final margin = current margin + pregame margin rate × minutes left + momentum shift + possession value. The final total works the same way with scoring pace. Uncertainty is the full-game SD × √(fraction of game left).</p>
     <p><b>Momentum.</b> How far each team is running ahead of its pregame expectation, and the recent run, are shrunk toward zero (game flow by elapsed ÷ (elapsed + game length), runs much harder) and scaled by the momentum slider. Research finds in-game runs carry little predictive signal, so the default is modest; pace carries more and is shrunk less.</p>
+    <p><b>Blowout slowdown.</b> In the final period, a big lead means the leader runs the clock and backups play. Starting at a 16-point lead (NFL), 17 (college football), 18 (NBA) or 15 (college basketball), the expected scoring for the rest of the game is cut, reaching the full cut at 28, 30, 30 and 25 points: 35% fewer points in football, 12% in basketball. The spread of outcomes narrows with it. It can be switched off in Model and Staking.</p>
     <p><b>Score map.</b> Remaining points for each team are drawn on a grid of whole-number scores from the margin and total distributions, with key-number weighting for football margins (3, 7, 10…) that fades as the game ends. A tie at the end of regulation is split evenly for the moneyline.</p>
     <p><b>Yes / No contracts.</b> Prediction markets such as Kalshi list one question per contract (for example, Celtics win by more than 6.5) with a YES and a NO price. Buying NO wins whenever YES loses. There are no pushes: landing exactly on the number settles NO. Pick the team the contract asks about and enter that team's own line.</p>
     <p><b>Power score.</b> 0 to 10. A 5 means your price equals the model's probability; each point above or below is 2 percentage points of edge against the price you pay, so 8 means about 6 points of edge and 10 means 10 or more.</p>

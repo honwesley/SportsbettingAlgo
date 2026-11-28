@@ -1,10 +1,10 @@
 // Live Line Lab: pricing model (pure functions, no DOM).
 // Loaded in the browser before app.js; also importable from Node for tests.
 const SPORTS={
- nba:{name:'NBA',per:4,len:12,ot:5,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:12.5,sdT:17.5,T:228,poss:'bb',key:null},
- cbb:{name:'CBB',per:2,len:20,ot:5,lab:['1st half','2nd half'],sdM:11,sdT:14,T:143,poss:'bb',key:null},
- nfl:{name:'NFL',per:4,len:15,ot:10,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:13.5,sdT:13,T:44,poss:'fb',key:{1:.8,2:.8,3:2.9,4:1.2,5:.85,6:1.25,7:1.9,8:1.1,10:1.35,14:1.3,17:1.1}},
- cfb:{name:'CFB',per:4,len:15,ot:8,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:16,sdT:16.5,T:55,poss:'fb',key:{1:.85,2:.85,3:1.8,4:1.1,7:1.5,10:1.15,14:1.15}}
+ nba:{blow:{start:18,full:30,cut:.12},name:'NBA',per:4,len:12,ot:5,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:12.5,sdT:17.5,T:228,poss:'bb',key:null},
+ cbb:{blow:{start:15,full:25,cut:.12},name:'CBB',per:2,len:20,ot:5,lab:['1st half','2nd half'],sdM:11,sdT:14,T:143,poss:'bb',key:null},
+ nfl:{blow:{start:16,full:28,cut:.35},name:'NFL',per:4,len:15,ot:10,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:13.5,sdT:13,T:44,poss:'fb',key:{1:.8,2:.8,3:2.9,4:1.2,5:.85,6:1.25,7:1.9,8:1.1,10:1.35,14:1.3,17:1.1}},
+ cfb:{blow:{start:17,full:30,cut:.35},name:'CFB',per:4,len:15,ot:8,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:16,sdT:16.5,T:55,poss:'fb',key:{1:.85,2:.85,3:1.8,4:1.1,7:1.5,10:1.15,14:1.15}}
 };
 const cdf=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804*Math.exp(-0.5*x*x),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
 const inv=p=>{p=Math.min(.998,Math.max(.002,p));const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742],pl=0.02425;let q,r;
@@ -33,7 +33,7 @@ function model(I,cfg){
  else if(I.period<=cfg.per){const c=Math.min(ck,cfg.len);tRem=(cfg.per-I.period)*cfg.len+c;el=L-tRem}
  else{const c=Math.min(ck,cfg.ot);tRem=c;el=L+cfg.ot-c}
  const f=tRem/L,curM=I.hs-I.as,curT=I.hs+I.as,sdM=I.sdM||cfg.sdM,sdT=I.sdT||cfg.sdT;
- const sM=Math.max(sdM*Math.sqrt(f),.45),sT=Math.max(sdT*Math.sqrt(f),.45);
+ let sM=Math.max(sdM*Math.sqrt(f),.45),sT=Math.max(sdT*Math.sqrt(f),.45);
  let pm=0,pt=0;
  if(I.poss&&tRem>0){const sc=Math.min(1,tRem*(cfg.poss==='fb'?1:3)),v=cfg.poss==='fb'?epDD(I.ytg,I.down,I.dist):.55;pm=I.poss*v*sc;pt=Math.max(0,v)*(cfg.poss==='fb'?.6:1)*sc}
  const pre=pair(I.preMLh,I.preMLa);
@@ -52,8 +52,15 @@ function model(I,cfg){
   dR=((I.runH-I.runA)/rm-rP)*rm/(rm+3*L);dPr=((I.runH+I.runA)/rm-pP)*rm/(rm+3*L);rz=((I.runH-I.runA)-rP*rm)/(sdM*Math.sqrt(rm/L))}
  const momIdx=el>0?Math.tanh((run?.6*z+.4*rz:z)/1.5):0;
  const shM=S*(dG+dR)*tRem,shT=S*(dPg+dPr)*tRem,shRun=S*dR*tRem,shGame=S*dG*tRem;
- const muM=rP*tRem+shM+pm,muT=Math.max(0,pP*tRem+shT+pt);
- const r={L,tRem,el,f,curM,curT,mu0,src,tsrc,T0,rP,pP,z,rz,run,momIdx,shM,shT,shRun,shGame,pm,muM,muT,sM,sT,sdM,sdT,pre,
+ // Blowout slowdown: a big lead in the final period means the leader runs the clock and backups play,
+ // so fewer points are scored the rest of the way and the remaining margin moves less.
+ const B=cfg.blow,lead=Math.abs(curM),finalPer=I.period===cfg.per&&tRem>0;
+ const blow=I.blow!==false&&B&&finalPer?Math.min(1,Math.max(0,(lead-B.start)/(B.full-B.start))):0,slow=1-(B?B.cut:0)*blow;
+ // A baseline backed out of the live lines already includes the market's view of the slowdown, so it is not slowed again.
+ const sM0=src.startsWith('live')?1:slow,sT0=tsrc==='live'?1:slow;
+ const muM=rP*tRem*sM0+shM*slow+pm,muT=Math.max(0,pP*tRem*sT0+shT*slow+pt);
+ if(blow>0){sM=Math.max(sM*Math.sqrt(slow),.45);sT=Math.max(sT*Math.sqrt(slow),.45)}
+ const r={blow,slow,L,tRem,el,f,curM,curT,mu0,src,tsrc,T0,rP,pP,z,rz,run,momIdx,shM,shT,shRun,shGame,pm,muM,muT,sM,sT,sdM,sdT,pre,
   priorM:curM+rP*tRem+pm,priorT:curT+pP*tRem+pt,meanM:curM+muM,meanT:curT+muT,obsPace:el>0?curT/el:pP};
  r.D=dist(I,cfg,r);return r;
 }

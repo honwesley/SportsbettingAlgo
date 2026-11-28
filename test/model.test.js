@@ -96,4 +96,17 @@ assert.ok(M.epDD(30, 4, 1) < M.epDD(30, 3, 1), '4th down is worth less than 3rd'
   assert.deepStrictEqual([R.best, ...R.others].map(x => x.label), ['B', 'C', 'A']);
 }
 
+// Blowout slowdown in the final period
+{
+  const nfl = M.SPORTS.nfl;
+  const g = { ...base, preSp: -3, preTot: 44, spLine: NaN, totLine: NaN, period: 4, clock: 10, mom: 0 };
+  const big = M.model({ ...g, hs: 35, as: 7 }, nfl), off = M.model({ ...g, hs: 35, as: 7, blow: false }, nfl);
+  assert.ok(big.blow === 1 && big.muT < off.muT * 0.7, 'big 4th-quarter lead slows scoring');
+  assert.ok(big.sT < off.sT && big.sM < off.sM, 'and narrows the spread of outcomes');
+  const close = M.model({ ...g, hs: 21, as: 7 }, nfl);
+  assert.strictEqual(close.blow, 0, '14-point lead: no slowdown');
+  const third = M.model({ ...g, hs: 35, as: 7, period: 3 }, nfl);
+  assert.strictEqual(third.blow, 0, 'only in the final period');
+}
+
 console.log('All model tests passed');

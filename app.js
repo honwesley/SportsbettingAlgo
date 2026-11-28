@@ -21,7 +21,7 @@ const PREOFF=['clock','poss','ytg','dd','runA','runH','runMin','hs','as'];
 const fmtLine=v=>v>0?'+'+v:String(v);
 const GLOBAL=['mom','thresh','bank','kelly'];
 const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25'};
-let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',runOn:false,preOn:false,theme:'dark',hypOn:false,hypTeam:'h',hypPts:7,saved:{}};
+let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',runOn:false,preOn:false,theme:'dark',blowOn:true,hypOn:false,hypTeam:'h',hypPts:7,saved:{}};
 try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport])st=Object.assign(st,s)}catch(e){}
 
 function periods(){const c=SPORTS[st.sport];$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.map((l,i)=>`<option value="${i+1}">${l}</option>`),`<option value="${c.per+1}">Overtime</option>`].join('')}
@@ -132,7 +132,7 @@ function scoreboard(){const N=names(),c=SPORTS[st.sport],per=+$('period').value,
  const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${!pre&&!over&&po===(k==='h'?1:-1)?'<i class="sb-ball" title="Has the ball"></i>':''}<span title="${esc(name)}">${esc(name)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
  $('sb').innerHTML=`${team('a',N.a)}<b class="sb-pts ${as>hs?'ahead':''}">${pre?'–':as}</b><span class="sb-mid"><b>${over?'Final':lab}</b>${pre||over?'':`<span>${esc(clk)}</span>`}</span><b class="sb-pts ${hs>as?'ahead':''}">${pre?'–':hs}</b>${team('h',N.h)}${ddChip}`}
 // Save and Load: the whole entry as text
-const IO_KEYS=['runOn','preOn','hypOn','hypTeam','hypPts'];
+const IO_KEYS=['runOn','preOn','hypOn','hypTeam','hypPts','blowOn'];
 function exportEntry(){st.saved[st.sport]=snap();const g={};GLOBAL.forEach(k=>g[k]=$(k).value);
  const e={app:'live-line-lab',v:1,saved:new Date().toISOString(),sport:st.sport,odds:st.fmt,market:st.mode,settings:g,switches:Object.fromEntries(IO_KEYS.map(k=>[k,st[k]])),game:st.saved[st.sport]};
  const others=Object.fromEntries(Object.entries(st.saved).filter(([k])=>k!==st.sport));if(Object.keys(others).length)e.otherSports=others;
@@ -167,6 +167,7 @@ function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k)
   mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
  ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
   const h=$('h_'+k);if(h)h.textContent=isFinite(I[k])?`${(I[k]*100).toFixed(1)}% · ${toAm(I[k])} · ${(1/I[k]).toFixed(2)}`:$(k).value.trim()?'Not a valid price':''});
+ I.blow=st.blowOn!==false;$('blowTog').setAttribute('aria-pressed',I.blow);$('blowTxt').textContent=I.blow?'On':'Off';
  return I}
 
 const pct=p=>isFinite(p)?(p*100).toFixed(1)+'%':'—';
@@ -291,6 +292,7 @@ function checks(){const{I,N,r,P}=R,L=[],mk=P.mk,th=I.thresh;
  if(r.pre&&r.pre.both&&isFinite(I.preSp)){const pw=cdf(-I.preSp/r.sdM),d=r.pre.fa-pw;
   if(Math.abs(d)>.04)L.push(['warn',`Pregame lines disagree: the spread implied ${N.h} ${pct(pw)} to win, the moneyline ${pct(r.pre.fa)}.`])}
  if(r.el>0&&isFinite(I.totLine)){const pace=I.hs+I.as+r.obsPace*r.tRem;if(Math.abs(pace-I.totLine)>r.sT*.5)L.push(['warn',`At the current pace the game finishes near ${pace.toFixed(1)}, ${Math.abs(pace-I.totLine).toFixed(1)} from the live total of ${I.totLine}. The model shrinks pace toward the pregame total, projecting ${r.meanT.toFixed(1)}.`])}
+ if(r.blow>0){const ld=r.curM>0?N.h:N.a,per=R.cfg.per===2?'2nd half':'4th quarter';L.push(['info',`Blowout: ${ld} leads by ${Math.abs(r.curM)} in the ${per}. The model expects the clock to run, with about ${Math.round((1-r.slow)*100)}% less scoring the rest of the way (projected total ${r.meanT.toFixed(1)}).`])}
  if(r.src==='none')L.push(['warn','No pregame or live spread or moneyline entered, so the model assumes an even game.']);
  else if(r.src.startsWith('live'))L.push(['info',`No pregame lines entered, so the model's baseline comes from the ${r.src}${r.tsrc==='live'?' and live total':''}. Edges come from momentum, possession, key numbers and disagreements between markets.`]);
  if(!L.length)L.push(['ok','Enter live prices to check them.']);
@@ -466,6 +468,7 @@ const TABS=['state','rate','model'];
 document.querySelector('#inputs .tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.dataset.t)});
 document.querySelector('#inputs .tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(st.tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const t=TABS[(i+d+3)%3];setTab(t);$('t_'+t).focus()});
 $('runTog').addEventListener('click',()=>{st.runOn=!st.runOn;update()});
+$('blowTog').addEventListener('click',()=>{st.blowOn=st.blowOn===false;update()});
 $('quick').addEventListener('input',e=>{e.stopPropagation();qDirty=true;quickMsg()});
 $('quick').addEventListener('change',e=>e.stopPropagation());
 $('quick').addEventListener('blur',()=>{if(!qDirty)syncQuick()});
