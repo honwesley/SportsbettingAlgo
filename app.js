@@ -10,8 +10,10 @@ const PRESETS={
  nfl:{awayName:'Chiefs',homeName:'Bills',as:17,hs:20,period:4,clock:'8:15',poss:'-1',ytg:'62',dd:'2, 6',runA:10,runH:0,runMin:9,preSp:'-2.5',preTot:'47.5',preMLh:.59,preMLa:.45,mlA:.33,mlH:.71,spLine:'-1.5',spA:.47,spH:.57,totLine:'45.5',ov:.50,un:.54,sdM:13.5,sdT:13},
  cfb:{awayName:'Ohio State',homeName:'Michigan',as:14,hs:10,period:2,clock:'3:10',poss:'1',ytg:'48',dd:'1, 10',runA:0,runH:0,runMin:0,preSp:'+7.5',preTot:'45.5',preMLh:.31,preMLa:.73,mlA:.73,mlH:.31,spLine:'+7.5',spA:.48,spH:.56,totLine:'50.5',ov:.51,un:.53,sdM:16,sdT:16.5}
 };
+// Grey for a team with no name (two shades so the charts still tell them apart)
+const NOCOLOR={away:'#6e7581',home:'#aab1bc'};
 // Empty game: what the page starts with, and what Clear game restores
-const BLANK=sp=>({awayName:'',homeName:'',as:'',hs:'',period:0,clock:'',poss:'0',ytg:'',dd:'',runA:'',runH:'',runMin:'',preSp:'',preTot:'',spLine:'',totLine:'',sdM:SPORTS[sp].sdM,sdT:SPORTS[sp].sdT,awayColor:'#ff7d63',homeColor:'#7898ff',rLine:'',rPrice:''});
+const BLANK=sp=>({awayName:'',homeName:'',as:'',hs:'',period:0,clock:'',poss:'0',ytg:'',dd:'',runA:'',runH:'',runMin:'',preSp:'',preTot:'',spLine:'',totLine:'',sdM:SPORTS[sp].sdM,sdT:SPORTS[sp].sdT,awayColor:NOCOLOR.away,homeColor:NOCOLOR.home,rLine:'',rPrice:''});
 const ODDS=['preMLh','preMLa','mlA','mlH','spA','spH','ov','un','rPrice'];
 const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rSide','awayColor','homeColor','dd'];
 const SELS=['mlTeam','spTeam','rPick'];
@@ -459,7 +461,7 @@ $('quad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  if(b.dataset.hyp==='tog')st.hypOn=!st.hypOn;else if(b.dataset.hteam)st.hypTeam=b.dataset.hteam;else if(b.dataset.hpts)st.hypPts=+b.dataset.hpts;else return;
  save();stats();drawMap()});
 // Team colors set automatically from the team name (see teams.js).
-for(const[n,c,o]of[['awayName','awayColor','homeColor'],['homeName','homeColor','awayColor']])$(n).addEventListener('input',()=>{const hex=teamColor($(n).value,$(o).value);if(hex&&$(c).value.toLowerCase()!==hex)$(c).value=hex});
+for(const[n,c,o]of[['awayName','awayColor','homeColor'],['homeName','homeColor','awayColor']])$(n).addEventListener('input',()=>{if(!$(n).value.trim()){$(c).value=NOCOLOR[n==='awayName'?'away':'home'];return}const hex=teamColor($(n).value,$(o).value);if(hex&&$(c).value.toLowerCase()!==hex)$(c).value=hex});
 const slipGo=d=>{const{Rc}=R,list=Rc.best?[Rc.best,...Rc.others]:[];if(list.length<2)return;const i=Math.max(0,list.findIndex(x=>x.key===slipKey));slipKey=list[(i+d+list.length)%list.length].key;slip();table();const f=$('slip').querySelector(`.snav button[data-d="${d}"]`);f&&f.focus()};
 $('slip').addEventListener('click',e=>{const b=e.target.closest('.snav button');if(b)slipGo(+b.dataset.d);const j=e.target.closest('.sjump');if(j){slipKey=j.dataset.key;slip();table();const r=$('slip').querySelector('.srec');r&&r.focus()}});
 $('slip').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(!e.target.closest('.snav'))return;e.preventDefault();slipGo(e.key==='ArrowLeft'?-1:1)}});
