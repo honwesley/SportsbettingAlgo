@@ -11,8 +11,9 @@ const PRESETS={
  cfb:{awayName:'Ohio State',homeName:'Michigan',as:14,hs:10,period:2,clock:'3:10',poss:'1',ytg:'48',runA:0,runH:0,runMin:0,preSp:'+7.5',preTot:'45.5',preMLh:.31,preMLa:.73,mlA:.73,mlH:.31,spLine:'+7.5',spA:.48,spH:.56,totLine:'50.5',ov:.51,un:.53,sdM:16,sdT:16.5}
 };
 const ODDS=['preMLh','preMLa','mlA','mlH','spA','spH','ov','un','rPrice'];
-const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rSide'];
+const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rSide','awayColor','homeColor'];
 const SELS=['mlTeam','spTeam','rPick'];
+const PREOFF=['clock','poss','ytg','runA','runH','runMin','hs','as'];
 const fmtLine=v=>v>0?'+'+v:String(v);
 const GLOBAL=['mom','thresh','bank','kelly'];
 const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25'};
@@ -21,7 +22,7 @@ try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport
 
 function periods(){const c=SPORTS[st.sport];$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.map((l,i)=>`<option value="${i+1}">${l}</option>`),`<option value="${c.per+1}">Overtime</option>`].join('')}
 function snap(){const o={};FIELDS.forEach(k=>o[k]=$(k).value);ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);o[k]=isFinite(p)?p:''});return o}
-function load(o){periods();const D={mlTeam:'h',spTeam:'h',rMkt:'sp',rPick:'h',rLine:o.spLine??'',rSide:'yes'};
+function load(o){periods();const D={mlTeam:'h',spTeam:'h',rMkt:'sp',rPick:'h',rLine:o.spLine??'',rSide:'yes',awayColor:'#ff7d63',homeColor:'#7898ff'};
  FIELDS.forEach(k=>{$(k).value=o[k]??D[k]??''});selects();SELS.forEach(k=>{$(k).value=o[k]??D[k]});
  if(st.mode!=='yn'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}
  ODDS.forEach(k=>{const v=o[k]??(k==='rPrice'?.5:null);$(k).value=v===''||v==null?'':fromProb(+v,st.fmt)})}
@@ -35,11 +36,15 @@ function selects(){const N=names(),yn=st.mode==='yn',m=$('rMkt').value;
  $('w_rLine').style.display=m==='ml'?'none':'';
  $('l_rLine').textContent=m==='tot'?'Total line':`${$('rPick').value==='a'?N.a:N.h} line`}
 function labels(){const yn=st.mode==='yn',N=names(),T=(id,t)=>{$(id).textContent=t},O=(id,v)=>{$(id).style.order=v};
- if(!yn){T('l_mlA','Away');T('l_mlH','Home');T('l_spLine','Home line');T('l_spA','Away price');T('l_spH','Home price');T('l_totLine','Line');T('l_ov','Over price');T('l_un','Under price');['w_mlA','w_mlH','w_spA','w_spH'].forEach(k=>O(k,''));return}
+ T('l_runA',`${N.a} pts`);T('l_runH',`${N.h} pts`);T('l_preSp',`${N.h} spread`);T('l_preMLa',`${N.a} moneyline`);T('l_preMLh',`${N.h} moneyline`);
+ const po=$('poss').options;po[1].text=N.a;po[2].text=N.h;
+ if(!yn){T('l_mlA',N.a);T('l_mlH',N.h);T('l_spLine',`${N.h} line`);T('l_spA',`${N.a} price`);T('l_spH',`${N.h} price`);T('l_totLine','Line');T('l_ov','Over price');T('l_un','Under price');['w_mlA','w_mlH','w_spA','w_spH'].forEach(k=>O(k,''));return}
  const mc=$('mlTeam').value,sc=$('spTeam').value;
  T(mc==='h'?'l_mlH':'l_mlA','YES price');T(mc==='h'?'l_mlA':'l_mlH','NO price');O(mc==='h'?'w_mlH':'w_mlA',-1);O(mc==='h'?'w_mlA':'w_mlH','');
  T('l_spLine',`${sc==='a'?N.a:N.h} line`);T(sc==='h'?'l_spH':'l_spA','YES price');T(sc==='h'?'l_spA':'l_spH','NO price');O(sc==='h'?'w_spH':'w_spA',0);O(sc==='h'?'w_spA':'w_spH',1);
  T('l_totLine','Over line');T('l_ov','YES price');T('l_un','NO price')}
+const HEX=/^#[0-9a-f]{6}$/i;
+function colors(){const r=document.documentElement.style,a=$('awayColor').value,h=$('homeColor').value;r.setProperty('--away',HEX.test(a)?a:'#ff7d63');r.setProperty('--home',HEX.test(h)?h:'#7898ff')}
 function setMode(m){if(m===st.mode)return;if(m==='book'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}st.mode=m;pressed();update()}
 function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
 function pressed(){document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
@@ -52,8 +57,9 @@ function setSport(s){if(s!==st.sport)st.saved[st.sport]=snap();st.sport=s;load(s
 function setFmt(f){ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);if(isFinite(p))$(k).value=fromProb(p,f)});st.fmt=f;pressed();update()}
 
 function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k);return isFinite(v)?v:0};
- const I={hs:z('hs'),as:z('as'),period:+$('period').value,clock:parseClock($('clock').value),poss:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),
-  runH:z('runH'),runA:z('runA'),runMin:z('runMin'),preSp:n('preSp'),preTot:n('preTot'),spLine:(st.mode==='yn'&&$('spTeam').value==='a'?-1:1)*n('spLine'),totLine:n('totLine'),
+ const pre=$('period').value==='0';PREOFF.forEach(k=>{$(k).disabled=pre});$('ytg').disabled=pre||$('poss').value==='0';const g=k=>pre?0:z(k);
+ const I={hs:g('hs'),as:g('as'),period:+$('period').value,clock:pre?0:parseClock($('clock').value),poss:pre?0:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),
+  runH:g('runH'),runA:g('runA'),runMin:g('runMin'),preSp:n('preSp'),preTot:n('preTot'),spLine:(st.mode==='yn'&&$('spTeam').value==='a'?-1:1)*n('spLine'),totLine:n('totLine'),
   mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
  ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
   const h=$('h_'+k);if(h)h.textContent=isFinite(I[k])?`${(I[k]*100).toFixed(1)}% · ${toAm(I[k])} · ${(1/I[k]).toFixed(2)}`:$(k).value.trim()?'Not a valid price':''});
@@ -68,7 +74,7 @@ function names(){return{h:$('homeName').value.trim()||'Home',a:$('awayName').val
 function side(v,N,d=1){const x=Math.abs(v).toFixed(d);return Math.abs(v)<.05?'Even':v>0?`${N.h} by ${x}`:`${N.a} by ${x}`}
 
 function update(){
- selects();labels();
+ selects();labels();colors();
  const I=read(),cfg=SPORTS[st.sport],N=names(),r=model(I,cfg),P=price(I,r,N,{yn:st.mode==='yn',mlTeam:$('mlTeam').value,spTeam:$('spTeam').value}),Rc=recommend(P,I);
  R={I,cfg,N,r,P,Rc};
  $('momTxt').textContent=`${Math.round(I.mom*100)}% · ${I.mom===0?'off, pregame rates only':I.mom<.3?'light':I.mom<=.55?'standard':I.mom<.8?'heavy':'max'}`;

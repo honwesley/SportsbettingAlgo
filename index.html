@@ -46,8 +46,8 @@
     <div class="tp" role="tabpanel" id="p_state" aria-labelledby="t_state">
     <div class="card">
       <h3>Game state</h3>
-      <div class="score"><label><span><i class="dotA"></i>Away team</span><input id="awayName" autocomplete="off"></label><label>Score<input id="as" class="pts" inputmode="numeric"></label></div>
-      <div class="score"><label><span><i class="dotH"></i>Home team</span><input id="homeName" autocomplete="off"></label><label>Score<input id="hs" class="pts" inputmode="numeric"></label></div>
+      <div class="score"><label><span><i class="dotA"></i>Away team</span><input id="awayName" autocomplete="off"></label><label>Color<input type="color" id="awayColor" aria-label="Away team color"></label><label>Score<input id="as" class="pts" inputmode="numeric"></label></div>
+      <div class="score"><label><span><i class="dotH"></i>Home team</span><input id="homeName" autocomplete="off"></label><label>Color<input type="color" id="homeColor" aria-label="Home team color"></label><label>Score<input id="hs" class="pts" inputmode="numeric"></label></div>
       <div class="grid2">
         <label>Period<select id="period"></select></label>
         <label>Clock left in period<input id="clock" inputmode="decimal" placeholder="mm:ss"></label>
@@ -56,8 +56,8 @@
       </div>
       <p class="sub">Recent run (optional)</p>
       <div class="grid3">
-        <label>Away pts<input id="runA" inputmode="numeric"></label>
-        <label>Home pts<input id="runH" inputmode="numeric"></label>
+        <label><span id="l_runA">Away pts</span><input id="runA" inputmode="numeric"></label>
+        <label><span id="l_runH">Home pts</span><input id="runH" inputmode="numeric"></label>
         <label>Last (min)<input id="runMin" inputmode="decimal"></label>
       </div>
     </div>
@@ -86,10 +86,10 @@
     <div class="card">
       <h3>Original pregame lines</h3>
       <div class="grid2">
-        <label>Home spread<input id="preSp" inputmode="decimal" placeholder="-4.5"></label>
+        <label><span id="l_preSp">Home spread</span><input id="preSp" inputmode="decimal" placeholder="-4.5"></label>
         <label>Total<input id="preTot" inputmode="decimal"></label>
-        <label>Away moneyline<input id="preMLa" inputmode="decimal"><span class="hint" id="h_preMLa"></span></label>
-        <label>Home moneyline<input id="preMLh" inputmode="decimal"><span class="hint" id="h_preMLh"></span></label>
+        <label><span id="l_preMLa">Away moneyline</span><input id="preMLa" inputmode="decimal"><span class="hint" id="h_preMLa"></span></label>
+        <label><span id="l_preMLh">Home moneyline</span><input id="preMLh" inputmode="decimal"><span class="hint" id="h_preMLh"></span></label>
       </div>
     </div>
     </div>
