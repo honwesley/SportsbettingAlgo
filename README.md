@@ -1,0 +1,62 @@
+# Live Line Lab
+
+An in-browser tool for live betting on college basketball (CBB), college football (CFB), the NFL and the NBA. Enter the score, the clock, the original pregame lines and the live lines (moneyline, spread, total). It projects the final score, measures momentum, prices every bet against the market and recommends one when a line is off.
+
+No build step, no dependencies, no server. Everything runs in the browser.
+
+## Features
+
+- **Sportsbook or Yes / No markets.** Switch in the header. In Yes / No mode (Kalshi-style contracts) each market is one question, such as "Knicks win by more than 6.5", with a YES and a NO price. Pick the team the contract asks about and enter that team's own line. NO wins whenever YES loses, and landing exactly on the number settles NO.
+- **Rate a line (power score 0–10).** At the top of the inputs: choose a market, a contract or pick, any line, YES or NO, and the price you can get. The score is 5 when your price equals the model's probability, plus or minus 1 for every 2 percentage points of edge (8 ≈ 6 points of edge, 10 = 10 or more). It also shows the fair price and the price needed for an 8.
+- **Recommended bet, score map, momentum, line checks.** Every listed bet also gets a power score in the table.
+
+## Run it
+
+Open `index.html` in a browser. Or, from VS Code, use the Live Server extension, or run:
+
+```bash
+npx serve .
+```
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | Page layout: dashboard on the left, inputs on the right, detail below |
+| `styles.css` | All styles, light and dark themes |
+| `model.js` | The pricing model: pure functions, no DOM. Works in the browser and in Node |
+| `app.js` | Reads inputs, runs the model, draws the charts and tables |
+| `test/model.test.js` | Sanity tests for the model |
+
+## Test the model
+
+```bash
+node test/model.test.js
+```
+
+## Push to GitHub
+
+```bash
+git init
+git add .
+git commit -m "Live Line Lab"
+git branch -M main
+git remote add origin https://github.com/<your-username>/live-line-lab.git
+git push -u origin main
+```
+
+To host it for free, turn on GitHub Pages in the repository settings (Settings → Pages → deploy from the `main` branch, root folder).
+
+## How the model works
+
+- **Prior.** The pregame spread sets the expected margin (the pregame moneyline is used if no spread is entered). The pregame total sets the scoring rate. Both are spread evenly over the game clock.
+- **Live projection.** Expected final margin = current margin + pregame margin rate × minutes left + momentum shift + possession value. The final total works the same way with scoring pace. Uncertainty is the full-game standard deviation × √(fraction of game left).
+- **Momentum.** How far each team is running ahead of its pregame expectation, and any recent run, are shrunk toward zero and scaled by the momentum slider (default 40%). Research finds runs predict little, so they are shrunk hard. Scoring pace is shrunk less.
+- **Score map.** Remaining points for each team are spread over a grid of whole-number final scores. Football margins get extra weight on key numbers (3, 7, 10…), which fades as the game ends.
+- **Pricing.** Two-way prices are de-vigged proportionally. Edge = model probability − no-vig market probability. EV uses the price you entered. Stakes use the Kelly fraction you choose.
+
+Default standard deviations (full game, margin / total): NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5. You can change them in the app under "Advanced".
+
+## Limits
+
+This is a simplified statistical model, not a guarantee. It does not know about injuries, fouling at the end of games, weather or timeouts. Bet only what you can afford to lose. Problem gambling help: 1-800-GAMBLER.
