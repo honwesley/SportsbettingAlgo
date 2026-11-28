@@ -54,8 +54,8 @@
         <label>Possession<select id="poss"><option value="0">Neither</option><option value="-1">Away</option><option value="1">Home</option></select></label>
         <label class="fbonly">Yards to end zone<input id="ytg" inputmode="numeric"></label>
       </div>
-      <p class="sub">Recent run (optional)</p>
-      <div class="grid3">
+      <div class="runh"><span class="sub">Recent run</span><button type="button" class="tog" id="runTog" aria-pressed="false"><i></i><span id="runTxt">Off</span></button></div>
+      <div class="grid3" id="runBox" hidden>
         <label><span id="l_runA">Away pts</span><input id="runA" inputmode="numeric"></label>
         <label><span id="l_runH">Home pts</span><input id="runH" inputmode="numeric"></label>
         <label>Last (min)<input id="runMin" inputmode="decimal"></label>
@@ -84,8 +84,9 @@
       </div>
     </div>
     <div class="card">
-      <h3>Original pregame lines</h3>
-      <div class="grid2">
+      <div class="runh" style="margin:0 0 6px"><h3 style="margin:0">Original pregame lines</h3><button type="button" class="tog" id="preTog" aria-pressed="false" aria-controls="preBox"><i></i><span id="preTxt">Hidden</span></button></div>
+      <p class="cap" id="preNote"></p>
+      <div class="grid2" id="preBox" hidden>
         <label><span id="l_preSp">Home spread</span><input id="preSp" inputmode="decimal" placeholder="-4.5"></label>
         <label>Total<input id="preTot" inputmode="decimal"></label>
         <label><span id="l_preMLa">Away moneyline</span><input id="preMLa" inputmode="decimal"><span class="hint" id="h_preMLa"></span></label>
@@ -157,7 +158,7 @@
   </div>
   <details class="how">
     <summary>How the model works</summary>
-    <p><b>Prior.</b> The pregame spread sets the expected margin (the pregame moneyline is used if no spread is entered) and the pregame total sets the expected scoring rate, both spread evenly over the game clock.</p>
+    <p><b>Baseline.</b> The pregame spread sets the expected margin (the pregame moneyline if no spread is entered) and the pregame total sets the scoring rate, both spread evenly over the game clock. If no pregame lines are entered, the baseline is backed out of the live spread (or moneyline) and live total, so the model starts from the market and edges come from momentum, possession, key numbers and disagreements between markets.</p>
     <p><b>Live projection.</b> Expected final margin = current margin + pregame margin rate × minutes left + momentum shift + possession value. The final total works the same way with scoring pace. Uncertainty is the full-game SD × √(fraction of game left).</p>
     <p><b>Momentum.</b> How far each team is running ahead of its pregame expectation, and the recent run, are shrunk toward zero (game flow by elapsed ÷ (elapsed + game length), runs much harder) and scaled by the momentum slider. Research finds in-game runs carry little predictive signal, so the default is modest; pace carries more and is shrunk less.</p>
     <p><b>Score map.</b> Remaining points for each team are drawn on a grid of whole-number scores from the margin and total distributions, with key-number weighting for football margins (3, 7, 10…) that fades as the game ends. A tie at the end of regulation is split evenly for the moneyline.</p>

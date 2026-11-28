@@ -30,21 +30,27 @@ function model(I,cfg){
  else if(I.period<=cfg.per){const c=Math.min(ck,cfg.len);tRem=(cfg.per-I.period)*cfg.len+c;el=L-tRem}
  else{const c=Math.min(ck,cfg.ot);tRem=c;el=L+cfg.ot-c}
  const f=tRem/L,curM=I.hs-I.as,curT=I.hs+I.as,sdM=I.sdM||cfg.sdM,sdT=I.sdT||cfg.sdT;
+ const sM=Math.max(sdM*Math.sqrt(f),.45),sT=Math.max(sdT*Math.sqrt(f),.45);
+ let pm=0,pt=0;
+ if(I.poss&&tRem>0){const sc=Math.min(1,tRem*(cfg.poss==='fb'?1:3)),v=cfg.poss==='fb'?ep(I.ytg):.55;pm=I.poss*v*sc;pt=Math.max(0,v)*(cfg.poss==='fb'?.6:1)*sc}
  const pre=pair(I.preMLh,I.preMLa);
- let mu0=0,src='none';
+ // Baseline scoring rates: from the pregame lines, or, without them, backed out of the live lines.
+ let mu0=0,src='none',T0=cfg.T,tsrc='none';
  if(isFinite(I.preSp)){mu0=-I.preSp;src='spread'}else if(pre){mu0=sdM*inv(pre.fa);src='moneyline'}
- const T0=isFinite(I.preTot)&&I.preTot>0?I.preTot:cfg.T,rP=mu0/L,pP=T0/L,S=I.mom;
+ else if(tRem>0){const sp=pair(I.spH,I.spA),ml=pair(I.mlH,I.mlA);let mF=NaN;
+  if(isFinite(I.spLine)){mF=(sp?sM*inv(sp.fa):0)-I.spLine;src='live spread'}else if(ml){mF=sM*inv(ml.fa);src='live moneyline'}
+  if(isFinite(mF))mu0=(mF-curM-pm)/tRem*L}
+ if(isFinite(I.preTot)&&I.preTot>0){T0=I.preTot;tsrc='pregame'}
+ else if(tRem>0&&isFinite(I.totLine)){const tp=pair(I.ov,I.un),tF=I.totLine+(tp?sT*inv(tp.fa):0),x=(tF-curT-pt)/tRem*L;if(x>0){T0=x;tsrc='live'}}
+ const rP=mu0/L,pP=T0/L,S=I.mom;
  let dG=0,dR=0,dPg=0,dPr=0,z=0,rz=0,run=false;
  if(el>0){dG=(curM/el-rP)*el/(el+L);dPg=(curT/el-pP)*el/(el+L/2);z=(curM-rP*el)/(sdM*Math.sqrt(el/L))}
  if(el>0&&I.runMin>0&&(I.runH>0||I.runA>0)){const rm=Math.min(I.runMin,el);run=true;
   dR=((I.runH-I.runA)/rm-rP)*rm/(rm+3*L);dPr=((I.runH+I.runA)/rm-pP)*rm/(rm+3*L);rz=((I.runH-I.runA)-rP*rm)/(sdM*Math.sqrt(rm/L))}
  const momIdx=el>0?Math.tanh((run?.6*z+.4*rz:z)/1.5):0;
  const shM=S*(dG+dR)*tRem,shT=S*(dPg+dPr)*tRem,shRun=S*dR*tRem,shGame=S*dG*tRem;
- let pm=0,pt=0;
- if(I.poss&&tRem>0){const sc=Math.min(1,tRem*(cfg.poss==='fb'?1:3)),v=cfg.poss==='fb'?ep(I.ytg):.55;pm=I.poss*v*sc;pt=Math.max(0,v)*(cfg.poss==='fb'?.6:1)*sc}
  const muM=rP*tRem+shM+pm,muT=Math.max(0,pP*tRem+shT+pt);
- const sM=Math.max(sdM*Math.sqrt(f),.45),sT=Math.max(sdT*Math.sqrt(f),.45);
- const r={L,tRem,el,f,curM,curT,mu0,src,T0,rP,pP,z,rz,run,momIdx,shM,shT,shRun,shGame,pm,muM,muT,sM,sT,sdM,sdT,pre,
+ const r={L,tRem,el,f,curM,curT,mu0,src,tsrc,T0,rP,pP,z,rz,run,momIdx,shM,shT,shRun,shGame,pm,muM,muT,sM,sT,sdM,sdT,pre,
   priorM:curM+rP*tRem+pm,priorT:curT+pP*tRem+pt,meanM:curM+muM,meanT:curT+muT,obsPace:el>0?curT/el:pP};
  r.D=dist(I,cfg,r);return r;
 }

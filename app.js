@@ -17,7 +17,7 @@ const PREOFF=['clock','poss','ytg','runA','runH','runMin','hs','as'];
 const fmtLine=v=>v>0?'+'+v:String(v);
 const GLOBAL=['mom','thresh','bank','kelly'];
 const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25'};
-let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',saved:{}};
+let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',runOn:false,preOn:false,saved:{}};
 try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport])st=Object.assign(st,s)}catch(e){}
 
 function periods(){const c=SPORTS[st.sport];$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.map((l,i)=>`<option value="${i+1}">${l}</option>`),`<option value="${c.per+1}">Overtime</option>`].join('')}
@@ -45,6 +45,9 @@ function labels(){const yn=st.mode==='yn',N=names(),T=(id,t)=>{$(id).textContent
  T('l_totLine','Over line');T('l_ov','YES price');T('l_un','NO price')}
 const HEX=/^#[0-9a-f]{6}$/i;
 function colors(){const r=document.documentElement.style,a=$('awayColor').value,h=$('homeColor').value;r.setProperty('--away',HEX.test(a)?a:'#ff7d63');r.setProperty('--home',HEX.test(h)?h:'#7898ff')}
+function preSummary(){const N=names(),sp=num($('preSp').value),t=num($('preTot').value),ph=toProb($('preMLh').value,st.fmt),pa=toProb($('preMLa').value,st.fmt),x=[];
+ if(isFinite(sp))x.push(`${N.h} ${fmtLine(sp).replace('-','−')}`);if(isFinite(t))x.push(`total ${t}`);if(isFinite(ph))x.push(`${N.h} ML ${toAm(ph)}`);if(isFinite(pa))x.push(`${N.a} ML ${toAm(pa)}`);
+ return x.length?`Hidden, still used: ${x.join(' · ')}`:'Hidden. None entered, so the model starts from the live lines.'}
 function setMode(m){if(m===st.mode)return;if(m==='book'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}st.mode=m;pressed();update()}
 function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
 function pressed(){document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
@@ -57,9 +60,9 @@ function setSport(s){if(s!==st.sport)st.saved[st.sport]=snap();st.sport=s;load(s
 function setFmt(f){ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);if(isFinite(p))$(k).value=fromProb(p,f)});st.fmt=f;pressed();update()}
 
 function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k);return isFinite(v)?v:0};
- const pre=$('period').value==='0';PREOFF.forEach(k=>{$(k).disabled=pre});$('ytg').disabled=pre||$('poss').value==='0';const g=k=>pre?0:z(k);
+ const pre=$('period').value==='0',run=!!st.runOn&&!pre;PREOFF.forEach(k=>{$(k).disabled=pre});$('runTog').disabled=pre;$('runTog').setAttribute('aria-pressed',!!st.runOn);$('runTxt').textContent=st.runOn?'On':'Off';$('runBox').hidden=!st.runOn;$('preTog').setAttribute('aria-pressed',!!st.preOn);$('preTxt').textContent=st.preOn?'Shown':'Hidden';$('preBox').hidden=!st.preOn;$('preNote').textContent=st.preOn?'':preSummary();const gr=k=>run?z(k):0;$('ytg').disabled=pre||$('poss').value==='0';const g=k=>pre?0:z(k);
  const I={hs:g('hs'),as:g('as'),period:+$('period').value,clock:pre?0:parseClock($('clock').value),poss:pre?0:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),
-  runH:g('runH'),runA:g('runA'),runMin:g('runMin'),preSp:n('preSp'),preTot:n('preTot'),spLine:(st.mode==='yn'&&$('spTeam').value==='a'?-1:1)*n('spLine'),totLine:n('totLine'),
+  runH:gr('runH'),runA:gr('runA'),runMin:gr('runMin'),preSp:n('preSp'),preTot:n('preTot'),spLine:(st.mode==='yn'&&$('spTeam').value==='a'?-1:1)*n('spLine'),totLine:n('totLine'),
   mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
  ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
   const h=$('h_'+k);if(h)h.textContent=isFinite(I[k])?`${(I[k]*100).toFixed(1)}% · ${toAm(I[k])} · ${(1/I[k]).toFixed(2)}`:$(k).value.trim()?'Not a valid price':''});
@@ -130,9 +133,10 @@ function checks(){const{I,N,r,P}=R,L=[],mk=P.mk,th=I.thresh;
  if(r.pre&&r.pre.both&&isFinite(I.preSp)){const pw=cdf(-I.preSp/r.sdM),d=r.pre.fa-pw;
   if(Math.abs(d)>.04)L.push(['warn',`Pregame lines disagree: the spread implied ${N.h} ${pct(pw)} to win, the moneyline ${pct(r.pre.fa)}.`])}
  if(r.el>0&&isFinite(I.totLine)){const pace=I.hs+I.as+r.obsPace*r.tRem;if(Math.abs(pace-I.totLine)>r.sT*.5)L.push(['warn',`At the current pace the game finishes near ${pace.toFixed(1)}, ${Math.abs(pace-I.totLine).toFixed(1)} from the live total of ${I.totLine}. The model shrinks pace toward the pregame total, projecting ${r.meanT.toFixed(1)}.`])}
- if(r.src==='none')L.push(['warn','No pregame spread or moneyline entered, so the model assumes an even game.']);
+ if(r.src==='none')L.push(['warn','No pregame or live spread or moneyline entered, so the model assumes an even game.']);
+ else if(r.src.startsWith('live'))L.push(['info',`No pregame lines entered, so the model's baseline comes from the ${r.src}${r.tsrc==='live'?' and live total':''}. Edges come from momentum, possession, key numbers and disagreements between markets.`]);
  if(!L.length)L.push(['ok','Enter live prices to check them.']);
- R.flags=L.filter(x=>x[0]!=='ok').length;
+ R.flags=L.filter(x=>x[0]==='warn'||x[0]==='bad').length;
  $('checks').innerHTML=L.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
 }
 function mom(){const{N,r,I}=R;$('needle').style.transform=`rotate(${(r.momIdx*90).toFixed(1)}deg)`;
@@ -140,16 +144,16 @@ function mom(){const{N,r,I}=R;$('needle').style.transform=`rotate(${(r.momIdx*90
  const vs=r.curM-r.rP*r.el,lead=vs>=0?N.h:N.a,idx=Math.round(r.momIdx*100);
  $('momC').innerHTML=`<h3>Momentum</h3><p class="mi">${Math.abs(idx)} <span>${idx===0?'neutral':'toward '+esc(idx>0?N.h:N.a)}</span></p>
  <p class="cap" style="margin-top:4px">Moves margin <b class="ink">${Math.abs(r.shM).toFixed(1)} toward ${esc(r.shM>=0?N.h:N.a)}</b>, total <b class="ink">${r.shT>=0?'+':'−'}${Math.abs(r.shT).toFixed(1)}</b> at ${Math.round(I.mom*100)}% influence.</p>`;
- $('momD').innerHTML=`<p class="why">${esc(lead)} is ${Math.abs(vs).toFixed(1)} pts better than the pregame line expected at this point (z ${r.z.toFixed(2)}). Shrunk and scaled, game flow moves the projected margin ${Math.abs(r.shGame).toFixed(1)} pts toward ${esc(r.shGame>=0?N.h:N.a)}.</p>
+ $('momD').innerHTML=`<p class="why">${esc(lead)} is ${Math.abs(vs).toFixed(1)} pts better than ${r.src.startsWith('live')?'the live line’s baseline rate implies':'the pregame line expected'} at this point (z ${r.z.toFixed(2)}). Shrunk and scaled, game flow moves the projected margin ${Math.abs(r.shGame).toFixed(1)} pts toward ${esc(r.shGame>=0?N.h:N.a)}.</p>
  ${r.run?`<p class="why">Recent run: ${esc(N.a)} ${I.runA}, ${esc(N.h)} ${I.runH} in ${I.runMin} min (z ${r.rz.toFixed(2)}). Runs are shrunk hard, so it moves the margin only ${Math.abs(r.shRun).toFixed(1)} pts.</p>`:''}
  <p class="why">Scoring pace: ${r.obsPace.toFixed(2)} pts/min so far against ${r.pP.toFixed(2)} expected pregame, which moves the projected total ${r.shT>=0?'+':'−'}${Math.abs(r.shT).toFixed(1)}.</p>
  <p class="lead">The gauge combines the game-flow z-score (60%) and the run z-score (40%). Set influence to 0% to see the projection from the score, clock and pregame lines alone.</p>`}
 function ladder(){const{N,r,P}=R,mk=P.mk;
  const row=(t,vals,f)=>{const v=vals.filter(x=>isFinite(x.v));if(!v.length)return'';let lo=Math.min(...v.map(x=>x.v)),hi=Math.max(...v.map(x=>x.v));const pad=Math.max(2,(hi-lo)*.15);lo-=pad;hi+=pad;
   return `<div class="lad"><b>${t}</b><div class="tr">${v.map(x=>`<i class="d ${x.c}" style="left:${((x.v-lo)/(hi-lo)*100).toFixed(1)}%" title="${x.n}"></i>`).join('')}</div><div class="lv">${vals.map(x=>`<div>${x.n}<b>${isFinite(x.v)?esc(f(x.v)):'—'}</b></div>`).join('')}</div></div>`};
- $('ladder').innerHTML=row('Final margin',[{n:'Pregame',v:r.mu0,c:'pre'},{n:'Live market',v:isFinite(mk.mSP)?mk.mSP:mk.mML,c:'mkt'},{n:'Model',v:r.meanM,c:'mod'},{n:'No momentum',v:r.priorM,c:'pace'}],v=>side(v,N))
-  +row('Final total',[{n:'Pregame',v:r.T0,c:'pre'},{n:'Live market',v:mk.tMk,c:'mkt'},{n:'Model',v:r.meanT,c:'mod'},{n:'No momentum',v:r.priorT,c:'pace'}],v=>v.toFixed(1))
-  +row(`${esc(N.h)} win probability`,[{n:'Pregame',v:r.pre?r.pre.fa*100:cdf(r.mu0/r.sdM)*100,c:'pre'},{n:'Live market',v:mk.ml?mk.ml.fa*100:NaN,c:'mkt'},{n:'Model',v:P.wH*100,c:'mod'},{n:'No momentum',v:cdf(r.priorM/r.sM)*100,c:'pace'}],v=>v.toFixed(1)+'%');
+ $('ladder').innerHTML=row('Final margin',[{n:'Pregame',v:r.src.startsWith('live')?NaN:r.mu0,c:'pre'},{n:'Live market',v:isFinite(mk.mSP)?mk.mSP:mk.mML,c:'mkt'},{n:'Model',v:r.meanM,c:'mod'},{n:'No momentum',v:r.priorM,c:'pace'}],v=>side(v,N))
+  +row('Final total',[{n:'Pregame',v:r.tsrc==='pregame'?r.T0:NaN,c:'pre'},{n:'Live market',v:mk.tMk,c:'mkt'},{n:'Model',v:r.meanT,c:'mod'},{n:'No momentum',v:r.priorT,c:'pace'}],v=>v.toFixed(1))
+  +row(`${esc(N.h)} win probability`,[{n:'Pregame',v:r.pre?r.pre.fa*100:r.src.startsWith('live')?NaN:cdf(r.mu0/r.sdM)*100,c:'pre'},{n:'Live market',v:mk.ml?mk.ml.fa*100:NaN,c:'mkt'},{n:'Model',v:P.wH*100,c:'mod'},{n:'No momentum',v:cdf(r.priorM/r.sM)*100,c:'pace'}],v=>v.toFixed(1)+'%');
 }
 
 
@@ -217,6 +221,8 @@ function setTab(t){st.tab=t;document.querySelectorAll('#inputs [role=tab]').forE
 const TABS=['state','rate','model'];
 document.querySelector('#inputs .tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.dataset.t)});
 document.querySelector('#inputs .tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(st.tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const t=TABS[(i+d+3)%3];setTab(t);$('t_'+t).focus()});
+$('runTog').addEventListener('click',()=>{st.runOn=!st.runOn;update()});
+$('preTog').addEventListener('click',()=>{st.preOn=!st.preOn;update()});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('spTeam').addEventListener('change',()=>flip('spLine'));
 $('rPick').addEventListener('change',()=>{if($('rMkt').value==='sp')flip('rLine')});

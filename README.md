@@ -8,6 +8,7 @@ No build step, no dependencies, no server. Everything runs in the browser.
 
 - **Sportsbook or Yes / No markets.** Switch in the header. In Yes / No mode (Kalshi-style contracts) each market is one question, such as "Knicks win by more than 6.5", with a YES and a NO price. Pick the team the contract asks about and enter that team's own line. NO wins whenever YES loses, and landing exactly on the number settles NO.
 - **Rate a line (power score 0–10).** At the top of the inputs: choose a market, a contract or pick, any line, YES or NO, and the price you can get. The score is 5 when your price equals the model's probability, plus or minus 1 for every 2 percentage points of edge (8 ≈ 6 points of edge, 10 = 10 or more). It also shows the fair price and the price needed for an 8.
+- **Optional inputs.** The recent run has an on/off switch (off by default). The pregame lines section can be shown or hidden; hidden lines are still used.
 - **Recommended bet, score map, momentum, line checks.** Every listed bet also gets a power score in the table.
 
 ## Run it
@@ -49,7 +50,7 @@ To host it for free, turn on GitHub Pages in the repository settings (Settings �
 
 ## How the model works
 
-- **Prior.** The pregame spread sets the expected margin (the pregame moneyline is used if no spread is entered). The pregame total sets the scoring rate. Both are spread evenly over the game clock.
+- **Baseline.** The pregame spread sets the expected margin (the pregame moneyline if no spread is entered) and the pregame total sets the scoring rate, both spread evenly over the game clock. If none are entered, the baseline is backed out of the live spread and total, so the model starts from the market.
 - **Live projection.** Expected final margin = current margin + pregame margin rate × minutes left + momentum shift + possession value. The final total works the same way with scoring pace. Uncertainty is the full-game standard deviation × √(fraction of game left).
 - **Momentum.** How far each team is running ahead of its pregame expectation, and any recent run, are shrunk toward zero and scaled by the momentum slider (default 40%). Research finds runs predict little, so they are shrunk hard. Scoring pace is shrunk less.
 - **Score map.** Remaining points for each team are spread over a grid of whole-number final scores. Football margins get extra weight on key numbers (3, 7, 10…), which fades as the game ends.

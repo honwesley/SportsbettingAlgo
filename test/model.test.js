@@ -68,4 +68,13 @@ assert.strictEqual(M.power(0.2, 0.5), 0);
   near(no.w, book.w + book.push, 1e-9, 'NO on home -3 = away +3 plus the push');
 }
 
+// No pregame lines: with momentum off, the model matches the live market
+{
+  const I = { ...base, hs: 60, as: 50, period: 2, clock: 0, mom: 0, preSp: NaN, preTot: NaN, spLine: -8.5, totLine: 215.5, spH: 0.5, spA: 0.5, ov: 0.5, un: 0.5 };
+  const r = M.model(I, M.SPORTS.nba);
+  assert.strictEqual(r.src, 'live spread');
+  near(r.meanM, 8.5, 1e-9, 'baseline margin from live spread');
+  near(r.meanT, 215.5, 1e-9, 'baseline total from live total');
+}
+
 console.log('All model tests passed');
