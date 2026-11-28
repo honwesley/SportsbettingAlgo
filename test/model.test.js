@@ -1,0 +1,71 @@
+// Run: node test/model.test.js
+const assert = require('assert');
+const M = require('../model.js');
+
+const base = {
+  hs: 0, as: 0, period: 0, clock: 0, poss: 0, ytg: 75, runH: 0, runA: 0, runMin: 0,
+  preSp: -3, preTot: 220, spLine: -3, totLine: 220, mom: 0.4, thresh: 0.03,
+  bank: 1000, kelly: 0.25, sdM: 0, sdT: 0,
+  preMLh: NaN, preMLa: NaN, mlH: 0.6, mlA: 0.44, spH: 0.5, spA: 0.5, ov: 0.5, un: 0.5,
+};
+const names = { h: 'Home', a: 'Away' };
+const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
+
+// Odds conversion
+near(M.toProb('-110', 'am'), 0.5238, 1e-3, 'American -110');
+near(M.toProb('+150', 'am'), 0.4, 1e-9, 'American +150');
+near(M.toProb('2.5', 'dec'), 0.4, 1e-9, 'Decimal 2.5');
+near(M.toProb('52', 'prob'), 0.52, 1e-9, 'Probability 52');
+assert.strictEqual(M.toAm(0.5), '−100');
+
+// Pregame NBA: model reproduces the line (fair spread -3, fair total 220)
+{
+  const r = M.model(base, M.SPORTS.nba), P = M.price(base, r, names);
+  assert.strictEqual(P.fairS, -3, 'fair spread');
+  assert.strictEqual(P.fairT, 220, 'fair total');
+  near(P.wH, M.cdf(3 / 12.5), 0.02, 'pregame win prob');
+}
+
+// Game over: outcome is certain
+{
+  const I = { ...base, hs: 100, as: 98, period: 4, clock: 0, spLine: -1.5, totLine: 198.5 };
+  const r = M.model(I, M.SPORTS.nba), P = M.price(I, r, names);
+  assert.strictEqual(P.wH, 1);
+  assert.strictEqual(P.sides.find(s => s.key === 'spH').mp, 1);
+  assert.strictEqual(P.sides.find(s => s.key === 'un').mp, 1);
+}
+
+// NFL key number: a 3-point final margin is common, and -3 pushes
+{
+  const I = { ...base, preTot: 44, totLine: 44 };
+  const r = M.model(I, M.SPORTS.nfl), P = M.price(I, r, names);
+  const push = P.sides.find(s => s.key === 'spH').push;
+  assert.ok(push > 0.07 && push < 0.11, `NFL push on 3 is ${push}`);
+}
+
+// Momentum off means score + pregame rate only
+{
+  const I = { ...base, hs: 60, as: 50, period: 2, clock: 0, mom: 0 };
+  const r = M.model(I, M.SPORTS.nba);
+  near(r.meanM, 10 + 3 * 24 / 48, 1e-9, 'no-momentum mean margin');
+}
+
+// Power score: 5 at a fair price, 8 at 6 points of edge, capped at 0 and 10
+assert.strictEqual(M.power(0.5, 0.5), 5);
+near(M.power(0.56, 0.5), 8, 1e-9, 'power at +6 pts');
+assert.strictEqual(M.power(0.9, 0.5), 10);
+assert.strictEqual(M.power(0.2, 0.5), 0);
+
+// Yes/No: NO on a spread wins whenever YES loses, and a tie on the number settles NO
+{
+  const I = { ...base, preTot: 44, totLine: 44 };
+  const r = M.model(I, M.SPORTS.nfl);
+  const yes = M.rate(r, { mkt: 'sp', pick: 'h', line: -3, side: 'yes', price: 0.5 }, true);
+  const no = M.rate(r, { mkt: 'sp', pick: 'h', line: -3, side: 'no', price: 0.5 }, true);
+  near(yes.w + no.w, 1, 1e-9, 'yes + no = 1');
+  assert.strictEqual(no.push, 0);
+  const book = M.rate(r, { mkt: 'sp', pick: 'a', line: 3, price: 0.5 }, false);
+  near(no.w, book.w + book.push, 1e-9, 'NO on home -3 = away +3 plus the push');
+}
+
+console.log('All model tests passed');

@@ -1,0 +1,223 @@
+// Live Line Lab: UI. Needs model.js loaded first.
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Example games (sample data). Odds are stored as probabilities and shown in the chosen format.
+const PRESETS={
+ nba:{awayName:'Knicks',homeName:'Celtics',as:78,hs:71,period:3,clock:'6:24',poss:'0',ytg:'75',runA:12,runH:2,runMin:4,preSp:'-4.5',preTot:'224.5',preMLh:.66,preMLa:.38,mlA:.81,mlH:.23,spLine:'+6.5',spA:.53,spH:.51,totLine:'234.5',ov:.50,un:.54,sdM:12.5,sdT:17.5},
+ cbb:{awayName:'Duke',homeName:'North Carolina',as:41,hs:46,period:2,clock:'13:40',poss:'1',ytg:'75',runA:2,runH:9,runMin:3,preSp:'+1.5',preTot:'151.5',preMLh:.45,preMLa:.59,mlA:.22,mlH:.82,spLine:'-5.5',spA:.52,spH:.52,totLine:'139.5',ov:.50,un:.54,sdM:11,sdT:14},
+ nfl:{awayName:'Chiefs',homeName:'Bills',as:17,hs:20,period:4,clock:'8:15',poss:'-1',ytg:'62',runA:10,runH:0,runMin:9,preSp:'-2.5',preTot:'47.5',preMLh:.59,preMLa:.45,mlA:.33,mlH:.71,spLine:'-1.5',spA:.47,spH:.57,totLine:'45.5',ov:.50,un:.54,sdM:13.5,sdT:13},
+ cfb:{awayName:'Ohio State',homeName:'Michigan',as:14,hs:10,period:2,clock:'3:10',poss:'1',ytg:'48',runA:0,runH:0,runMin:0,preSp:'+7.5',preTot:'45.5',preMLh:.31,preMLa:.73,mlA:.73,mlH:.31,spLine:'+7.5',spA:.48,spH:.56,totLine:'50.5',ov:.51,un:.53,sdM:16,sdT:16.5}
+};
+const ODDS=['preMLh','preMLa','mlA','mlH','spA','spH','ov','un','rPrice'];
+const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rSide'];
+const SELS=['mlTeam','spTeam','rPick'];
+const fmtLine=v=>v>0?'+'+v:String(v);
+const GLOBAL=['mom','thresh','bank','kelly'];
+const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25'};
+let st={sport:'nba',fmt:'prob',mode:'book',saved:{}};
+try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport])st=Object.assign(st,s)}catch(e){}
+
+function periods(){const c=SPORTS[st.sport];$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.map((l,i)=>`<option value="${i+1}">${l}</option>`),`<option value="${c.per+1}">Overtime</option>`].join('')}
+function snap(){const o={};FIELDS.forEach(k=>o[k]=$(k).value);ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);o[k]=isFinite(p)?p:''});return o}
+function load(o){periods();const D={mlTeam:'h',spTeam:'h',rMkt:'sp',rPick:'h',rLine:o.spLine??'',rSide:'yes'};
+ FIELDS.forEach(k=>{$(k).value=o[k]??D[k]??''});selects();SELS.forEach(k=>{$(k).value=o[k]??D[k]});
+ if(st.mode!=='yn'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}
+ ODDS.forEach(k=>{const v=o[k]??(k==='rPrice'?.5:null);$(k).value=v===''||v==null?'':fromProb(+v,st.fmt)})}
+function flip(id){const v=num($(id).value);if(isFinite(v))$(id).value=fmtLine(-v)}
+function opts(el,list){const h=list.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');if(el.dataset.h!==h){const cur=el.value;el.innerHTML=h;el.dataset.h=h;if(list.some(x=>x[0]===cur))el.value=cur}}
+function selects(){const N=names(),yn=st.mode==='yn',m=$('rMkt').value;
+ opts($('mlTeam'),[['h',`${N.h} wins`],['a',`${N.a} wins`]]);
+ opts($('spTeam'),[['h',N.h],['a',N.a]]);
+ opts($('rPick'),m==='tot'?[['o','Over'],['u','Under']]:m==='ml'?[['h',`${N.h} wins`],['a',`${N.a} wins`]]:[['h',N.h],['a',N.a]]);
+ $('l_rPick').textContent=yn?'Contract':'Pick';
+ $('w_rLine').style.display=m==='ml'?'none':'';
+ $('l_rLine').textContent=m==='tot'?'Total line':`${$('rPick').value==='a'?N.a:N.h} line`}
+function labels(){const yn=st.mode==='yn',N=names(),T=(id,t)=>{$(id).textContent=t},O=(id,v)=>{$(id).style.order=v};
+ if(!yn){T('l_mlA','Away');T('l_mlH','Home');T('l_spLine','Home line');T('l_spA','Away price');T('l_spH','Home price');T('l_totLine','Line');T('l_ov','Over price');T('l_un','Under price');['w_mlA','w_mlH','w_spA','w_spH'].forEach(k=>O(k,''));return}
+ const mc=$('mlTeam').value,sc=$('spTeam').value;
+ T(mc==='h'?'l_mlH':'l_mlA','YES price');T(mc==='h'?'l_mlA':'l_mlH','NO price');O(mc==='h'?'w_mlH':'w_mlA',-1);O(mc==='h'?'w_mlA':'w_mlH','');
+ T('l_spLine',`${sc==='a'?N.a:N.h} line`);T(sc==='h'?'l_spH':'l_spA','YES price');T(sc==='h'?'l_spA':'l_spH','NO price');O(sc==='h'?'w_spH':'w_spA',0);O(sc==='h'?'w_spA':'w_spH',1);
+ T('l_totLine','Over line');T('l_ov','YES price');T('l_un','NO price')}
+function setMode(m){if(m===st.mode)return;if(m==='book'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}st.mode=m;pressed();update()}
+function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
+function pressed(){document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
+ document.querySelectorAll('#fmts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.fmt));
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
+ $('work').classList.toggle('yn',st.mode==='yn');
+ const ph={prob:'52',am:'-110',dec:'1.91'}[st.fmt];ODDS.forEach(k=>$(k).placeholder=ph);
+ $('work').classList.toggle('fb',SPORTS[st.sport].poss==='fb')}
+function setSport(s){if(s!==st.sport)st.saved[st.sport]=snap();st.sport=s;load(st.saved[s]||PRESETS[s]);pressed();update()}
+function setFmt(f){ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);if(isFinite(p))$(k).value=fromProb(p,f)});st.fmt=f;pressed();update()}
+
+function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k);return isFinite(v)?v:0};
+ const I={hs:z('hs'),as:z('as'),period:+$('period').value,clock:parseClock($('clock').value),poss:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),
+  runH:z('runH'),runA:z('runA'),runMin:z('runMin'),preSp:n('preSp'),preTot:n('preTot'),spLine:(st.mode==='yn'&&$('spTeam').value==='a'?-1:1)*n('spLine'),totLine:n('totLine'),
+  mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
+ ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
+  const h=$('h_'+k);if(h)h.textContent=isFinite(I[k])?`${(I[k]*100).toFixed(1)}% · ${toAm(I[k])} · ${(1/I[k]).toFixed(2)}`:$(k).value.trim()?'Not a valid price':''});
+ return I}
+
+const pct=p=>isFinite(p)?(p*100).toFixed(1)+'%':'—';
+const pp=p=>isFinite(p)?(p>=0?'+':'−')+Math.abs(p*100).toFixed(1):'—';
+const money=v=>(v<0?'−$':'$')+Math.abs(v).toFixed(Math.abs(v)<100?2:0);
+const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+let R=null;
+function names(){return{h:$('homeName').value.trim()||'Home',a:$('awayName').value.trim()||'Away'}}
+function side(v,N,d=1){const x=Math.abs(v).toFixed(d);return Math.abs(v)<.05?'Even':v>0?`${N.h} by ${x}`:`${N.a} by ${x}`}
+
+function update(){
+ selects();labels();
+ const I=read(),cfg=SPORTS[st.sport],N=names(),r=model(I,cfg),P=price(I,r,N,{yn:st.mode==='yn',mlTeam:$('mlTeam').value,spTeam:$('spTeam').value}),Rc=recommend(P,I);
+ R={I,cfg,N,r,P,Rc};
+ $('momTxt').textContent=`${Math.round(I.mom*100)}% · ${I.mom===0?'off, pregame rates only':I.mom<.3?'light':I.mom<=.55?'standard':I.mom<.8?'heavy':'max'}`;
+ ['lgH','gH'].forEach(k=>$(k).textContent=N.h);['lgA','gA'].forEach(k=>$(k).textContent=N.a);
+ checks();slip();stats();table();mom();ladder();rateOut();drawAll();save();
+}
+
+function slip(){const{I,N,r,Rc}=R,b=Rc.best;let h;
+ const fl=R.flags?`<p class="flags">${R.flags} line check${R.flags>1?'s':''} flagged · <a href="#checksSec">see below</a></p>`:'';
+ if(b){const stake=I.bank*b.kelly*I.kelly,play=b.mp-I.thresh;
+  h=`<div class="slip-h"><span>Recommended bet</span><span class="tag ${b.power>=8?'strong':''}">Power ${b.power.toFixed(1)}/10</span></div>
+  <div class="pick"><b>${esc(b.label)}</b><span>${pct(b.listed)} · ${toAm(b.listed)}</span></div>
+  <div class="kv"><div><small>Model</small><strong>${pct(b.mp)}</strong></div><div><small>No-vig market</small><strong>${pct(b.fair)}</strong></div><div><small>Edge</small><strong class="pos">${pp(b.edge)} pts</strong></div><div><small>EV per $100</small><strong>${money(b.ev*100)}</strong></div><div><small>Stake</small><strong>${money(stake)}</strong></div><div><small>Playable to</small><strong>${play>0?toAm(play):'—'}</strong></div></div>
+  <p class="why">${esc(why(b))}${Rc.others.length?` Also clears: ${esc(Rc.others.map(o=>o.label).join(', '))}.`:''}</p>${fl}`}
+ else{const n=Rc.near;h=`<div class="slip-h"><span>Recommended bet</span><span class="tag">Pass</span></div>
+  <div class="pick"><b>No bet</b>${n?`<span>closest: ${esc(n.label)}</span>`:''}</div>
+  <p class="why">${Rc.count?esc(`No listed line beats the model by ${(I.thresh*100).toFixed(1)} points with positive EV.${n?` Best is ${n.label} at ${pp(n.edge)} pts.`:''}`):'Enter live prices to price the bets. The projection already uses the score and clock.'}</p>${fl}`}
+ $('slip').innerHTML=h;
+ $('miniTxt').innerHTML=b?`Pick: <b>${esc(b.label)}</b> · ${pp(b.edge)} pts`:`<b>No bet</b> · ${esc(side(r.meanM,N))}`;
+}
+function why(b){const{N,r,P,I}=R;
+ if(b.grp==='tot')return `Pace is ${r.obsPace.toFixed(2)} pts/min vs ${r.pP.toFixed(2)} expected; model projects ${r.meanT.toFixed(1)} (SD ${r.sT.toFixed(1)}) against ${I.totLine}.`;
+ const mk=b.grp==='ml'?P.mk.mML:P.mk.mSP;
+ return `Model projects ${side(r.meanM,N)} (SD ${r.sM.toFixed(1)}); the ${b.grp==='ml'?'moneyline':'spread'} prices ${isFinite(mk)?side(mk,N):'unknown'}.`}
+function stats(){const{N,r,P,I}=R,be=r.D.best;
+ $('stats').innerHTML=`<div class="stat"><small>${esc(N.h)} win</small><strong>${pct(P.wH)}</strong><div class="wp"><i style="width:${(P.wH*100).toFixed(1)}%"></i></div></div>
+ <div class="stat"><small>Fair spread, ${esc(N.h)}</small><strong>${P.fairS===0?'PK':sgn(P.fairS)}</strong></div>
+ <div class="stat"><small>Fair total</small><strong>${P.fairT}</strong></div>
+ <div class="stat"><small>Projected final, ${esc(N.h)}–${esc(N.a)}</small><strong>${Math.round((r.meanT+r.meanM)/2)}–${Math.round((r.meanT-r.meanM)/2)}</strong></div>`;
+ $('mapT').textContent=r.tRem<=0?`Final: ${N.h} ${I.hs}, ${N.a} ${I.as}`:`Most likely final: ${N.h} ${be[0]}, ${N.a} ${be[1]}`;
+ const sp=I.spLine,t=I.totLine;
+ if(isFinite(sp)&&isFinite(t)){const q=[0,0,0,0];for(const[h,a,p]of r.D.cells){if(h-a+sp===0||h+a===t)continue;q[(h-a+sp>0?0:1)+(h+a>t?0:2)]+=p}
+  const lab=[[`${N.h} ${sgn(sp)}`,'and over'],[`${N.a} ${sgn(-sp)}`,'and over'],[`${N.h} ${sgn(sp)}`,'and under'],[`${N.a} ${sgn(-sp)}`,'and under']].map(x=>x.map(esc).join('<br>'));
+  $('quad').innerHTML=q.map((v,i)=>`<div><small>${lab[i]}</small><b>${pct(v)}</b></div>`).join('')}
+ else $('quad').innerHTML='';
+}
+function table(){const{I,P,Rc}=R;
+ $('tbl').tBodies[0].innerHTML=P.sides.map(s=>{const has=isFinite(s.listed),stake=has?I.bank*s.kelly*I.kelly:0;
+  return `<tr class="${Rc.best===s?'rec':''}"><td data-l="Bet">${esc(s.label)}${s.push>.01?` <small style="color:var(--mute)">push ${pct(s.push)}</small>`:''}</td><td data-l="Listed">${has?`${pct(s.listed)} · ${toAm(s.listed)}`:'—'}</td><td data-l="No-vig">${pct(s.fair)}</td><td data-l="Model">${pct(s.mp)}</td><td data-l="Edge" class="${s.edge>=I.thresh?'pos':s.edge<0?'neg':''}">${pp(s.edge)}</td><td data-l="Power">${isFinite(s.power)?`<span class="pw" style="background:${pill(s.power)}">${s.power.toFixed(1)}</span>`:'—'}</td><td data-l="EV per $100" class="${s.ev>0?'pos':s.ev<0?'neg':''}">${has?money(s.ev*100):'—'}</td><td data-l="Stake">${stake>0&&s.ev>0&&s.edge>=I.thresh?money(stake):'—'}</td></tr>`}).join('');
+}
+function checks(){const{I,N,r,P}=R,L=[],mk=P.mk,th=I.thresh;
+ const pairs=[['Moneyline',mk.ml,P.sides.filter(s=>s.grp==='ml')],['Spread',mk.sp,P.sides.filter(s=>s.grp==='sp')],['Total',mk.tp,P.sides.filter(s=>s.grp==='tot')]];
+ for(const[nm,m,ss]of pairs){if(!m)continue;
+  if(m.both&&m.vig<0)L.push(['bad',`${nm}: the two sides add to ${pct(1+m.vig)}, under 100%. Either a price is mistyped or the books disagree enough for an arbitrage.`]);
+  else if(m.both&&m.vig>.08)L.push(['warn',`${nm}: ${pct(m.vig)} margin on this market, heavier than the usual 4–6% live.`]);
+  if(!m.both)L.push(['warn',`${nm}: only one side entered, so the margin cannot be removed and edges are overstated.`]);
+  const off=ss.find(s=>isFinite(s.edge)&&s.edge>=th);
+  if(off)L.push(['bad',`${nm} looks mispriced: listed ${pct(off.fair)} no-vig for ${off.label}, model says ${pct(off.mp)}. The market underrates this side by ${pp(off.edge)} pts.`]);
+  else if(ss.some(s=>isFinite(s.edge)))L.push(['ok',`${nm} is in line with the model, within ${(th*100).toFixed(1)} pts.`])}
+ if(isFinite(mk.mML)&&isFinite(mk.mSP)&&mk.sp){const d=mk.mML-mk.mSP;
+  if(Math.abs(d)>Math.max(1,.12*r.sM))L.push(['warn',`Moneyline and spread disagree: the moneyline prices ${side(mk.mML,N)}, the spread prices ${side(mk.mSP,N)}. ${d<0?N.h:N.a} moneyline is the cheaper way to back ${d<0?N.h:N.a}.`]);
+  else L.push(['ok',`Moneyline and spread agree with each other (${side(mk.mML,N)} vs ${side(mk.mSP,N)}).`])}
+ if(r.pre&&r.pre.both&&isFinite(I.preSp)){const pw=cdf(-I.preSp/r.sdM),d=r.pre.fa-pw;
+  if(Math.abs(d)>.04)L.push(['warn',`Pregame lines disagree: the spread implied ${N.h} ${pct(pw)} to win, the moneyline ${pct(r.pre.fa)}.`])}
+ if(r.el>0&&isFinite(I.totLine)){const pace=I.hs+I.as+r.obsPace*r.tRem;if(Math.abs(pace-I.totLine)>r.sT*.5)L.push(['warn',`At the current pace the game finishes near ${pace.toFixed(1)}, ${Math.abs(pace-I.totLine).toFixed(1)} from the live total of ${I.totLine}. The model shrinks pace toward the pregame total, projecting ${r.meanT.toFixed(1)}.`])}
+ if(r.src==='none')L.push(['warn','No pregame spread or moneyline entered, so the model assumes an even game.']);
+ if(!L.length)L.push(['ok','Enter live prices to check them.']);
+ R.flags=L.filter(x=>x[0]!=='ok').length;
+ $('checks').innerHTML=L.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
+}
+function mom(){const{N,r,I}=R;$('needle').style.transform=`rotate(${(r.momIdx*90).toFixed(1)}deg)`;
+ if(r.el<=0){$('momC').innerHTML='<h3>Momentum</h3><p class="cap">Starts once the clock runs.</p>';$('momD').innerHTML='<p class="lead">No game played yet.</p>';return}
+ const vs=r.curM-r.rP*r.el,lead=vs>=0?N.h:N.a,idx=Math.round(r.momIdx*100);
+ $('momC').innerHTML=`<h3>Momentum</h3><p class="mi">${Math.abs(idx)} <span>${idx===0?'neutral':'toward '+esc(idx>0?N.h:N.a)}</span></p>
+ <p class="cap" style="margin-top:4px">Moves margin <b class="ink">${Math.abs(r.shM).toFixed(1)} toward ${esc(r.shM>=0?N.h:N.a)}</b>, total <b class="ink">${r.shT>=0?'+':'−'}${Math.abs(r.shT).toFixed(1)}</b> at ${Math.round(I.mom*100)}% influence.</p>`;
+ $('momD').innerHTML=`<p class="why">${esc(lead)} is ${Math.abs(vs).toFixed(1)} pts better than the pregame line expected at this point (z ${r.z.toFixed(2)}). Shrunk and scaled, game flow moves the projected margin ${Math.abs(r.shGame).toFixed(1)} pts toward ${esc(r.shGame>=0?N.h:N.a)}.</p>
+ ${r.run?`<p class="why">Recent run: ${esc(N.a)} ${I.runA}, ${esc(N.h)} ${I.runH} in ${I.runMin} min (z ${r.rz.toFixed(2)}). Runs are shrunk hard, so it moves the margin only ${Math.abs(r.shRun).toFixed(1)} pts.</p>`:''}
+ <p class="why">Scoring pace: ${r.obsPace.toFixed(2)} pts/min so far against ${r.pP.toFixed(2)} expected pregame, which moves the projected total ${r.shT>=0?'+':'−'}${Math.abs(r.shT).toFixed(1)}.</p>
+ <p class="lead">The gauge combines the game-flow z-score (60%) and the run z-score (40%). Set influence to 0% to see the projection from the score, clock and pregame lines alone.</p>`}
+function ladder(){const{N,r,P}=R,mk=P.mk;
+ const row=(t,vals,f)=>{const v=vals.filter(x=>isFinite(x.v));if(!v.length)return'';let lo=Math.min(...v.map(x=>x.v)),hi=Math.max(...v.map(x=>x.v));const pad=Math.max(2,(hi-lo)*.15);lo-=pad;hi+=pad;
+  return `<div class="lad"><b>${t}</b><div class="tr">${v.map(x=>`<i class="d ${x.c}" style="left:${((x.v-lo)/(hi-lo)*100).toFixed(1)}%" title="${x.n}"></i>`).join('')}</div><div class="lv">${vals.map(x=>`<div>${x.n}<b>${isFinite(x.v)?esc(f(x.v)):'—'}</b></div>`).join('')}</div></div>`};
+ $('ladder').innerHTML=row('Final margin',[{n:'Pregame',v:r.mu0,c:'pre'},{n:'Live market',v:isFinite(mk.mSP)?mk.mSP:mk.mML,c:'mkt'},{n:'Model',v:r.meanM,c:'mod'},{n:'No momentum',v:r.priorM,c:'pace'}],v=>side(v,N))
+  +row('Final total',[{n:'Pregame',v:r.T0,c:'pre'},{n:'Live market',v:mk.tMk,c:'mkt'},{n:'Model',v:r.meanT,c:'mod'},{n:'No momentum',v:r.priorT,c:'pace'}],v=>v.toFixed(1))
+  +row(`${esc(N.h)} win probability`,[{n:'Pregame',v:r.pre?r.pre.fa*100:cdf(r.mu0/r.sdM)*100,c:'pre'},{n:'Live market',v:mk.ml?mk.ml.fa*100:NaN,c:'mkt'},{n:'Model',v:P.wH*100,c:'mod'},{n:'No momentum',v:cdf(r.priorM/r.sM)*100,c:'pace'}],v=>v.toFixed(1)+'%');
+}
+
+
+const pill=x=>x>=6?'#5fd394':x<=4?'#ff9a90':'#e3e6ea';
+const pcol=x=>x>=6?'var(--good)':x<=4?'var(--bad)':'var(--mute)';
+function fillRate(lineOnly){const I=R?R.I:read(),m=$('rMkt').value,pk=$('rPick').value,yn=st.mode==='yn',side=$('rSide').value;
+ const homeSide=m==='tot'?pk!=='u':pk!=='a',useHome=yn&&side==='no'?!homeSide:homeSide;
+ const line=m==='sp'?(pk==='a'?-I.spLine:I.spLine):m==='tot'?I.totLine:NaN;
+ if(isFinite(line))$('rLine').value=m==='sp'?fmtLine(line):String(line);
+ if(lineOnly)return;
+ const pr=m==='ml'?(useHome?I.mlH:I.mlA):m==='sp'?(useHome?I.spH:I.spA):(useHome?I.ov:I.un);
+ if(isFinite(pr))$('rPrice').value=fromProb(pr,st.fmt)}
+function rateOut(){const{I,N,r}=R,yn=st.mode==='yn',m=$('rMkt').value,pk=$('rPick').value,side=$('rSide').value;
+ const line=num($('rLine').value),S={mkt:m,pick:pk,line,side,price:I.rPrice},x=rate(r,S,yn);
+ const what=m==='ml'?`${pk==='a'?N.a:N.h} wins`:m==='sp'?`${pk==='a'?N.a:N.h} ${isFinite(line)?fmtLine(line).replace('-','−'):''}`:`${pk==='u'?'Under':'Over'} ${isFinite(line)?line:''}`;
+ const desc=yn?`${side.toUpperCase()} on “${what}”`:what;
+ if(!x){$('rOut').innerHTML=`<p class="cap" style="margin-top:8px">Enter a line to rate ${esc(desc)}.</p>`;return}
+ if(!isFinite(x.score)){$('rOut').innerHTML=`<div class="ro"><p class="cap">${esc(desc)}: model ${pct(x.mp)} (${toAm(x.mp)}). Enter your price to get a power score.</p></div>`;return}
+ const sc=x.score,on=Math.round(sc),p8=x.mp-.06;
+ $('rOut').innerHTML=`<div class="ro"><div class="big">${sc.toFixed(1)}<small>/10</small></div><div><div class="vd" style="color:${pcol(sc)}">${verdict(sc)}</div><div class="pbar">${Array.from({length:10},(_,i)=>`<i style="${i<on?`background:${pcol(sc)}`:''}"></i>`).join('')}</div><small class="cap">${esc(desc)}</small></div>
+ <div class="kv"><div><small>Model</small><strong>${pct(x.mp)}</strong></div><div><small>Edge vs price</small><strong class="${x.edge>0?'pos':x.edge<0?'neg':''}">${pp(x.edge)} pts</strong></div><div><small>EV per $100</small><strong>${money(x.ev*100)}</strong></div></div>
+ <p class="cap">Fair price ${pct(x.mp)} (${toAm(x.mp)}).${p8>0?` Scores 8 at ${pct(p8)} (${toAm(p8)}) or better.`:''}${x.push>.005?` Push ${pct(x.push)}.`:''}${x.ev>0&&I.bank>0?` Stake ${money(I.bank*x.kelly*I.kelly)}.`:''}</p></div>`}
+function ticks(lo,hi,W){const span=hi-lo,want=W<520?4:8,raw=span/want,s=[1,2,5,10,20,25,50].find(x=>x>=raw)||100;const t=[];for(let v=Math.ceil(lo/s)*s;v<=hi;v+=s)t.push(v);return t}
+function bars(svg,map,line,kind){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const{N}=R;
+ const ks=[...map.keys()],mx=Math.max(...map.values());let lo=Math.min(...ks.filter(k=>map.get(k)>=mx*.01)),hi=Math.max(...ks.filter(k=>map.get(k)>=mx*.01));
+ if(isFinite(line)){const L=kind==='m'?-line:line;lo=Math.min(lo,Math.floor(L)-1);hi=Math.max(hi,Math.ceil(L)+1)}if(kind==='m'){lo=Math.min(lo,-1);hi=Math.max(hi,1)}
+ const m={l:6,r:6,t:20,b:24},iw=W-m.l-m.r,ih=H-m.t-m.b,n=hi-lo+1,bw=iw/n,x=v=>m.l+(v-lo+.5)*bw,y=p=>m.t+ih-p/mx*ih;
+ let s='';for(let v=lo;v<=hi;v++){const p=map.get(v)||0;if(!p)continue;let c,o=.9;
+  if(kind==='m')c=isFinite(line)?(v+line>0?'var(--home)':v+line<0?'var(--away)':'var(--mute)'):(v>0?'var(--home)':v<0?'var(--away)':'var(--mute)');
+  else{c=isFinite(line)?(v>line?'var(--ink)':v<line?'var(--mute)':'var(--mark)'):'var(--ink)';if(isFinite(line)&&v<line)o=.45}
+  s+=`<rect x="${(x(v)-bw/2+Math.min(1,bw*.1)).toFixed(1)}" y="${y(p).toFixed(1)}" width="${Math.max(1,bw-Math.min(2,bw*.2)).toFixed(1)}" height="${(m.t+ih-y(p)).toFixed(1)}" fill="${c}" opacity="${o}"/>`}
+ s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--ink)"/>`;
+ s+=ticks(lo,hi,W).map(v=>`<text x="${x(v)}" y="${H-6}" text-anchor="middle">${kind==='m'?(v>0?'+':'')+v:v}</text>`).join('');
+ if(isFinite(line)){const lx=kind==='m'?x(-line):m.l+(line-lo+.5)*bw;s+=`<line x1="${lx}" x2="${lx}" y1="${m.t-4}" y2="${m.t+ih}" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="${lx+(lx>W*.6?-4:4)}" y="${m.t-6}" text-anchor="${lx>W*.6?'end':'start'}" style="fill:var(--ink)">${kind==='m'?esc(N.h)+' '+sgn(line):'Total '+line}</text>`}
+ svg.innerHTML=s}
+function drawMap(){const svg=$('map'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!R)return;const{I,N,r}=R,D=r.D;
+ const vis=D.cells.filter(c=>c[2]>=D.max*.006);let h0=Math.min(...vis.map(c=>c[0]))-1,h1=Math.max(...vis.map(c=>c[0]))+1,a0=Math.min(...vis.map(c=>c[1]))-1,a1=Math.max(...vis.map(c=>c[1]))+1;
+ const m={l:36,r:8,t:6,b:34},iw=W-m.l-m.r,ih=H-m.t-m.b,cw=iw/(h1-h0+1),ch=ih/(a1-a0+1);
+ const X=h=>m.l+(h-h0)*cw,Y=a=>m.t+ih-(a-a0+1)*ch,XC=h=>X(h)+cw/2,YC=a=>Y(a)+ch/2;
+ let s=`<defs><clipPath id="clp"><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/></clipPath></defs><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="var(--panel)"/>`;
+ for(const[h,a,p]of D.cells){if(h<h0||h>h1||a<a0||a>a1)continue;const o=Math.sqrt(p/D.max);if(o<.04)continue;s+=`<rect x="${X(h).toFixed(1)}" y="${Y(a).toFixed(1)}" width="${(cw+.4).toFixed(1)}" height="${(ch+.4).toFixed(1)}" fill="${h>a?'var(--home)':h<a?'var(--away)':'var(--mute)'}" fill-opacity="${o.toFixed(2)}"/>`}
+ const ln=(x1,y1,x2,y2,d,w=2,op=1)=>`<line x1="${XC(x1)}" y1="${YC(y1)}" x2="${XC(x2)}" y2="${YC(y2)}" stroke="var(--ink)" stroke-width="${w}" opacity="${op}" stroke-dasharray="${d}" clip-path="url(#clp)"/>`;
+ s+=ln(h0-50,h0-50,h1+50,h1+50,'1 0',1,.35);
+ if(isFinite(I.spLine))s+=ln(h0-50,h0-50+I.spLine,h1+50,h1+50+I.spLine,'7 5');
+ if(isFinite(I.totLine))s+=ln(h0-50,I.totLine-h0+50,h1+50,I.totLine-h1-50,'2 4');
+ const b=D.best,rr=Math.max(7,Math.min(cw,ch)*1.2);s+=`<circle cx="${XC(b[0])}" cy="${YC(b[1])}" r="${rr}" fill="none" stroke="var(--mark)" stroke-width="3"/><circle cx="${XC(b[0])}" cy="${YC(b[1])}" r="${rr+2}" fill="none" stroke="var(--ink)" stroke-width="1"/>`;
+ s+=ticks(h0,h1,W).map(v=>`<text x="${XC(v)}" y="${H-18}" text-anchor="middle">${v}</text>`).join('')+`<text x="${W-m.r}" y="${H-2}" text-anchor="end">${esc(N.h)} final →</text>`;
+ s+=ticks(a0,a1,H*1.3).map(v=>`<text x="${m.l-5}" y="${YC(v)+4}" text-anchor="end">${v}</text>`).join('')+`<text x="${m.l+6}" y="${m.t+15}">↑ ${esc(N.a)} final</text>`;
+ svg.innerHTML=s}
+function drawAll(){if(!R)return;const{I,N,r,P}=R;drawMap();bars($('mChart'),r.D.pm,I.spLine,'m');bars($('tChart'),r.D.pt,I.totLine,'t');
+ const cov=P.sides.find(s=>s.key==='spH'),ov=P.sides.find(s=>s.key==='ov');
+ $('mT').textContent=`Final margin: ${side(r.meanM,N)}, SD ${r.sM.toFixed(1)}`;
+ $('mL').textContent=cov?`${N.h} ${sgn(I.spLine)} covers ${pct(cov.w)} · ${N.a} ${sgn(-I.spLine)} ${pct(1-cov.w-cov.push)}${cov.push>.005?` · push ${pct(cov.push)}`:''}`:`Blue: ${N.h} wins · red: ${N.a} wins`;
+ $('tT').textContent=`Final total: ${r.meanT.toFixed(1)}, SD ${r.sT.toFixed(1)}`;
+ $('tL').textContent=ov?`Over ${I.totLine} ${pct(ov.w)} · under ${pct(1-ov.w-ov.push)}${ov.push>.005?` · push ${pct(ov.push)}`:''}`:'Enter a live total to split over and under'}
+
+const ro=new ResizeObserver(()=>drawAll());['mapFig','mChart','tChart'].forEach(k=>ro.observe($(k)));
+const hro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px'));hro.observe($('top'));
+
+let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(update)};
+$('inputs').addEventListener('input',later);$('inputs').addEventListener('change',later);
+$('sports').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSport(b.dataset.s)});
+$('fmts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFmt(b.dataset.f)});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+$('spTeam').addEventListener('change',()=>flip('spLine'));
+$('rPick').addEventListener('change',()=>{if($('rMkt').value==='sp')flip('rLine')});
+$('rMkt').addEventListener('change',()=>fillRate(true));
+$('rFill').addEventListener('click',()=>{fillRate(false);update()});
+$('reset').addEventListener('click',()=>{load(PRESETS[st.sport]);update()});
+$('miniBtn').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+$('copy').addEventListener('click',async()=>{const{I,N,r,P,Rc}=R,b=Rc.best;
+ const t=`${SPORTS[st.sport].name}: ${N.a} ${I.as} @ ${N.h} ${I.hs}, ${$('period').selectedOptions[0].text} ${$('clock').value}\nModel: ${side(r.meanM,N)}, total ${r.meanT.toFixed(1)}, ${N.h} win ${pct(P.wH)}\n`+(b?`Bet: ${b.label} at ${toAm(b.listed)} (model ${pct(b.mp)}, no-vig ${pct(b.fair)}, edge ${pp(b.edge)} pts, EV ${money(b.ev*100)}/$100)`:'No bet');
+ try{await navigator.clipboard.writeText(t);$('copied').textContent='Summary copied.'}catch(e){$('copied').textContent='Copy was blocked by the browser.'}});
+
+const g=st.g||GDEF;GLOBAL.forEach(k=>$(k).value=g[k]??GDEF[k]);
+load(st.saved[st.sport]||PRESETS[st.sport]);pressed();update();
+}
