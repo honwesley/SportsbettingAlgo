@@ -8,6 +8,8 @@ No build step, no dependencies, no server. Everything runs in the browser.
 
 - **Sportsbook or Yes / No markets.** Switch in the header. In Yes / No mode (Kalshi-style contracts) each market is one question, such as "Knicks win by more than 6.5", with a YES and a NO price. Pick the team the contract asks about and enter that team's own line. NO wins whenever YES loses, and landing exactly on the number settles NO.
 - **Rate a line (power score 0–10).** At the top of the inputs: choose a market, a contract or pick, any line, YES or NO, and the price you can get. The score is 5 when your price equals the model's probability, plus or minus 1 for every 2 percentage points of edge (8 ≈ 6 points of edge, 10 = 10 or more). It also shows the fair price and the price needed for an 8.
+- **Quick entry.** At the top of the Current state tab, one line holds the whole game state, for example `20-17 q4 5:00 ml 40/64 sp -1.5 47/57 t 45.5 50/54 poss a 30 3,7`. Edit the numbers that changed and press Enter; everything updates at once. Esc resets the line.
+- **Football possession.** Team, yards to goal, and down and yards to go (typed as `3, 7`) set the value of the current possession.
 - **Optional inputs.** The recent run has an on/off switch (off by default). The pregame lines section can be shown or hidden; hidden lines are still used.
 - **Recommended bet, score map, momentum, line checks.** Every listed bet also gets a power score in the table.
 

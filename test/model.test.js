@@ -77,4 +77,12 @@ assert.strictEqual(M.power(0.2, 0.5), 0);
   near(r.meanT, 215.5, 1e-9, 'baseline total from live total');
 }
 
+// Down and distance
+assert.deepStrictEqual(M.parseDD('3, 7'), { down: 3, dist: 7 });
+assert.deepStrictEqual(M.parseDD('3rd & 7'), { down: 3, dist: 7 });
+assert.strictEqual(M.parseDD('3-7'), null);
+near(M.epDD(75, 1, 10), M.ep(75), 1e-9, '1st and 10 is the baseline');
+assert.ok(M.epDD(75, 3, 15) < M.epDD(75, 1, 10), '3rd and 15 is worth less');
+assert.ok(M.epDD(30, 4, 1) < M.epDD(30, 3, 1), '4th down is worth less than 3rd');
+
 console.log('All model tests passed');

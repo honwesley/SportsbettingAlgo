@@ -7,13 +7,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const PRESETS={
  nba:{awayName:'Knicks',homeName:'Celtics',as:78,hs:71,period:3,clock:'6:24',poss:'0',ytg:'75',runA:12,runH:2,runMin:4,preSp:'-4.5',preTot:'224.5',preMLh:.66,preMLa:.38,mlA:.81,mlH:.23,spLine:'+6.5',spA:.53,spH:.51,totLine:'234.5',ov:.50,un:.54,sdM:12.5,sdT:17.5},
  cbb:{awayName:'Duke',homeName:'North Carolina',as:41,hs:46,period:2,clock:'13:40',poss:'1',ytg:'75',runA:2,runH:9,runMin:3,preSp:'+1.5',preTot:'151.5',preMLh:.45,preMLa:.59,mlA:.22,mlH:.82,spLine:'-5.5',spA:.52,spH:.52,totLine:'139.5',ov:.50,un:.54,sdM:11,sdT:14},
- nfl:{awayName:'Chiefs',homeName:'Bills',as:17,hs:20,period:4,clock:'8:15',poss:'-1',ytg:'62',runA:10,runH:0,runMin:9,preSp:'-2.5',preTot:'47.5',preMLh:.59,preMLa:.45,mlA:.33,mlH:.71,spLine:'-1.5',spA:.47,spH:.57,totLine:'45.5',ov:.50,un:.54,sdM:13.5,sdT:13},
- cfb:{awayName:'Ohio State',homeName:'Michigan',as:14,hs:10,period:2,clock:'3:10',poss:'1',ytg:'48',runA:0,runH:0,runMin:0,preSp:'+7.5',preTot:'45.5',preMLh:.31,preMLa:.73,mlA:.73,mlH:.31,spLine:'+7.5',spA:.48,spH:.56,totLine:'50.5',ov:.51,un:.53,sdM:16,sdT:16.5}
+ nfl:{awayName:'Chiefs',homeName:'Bills',as:17,hs:20,period:4,clock:'8:15',poss:'-1',ytg:'62',dd:'2, 6',runA:10,runH:0,runMin:9,preSp:'-2.5',preTot:'47.5',preMLh:.59,preMLa:.45,mlA:.33,mlH:.71,spLine:'-1.5',spA:.47,spH:.57,totLine:'45.5',ov:.50,un:.54,sdM:13.5,sdT:13},
+ cfb:{awayName:'Ohio State',homeName:'Michigan',as:14,hs:10,period:2,clock:'3:10',poss:'1',ytg:'48',dd:'1, 10',runA:0,runH:0,runMin:0,preSp:'+7.5',preTot:'45.5',preMLh:.31,preMLa:.73,mlA:.73,mlH:.31,spLine:'+7.5',spA:.48,spH:.56,totLine:'50.5',ov:.51,un:.53,sdM:16,sdT:16.5}
 };
 const ODDS=['preMLh','preMLa','mlA','mlH','spA','spH','ov','un','rPrice'];
-const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rSide','awayColor','homeColor'];
+const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rSide','awayColor','homeColor','dd'];
 const SELS=['mlTeam','spTeam','rPick'];
-const PREOFF=['clock','poss','ytg','runA','runH','runMin','hs','as'];
+const PREOFF=['clock','poss','ytg','dd','runA','runH','runMin','hs','as'];
 const fmtLine=v=>v>0?'+'+v:String(v);
 const GLOBAL=['mom','thresh','bank','kelly'];
 const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25'};
@@ -48,6 +48,68 @@ function colors(){const r=document.documentElement.style,a=$('awayColor').value,
 function preSummary(){const N=names(),sp=num($('preSp').value),t=num($('preTot').value),ph=toProb($('preMLh').value,st.fmt),pa=toProb($('preMLa').value,st.fmt),x=[];
  if(isFinite(sp))x.push(`${N.h} ${fmtLine(sp).replace('-','−')}`);if(isFinite(t))x.push(`total ${t}`);if(isFinite(ph))x.push(`${N.h} ML ${toAm(ph)}`);if(isFinite(pa))x.push(`${N.a} ML ${toAm(pa)}`);
  return x.length?`Hidden, still used: ${x.join(' · ')}`:'Hidden. None entered, so the model starts from the live lines.'}
+
+// Quick entry: the whole current state on one line
+let qDirty=false;
+const NUMRE=/^[+-]?\d+(\.\d+)?$/;
+function priceOrder(g){const yn=st.mode==='yn';
+ if(g==='t')return['ov','un'];
+ if(g==='ml')return yn&&$('mlTeam').value==='h'?['mlH','mlA']:['mlA','mlH'];
+ return yn&&$('spTeam').value==='h'?['spH','spA']:['spA','spH']}
+function quickNow(){const v=id=>$(id).value.trim(),c=SPORTS[st.sport],per=+$('period').value,P=[];
+ P.push(`${v('as')||0}-${v('hs')||0}`);
+ P.push(per===0?'pre':per>c.per?'ot':(c.per===2?'h':'q')+per);
+ if(per!==0)P.push(v('clock')||'0:00');
+ const pr=g=>priceOrder(g).map(id=>v(id)||'-').join('/');
+ if(v('mlA')||v('mlH'))P.push('ml',pr('ml'));
+ if(v('spLine'))P.push('sp',v('spLine'),pr('sp'));
+ if(v('totLine'))P.push('t',v('totLine'),pr('t'));
+ const po=+$('poss').value;if(po&&per!==0){P.push('poss',po>0?'h':'a');if(c.poss==='fb'&&v('ytg')){P.push(v('ytg'));const d=parseDD(v('dd'));if(d)P.push(`${d.down},${isFinite(d.dist)?d.dist:'g'}`)}}
+ if(st.runOn&&per!==0)P.push('run',`${v('runA')||0}-${v('runH')||0}`,v('runMin')||0);
+ return P.join(' ')}
+function parseQuick(str){const c=SPORTS[st.sport],t=str.trim().replace(/[−–]/g,'-').toLowerCase().replace(/\s*([,&])\s*/g,'$1').split(/\s+/).map(x=>x.replace(/^,+|,+$/g,'')).filter(Boolean),o={},bad=[];
+ const okP=x=>x==='-'||isFinite(toProb(x,st.fmt));
+ const pair=i=>{if(t[i]&&/[\/,]/.test(t[i])){const[a,b]=t[i].split(/[\/,]/);return[[a,b],1]}return[[t[i],t[i+1]],2]};
+ const setPer=n=>{if(n>=0&&n<=c.per+1)o.period=String(n);else bad.push(`no period ${n} in ${c.name}`)};
+ for(let i=0;i<t.length;i++){const x=t[i];let m;
+  if((m=x.match(/^(\d+)-(\d+)$/))){o.as=m[1];o.hs=m[2];continue}
+  if(/^\d{1,2}:\d{2}$/.test(x)){o.clock=x;continue}
+  if(x==='pre'||x==='pregame'){o.period='0';continue}
+  if(x==='ot'){o.period=String(c.per+1);continue}
+  if((m=x.match(/^[qhp]([1-4])$/))||(m=x.match(/^([1-4])(st|nd|rd|th)$/))){setPer(+m[1]);continue}
+  if(/^[1-4]$/.test(x)&&o.period==null&&o.ml==null&&o.sp==null&&o.t==null){setPer(+x);continue}
+  if(x==='ml'){const[p,n]=pair(i+1);if(p.every(okP)&&p[0]!=null&&p[1]!=null){o.ml=p;i+=n}else bad.push('ml needs two prices');continue}
+  if(x==='sp'||x==='t'||x==='tot'||x==='total'||x==='ou'){const g=x==='sp'?'sp':'t',L=t[i+1]==='pk'?'0':t[i+1];
+   if(!L||!NUMRE.test(L)){bad.push(`${x} needs a line`);continue}
+   const[p,n]=pair(i+2);if(p[0]!=null&&p[1]!=null&&p.every(okP)){o[g]={line:L,p};i+=1+n}else{o[g]={line:L};i+=1}continue}
+  if(x==='poss'||x==='p'){const w=t[i+1];const map={h:1,home:1,a:-1,away:-1,n:0,none:0,neither:0};
+   if(w in map){o.poss=String(map[w]);i++;if(t[i+1]&&/^\d{1,2}$/.test(t[i+1])){o.ytg=t[i+1];i++}const d=parseDD(t[i+1]);if(d){o.dd=`${d.down}, ${isFinite(d.dist)?d.dist:'goal'}`;i++}}else bad.push('poss needs h, a or n');continue}
+  if(parseDD(x)&&/[,&]/.test(x)){const d=parseDD(x);o.dd=`${d.down}, ${isFinite(d.dist)?d.dist:'goal'}`;continue}
+  if(x==='run'){const m2=(t[i+1]||'').match(/^(\d+)-(\d+)$/);if(m2){o.run=[m2[1],m2[2],t[i+2]&&NUMRE.test(t[i+2])?t[i+2]:''];i+=t[i+2]&&NUMRE.test(t[i+2])?2:1}else bad.push('run needs away-home points');continue}
+  bad.push(`“${x}”`)}
+ return{o,bad}}
+function describeQuick(o){const N=names(),x=[];
+ if(o.as!=null)x.push(`${N.a} ${o.as}, ${N.h} ${o.hs}`);
+ if(o.period!=null)x.push(o.period==='0'?'pregame':$('period').options[+o.period]?.text||'');
+ if(o.clock)x.push(o.clock);
+ if(o.ml)x.push('moneyline');if(o.sp)x.push(`spread ${o.sp.line}`);if(o.t)x.push(`total ${o.t.line}`);
+ if(o.poss!=null)x.push('possession');if(o.dd)x.push(`down ${o.dd.replace(', ',' & ')}`);if(o.run)x.push('run');
+ return x.join(' · ')}
+function quickMsg(){const v=$('quick').value,m=$('qMsg');if(!v.trim()){m.className='cap';m.textContent='Type the current state and press Enter.';return}
+ const{o,bad}=parseQuick(v);m.className=bad.length?'cap err':'cap';
+ m.textContent=bad.length?`Can't read: ${bad.join(', ')}`:`Enter to set: ${describeQuick(o)}`}
+function applyQuick(){const{o,bad}=parseQuick($('quick').value);if(bad.length){quickMsg();return}
+ const set=(id,v)=>{if(v!=null)$(id).value=v==='-'?'':v};
+ set('as',o.as);set('hs',o.hs);set('period',o.period);set('clock',o.clock);set('poss',o.poss);set('ytg',o.ytg);set('dd',o.dd);
+ if(o.ml){const[a,b]=priceOrder('ml');set(a,o.ml[0]);set(b,o.ml[1])}
+ if(o.sp){set('spLine',o.sp.line);if(o.sp.p){const[a,b]=priceOrder('sp');set(a,o.sp.p[0]);set(b,o.sp.p[1])}}
+ if(o.t){set('totLine',o.t.line);if(o.t.p){set('ov',o.t.p[0]);set('un',o.t.p[1])}}
+ if(o.run){st.runOn=true;set('runA',o.run[0]);set('runH',o.run[1]);if(o.run[2])set('runMin',o.run[2])}
+ qDirty=false;update();
+ $('quick').value=quickNow();
+ $('qStamp').textContent='Applied '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
+ const m=$('qMsg');m.className='cap ok';m.textContent=`Set: ${describeQuick(o)}`}
+function syncQuick(){if(!qDirty&&document.activeElement!==$('quick'))$('quick').value=quickNow()}
 function setMode(m){if(m===st.mode)return;if(m==='book'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}st.mode=m;pressed();update()}
 function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
 function pressed(){document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
@@ -56,12 +118,12 @@ function pressed(){document.querySelectorAll('#sports button').forEach(b=>b.setA
  $('work').classList.toggle('yn',st.mode==='yn');
  const ph={prob:'52',am:'-110',dec:'1.91'}[st.fmt];ODDS.forEach(k=>$(k).placeholder=ph);
  $('work').classList.toggle('fb',SPORTS[st.sport].poss==='fb')}
-function setSport(s){if(s!==st.sport)st.saved[st.sport]=snap();st.sport=s;load(st.saved[s]||PRESETS[s]);pressed();update()}
+function setSport(s){qDirty=false;if(s!==st.sport)st.saved[st.sport]=snap();st.sport=s;load(st.saved[s]||PRESETS[s]);pressed();update()}
 function setFmt(f){ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);if(isFinite(p))$(k).value=fromProb(p,f)});st.fmt=f;pressed();update()}
 
 function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k);return isFinite(v)?v:0};
- const pre=$('period').value==='0',run=!!st.runOn&&!pre;PREOFF.forEach(k=>{$(k).disabled=pre});$('runTog').disabled=pre;$('runTog').setAttribute('aria-pressed',!!st.runOn);$('runTxt').textContent=st.runOn?'On':'Off';$('runBox').hidden=!st.runOn;$('preTog').setAttribute('aria-pressed',!!st.preOn);$('preTxt').textContent=st.preOn?'Shown':'Hidden';$('preBox').hidden=!st.preOn;$('preNote').textContent=st.preOn?'':preSummary();const gr=k=>run?z(k):0;$('ytg').disabled=pre||$('poss').value==='0';const g=k=>pre?0:z(k);
- const I={hs:g('hs'),as:g('as'),period:+$('period').value,clock:pre?0:parseClock($('clock').value),poss:pre?0:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),
+ const pre=$('period').value==='0',run=!!st.runOn&&!pre;PREOFF.forEach(k=>{$(k).disabled=pre});$('runTog').disabled=pre;$('runTog').setAttribute('aria-pressed',!!st.runOn);$('runTxt').textContent=st.runOn?'On':'Off';$('runBox').hidden=!st.runOn;$('preTog').setAttribute('aria-pressed',!!st.preOn);$('preTxt').textContent=st.preOn?'Shown':'Hidden';$('preBox').hidden=!st.preOn;$('preNote').textContent=st.preOn?'':preSummary();const gr=k=>run?z(k):0;$('ytg').disabled=$('dd').disabled=pre||$('poss').value==='0';const dd=parseDD($('dd').value);$('dd').classList.toggle('bad',$('dd').value.trim()!==''&&!dd);const g=k=>pre?0:z(k);
+ const I={hs:g('hs'),as:g('as'),period:+$('period').value,clock:pre?0:parseClock($('clock').value),poss:pre?0:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),down:dd?dd.down:NaN,dist:dd?dd.dist:NaN,
   runH:gr('runH'),runA:gr('runA'),runMin:gr('runMin'),preSp:n('preSp'),preTot:n('preTot'),spLine:(st.mode==='yn'&&$('spTeam').value==='a'?-1:1)*n('spLine'),totLine:n('totLine'),
   mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
  ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
@@ -82,7 +144,7 @@ function update(){
  R={I,cfg,N,r,P,Rc};
  $('momTxt').textContent=`${Math.round(I.mom*100)}% · ${I.mom===0?'off, pregame rates only':I.mom<.3?'light':I.mom<=.55?'standard':I.mom<.8?'heavy':'max'}`;
  ['lgH','gH'].forEach(k=>$(k).textContent=N.h);['lgA','gA'].forEach(k=>$(k).textContent=N.a);
- checks();slip();stats();table();mom();ladder();rateOut();drawAll();save();
+ checks();slip();stats();table();mom();ladder();rateOut();drawAll();save();syncQuick();
 }
 
 function slip(){const{I,N,r,Rc}=R,b=Rc.best;let h;
@@ -102,17 +164,25 @@ function why(b){const{N,r,P,I}=R;
  if(b.grp==='tot')return `Pace is ${r.obsPace.toFixed(2)} pts/min vs ${r.pP.toFixed(2)} expected; model projects ${r.meanT.toFixed(1)} (SD ${r.sT.toFixed(1)}) against ${I.totLine}.`;
  const mk=b.grp==='ml'?P.mk.mML:P.mk.mSP;
  return `Model projects ${side(r.meanM,N)} (SD ${r.sM.toFixed(1)}); the ${b.grp==='ml'?'moneyline':'spread'} prices ${isFinite(mk)?side(mk,N):'unknown'}.`}
+const winH=r=>{const p0=r.D.pm.get(0)||0;return sumIf(r.D.pm,m=>m>0)+p0/2};
 function stats(){const{N,r,P,I}=R,be=r.D.best;
  $('stats').innerHTML=`<div class="stat"><small>${esc(N.h)} win</small><strong>${pct(P.wH)}</strong><div class="wp"><i style="width:${(P.wH*100).toFixed(1)}%"></i></div></div>
  <div class="stat"><small>Fair spread, ${esc(N.h)}</small><strong>${P.fairS===0?'PK':sgn(P.fairS)}</strong></div>
  <div class="stat"><small>Fair total</small><strong>${P.fairT}</strong></div>
  <div class="stat"><small>Projected final, ${esc(N.h)}–${esc(N.a)}</small><strong>${Math.round((r.meanT+r.meanM)/2)}–${Math.round((r.meanT-r.meanM)/2)}</strong></div>`;
  $('mapT').textContent=r.tRem<=0?`Final: ${N.h} ${I.hs}, ${N.a} ${I.as}`:`Most likely final: ${N.h} ${be[0]}, ${N.a} ${be[1]}`;
- const sp=I.spLine,t=I.totLine;
- if(isFinite(sp)&&isFinite(t)){const q=[0,0,0,0];for(const[h,a,p]of r.D.cells){if(h-a+sp===0||h+a===t)continue;q[(h-a+sp>0?0:1)+(h+a>t?0:2)]+=p}
-  const lab=[[`${N.h} ${sgn(sp)}`,'and over'],[`${N.a} ${sgn(-sp)}`,'and over'],[`${N.h} ${sgn(sp)}`,'and under'],[`${N.a} ${sgn(-sp)}`,'and under']].map(x=>x.map(esc).join('<br>'));
-  $('quad').innerHTML=q.map((v,i)=>`<div><small>${lab[i]}</small><b>${pct(v)}</b></div>`).join('')}
- else $('quad').innerHTML='';
+ // Outlook: 80% ranges, who scores next, overtime
+ const q=(map,pr)=>{let c=0;for(const k of[...map.keys()].sort((x,y)=>x-y)){c+=map.get(k);if(c>=pr)return k}return 0};
+ const m1=q(r.D.pm,.1),m2=q(r.D.pm,.9),t1=q(r.D.pt,.1),t2=q(r.D.pt,.9);
+ const mr=`${sgn(m1)} to ${sgn(m2)}`;
+ const fb=R.cfg.poss==='fb',pts=fb?7:6,unit=fb?'scores 7':`goes on a ${pts}-0 run`;
+ const nx=(dh,da,toHome)=>{if(r.tRem<=0)return NaN;const J={...I,hs:I.hs+dh,as:I.as+da,poss:toHome?1:-1,ytg:75,down:1,dist:10};return winH(model(J,R.cfg))};
+ const wh=nx(pts,0,false),wa=nx(0,pts,true),ot=r.D.pm.get(0)||0,inOT=I.period>R.cfg.per;
+ const cell=(l,v,sub='')=>`<div><small>${l}</small><b>${v}</b><small>${sub}</small></div>`;
+ $('quad').innerHTML=cell(`${esc(N.h)} margin, 80% range`,mr)+cell('Final total, 80% range',`${t1}–${t2}`)
+  +cell(`If ${esc(N.h)} ${unit} next`,isFinite(wh)?pct(wh):'—',isFinite(wh)?`${esc(N.h)} win, ${pp(wh-P.wH)}`:'')
+  +cell(`If ${esc(N.a)} ${unit} next`,isFinite(wa)?pct(wa):'—',isFinite(wa)?`${esc(N.h)} win, ${pp(wa-P.wH)}`:'')
+  +cell(inOT?'Another overtime':'Overtime chance',pct(ot));
 }
 function table(){const{I,P,Rc}=R;
  $('tbl').tBodies[0].innerHTML=P.sides.map(s=>{const has=isFinite(s.listed),stake=has?I.bank*s.kelly*I.kelly:0;
@@ -222,6 +292,11 @@ const TABS=['state','rate','model'];
 document.querySelector('#inputs .tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.dataset.t)});
 document.querySelector('#inputs .tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(st.tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const t=TABS[(i+d+3)%3];setTab(t);$('t_'+t).focus()});
 $('runTog').addEventListener('click',()=>{st.runOn=!st.runOn;update()});
+$('quick').addEventListener('input',e=>{e.stopPropagation();qDirty=true;quickMsg()});
+$('quick').addEventListener('change',e=>e.stopPropagation());
+$('quick').addEventListener('blur',()=>{if(!qDirty)syncQuick()});
+$('quick').addEventListener('keydown',e=>{if(e.key==='Escape'){qDirty=false;$('quick').value=quickNow();quickMsg()}});
+$('qForm').addEventListener('submit',e=>{e.preventDefault();applyQuick()});
 $('preTog').addEventListener('click',()=>{st.preOn=!st.preOn;update()});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('spTeam').addEventListener('change',()=>flip('spLine'));
@@ -234,6 +309,8 @@ $('copy').addEventListener('click',async()=>{const{I,N,r,P,Rc}=R,b=Rc.best;
  const t=`${SPORTS[st.sport].name}: ${N.a} ${I.as} @ ${N.h} ${I.hs}, ${$('period').selectedOptions[0].text} ${$('clock').value}\nModel: ${side(r.meanM,N)}, total ${r.meanT.toFixed(1)}, ${N.h} win ${pct(P.wH)}\n`+(b?`Bet: ${b.label} at ${toAm(b.listed)} (model ${pct(b.mp)}, no-vig ${pct(b.fair)}, edge ${pp(b.edge)} pts, EV ${money(b.ev*100)}/$100)`:'No bet');
  try{await navigator.clipboard.writeText(t);$('copied').textContent='Summary copied.'}catch(e){$('copied').textContent='Copy was blocked by the browser.'}});
 
+st.runOn=false; // recent run always starts off
 const g=st.g||GDEF;GLOBAL.forEach(k=>$(k).value=g[k]??GDEF[k]);
 load(st.saved[st.sport]||PRESETS[st.sport]);pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();
+$('qMsg').textContent='Edit the numbers that changed and press Enter. Esc resets.';
 }

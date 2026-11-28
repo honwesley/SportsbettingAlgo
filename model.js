@@ -20,6 +20,9 @@ const toAm=p=>!(p>0&&p<1)?'—':p>=.5?String(Math.round(-100*p/(1-p))).replace('
 const fromProb=(p,f)=>f==='prob'?String(+(p*100).toFixed(1)):f==='dec'?(1/p).toFixed(2):toAm(p).replace('−','-');
 const EPT=[[1,6],[5,5.3],[10,4.7],[20,4],[25,3.7],[30,3.3],[40,2.7],[50,2.1],[60,1.6],[70,1.1],[75,.8],[80,.4],[90,-.3],[99,-1]];
 const ep=y=>{for(let i=1;i<EPT.length;i++){const[a,va]=EPT[i-1],[b,vb]=EPT[i];if(y<=b)return va+(vb-va)*(y-a)/(b-a)}return-1};
+// Down and distance: adjust first-and-10 expected points (rough fit; later downs and long distances are worth less)
+const parseDD=x=>{const m=String(x??'').toLowerCase().match(/^\s*([1-4])\s*(?:st|nd|rd|th)?\s*(?:[,&/]|and)\s*(\d+|g|goal)\s*$/);return m?{down:+m[1],dist:/^g/.test(m[2])?NaN:+m[2]}:null};
+const epDD=(y,down,dist)=>{let v=ep(y);if(down>=1&&down<=4){const base=Math.min(10,y),g=isFinite(dist)&&dist>0?Math.min(dist,y):base;v-=[0,.35,.85,1.6][down-1]+(down>1?.05:.03)*(g-base)}return Math.max(-1.5,v)};
 const pair=(a,b)=>{const A=isFinite(a),B=isFinite(b);if(A&&B){const s=a+b;return{fa:a/s,fb:b/s,vig:s-1,both:true}}if(A)return{fa:a,fb:1-a,vig:NaN,both:false};if(B)return{fa:1-b,fb:b,vig:NaN,both:false};return null};
 const parseClock=s=>{s=String(s||'').trim();if(!s)return 0;if(s.includes(':')){const[m,x]=s.split(':');return(+m||0)+(+x||0)/60}return Math.max(0,num(s)||0)};
 const sumIf=(map,fn)=>{let s=0;for(const[k,v]of map)if(fn(k))s+=v;return s};
@@ -32,7 +35,7 @@ function model(I,cfg){
  const f=tRem/L,curM=I.hs-I.as,curT=I.hs+I.as,sdM=I.sdM||cfg.sdM,sdT=I.sdT||cfg.sdT;
  const sM=Math.max(sdM*Math.sqrt(f),.45),sT=Math.max(sdT*Math.sqrt(f),.45);
  let pm=0,pt=0;
- if(I.poss&&tRem>0){const sc=Math.min(1,tRem*(cfg.poss==='fb'?1:3)),v=cfg.poss==='fb'?ep(I.ytg):.55;pm=I.poss*v*sc;pt=Math.max(0,v)*(cfg.poss==='fb'?.6:1)*sc}
+ if(I.poss&&tRem>0){const sc=Math.min(1,tRem*(cfg.poss==='fb'?1:3)),v=cfg.poss==='fb'?epDD(I.ytg,I.down,I.dist):.55;pm=I.poss*v*sc;pt=Math.max(0,v)*(cfg.poss==='fb'?.6:1)*sc}
  const pre=pair(I.preMLh,I.preMLa);
  // Baseline scoring rates: from the pregame lines, or, without them, backed out of the live lines.
  let mu0=0,src='none',T0=cfg.T,tsrc='none';
@@ -121,4 +124,4 @@ function recommend(P,I){
  return{best:good[0]||null,others:good.slice(1),near,count:ok.length};
 }
 
-if(typeof module!=='undefined')module.exports={SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};
+if(typeof module!=='undefined')module.exports={SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};

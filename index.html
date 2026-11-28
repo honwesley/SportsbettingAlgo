@@ -51,8 +51,11 @@
       <div class="grid2">
         <label>Period<select id="period"></select></label>
         <label>Clock left in period<input id="clock" inputmode="decimal" placeholder="mm:ss"></label>
+      </div>
+      <div class="grid3 possrow">
         <label>Possession<select id="poss"><option value="0">Neither</option><option value="-1">Away</option><option value="1">Home</option></select></label>
-        <label class="fbonly">Yards to end zone<input id="ytg" inputmode="numeric"></label>
+        <label class="fbonly">Yards to goal<input id="ytg" inputmode="numeric"></label>
+        <label class="fbonly">Down, yards<input id="dd" inputmode="text" placeholder="3, 7"></label>
       </div>
       <div class="runh"><span class="sub">Recent run</span><button type="button" class="tog" id="runTog" aria-pressed="false"><i></i><span id="runTxt">Off</span></button></div>
       <div class="grid3" id="runBox" hidden>
@@ -133,6 +136,18 @@
     </div>
   </aside>
 </main>
+
+<section class="qband" aria-label="Quick entry">
+  <div class="quick">
+    <h3>Quick entry</h3>
+    <form class="qrow" id="qForm" autocomplete="off"><input id="quick" spellcheck="false" autocapitalize="off" aria-label="Quick entry: whole game state on one line" aria-describedby="qMsg"><button class="btn" type="submit">Apply</button></form>
+    <span class="cap" id="qStamp"></span>
+    <p class="cap" id="qMsg"></p>
+    <details class="qhelp"><summary>Format</summary>
+        <p class="cap"><b class="ink">14-10</b> score, away first · <b class="ink">q2</b> period (q1–q4, h1–h2, ot, pre) · <b class="ink">3:10</b> clock · <b class="ink">ml 73/31</b> moneyline · <b class="ink">sp +7.5 48/56</b> spread line and prices · <b class="ink">t 50.5 51/53</b> total line and prices · <b class="ink">poss h 48 3,7</b> possession, yards to end zone, then down and yards to go · <b class="ink">run 12-2 4</b> recent run in the last 4 min. Prices go in the same order as the boxes below, in the odds format you picked. Use - to leave a price blank. Any part can be left out.</p>
+      </details>
+  </div>
+</section>
 
 <section class="band more" id="more">
   <div class="two">
