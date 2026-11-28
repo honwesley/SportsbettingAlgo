@@ -38,18 +38,12 @@
   </section>
 
   <aside class="inputs" id="inputs">
-    <div class="card rate" id="rateCard">
-      <div class="rate-h"><h3>Rate a line</h3><button class="btn sm" id="rFill" type="button">Use live line</button></div>
-      <div class="grid2">
-        <label>Market<select id="rMkt"><option value="sp">Spread</option><option value="ml">Moneyline</option><option value="tot">Total</option></select></label>
-        <label><span id="l_rPick">Pick</span><select id="rPick"></select></label>
-        <label id="w_rLine"><span id="l_rLine">Line</span><input id="rLine" inputmode="decimal"></label>
-        <label class="ynonly">Side<select id="rSide"><option value="yes">YES</option><option value="no">NO</option></select></label>
-        <label>Your price<input id="rPrice" inputmode="decimal"><span class="hint" id="h_rPrice"></span></label>
-      </div>
-      <div id="rOut"></div>
+    <div class="tabs" role="tablist" aria-label="Input sections">
+      <button role="tab" id="t_state" data-t="state" aria-controls="p_state">Current state</button>
+      <button role="tab" id="t_rate" data-t="rate" aria-controls="p_rate">Rate a line</button>
+      <button role="tab" id="t_model" data-t="model" aria-controls="p_model">Model and staking</button>
     </div>
-
+    <div class="tp" role="tabpanel" id="p_state" aria-labelledby="t_state">
     <div class="card">
       <h3>Game state</h3>
       <div class="score"><label><span><i class="dotA"></i>Away team</span><input id="awayName" autocomplete="off"></label><label>Score<input id="as" class="pts" inputmode="numeric"></label></div>
@@ -67,7 +61,6 @@
         <label>Last (min)<input id="runMin" inputmode="decimal"></label>
       </div>
     </div>
-
     <div class="card">
       <h3>Live lines</h3>
       <p class="sub first-sub">Moneyline</p>
@@ -90,7 +83,6 @@
         <label><span id="l_un">Under price</span><input id="un" inputmode="decimal"><span class="hint" id="h_un"></span></label>
       </div>
     </div>
-
     <div class="card">
       <h3>Original pregame lines</h3>
       <div class="grid2">
@@ -100,7 +92,21 @@
         <label>Home moneyline<input id="preMLh" inputmode="decimal"><span class="hint" id="h_preMLh"></span></label>
       </div>
     </div>
-
+    </div>
+    <div class="tp" role="tabpanel" id="p_rate" aria-labelledby="t_rate" hidden>
+    <div class="card rate" id="rateCard">
+      <div class="rate-h"><h3>Rate a line</h3><button class="btn sm" id="rFill" type="button">Use live line</button></div>
+      <div class="grid2">
+        <label>Market<select id="rMkt"><option value="sp">Spread</option><option value="ml">Moneyline</option><option value="tot">Total</option></select></label>
+        <label><span id="l_rPick">Pick</span><select id="rPick"></select></label>
+        <label id="w_rLine"><span id="l_rLine">Line</span><input id="rLine" inputmode="decimal"></label>
+        <label class="ynonly">Side<select id="rSide"><option value="yes">YES</option><option value="no">NO</option></select></label>
+        <label>Your price<input id="rPrice" inputmode="decimal"><span class="hint" id="h_rPrice"></span></label>
+      </div>
+      <div id="rOut"></div>
+    </div>
+    </div>
+    <div class="tp" role="tabpanel" id="p_model" aria-labelledby="t_model" hidden>
     <div class="card">
       <h3>Model and staking</h3>
       <label>Momentum influence: <span id="momTxt" class="ink"></span><input id="mom" type="range" min="0" max="100" step="5"></label>
@@ -122,6 +128,7 @@
         <button class="btn" id="copy">Copy summary</button>
       </div>
       <p class="cap" id="copied" aria-live="polite"></p>
+    </div>
     </div>
   </aside>
 </main>
@@ -158,7 +165,7 @@
     <p><b>Power score.</b> 0 to 10. A 5 means your price equals the model's probability; each point above or below is 2 percentage points of edge against the price you pay, so 8 means about 6 points of edge and 10 means 10 or more.</p>
     <p><b>Pricing.</b> Two-way prices are de-vigged proportionally. EV uses the price you entered; stake is your chosen Kelly fraction, never negative. A bet is recommended only if its edge clears your minimum and its EV is positive.</p>
   </details>
-  <footer>A simplified statistical model, not a guarantee; it does not know about injuries, fouls to give, weather or timeouts. Bet only what you can afford to lose. Problem gambling help: 1-800-GAMBLER. Example games are sample data.</footer>
+  <footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA</footer>
 </section>
 
 <div class="mini" id="mini"><span id="miniTxt"></span><button id="miniBtn">View slip</button></div>
