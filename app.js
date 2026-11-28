@@ -24,7 +24,9 @@ const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25'};
 let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',runOn:false,preOn:false,theme:'dark',blowOn:true,hypOn:false,hypTeam:'h',hypPts:7,saved:{}};
 try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport])st=Object.assign(st,s)}catch(e){}
 
-function periods(){const c=SPORTS[st.sport];$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.map((l,i)=>`<option value="${i+1}">${l}</option>`),`<option value="${c.per+1}">Overtime</option>`].join('')}
+function periods(){const c=SPORTS[st.sport];$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.flatMap((l,i)=>[`<option value="${i+1}">${l}</option>`,...(i+1===c.per/2?['<option value="ht">Halftime</option>']:[])]),`<option value="${c.per+1}">Overtime</option>`].join('')}
+// Halftime is stored as 'ht' and modeled as the end of the first half (clock 0:00, nobody has the ball)
+const isHT=()=>$('period').value==='ht',perNum=()=>isHT()?SPORTS[st.sport].per/2:+$('period').value;
 function snap(){const o={};FIELDS.forEach(k=>o[k]=$(k).value);ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);o[k]=isFinite(p)?p:''});return o}
 function load(o){periods();const D={mlTeam:'h',spTeam:'h',rMkt:'sp',rPick:'h',rLine:o.spLine??'',rSide:'yes',awayColor:'#ff7d63',homeColor:'#7898ff'};
  FIELDS.forEach(k=>{$(k).value=o[k]??D[k]??''});selects();SELS.forEach(k=>{$(k).value=o[k]??D[k]});
@@ -60,15 +62,15 @@ function priceOrder(g){const yn=st.mode==='yn';
  if(g==='t')return['ov','un'];
  if(g==='ml')return yn&&$('mlTeam').value==='h'?['mlH','mlA']:['mlA','mlH'];
  return yn&&$('spTeam').value==='h'?['spH','spA']:['spA','spH']}
-function quickNow(){const v=id=>$(id).value.trim(),c=SPORTS[st.sport],per=+$('period').value,P=[];
+function quickNow(){const v=id=>$(id).value.trim(),c=SPORTS[st.sport],per=perNum(),ht=isHT(),P=[];
  P.push(`${v('as')||0}-${v('hs')||0}`);
- P.push(per===0?'pre':per>c.per?'ot':(c.per===2?'h':'q')+per);
- if(per!==0)P.push(v('clock')||'0:00');
+ P.push(ht?'ht':per===0?'pre':per>c.per?'ot':(c.per===2?'h':'q')+per);
+ if(per!==0&&!ht)P.push(v('clock')||'0:00');
  const pr=g=>priceOrder(g).map(id=>v(id)||'-').join('/');
  if(v('mlA')||v('mlH'))P.push('ml',pr('ml'));
  if(v('spLine'))P.push('sp',v('spLine'),pr('sp'));
  if(v('totLine'))P.push('t',v('totLine'),pr('t'));
- const po=+$('poss').value;if(po&&per!==0){P.push('poss',po>0?'h':'a');if(c.poss==='fb'&&v('ytg')){P.push(v('ytg'));const d=parseDD(v('dd'));if(d)P.push(`${d.down},${isFinite(d.dist)?d.dist:'g'}`)}}
+ const po=+$('poss').value;if(po&&per!==0&&!ht){P.push('poss',po>0?'h':'a');if(c.poss==='fb'&&v('ytg')){P.push(v('ytg'));const d=parseDD(v('dd'));if(d)P.push(`${d.down},${isFinite(d.dist)?d.dist:'g'}`)}}
  if(st.runOn&&per!==0)P.push('run',`${v('runA')||0}-${v('runH')||0}`,v('runMin')||0);
  return P.join(' ')}
 function parseQuick(str){const c=SPORTS[st.sport],t=str.trim().replace(/[−–]/g,'-').toLowerCase().replace(/\s*([,&])\s*/g,'$1').split(/\s+/).map(x=>x.replace(/^,+|,+$/g,'')).filter(Boolean),o={},bad=[];
@@ -80,6 +82,7 @@ function parseQuick(str){const c=SPORTS[st.sport],t=str.trim().replace(/[−–]
   if(/^\d{1,2}:\d{2}$/.test(x)){o.clock=x;continue}
   if(x==='pre'||x==='pregame'){o.period='0';continue}
   if(x==='ot'){o.period=String(c.per+1);continue}
+  if(x==='ht'||x==='half'||x==='halftime'){o.period='ht';continue}
   if((m=x.match(/^[qhp]([1-4])$/))||(m=x.match(/^([1-4])(st|nd|rd|th)$/))){setPer(+m[1]);continue}
   if(/^[1-4]$/.test(x)&&o.period==null&&o.ml==null&&o.sp==null&&o.t==null){setPer(+x);continue}
   if(x==='ml'){const[p,n]=pair(i+1);if(p.every(okP)&&p[0]!=null&&p[1]!=null){o.ml=p;i+=n}else bad.push('ml needs two prices');continue}
@@ -94,7 +97,7 @@ function parseQuick(str){const c=SPORTS[st.sport],t=str.trim().replace(/[−–]
  return{o,bad}}
 function describeQuick(o){const N=names(),x=[];
  if(o.as!=null)x.push(`${N.a} ${o.as}, ${N.h} ${o.hs}`);
- if(o.period!=null)x.push(o.period==='0'?'pregame':$('period').options[+o.period]?.text||'');
+ if(o.period!=null)x.push(o.period==='0'?'pregame':$('period').querySelector(`option[value="${o.period}"]`)?.text||'');
  if(o.clock)x.push(o.clock);
  if(o.ml)x.push('moneyline');if(o.sp)x.push(`spread ${o.sp.line}`);if(o.t)x.push(`total ${o.t.line}`);
  if(o.poss!=null)x.push('possession');if(o.dd)x.push(`down ${o.dd.replace(', ',' & ')}`);if(o.run)x.push('run');
@@ -122,15 +125,15 @@ function applyQuick(){const{o,bad}=parseQuick($('quick').value);if(bad.length){q
  $('qStamp').textContent='Applied '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
  const m=$('qMsg');m.className='cap ok';m.textContent=`Set: ${describeQuick(o)}`}
 function syncQuick(){if(!qDirty&&document.activeElement!==$('quick'))$('quick').value=quickNow()}
-function scoreboard(){const N=names(),c=SPORTS[st.sport],per=+$('period').value,as=num($('as').value)||0,hs=num($('hs').value)||0,po=+$('poss').value;
+function scoreboard(){const N=names(),c=SPORTS[st.sport],per=perNum(),ht=isHT(),as=num($('as').value)||0,hs=num($('hs').value)||0,po=+$('poss').value;
  const clk=$('clock').value.trim()||'0:00',pre=per===0,over=!pre&&per>=c.per&&parseClock(clk)<=0;
- const lab=pre?'Pregame':per>c.per?'Overtime':c.lab[per-1].replace(' qtr',' Qtr').replace(' half',' Half');
+ const lab=pre?'Pregame':ht?'Halftime':per>c.per?'Overtime':c.lab[per-1].replace(' qtr',' Qtr').replace(' half',' Half');
  let ddChip='';
- if(c.poss==='fb'&&!pre&&!over&&po!==0){const d=parseDD($('dd').value),y=Math.min(99,Math.max(1,num($('ytg').value)||75)),ord=['','1st','2nd','3rd','4th'],who=po>0?N.h:N.a;
+ if(c.poss==='fb'&&!pre&&!ht&&!over&&po!==0){const d=parseDD($('dd').value),y=Math.min(99,Math.max(1,num($('ytg').value)||75)),ord=['','1st','2nd','3rd','4th'],who=po>0?N.h:N.a;
   const dn=d?`${ord[d.down]} & ${!isFinite(d.dist)||d.dist>=y?'Goal':d.dist}`:'Ball';
   ddChip=`<span class="sb-dd"><b>${esc(dn)}</b><small title="${esc(who)} ball">${y} yd${y===1?'':'s'} to goal</small></span>`}
- const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${!pre&&!over&&po===(k==='h'?1:-1)?'<i class="sb-ball" title="Has the ball"></i>':''}<span title="${esc(name)}">${esc(name)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
- $('sb').innerHTML=`${team('a',N.a)}<b class="sb-pts ${as>hs?'ahead':''}">${pre?'–':as}</b><span class="sb-mid"><b>${over?'Final':lab}</b>${pre||over?'':`<span>${esc(clk)}</span>`}</span><b class="sb-pts ${hs>as?'ahead':''}">${pre?'–':hs}</b>${team('h',N.h)}${ddChip}`}
+ const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${!pre&&!ht&&!over&&po===(k==='h'?1:-1)?'<i class="sb-ball" title="Has the ball"></i>':''}<span title="${esc(name)}">${esc(name)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
+ $('sb').innerHTML=`${team('a',N.a)}<b class="sb-pts ${as>hs?'ahead':''}">${pre?'–':as}</b><span class="sb-mid"><b>${over?'Final':lab}</b>${pre||over||ht?'':`<span>${esc(clk)}</span>`}</span><b class="sb-pts ${hs>as?'ahead':''}">${pre?'–':hs}</b>${team('h',N.h)}${ddChip}`}
 // Save and Load: the whole entry as text
 const IO_KEYS=['runOn','preOn','hypOn','hypTeam','hypPts','blowOn'];
 function exportEntry(){st.saved[st.sport]=snap();const g={};GLOBAL.forEach(k=>g[k]=$(k).value);
@@ -161,8 +164,8 @@ function setSport(s){qDirty=false;qPrev=null;$('qUndo').disabled=true;if(s!==st.
 function setFmt(f){ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);if(isFinite(p))$(k).value=fromProb(p,f)});st.fmt=f;pressed();update()}
 
 function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k);return isFinite(v)?v:0};
- const pre=$('period').value==='0',run=!!st.runOn&&!pre;PREOFF.forEach(k=>{$(k).disabled=pre});$('runTog').disabled=pre;$('runTog').setAttribute('aria-pressed',!!st.runOn);$('runTxt').textContent=st.runOn?'On':'Off';$('runBox').hidden=!st.runOn;$('preTog').setAttribute('aria-pressed',!!st.preOn);$('preTxt').textContent=st.preOn?'Shown':'Hidden';$('preBox').hidden=!st.preOn;$('preNote').textContent=st.preOn?'':preSummary();const gr=k=>run?z(k):0;$('ytg').disabled=$('dd').disabled=pre||$('poss').value==='0';const dd=parseDD($('dd').value);$('dd').classList.toggle('bad',$('dd').value.trim()!==''&&!dd);const g=k=>pre?0:z(k);
- const I={hs:g('hs'),as:g('as'),period:+$('period').value,clock:pre?0:parseClock($('clock').value),poss:pre?0:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),down:dd?dd.down:NaN,dist:dd?dd.dist:NaN,
+ const pre=$('period').value==='0',ht=isHT(),run=!!st.runOn&&!pre;PREOFF.forEach(k=>{$(k).disabled=pre});if(ht)$('clock').disabled=$('poss').disabled=true;$('runTog').disabled=pre;$('runTog').setAttribute('aria-pressed',!!st.runOn);$('runTxt').textContent=st.runOn?'On':'Off';$('runBox').hidden=!st.runOn;$('preTog').setAttribute('aria-pressed',!!st.preOn);$('preTxt').textContent=st.preOn?'Shown':'Hidden';$('preBox').hidden=!st.preOn;$('preNote').textContent=st.preOn?'':preSummary();const gr=k=>run?z(k):0;$('ytg').disabled=$('dd').disabled=pre||ht||$('poss').value==='0';const dd=parseDD($('dd').value);$('dd').classList.toggle('bad',$('dd').value.trim()!==''&&!dd);const g=k=>pre?0:z(k);
+ const I={hs:g('hs'),as:g('as'),period:perNum(),clock:pre||ht?0:parseClock($('clock').value),poss:pre||ht?0:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),down:dd?dd.down:NaN,dist:dd?dd.dist:NaN,
   runH:gr('runH'),runA:gr('runA'),runMin:gr('runMin'),preSp:n('preSp'),preTot:n('preTot'),spLine:(st.mode==='yn'&&$('spTeam').value==='a'?-1:1)*n('spLine'),totLine:n('totLine'),
   mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
  ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
@@ -256,7 +259,7 @@ function stats(){const{N,r,P,I}=R,be=r.D.best;
    const wh=over?NaN:winH(nextModel('h',pts)),wa=over?NaN:winH(nextModel('a',pts));
    h+=`<div class="hyp-out">`+cell(`If ${esc(N.h)} ${unit} next`,isFinite(wh)?chg(P.wH,wh):'—',`${esc(N.h)} win`)
     +cell(`If ${esc(N.a)} ${unit} next`,isFinite(wa)?chg(P.wH,wa):'—',`${esc(N.h)} win`)+otc+`</div>`
-   if(fb&&!over)h+=I.period===0?`<p class="cap hyp-hint">Touchdown, field goal and kicker odds appear once the game is live and a team has the ball.</p>`:`<p class="cap hyp-hint">Who has the ball? <button type="button" data-setposs="1"><i class="dotH"></i>${esc(N.h)}</button><button type="button" data-setposs="-1"><i class="dotA"></i>${esc(N.a)}</button> to see touchdown, field goal and kicker odds.</p>`}}
+   if(fb&&!over)h+=I.period===0||isHT()?`<p class="cap hyp-hint">Touchdown, field goal and kicker odds appear once ${I.period===0?'the game is live':'the second half starts'} and a team has the ball.</p>`:`<p class="cap hyp-hint">Who has the ball? <button type="button" data-setposs="1"><i class="dotH"></i>${esc(N.h)}</button><button type="button" data-setposs="-1"><i class="dotA"></i>${esc(N.a)}</button> to see touchdown, field goal and kicker odds.</p>`}}
  else{const team=st.hypTeam==='a'?'a':'h',ok=possiblePts(team);let pts=+st.hypPts||7;if(!ok.includes(pts)){pts=ok.includes(7)?7:ok[0];st.hypPts=pts}
   const T=team==='h'?N.h:N.a;
   h+=`<div class="hyp-h on"><div class="hseg">${['h','a'].map(k=>`<button type="button" data-hteam="${k}" aria-pressed="${k===team}"><i class="${k==='h'?'dotH':'dotA'}"></i>${esc(k==='h'?N.h:N.a)}</button>`).join('')}</div>
@@ -528,7 +531,7 @@ $('clear').addEventListener('click',()=>{load(BLANK(st.sport));qPrev=null;$('qUn
 $('reset').addEventListener('click',()=>{load(PRESETS[st.sport]);update()});
 $('miniBtn').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 $('copy').addEventListener('click',async()=>{const{I,N,r,P,Rc}=R,b=Rc.best;
- const t=`${SPORTS[st.sport].name}: ${N.a} ${I.as} @ ${N.h} ${I.hs}, ${$('period').selectedOptions[0].text} ${$('clock').value}\nModel: ${side(r.meanM,N)}, total ${r.meanT.toFixed(1)}, ${N.h} win ${pct(P.wH)}\n`+(b?`Bet: ${b.label} at ${toAm(b.listed)} (model ${pct(b.mp)}, no-vig ${pct(b.fair)}, edge ${pp(b.edge)} pts, EV ${money(b.ev*100)}/$100)`:'No bet');
+ const t=`${SPORTS[st.sport].name}: ${N.a} ${I.as} @ ${N.h} ${I.hs}, ${$('period').selectedOptions[0].text}${isHT()?'':' '+$('clock').value}\nModel: ${side(r.meanM,N)}, total ${r.meanT.toFixed(1)}, ${N.h} win ${pct(P.wH)}\n`+(b?`Bet: ${b.label} at ${toAm(b.listed)} (model ${pct(b.mp)}, no-vig ${pct(b.fair)}, edge ${pp(b.edge)} pts, EV ${money(b.ev*100)}/$100)`:'No bet');
  try{await navigator.clipboard.writeText(t);$('copied').textContent='Summary copied.'}catch(e){$('copied').textContent='Copy was blocked by the browser.'}});
 
 st.runOn=false; // recent run always starts off

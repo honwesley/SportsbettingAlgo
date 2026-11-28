@@ -109,4 +109,14 @@ assert.ok(M.epDD(30, 4, 1) < M.epDD(30, 3, 1), '4th down is worth less than 3rd'
   assert.strictEqual(third.blow, 0, 'only in the final period');
 }
 
+// Football only produces reachable scores: from now on each team gains 0, 3, 6, 7, 8, 9, 10...
+{
+  const I = { ...base, preSp: -3, preTot: 44, spLine: NaN, totLine: NaN, hs: 20, as: 24, period: 4, clock: 2, poss: 1, ytg: 30, down: 3, dist: 5 };
+  const r = M.model(I, M.SPORTS.nfl);
+  const bad = r.D.cells.filter(([h, a, p]) => p > 1e-9 && ([1, 2, 4, 5].includes(h - 20) || [1, 2, 4, 5].includes(a - 24)));
+  assert.strictEqual(bad.length, 0, 'no team gains 1, 2, 4 or 5 points');
+  const pre = M.model({ ...base, preTot: 44 }, M.SPORTS.nfl);
+  near(pre.meanM, 3, 0.05, 'drive model keeps the pregame margin');
+}
+
 console.log('All model tests passed');

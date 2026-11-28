@@ -132,7 +132,7 @@
           <label>Full-game margin SD<input id="sdM" inputmode="decimal"></label>
           <label>Full-game total SD<input id="sdT" inputmode="decimal"></label>
         </div>
-        <p class="cap">Typical closing-line errors: NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5. They shrink with the square root of time left.</p>
+        <p class="cap">Typical closing-line errors: NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5. They shrink with the square root of time left. Football outcomes come from the drive model; there these only convert a pregame moneyline to points.</p>
       </details>
       <div class="btns">
         <button class="btn" id="clear">Clear game</button>
@@ -152,7 +152,7 @@
     <span class="cap" id="qStamp"></span>
     <p class="cap" id="qMsg"></p>
     <details class="qhelp"><summary>Format</summary>
-        <p class="cap"><b class="ink">14-10</b> score, away first · <b class="ink">q2</b> period (q1–q4, h1–h2, ot, pre) · <b class="ink">3:10</b> clock · <b class="ink">ml 73/31</b> moneyline · <b class="ink">sp +7.5 48/56</b> spread line and prices · <b class="ink">t 50.5 51/53</b> total line and prices · <b class="ink">poss h 48 3,7</b> possession, yards to end zone, then down and yards to go · <b class="ink">run 12-2 4</b> recent run in the last 4 min. Prices go in the same order as the boxes below, in the odds format you picked. Use - to leave a price blank. Any part can be left out.</p>
+        <p class="cap"><b class="ink">14-10</b> score, away first · <b class="ink">q2</b> period (q1–q4, h1–h2, ht, ot, pre) · <b class="ink">3:10</b> clock · <b class="ink">ml 73/31</b> moneyline · <b class="ink">sp +7.5 48/56</b> spread line and prices · <b class="ink">t 50.5 51/53</b> total line and prices · <b class="ink">poss h 48 3,7</b> possession, yards to end zone, then down and yards to go · <b class="ink">run 12-2 4</b> recent run in the last 4 min. Prices go in the same order as the boxes below, in the odds format you picked. Use - to leave a price blank. Any part can be left out.</p>
       </details>
   </div>
 </section>
@@ -186,7 +186,7 @@
     <p><b>Live projection.</b> Expected final margin = current margin + pregame margin rate × minutes left + momentum shift + possession value. The final total works the same way with scoring pace. Uncertainty is the full-game SD × √(fraction of game left).</p>
     <p><b>Momentum.</b> How far each team is running ahead of its pregame expectation, and the recent run, are shrunk toward zero (game flow by elapsed ÷ (elapsed + game length), runs much harder) and scaled by the momentum slider. Research finds in-game runs carry little predictive signal, so the default is modest; pace carries more and is shrunk less.</p>
     <p><b>Blowout slowdown.</b> In the final period, a big lead means the leader runs the clock and backups play. Starting at a 16-point lead (NFL), 17 (college football), 18 (NBA) or 15 (college basketball), the expected scoring for the rest of the game is cut, reaching the full cut at 28, 30, 30 and 25 points: 35% fewer points in football, 12% in basketball. The spread of outcomes narrows with it. It can be switched off in Model and Staking.</p>
-    <p><b>Score map.</b> Remaining points for each team are drawn on a grid of whole-number scores from the margin and total distributions, with key-number weighting for football margins (3, 7, 10…) that fades as the game ends. A tie at the end of regulation is split evenly for the moneyline.</p>
+    <p><b>Score map.</b> Football is built drive by drive, so only reachable scores get any probability: each team's remaining drives either score or not, and a score is a field goal (3) or a touchdown (7, occasionally 6 or 8). No safeties. About 11 drives per team per NFL game and 12.5 in college, fewer when time is short or in a blowout. The drive in progress has its own chance to score from yards to goal and down and distance. A light key-number adjustment (3, 7, 10...) that fades as the game ends reflects end-of-game strategy, and the average margin is kept unchanged. Basketball uses a smooth normal distribution of whole-number scores. A tie at the end of regulation is split evenly for the moneyline.</p>
     <p><b>Yes / No contracts.</b> Prediction markets such as Kalshi list one question per contract (for example, Celtics win by more than 6.5) with a YES and a NO price. Buying NO wins whenever YES loses. There are no pushes: landing exactly on the number settles NO. Pick the team the contract asks about and enter that team's own line.</p>
     <p><b>Power score.</b> 0 to 10. A 5 means your price equals the model's probability; each point above or below is 2 percentage points of edge against the price you pay, so 8 means about 6 points of edge and 10 means 10 or more.</p>
     <p><b>Pricing.</b> Two-way prices are de-vigged proportionally. EV uses the price you entered; stake is your chosen Kelly fraction, never negative. A bet is recommended only if its edge clears your minimum and its EV is positive.</p>

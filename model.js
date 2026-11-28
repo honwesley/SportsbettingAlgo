@@ -3,8 +3,8 @@
 const SPORTS={
  nba:{blow:{start:18,full:30,cut:.12},name:'NBA',per:4,len:12,ot:5,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:12.5,sdT:17.5,T:228,poss:'bb',key:null},
  cbb:{blow:{start:15,full:25,cut:.12},name:'CBB',per:2,len:20,ot:5,lab:['1st half','2nd half'],sdM:11,sdT:14,T:143,poss:'bb',key:null},
- nfl:{blow:{start:16,full:28,cut:.35},name:'NFL',per:4,len:15,ot:10,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:13.5,sdT:13,T:44,poss:'fb',key:{1:.8,2:.8,3:2.9,4:1.2,5:.85,6:1.25,7:1.9,8:1.1,10:1.35,14:1.3,17:1.1}},
- cfb:{blow:{start:17,full:30,cut:.35},name:'CFB',per:4,len:15,ot:8,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:16,sdT:16.5,T:55,poss:'fb',key:{1:.85,2:.85,3:1.8,4:1.1,7:1.5,10:1.15,14:1.15}}
+ nfl:{blow:{start:16,full:28,cut:.35},name:'NFL',per:4,len:15,ot:10,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:13.5,sdT:13,T:44,poss:'fb',key:{0:1.3,1:1.4,2:.95,3:2.1,4:1.25,6:1.1,7:1.5,8:1.05,10:1.3,14:1.25,17:1.1}},
+ cfb:{blow:{start:17,full:30,cut:.35},name:'CFB',per:4,len:15,ot:8,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:16,sdT:16.5,T:55,poss:'fb',key:{1:1.2,3:1.6,4:1.1,7:1.35,10:1.15,14:1.15}}
 };
 const cdf=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804*Math.exp(-0.5*x*x),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
 const inv=p=>{p=Math.min(.998,Math.max(.002,p));const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742],pl=0.02425;let q,r;
@@ -64,18 +64,59 @@ function model(I,cfg){
   priorM:curM+rP*tRem+pm,priorT:curT+pP*tRem+pt,meanM:curM+muM,meanT:curT+muT,obsPace:el>0?curT/el:pP};
  r.D=dist(I,cfg,r);return r;
 }
+// Football: points only come from scoring drives. Each remaining drive either scores or not; a score is a
+// field goal (3) or a touchdown (7, sometimes 6 after a missed kick or 8 after a two-point try). No safeties.
+// Drives per team per full game and the share of scores that are touchdowns are approximate league averages.
+const FBD={NFL:{D:11,q:.6},CFB:{D:12.5,q:.66}};
+// Drive in progress, by yards to goal: [yards, chance the drive scores, share of those scores that are TDs]
+const CUR=[[1,.92,.86],[5,.85,.76],[10,.78,.64],[20,.70,.57],[30,.60,.50],[40,.52,.47],[50,.45,.50],[60,.40,.52],[70,.36,.55],[80,.32,.57],[90,.28,.58],[99,.25,.60]];
+const lerp=(t,y,c)=>{if(y<=t[0][0])return t[0][c];for(let i=1;i<t.length;i++)if(y<=t[i][0]){const[a]=t[i-1],[b]=t[i];return t[i-1][c]+(t[i][c]-t[i-1][c])*(y-a)/(b-a)}return t[t.length-1][c]};
+const conv=(x,y)=>{const o=new Array(x.length+y.length-1).fill(0);for(let i=0;i<x.length;i++)if(x[i])for(let j=0;j<y.length;j++)o[i+j]+=x[i]*y[j];return o};
+const scorePmf=(q,p=1)=>{const o=new Array(9).fill(0);o[0]=1-p;o[3]=p*(1-q);o[6]=p*q*.03;o[7]=p*q*.94;o[8]=p*q*.03;return o};
+const pmfMean=x=>x.reduce((a,v,i)=>a+v*i,0);
+// Points from a team's remaining regular drives: n drives (fractional n = mix of floor and ceil), each scoring
+// with the chance that makes the expected points equal lam.
+function drivePts(lam,n,q){const X=scorePmf(q).map((v,i)=>i===0?0:v),m1=pmfMean(X);
+ if(!(lam>1e-6))return[1];
+ const ne=Math.max(n,lam/(.85*m1)),p=Math.min(.85,lam/(ne*m1)),n0=Math.floor(ne),fr=ne-n0;
+ const binom=n=>{const o=[1];for(let k=0;k<n;k++){o.push(0);for(let j=o.length-1;j>=0;j--)o[j]=o[j]*(1-p)+(j>0?o[j-1]*p:0)}return o};
+ const cnt=new Array(n0+2).fill(0);binom(n0).forEach((v,k)=>cnt[k]+=v*(1-fr));if(fr>0)binom(n0+1).forEach((v,k)=>cnt[k]+=v*fr);
+ let pts=[0],Xk=[1];for(let j=0;j<cnt.length;j++){if(cnt[j]){while(pts.length<Xk.length)pts.push(0);Xk.forEach((v,i)=>pts[i]+=cnt[j]*v)}Xk=conv(Xk,X)}
+ return pts}
+function footballDist(I,cfg,r){const F=FBD[cfg.name]||FBD.NFL,q=F.q,has=r.tRem>0?I.poss:0;
+ const drives=F.D*r.f*(r.slow||1);
+ let cur=null;
+ if(has){const y=Math.min(99,Math.max(1,I.ytg||75));let pc=lerp(CUR,y,1),qc=lerp(CUR,y,2);
+  if(I.down===3&&isFinite(I.dist)&&I.dist>6)pc*=.88;
+  if(I.down===4){if(y<=35)qc*=isFinite(I.dist)&&I.dist<=2?1:.35;else pc*=.45}
+  pc*=Math.min(1,r.tRem/.5);cur=scorePmf(Math.min(.98,qc),Math.min(.95,pc))}
+ const muH=Math.max(0,(r.muT+r.muM)/2),muA=Math.max(0,(r.muT-r.muM)/2),cm=cur?pmfMean(cur):0;
+ let PH=drivePts(Math.max(0,muH-(has>0?cm:0)),Math.max(0,drives-(has>0?.5:0)),q),PA=drivePts(Math.max(0,muA-(has<0?cm:0)),Math.max(0,drives-(has<0?.5:0)),q);
+ if(has>0)PH=conv(PH,cur);if(has<0)PA=conv(PA,cur);
+ // End-of-game strategy piles real margins onto key numbers (3, 7, 10...) more than independent drives do;
+ // this adjustment fades out as the game ends, when the drives themselves decide it.
+ const keyW=m=>{const k=cfg.key&&cfg.key[Math.abs(m)];return k?1+(k-1)*Math.min(1,2*r.f):1};
+ const cells=[];let m0=0,z0=0;for(let h=0;h<PH.length;h++)if(PH[h]>1e-9)for(let a=0;a<PA.length;a++){const w0=PH[h]*PA[a];if(w0>1e-9){m0+=w0*(h-a);z0+=w0;cells.push([I.hs+h,I.as+a,w0*keyW(r.curM+h-a),h-a])}}
+ // keep the average margin where it was: tilt the weights slightly (bisection on t in w*exp(t*margin))
+ const target=m0/z0,meanAt=t=>{let s=0,z=0;for(const c of cells){const w=c[2]*Math.exp(t*c[3]);s+=w*c[3];z+=w}return s/z};
+ let lo=-.3,hi=.3;for(let i=0;i<40;i++){const md=(lo+hi)/2;meanAt(md)<target?lo=md:hi=md}
+ const t=(lo+hi)/2;for(const c of cells){c[2]*=Math.exp(t*c[3]);c.length=3}
+ return cells}
 function dist(I,cfg,r){
- const keyW=m=>{if(!cfg.key)return 1;const k=cfg.key[Math.abs(m)];return k?1+(k-1)*Math.min(1,2*r.f):1};
- const pm=new Map(),pt=new Map(),cells=[];
+ const pm=new Map(),pt=new Map();let cells=[];
  if(r.tRem<=0)cells.push([I.hs,I.as,1]);
+ else if(cfg.poss==='fb')cells=footballDist(I,cfg,r);
  else{const muH=(r.muT+r.muM)/2,muA=(r.muT-r.muM)/2,sh=Math.sqrt(r.sT*r.sT+r.sM*r.sM)/2;
-  const lo=x=>Math.max(0,Math.floor(x-5*sh)),hi=x=>Math.ceil(x+5*sh)+1;let tot=0;
+  const lo=x=>Math.max(0,Math.floor(x-5*sh)),hi=x=>Math.ceil(x+5*sh)+1;
   for(let h=lo(muH);h<=hi(muH);h++)for(let a=lo(muA);a<=hi(muA);a++){
-   const zm=(h-a-r.muM)/r.sM,zt=(h+a-r.muT)/r.sT,w=Math.exp(-0.5*(zm*zm+zt*zt))*keyW(r.curM+h-a);
-   if(w>1e-10){cells.push([I.hs+h,I.as+a,w]);tot+=w}}
-  for(const c of cells)c[2]/=tot}
+   const zm=(h-a-r.muM)/r.sM,zt=(h+a-r.muT)/r.sT,w=Math.exp(-0.5*(zm*zm+zt*zt));
+   if(w>1e-10)cells.push([I.hs+h,I.as+a,w])}}
+ const tot=cells.reduce((x,c)=>x+c[2],0);for(const c of cells)c[2]/=tot;
  let max=0,best=cells[0];
  for(const c of cells){if(c[2]>max){max=c[2];best=c}const m=c[0]-c[1],t=c[0]+c[1];pm.set(m,(pm.get(m)||0)+c[2]);pt.set(t,(pt.get(t)||0)+c[2])}
+ // football: the real spread of outcomes comes from the drive model
+ if(cfg.poss==='fb'&&r.tRem>0){const mom=(map)=>{let m=0,v=0;for(const[k,p]of map)m+=k*p;for(const[k,p]of map)v+=p*(k-m)**2;return[m,Math.sqrt(v)]};
+  const[mM,sM]=mom(pm),[mT,sT]=mom(pt);r.meanM=mM;r.meanT=mT;r.sM=Math.max(sM,.45);r.sT=Math.max(sT,.45)}
  return{pm,pt,cells,max,best};
 }
 function fairLine(map,sign){let best=0,bd=9;for(let x=-150;x<=400;x+=.5){const a=sumIf(map,k=>sign*(k-x)>0),b=sumIf(map,k=>sign*(k-x)<0),d=Math.abs(a-b);if(d<bd){bd=d;best=x}}return best}
