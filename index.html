@@ -188,6 +188,23 @@
     <p><b>Power score.</b> 0 to 10. A 5 means your price equals the model's probability; each point above or below is 2 percentage points of edge against the price you pay, so 8 means about 6 points of edge and 10 means 10 or more.</p>
     <p><b>Pricing.</b> Two-way prices are de-vigged proportionally. EV uses the price you entered; stake is your chosen Kelly fraction, never negative. A bet is recommended only if its edge clears your minimum and its EV is positive.</p>
   </details>
+  <div class="sec" id="ioSec">
+    <h2>Save and Load</h2>
+    <p class="lead">Save the whole entry (game state, live and pregame lines, model settings and switches) as text you can keep in a note or a .txt file. Load it back here later.</p>
+    <div class="io">
+      <div class="iobox">
+        <h3>Save</h3>
+        <textarea id="ioOut" readonly spellcheck="false" aria-label="Saved entry"></textarea>
+        <div class="btns"><button class="btn" type="button" id="ioCopy">Copy</button><button class="btn" type="button" id="ioDl">Download .txt</button></div>
+      </div>
+      <div class="iobox">
+        <h3>Load</h3>
+        <textarea id="ioIn" spellcheck="false" placeholder="Paste a saved entry here" aria-label="Entry to load"></textarea>
+        <div class="btns"><button class="btn" type="button" id="ioLoad">Load entry</button><label class="btn file">Open .txt file<input type="file" id="ioFile" accept=".txt,.json,text/plain,application/json"></label></div>
+      </div>
+    </div>
+    <p class="cap" id="ioMsg" aria-live="polite"></p>
+  </div>
   <footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA</footer>
 </section>
 

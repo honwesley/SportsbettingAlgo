@@ -131,6 +131,22 @@ function scoreboard(){const N=names(),c=SPORTS[st.sport],per=+$('period').value,
   ddChip=`<span class="sb-dd"><b>${esc(dn)}</b><small title="${esc(who)} ball">${y} yd${y===1?'':'s'} to goal</small></span>`}
  const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${!pre&&!over&&po===(k==='h'?1:-1)?'<i class="sb-ball" title="Has the ball"></i>':''}<span title="${esc(name)}">${esc(name)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
  $('sb').innerHTML=`${team('a',N.a)}<b class="sb-pts ${as>hs?'ahead':''}">${pre?'–':as}</b><span class="sb-mid"><b>${over?'Final':lab}</b>${pre||over?'':`<span>${esc(clk)}</span>`}</span><b class="sb-pts ${hs>as?'ahead':''}">${pre?'–':hs}</b>${team('h',N.h)}${ddChip}`}
+// Save and Load: the whole entry as text
+const IO_KEYS=['runOn','preOn','hypOn','hypTeam','hypPts'];
+function exportEntry(){st.saved[st.sport]=snap();const g={};GLOBAL.forEach(k=>g[k]=$(k).value);
+ const e={app:'live-line-lab',v:1,saved:new Date().toISOString(),sport:st.sport,odds:st.fmt,market:st.mode,settings:g,switches:Object.fromEntries(IO_KEYS.map(k=>[k,st[k]])),game:st.saved[st.sport]};
+ const others=Object.fromEntries(Object.entries(st.saved).filter(([k])=>k!==st.sport));if(Object.keys(others).length)e.otherSports=others;
+ return JSON.stringify(e,null,1)}
+function importEntry(text){let e;try{e=JSON.parse(String(text).trim())}catch(x){throw new Error('That is not a saved entry (could not read it).')}
+ if(!e||e.app!=='live-line-lab'||!e.game||!SPORTS[e.sport])throw new Error('That text is not a Live Line Lab entry.');
+ const clean=o=>{const r={};for(const k of[...FIELDS,...ODDS])if(o&&o[k]!=null)r[k]=ODDS.includes(k)?(o[k]===''?'':+o[k]):String(o[k]);return r};
+ qPrev=qSnap();$('qUndo').disabled=false;
+ if(e.settings)GLOBAL.forEach(k=>{if(e.settings[k]!=null)$(k).value=String(e.settings[k])});
+ if(e.switches)IO_KEYS.forEach(k=>{if(e.switches[k]!=null)st[k]=e.switches[k]});
+ if(['prob','am','dec'].includes(e.odds))st.fmt=e.odds;if(['book','yn'].includes(e.market))st.mode=e.market;
+ st.saved={};if(e.otherSports)for(const[k,v]of Object.entries(e.otherSports))if(SPORTS[k])st.saved[k]=clean(v);
+ st.sport=e.sport;load({...BLANK(e.sport),...clean(e.game)});qDirty=false;pressed();update();
+ return e}
 function setMode(m){if(m===st.mode)return;if(m==='book'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}st.mode=m;pressed();update()}
 function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
 function pressed(){document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
@@ -167,7 +183,7 @@ function update(){
  R={I,cfg,N,r,P,Rc};
  $('momTxt').textContent=`${Math.round(I.mom*100)}% · ${I.mom===0?'off, pregame rates only':I.mom<.3?'light':I.mom<=.55?'standard':I.mom<.8?'heavy':'max'}`;
  ['lgH','gH'].forEach(k=>$(k).textContent=N.h);['lgA','gA'].forEach(k=>$(k).textContent=N.a);
- checks();slip();stats();table();mom();ladder();rateOut();drawAll();save();syncQuick();
+ checks();slip();stats();table();mom();ladder();rateOut();drawAll();save();syncQuick();if(document.activeElement!==$('ioOut'))$('ioOut').value=exportEntry();
 }
 
 let slipKey=null;
@@ -456,6 +472,14 @@ $('quick').addEventListener('blur',()=>{if(!qDirty)syncQuick()});
 $('quick').addEventListener('keydown',e=>{if(e.key==='Escape'){qDirty=false;$('quick').value=quickNow();quickMsg()}});
 $('qForm').addEventListener('submit',e=>{e.preventDefault();applyQuick()});
 $('qUndo').addEventListener('click',undoQuick);
+{const msg=(t,err)=>{const m=$('ioMsg');m.textContent=t;m.className='cap'+(err?' err':'')};
+ const stamp=()=>new Date().toISOString().slice(0,16).replace('T','_').replace(':','');
+ $('ioCopy').addEventListener('click',async()=>{const t=exportEntry();$('ioOut').value=t;try{await navigator.clipboard.writeText(t);msg('Entry copied. Paste it into a note or a .txt file to keep it.')}catch(x){$('ioOut').select();msg('Copy was blocked by the browser. The text is selected: press Cmd+C to copy it.',true)}});
+ $('ioDl').addEventListener('click',()=>{const N=names(),t=exportEntry(),name=`live-line-lab_${N.a}-at-${N.h}_${stamp()}.txt`.replace(/[^\w.@-]+/g,'-');
+  try{const u=URL.createObjectURL(new Blob([t],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);msg(`Downloading ${name}. If nothing downloads (some viewers block it), use Copy instead.`)}catch(x){msg('Download was blocked here. Use Copy and paste into a .txt file.',true)}});
+ const doLoad=t=>{try{const e=importEntry(t);msg(`Loaded ${SPORTS[e.sport].name} entry${e.saved?' saved '+new Date(e.saved).toLocaleString():''}.${qPrev&&qPrev.sport===st.sport&&qPrev.fmt===st.fmt?' Undo last apply in Quick Entry puts back what you had.':''}`)}catch(x){msg(x.message,true)}};
+ $('ioLoad').addEventListener('click',()=>{const t=$('ioIn').value;if(!t.trim()){msg('Paste a saved entry first, or open a .txt file.',true);return}doLoad(t)});
+ $('ioFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('ioIn').value=t;doLoad(t)}).catch(()=>msg('Could not read that file.',true));e.target.value=''})}
 $('quad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.setposs){$('poss').value=b.dataset.setposs;update();return}
  if(b.dataset.hyp==='tog')st.hypOn=!st.hypOn;else if(b.dataset.hteam)st.hypTeam=b.dataset.hteam;else if(b.dataset.hpts)st.hypPts=+b.dataset.hpts;else return;

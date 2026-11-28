@@ -299,6 +299,16 @@ tr.rec td{background:color-mix(in srgb,var(--mark) 30%,transparent)}
 .checks li.ok{border-color:var(--good)}
 .how{font-size:15px;max-width:76ch;margin-bottom:18px}
 .how p{margin:8px 0}
+.io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.iobox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.iobox h3{margin-bottom:6px}
+.iobox textarea{width:100%;height:130px;resize:vertical;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:8px;padding:8px 10px}
+.iobox textarea:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.btn.file{display:inline-flex;align-items:center;position:relative;overflow:hidden}
+.btn.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#ioMsg{margin-top:8px;min-height:1.3em}
+#ioMsg.err{color:var(--bad)}
+@media(max-width:700px){.io{grid-template-columns:minmax(0,1fr)}}
 footer{font-size:13px;color:var(--mute)}
 .mini{display:none}
 
