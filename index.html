@@ -12,22 +12,25 @@
 </head>
 <body>
 <header class="top" id="top">
-  <h1>Live line lab</h1>
+  <h1 class="vh">Live line lab</h1>
+  <div class="sb" id="sb" aria-live="polite"></div>
   <div class="seg" id="sports" aria-label="Sport"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button></div>
-  <div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob">Probability %</button><button data-f="am">American</button><button data-f="dec">Decimal</button></div>
-  <div class="seg sm" id="themes" aria-label="Color theme"><button data-th="dark">Dark</button><button data-th="light">Light</button></div>
+  <div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob" title="Probability %">Prob %</button><button data-f="am" title="American odds">Amer.</button><button data-f="dec" title="Decimal odds">Dec.</button></div>
+  <div class="seg sm" id="themes"><button id="themeBtn" class="icon" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
   <div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div>
   <a class="more-link" href="#more">Every bet, checks and model ↓</a>
 </header>
 
 <main class="first" id="work">
   <section class="dash">
+    <div class="lcol">
     <div class="slip" id="slip"></div>
     <div class="stats" id="stats"></div>
     <div class="panel momc">
       <div class="gw"><svg viewBox="0 0 220 124" aria-hidden="true"><path d="M18 112A92 92 0 0 1 110 20" fill="none" stroke="var(--away)" stroke-width="18" opacity=".85"/><path d="M110 20A92 92 0 0 1 202 112" fill="none" stroke="var(--home)" stroke-width="18" opacity=".85"/><g class="needle" id="needle" style="transform-origin:110px 112px"><path d="M106 112L110 30L114 112Z" fill="var(--ink)"/></g><circle cx="110" cy="112" r="9" fill="var(--ink)"/></svg>
         <div class="gl"><span id="gA">Away</span><span id="gH">Home</span></div></div>
       <div id="momC"></div>
+    </div>
     </div>
     <div class="panel mapbox">
       <h3 id="mapT">Where the Final Score Lands</h3>

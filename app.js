@@ -17,7 +17,7 @@ const PREOFF=['clock','poss','ytg','dd','runA','runH','runMin','hs','as'];
 const fmtLine=v=>v>0?'+'+v:String(v);
 const GLOBAL=['mom','thresh','bank','kelly'];
 const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25'};
-let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',runOn:false,preOn:false,theme:'dark',saved:{}};
+let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',runOn:false,preOn:false,theme:'dark',hypOn:false,hypTeam:'h',hypPts:7,saved:{}};
 try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport])st=Object.assign(st,s)}catch(e){}
 
 function periods(){const c=SPORTS[st.sport];$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.map((l,i)=>`<option value="${i+1}">${l}</option>`),`<option value="${c.per+1}">Overtime</option>`].join('')}
@@ -118,12 +118,21 @@ function applyQuick(){const{o,bad}=parseQuick($('quick').value);if(bad.length){q
  $('qStamp').textContent='Applied '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
  const m=$('qMsg');m.className='cap ok';m.textContent=`Set: ${describeQuick(o)}`}
 function syncQuick(){if(!qDirty&&document.activeElement!==$('quick'))$('quick').value=quickNow()}
+function scoreboard(){const N=names(),c=SPORTS[st.sport],per=+$('period').value,as=num($('as').value)||0,hs=num($('hs').value)||0,po=+$('poss').value;
+ const clk=$('clock').value.trim()||'0:00',pre=per===0,over=!pre&&per>=c.per&&parseClock(clk)<=0;
+ const lab=pre?'Pregame':per>c.per?'Overtime':c.lab[per-1].replace(' qtr',' Qtr').replace(' half',' Half');
+ let ddChip='';
+ if(c.poss==='fb'&&!pre&&!over&&po!==0){const d=parseDD($('dd').value),y=Math.min(99,Math.max(1,num($('ytg').value)||75)),ord=['','1st','2nd','3rd','4th'],who=po>0?N.h:N.a;
+  const dn=d?`${ord[d.down]} & ${!isFinite(d.dist)||d.dist>=y?'Goal':d.dist}`:'Ball';
+  ddChip=`<span class="sb-dd"><b>${esc(dn)}</b><small>${esc(who)} ball · ${y} yd${y===1?'':'s'} to goal</small></span>`}
+ const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${!pre&&!over&&po===(k==='h'?1:-1)?'<i class="sb-ball" title="Has the ball"></i>':''}<span>${esc(name)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
+ $('sb').innerHTML=`${team('a',N.a)}<b class="sb-pts ${as>hs?'ahead':''}">${pre?'–':as}</b><span class="sb-mid"><b>${over?'Final':lab}</b>${pre||over?'':`<span>${esc(clk)}</span>`}</span><b class="sb-pts ${hs>as?'ahead':''}">${pre?'–':hs}</b>${team('h',N.h)}${ddChip}`}
 function setMode(m){if(m===st.mode)return;if(m==='book'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}st.mode=m;pressed();update()}
 function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
 function pressed(){document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
  document.querySelectorAll('#fmts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.fmt));
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
- document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===st.theme));
+ {const L=st.theme==='light',b=$('themeBtn');b.innerHTML=L?'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>';const t=L?'Switch to dark mode':'Switch to light mode';b.title=t;b.setAttribute('aria-label',t)}
  if(st.theme==='light')document.documentElement.dataset.mode='light';else delete document.documentElement.dataset.mode;
  $('work').classList.toggle('yn',st.mode==='yn');
  const ph={prob:'52',am:'-110',dec:'1.91'}[st.fmt];ODDS.forEach(k=>$(k).placeholder=ph);
@@ -149,7 +158,7 @@ function names(){return{h:$('homeName').value.trim()||'Home',a:$('awayName').val
 function side(v,N,d=1){const x=Math.abs(v).toFixed(d);return Math.abs(v)<.05?'Even':v>0?`${N.h} by ${x}`:`${N.a} by ${x}`}
 
 function update(){
- selects();labels();colors();
+ selects();labels();colors();scoreboard();
  const I=read(),cfg=SPORTS[st.sport],N=names(),r=model(I,cfg),P=price(I,r,N,{yn:st.mode==='yn',mlTeam:$('mlTeam').value,spTeam:$('spTeam').value}),Rc=recommend(P,I);
  R={I,cfg,N,r,P,Rc};
  $('momTxt').textContent=`${Math.round(I.mom*100)}% · ${I.mom===0?'off, pregame rates only':I.mom<.3?'light':I.mom<=.55?'standard':I.mom<.8?'heavy':'max'}`;
@@ -181,6 +190,22 @@ function why(b){const{N,r,P,I}=R;
  if(b.grp==='tot')return `Pace is ${r.obsPace.toFixed(2)} pts/min vs ${r.pP.toFixed(2)} expected; model projects ${r.meanT.toFixed(1)} (SD ${r.sT.toFixed(1)}) against ${I.totLine}.`;
  const mk=b.grp==='ml'?P.mk.mML:P.mk.mSP;
  return `Model projects ${side(r.meanM,N)} (SD ${r.sM.toFixed(1)}); the ${b.grp==='ml'?'moneyline':'spread'} prices ${isFinite(mk)?side(mk,N):'unknown'}.`}
+// Field goal make rate by kick distance (yards to goal + 17). Approximate averages:
+// college (FBS/D1) and NFL kickers, interpolated between points.
+const FG={cfb:[[18,.98],[20,.97],[25,.93],[30,.87],[35,.80],[40,.72],[45,.63],[50,.52],[55,.38],[60,.22],[65,.08],[70,.02]],
+ nfl:[[18,.99],[25,.98],[30,.95],[35,.90],[40,.86],[45,.80],[50,.72],[55,.62],[60,.45],[65,.25],[70,.05]]};
+function fgMake(d,sport){const t=FG[sport==='nfl'?'nfl':'cfb'];if(d<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++){const[a,pa]=t[i-1],[b,pb]=t[i];if(d<=b)return pa+(pb-pa)*(d-a)/(b-a)}return 0}
+// Which next scores can happen on one possession
+function possiblePts(team){const fb=R.cfg.poss==='fb',p=R.I.poss,has=p===0?null:(p>0)===(team==='h');
+ if(!fb)return[1,2,3];
+ if(has===null)return[2,3,6,7,8];
+ return has?[3,6,7,8]:[2,6,7,8]}
+function whyNot(team,v){const fb=R.cfg.poss==='fb';
+ if(!fb)return'Not possible on one basketball possession';
+ if(v===1)return'A lone point can’t be scored on a possession';
+ if(v===3)return'Only the team with the ball can kick a field goal';
+ if(v===2)return'A safety only goes to the defense';
+ return'Not possible'}
 const winH=r=>{const p0=r.D.pm.get(0)||0;return sumIf(r.D.pm,m=>m>0)+p0/2};
 function stats(){const{N,r,P,I}=R,be=r.D.best;
  $('stats').innerHTML=`<div class="stat"><small>${esc(N.h)} win</small><strong>${pct(P.wH)}</strong><div class="wp"><i style="width:${(P.wH*100).toFixed(1)}%"></i></div></div>
@@ -190,18 +215,41 @@ function stats(){const{N,r,P,I}=R,be=r.D.best;
  {const be2=r.D.best,done=r.tRem<=0,fh=done?I.hs:be2[0],fa=done?I.as:be2[1];
   $('mapBadge').innerHTML=`<small>${done?'Final score':'Most Likely Final'}</small><div class="mb-row"><i class="dotH"></i><span>${esc(N.h)}</span><b>${fh}</b></div><div class="mb-row"><i class="dotA"></i><span>${esc(N.a)}</span><b>${fa}</b></div>${done?'':`<small>${pct(r.D.max)} exact · avg ${Math.round((r.meanT+r.meanM)/2)}–${Math.round((r.meanT-r.meanM)/2)}</small>`}`}
  $('mapT').textContent=r.tRem<=0?`Final: ${N.h} ${I.hs}, ${N.a} ${I.as}`:`Most Likely Final: ${N.h} ${be[0]}, ${N.a} ${be[1]}`;
- // Outlook: 80% ranges, who scores next, overtime
- const q=(map,pr)=>{let c=0;for(const k of[...map.keys()].sort((x,y)=>x-y)){c+=map.get(k);if(c>=pr)return k}return 0};
- const m1=q(r.D.pm,.1),m2=q(r.D.pm,.9),t1=q(r.D.pt,.1),t2=q(r.D.pt,.9);
- const mr=`${sgn(m1)} to ${sgn(m2)}`;
- const fb=R.cfg.poss==='fb',pts=fb?7:6,unit=fb?'scores 7':`goes on a ${pts}-0 run`;
- const nx=(dh,da,toHome)=>{if(r.tRem<=0)return NaN;const J={...I,hs:I.hs+dh,as:I.as+da,poss:toHome?1:-1,ytg:75,down:1,dist:10};return winH(model(J,R.cfg))};
- const wh=nx(pts,0,false),wa=nx(0,pts,true),ot=r.D.pm.get(0)||0,inOT=I.period>R.cfg.per;
+ // Next score: default "if X scores 7 next", or a hypothetical team + points
+ const fb=R.cfg.poss==='fb',ot=r.D.pm.get(0)||0,inOT=I.period>R.cfg.per,over=r.tRem<=0;
+ const nextModel=(team,pts)=>{const dh=team==='h'?pts:0,da=team==='a'?pts:0;
+  // who gets the ball after: football safety -> scoring team receives; otherwise the other team
+  const toScorer=fb&&pts===2,toHome=toScorer?team==='h':team!=='h';
+  return model({...I,hs:I.hs+dh,as:I.as+da,poss:toHome?1:-1,ytg:75,down:1,dist:10},R.cfg)};
  const cell=(l,v,sub='')=>`<div><small>${l}</small><b>${v}</b><small>${sub}</small></div>`;
- $('quad').innerHTML=cell(`${esc(N.h)} margin, 80% range`,mr)+cell('Final total, 80% range',`${t1}–${t2}`)
-  +cell(`If ${esc(N.h)} ${unit} next`,isFinite(wh)?pct(wh):'—',isFinite(wh)?`${esc(N.h)} win, ${pp(wh-P.wH)}`:'')
-  +cell(`If ${esc(N.a)} ${unit} next`,isFinite(wa)?pct(wa):'—',isFinite(wa)?`${esc(N.h)} win, ${pp(wa-P.wH)}`:'')
-  +cell(inOT?'Another overtime':'Overtime chance',pct(ot));
+ const chg=(x,y)=>`<span class="old">${pct(x)}</span><span class="arr">→</span><span class="${y>x+5e-4?'up':y<x-5e-4?'dn':''}">${pct(y)}</span>`;
+ const wl=(dot,name,x,y)=>`<span class="wl"><i class="${dot}"></i><span class="nm">${esc(name)}</span>${chg(x,y)}</span>`;
+ const tog=`<button type="button" class="tog" data-hyp="tog" aria-pressed="${!!st.hypOn}"><i></i><span>Hypothetical</span></button>`;
+ let h=st.hypOn?'':`<div class="hyp-h"><span class="sub">Next score</span>${tog}</div>`;R.hyp=null;
+ if(!st.hypOn){const po=I.poss,otc=cell(inOT?'Another overtime':'Overtime chance',pct(ot));
+  if(fb&&po!==0&&!over){const T=po>0?'h':'a',TN=T==='h'?N.h:N.a,w7=winH(nextModel(T,7)),w3=winH(nextModel(T,3)),dist=Math.round(I.ytg)+17,fg=fgMake(dist,st.sport);
+   h+=`<div class="hyp-out fb4">`+cell(`If ${esc(TN)} scores a TD`,chg(P.wH,w7),`${esc(N.h)} win`)
+    +cell(`If ${esc(TN)} kicks a FG`,chg(P.wH,w3),`${esc(N.h)} win`)
+    +cell(`${dist}-yd FG make`,fg<.02?'&lt;2%':pct(fg),st.sport==='nfl'?'avg NFL kicker':'avg D1 kicker')+otc+`</div>`}
+  else{const pts=fb?7:6,unit=fb?'scores 7':`goes on a ${pts}-0 run`;
+   const wh=over?NaN:winH(nextModel('h',pts)),wa=over?NaN:winH(nextModel('a',pts));
+   h+=`<div class="hyp-out">`+cell(`If ${esc(N.h)} ${unit} next`,isFinite(wh)?chg(P.wH,wh):'—',`${esc(N.h)} win`)
+    +cell(`If ${esc(N.a)} ${unit} next`,isFinite(wa)?chg(P.wH,wa):'—',`${esc(N.h)} win`)+otc+`</div>`}}
+ else{const team=st.hypTeam==='a'?'a':'h',ok=possiblePts(team);let pts=+st.hypPts||7;if(!ok.includes(pts)){pts=ok.includes(7)?7:ok[0];st.hypPts=pts}
+  const T=team==='h'?N.h:N.a;
+  h+=`<div class="hyp-h on"><div class="hseg">${['h','a'].map(k=>`<button type="button" data-hteam="${k}" aria-pressed="${k===team}"><i class="${k==='h'?'dotH':'dotA'}"></i>${esc(k==='h'?N.h:N.a)}</button>`).join('')}</div>
+   <div class="hpts">${[1,2,3,6,7,8].map(v=>`<button type="button" data-hpts="${v}" aria-pressed="${v===pts}" ${ok.includes(v)?'':`disabled title="${esc(whyNot(team,v))}"`}>+${v}</button>`).join('')}</div>${tog}</div>`;
+  if(over||pts==null){h+=`<p class="cap">The game is over.</p>`}
+  else{const r2=nextModel(team,pts),w2=winH(r2),sp=I.spLine,t=I.totLine,ot2=r2.D.pm.get(0)||0;
+   const cov=(rr)=>{const w=sumIf(rr.D.pm,m=>m+sp>0),l=sumIf(rr.D.pm,m=>m+sp<0);return w/(w+l)},ovr=(rr)=>{const w=sumIf(rr.D.pt,x=>x>t),l=sumIf(rr.D.pt,x=>x<t);return w/(w+l)};
+   const nh=I.hs+(team==='h'?pts:0),na=I.as+(team==='a'?pts:0),nxt=pts===2&&fb?T:(team==='h'?N.a:N.h);
+   R.hyp={best:r2.D.best,p:r2.D.max,T,pts,nh,na};
+   h+=`<p class="cap hyp-what">If <b class="ink">${esc(T)} scores ${pts}</b> (${esc(N.h)} ${nh}, ${esc(N.a)} ${na}${fb?`, ${esc(nxt)} ball next`:''}). Grey ring on the map: new most likely final.</p><div class="hyp-out on">`
+    +cell('Win chance',wl('dotH',N.h,P.wH,w2)+wl('dotA',N.a,1-P.wH,1-w2))
+    +(isFinite(sp)?cell(`${esc(N.h)} ${sgn(sp)} covers`,chg(cov(r),cov(r2))):'')
+    +(isFinite(t)?cell(`Over ${t}`,chg(ovr(r),ovr(r2))):'')
+    +cell(inOT?'Another overtime':'Overtime chance',chg(ot,ot2))+`</div>`}}
+ $('quad').innerHTML=h;
 }
 function table(){const{I,P,Rc}=R;
  $('tbl').tBodies[0].innerHTML=P.sides.map(s=>{const has=isFinite(s.listed),stake=has?I.bank*s.kelly*I.kelly:0;
@@ -326,6 +374,7 @@ function bars(svg,map,line,kind,pre){const W=svg.clientWidth,H=svg.clientHeight;
 let MAPG=null;
 function drawMap(){const svg=$('map'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!R)return;const{I,N,r}=R,D=r.D;
  const vis=D.cells.filter(c=>c[2]>=D.max*.006);let h0=Math.min(...vis.map(c=>c[0]))-1,h1=Math.max(...vis.map(c=>c[0]))+1,a0=Math.min(...vis.map(c=>c[1]))-1,a1=Math.max(...vis.map(c=>c[1]))+1;
+ if(R.hyp){const[hb,ab]=R.hyp.best;h0=Math.min(h0,hb-1);h1=Math.max(h1,hb+1);a0=Math.min(a0,ab-1);a1=Math.max(a1,ab+1)}
  const m={l:36,r:8,t:6,b:34},iw=W-m.l-m.r,ih=H-m.t-m.b,cw=iw/(h1-h0+1),ch=ih/(a1-a0+1);
  const X=h=>m.l+(h-h0)*cw,Y=a=>m.t+ih-(a-a0+1)*ch,XC=h=>X(h)+cw/2,YC=a=>Y(a)+ch/2;
  let s=`<defs><clipPath id="clp"><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/></clipPath></defs><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="var(--panel)"/>`;
@@ -339,7 +388,8 @@ function drawMap(){const svg=$('map'),W=svg.clientWidth,H=svg.clientHeight;if(!W
  if(isFinite(I.spLine))s+=hit(h0-50,h0-50+I.spLine,h1+50,h1+50+I.spLine,'spread');
  if(isFinite(I.totLine))s+=hit(h0-50,I.totLine-h0+50,h1+50,I.totLine-h1-50,'total');
  MAPG={h0,h1,a0,a1,cw,ch,m,ih,iw,cells:new Map(D.cells.map(c=>[c[0]+','+c[1],c[2]]))};
- const b=D.best,rr=Math.max(7,Math.min(cw,ch)*1.2);s+=`<circle cx="${XC(b[0])}" cy="${YC(b[1])}" r="${rr}" fill="none" stroke="var(--mark)" stroke-width="3"/><circle cx="${XC(b[0])}" cy="${YC(b[1])}" r="${rr+2}" fill="none" stroke="var(--ink)" stroke-width="1"/><circle class="mhit" data-k="ring" cx="${XC(b[0])}" cy="${YC(b[1])}" r="${rr+6}" fill="transparent" pointer-events="all"/>`;
+ const b=D.best,rr=Math.max(7,Math.min(cw,ch)*1.2);
+ if(R.hyp){const[hb,ab]=R.hyp.best;s+=`<circle cx="${XC(hb)}" cy="${YC(ab)}" r="${rr}" fill="none" stroke="#9aa3af" stroke-width="3"/><circle cx="${XC(hb)}" cy="${YC(ab)}" r="${rr+2}" fill="none" stroke="var(--bg)" stroke-width="1"/><circle class="mhit" data-k="hring" cx="${XC(hb)}" cy="${YC(ab)}" r="${rr+6}" fill="transparent" pointer-events="all"/>`}s+=`<circle cx="${XC(b[0])}" cy="${YC(b[1])}" r="${rr}" fill="none" stroke="var(--mark)" stroke-width="3"/><circle cx="${XC(b[0])}" cy="${YC(b[1])}" r="${rr+2}" fill="none" stroke="var(--ink)" stroke-width="1"/><circle class="mhit" data-k="ring" cx="${XC(b[0])}" cy="${YC(b[1])}" r="${rr+6}" fill="transparent" pointer-events="all"/>`;
  s+=ticks(h0,h1,W).map(v=>`<text x="${XC(v)}" y="${H-18}" text-anchor="middle">${v}</text>`).join('')+`<text x="${W-m.r}" y="${H-2}" text-anchor="end">${esc(N.h)} final →</text>`;
  s+=ticks(a0,a1,H*1.3).map(v=>`<text x="${m.l-5}" y="${YC(v)+4}" text-anchor="end">${v}</text>`).join('')+`<text x="${m.l+6}" y="${m.t+15}">↑ ${esc(N.a)} final</text>`;
  svg.innerHTML=s}
@@ -363,6 +413,7 @@ function mapTipHTML(k,h,a){const{I,N,r,P}=R,mk=P.mk,b=r.D.best,sp=I.spLine,t=I.t
    (isFinite(mO)?`<br>Market Over ${pct(mO)}${Math.abs(e)>=.01?`, so the model sees ${B(pp(Math.abs(e))+' pts on the '+(e>0?'Over':'Under'))}`:', in line with the model'}.`:'')}
  if(k==='tie'){const p0=r.D.pm.get(0)||0;
   return `<b>Thin line: tied scores</b><br>Above it ${B(n(N.a)+' wins')}, below it ${B(n(N.h)+' wins')} (${n(N.h)} ${pct(P.wH)} overall).<br>Ending on the line means ${B('overtime: '+pct(p0))}.`}
+ if(k==='hring'&&R.hyp){const y=R.hyp;return `<b>Grey ring: hypothetical most likely final</b><br>If ${n(y.T)} scores ${y.pts} (${n(N.h)} ${y.nh}, ${n(N.a)} ${y.na}), the most likely final becomes ${n(N.h)} ${y.best[0]}, ${n(N.a)} ${y.best[1]} (${pct(y.p)} exact).`}
  if(k==='ring'){const p=r.D.max;
   return `<b>Ring: the single most likely final</b><br>${n(N.h)} ${b[0]}, ${n(N.a)} ${b[1]}: ${B(pct(p))} for that exact score.<br>Any one exact score is unlikely; the shading shows the whole spread of outcomes. Average projection: ${Math.round((r.meanT+r.meanM)/2)}–${Math.round((r.meanT-r.meanM)/2)}.`}
  // a single cell
@@ -400,6 +451,9 @@ $('quick').addEventListener('blur',()=>{if(!qDirty)syncQuick()});
 $('quick').addEventListener('keydown',e=>{if(e.key==='Escape'){qDirty=false;$('quick').value=quickNow();quickMsg()}});
 $('qForm').addEventListener('submit',e=>{e.preventDefault();applyQuick()});
 $('qUndo').addEventListener('click',undoQuick);
+$('quad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.hyp==='tog')st.hypOn=!st.hypOn;else if(b.dataset.hteam)st.hypTeam=b.dataset.hteam;else if(b.dataset.hpts)st.hypPts=+b.dataset.hpts;else return;
+ save();stats();drawMap()});
 // Team colors set automatically from the team name. Add more teams here: 'name': '#rrggbb'.
 const TEAM_COLORS={'usc':'#990000','southern california':'#990000','usc trojans':'#990000','ucla':'#2774ae','ucla bruins':'#2774ae'};
 for(const[n,c]of[['awayName','awayColor'],['homeName','homeColor']])$(n).addEventListener('input',()=>{const hex=TEAM_COLORS[$(n).value.trim().toLowerCase()];if(hex&&$(c).value.toLowerCase()!==hex){$(c).value=hex}});
@@ -410,7 +464,7 @@ $('ladLeg').addEventListener('click',e=>{const b=e.target.closest('.lchip');if(!
 {let tip=null;const show=e=>{const m=e.target.closest('.mk');if(!m)return;const p=m.closest('.lplot'),r=m.getBoundingClientRect(),q=p.getBoundingClientRect();if(!tip||tip.parentNode!==p){tip?.remove();tip=document.createElement('div');tip.className='ltip';p.appendChild(tip);void tip.offsetWidth}tip.textContent=m.dataset.tip;tip.style.left=Math.min(Math.max(r.left+r.width/2-q.left,130),q.width-130)+'px';tip.style.top=(r.top-q.top)+'px';tip.classList.add('show')},hide=()=>{tip&&tip.classList.remove('show')};
  const L=$('ladder');L.addEventListener('mouseover',show);L.addEventListener('focusin',show);L.addEventListener('click',show);L.addEventListener('mouseout',e=>{if(e.target.closest('.mk'))hide()});L.addEventListener('focusout',hide)}
 $('preTog').addEventListener('click',()=>{st.preOn=!st.preOn;update()});
-$('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.theme=b.dataset.th;pressed();save();drawAll()});
+$('themeBtn').addEventListener('click',()=>{st.theme=st.theme==='light'?'dark':'light';pressed();save();drawAll()});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('spTeam').addEventListener('change',()=>flip('spLine'));
 $('rPick').addEventListener('change',()=>{if($('rMkt').value==='sp')flip('rLine')});
