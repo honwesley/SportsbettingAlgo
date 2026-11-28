@@ -5,10 +5,11 @@
    TYPE Barlow Condensed for scores and figures + Inter for text
    LAYOUT laptop: one screen = dashboard left, inputs right (own scroll), detail below; phone: slip, figures, inputs, detail */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#111318,#eceef2);--mute:light-dark(#5b6270,#9aa3af);--line:light-dark(#e2e5ea,#272c34);--panel:light-dark(#f4f6f8,#171b21);--board:light-dark(#111318,#181c22);--home:light-dark(#1f4fd8,#7898ff);--away:light-dark(#d93a20,#ff7d63);--mark:#ffd60a;--good:light-dark(#0b7a43,#4fd18b);--bad:light-dark(#c0241b,#ff6b60);--gut:max(1.6vw,16px)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* Always dark: light-dark() values resolve to their dark side */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
+html{background:#0f1216}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;margin:0}
 h1{font-size:32px;line-height:1.05;font-weight:700;margin-right:auto}
@@ -73,6 +74,11 @@ svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:v
 .quad small{font-size:13px;line-height:1.3;color:var(--mute)}
 .quad b{font:600 19px/1.1 "Barlow Condensed",sans-serif}
 
+.tabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.tabs button{font:600 14px/1.15 Inter,sans-serif;min-height:42px;padding:4px 6px;border:0;border-radius:7px;background:transparent;color:var(--mute);cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tp[hidden]{display:none}
 .inputs{overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .card h3{margin-bottom:8px}

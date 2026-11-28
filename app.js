@@ -16,7 +16,7 @@ const SELS=['mlTeam','spTeam','rPick'];
 const fmtLine=v=>v>0?'+'+v:String(v);
 const GLOBAL=['mom','thresh','bank','kelly'];
 const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25'};
-let st={sport:'nba',fmt:'prob',mode:'book',saved:{}};
+let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',saved:{}};
 try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport])st=Object.assign(st,s)}catch(e){}
 
 function periods(){const c=SPORTS[st.sport];$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.map((l,i)=>`<option value="${i+1}">${l}</option>`),`<option value="${c.per+1}">Overtime</option>`].join('')}
@@ -207,6 +207,10 @@ let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(u
 $('inputs').addEventListener('input',later);$('inputs').addEventListener('change',later);
 $('sports').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSport(b.dataset.s)});
 $('fmts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFmt(b.dataset.f)});
+function setTab(t){st.tab=t;document.querySelectorAll('#inputs [role=tab]').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('p_'+b.dataset.t).hidden=!on});$('inputs').scrollTop=0;try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
+const TABS=['state','rate','model'];
+document.querySelector('#inputs .tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.dataset.t)});
+document.querySelector('#inputs .tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(st.tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const t=TABS[(i+d+3)%3];setTab(t);$('t_'+t).focus()});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('spTeam').addEventListener('change',()=>flip('spLine'));
 $('rPick').addEventListener('change',()=>{if($('rMkt').value==='sp')flip('rLine')});
@@ -219,5 +223,5 @@ $('copy').addEventListener('click',async()=>{const{I,N,r,P,Rc}=R,b=Rc.best;
  try{await navigator.clipboard.writeText(t);$('copied').textContent='Summary copied.'}catch(e){$('copied').textContent='Copy was blocked by the browser.'}});
 
 const g=st.g||GDEF;GLOBAL.forEach(k=>$(k).value=g[k]??GDEF[k]);
-load(st.saved[st.sport]||PRESETS[st.sport]);pressed();update();
+load(st.saved[st.sport]||PRESETS[st.sport]);pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();
 }
