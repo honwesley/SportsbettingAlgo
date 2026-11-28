@@ -85,4 +85,15 @@ near(M.epDD(75, 1, 10), M.ep(75), 1e-9, '1st and 10 is the baseline');
 assert.ok(M.epDD(75, 3, 15) < M.epDD(75, 1, 10), '3rd and 15 is worth less');
 assert.ok(M.epDD(30, 4, 1) < M.epDD(30, 3, 1), '4th down is worth less than 3rd');
 
+// Recommendations are ranked by power score
+{
+  const P = { sides: [
+    { label: 'A', ev: 0.20, edge: 0.05, power: 7.5 },
+    { label: 'B', ev: 0.10, edge: 0.09, power: 9.5 },
+    { label: 'C', ev: 0.15, edge: 0.06, power: 8.0 },
+  ] };
+  const R = M.recommend(P, { thresh: 0.03 });
+  assert.deepStrictEqual([R.best, ...R.others].map(x => x.label), ['B', 'C', 'A']);
+}
+
 console.log('All model tests passed');

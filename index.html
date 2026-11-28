@@ -140,7 +140,7 @@
 <section class="qband" aria-label="Quick entry">
   <div class="quick">
     <h3>Quick entry</h3>
-    <form class="qrow" id="qForm" autocomplete="off"><input id="quick" spellcheck="false" autocapitalize="off" aria-label="Quick entry: whole game state on one line" aria-describedby="qMsg"><button class="btn" type="submit">Apply</button></form>
+    <form class="qrow" id="qForm" autocomplete="off"><input id="quick" spellcheck="false" autocapitalize="off" aria-label="Quick entry: whole game state on one line" aria-describedby="qMsg"><button class="btn" type="submit">Apply</button><button class="btn" type="button" id="qUndo" disabled title="Put back the state from just before the last Apply">Undo last apply</button></form>
     <span class="cap" id="qStamp"></span>
     <p class="cap" id="qMsg"></p>
     <details class="qhelp"><summary>Format</summary>
@@ -153,7 +153,8 @@
   <div class="two">
     <div class="sec">
       <h2>Original vs live vs model</h2>
-      <p class="lead">○ pregame &nbsp; ◆ live market &nbsp; ● model &nbsp; | score plus pregame rate, no momentum</p>
+      <p class="lead">Where the game started, where the market is now, and where the model disagrees. The yellow gap between the live market and the model is your edge. Click a key to show or hide it; hover or tap a marker for details.</p>
+      <div class="lleg" id="ladLeg"></div>
       <div id="ladder"></div>
     </div>
     <div class="sec">

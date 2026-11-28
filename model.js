@@ -119,7 +119,7 @@ function rate(r,S,yn){
 }
 function recommend(P,I){
  const ok=P.sides.filter(x=>isFinite(x.ev)&&isFinite(x.edge));
- const good=ok.filter(x=>x.edge>=I.thresh&&x.ev>0).sort((a,b)=>b.ev-a.ev);
+ const good=ok.filter(x=>x.edge>=I.thresh&&x.ev>0).sort((a,b)=>(b.power-a.power)||(b.ev-a.ev)); // strongest power score first
  const near=[...ok].sort((a,b)=>b.edge-a.edge)[0];
  return{best:good[0]||null,others:good.slice(1),near,count:ok.length};
 }
