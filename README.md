@@ -2,22 +2,22 @@
 
 An in-browser tool for live betting on college basketball (CBB), college football (CFB), the NFL, the NBA and the NHL. Enter the score, the clock, the original pregame lines and the live lines (moneyline, spread, total). It projects the final score, measures momentum, prices every bet against the market and recommends one when a line is off.
 
-No build step, no dependencies, no server. Everything runs in the browser. The only network call is Load Pregame, which reads ESPN's public schedule.
+No build step, no dependencies, no server. Everything runs in the browser. Network calls go to ESPN's public schedule, game feed, odds and standings.
 
 ## Features
 
 - **Home page.** `index.html` opens on today's games in every league (or one league), with a day picker and team search. Click a game and the lab opens with it loaded. It also links to the lab and every guide.
-- **Live game feed.** Load a game (from the home page or Load Pregame) and the lab follows it from ESPN every 20 seconds: score, period, clock, halftime, and the recent run; in football the possession, down and distance and yards to goal; in hockey a power play and its time left, worked out from the penalties. A red Live chip sits by the scoreboard. If you type in a field, the feed leaves that field alone until you press Follow the feed again. ESPN usually runs 10–30 seconds behind TV. Like Load Pregame, it needs the page to be able to go online (open it from your folder or GitHub Pages).
+- **Live game feed.** Load a game (from the home page or the lab's Load a Game box) and the lab follows it from ESPN every 20 seconds: score, period, clock, halftime, and the recent run; in football the possession, down and distance and yards to goal; in hockey a power play and its time left, worked out from the penalties. A red Live chip sits by the scoreboard. If you type in a field, the feed leaves that field alone until you press Follow the feed again. ESPN usually runs 10–30 seconds behind TV. Like Load Pregame, it needs the page to be able to go online (open it from your folder or GitHub Pages).
 - **Max price rule.** Lines priced above your limit (80% by default, *Max price you take* in Model and Staking) are never recommended, however big the edge. They're tagged "Over 80%" in the bets table, the Pass message says when one was skipped, and Rate a Line warns you.
 - **Bet tracker.** The Bets tab on the right keeps every bet you log with *Log this bet* (Recommended Bet) or *Log this line* (Rate a Line): the price, the price with the fee, the model's chance, edge, stake and game state. A bet on a loaded game settles itself from ESPN's final score (bets on other games settle the next time the lab opens); you can also mark Won, Lost or Push by hand. It shows P&L and ROI, win rate against the break-even rate for your prices, reward to risk and profit factor, what the model expected you to make, max drawdown, how often Kalshi's price moved your way after you bet (the last price before the start for pregame bets, the price 5 minutes later for live bets), and a Model vs results table.
 - **Live games on the home page.** A game in progress shows the score, the clock and period, and DraftKings' live moneyline on each team's row, with the live spread and total underneath and the pregame lines below that (live odds come from ESPN's odds feed). Card outlines show where a game is: red live, amber at halftime or between periods, purple in overtime, blue when final, dashed if delayed. While games are on, today's list refreshes every 30 seconds.
 - **My Teams and Comp.** Two views at the top of the league list. *My Teams*: add the teams you follow (a college pick covers both basketball and football) and only their games show, with a ★ on every card. *Comp*: games with a ranked college team (AP Top 25) or a top-4 team in its NBA conference, the AFC or NFC, or its NHL conference (East or West), from ESPN's standings; pro teams get a tag like "East #2".
 - **Profile.** The profile button next to the light/dark switch (on every page) shows your initials, first name and P&L and opens `profile.html`. With no bets loaded it reads *Load profile* and offers to load `sports-algo-bets.json` from a file or your Sportsbetting Log folder. The page has headline numbers (P&L, win rate against break-even, reward to risk, model expected, max drawdown, bankroll, edge, beat the market), running P&L against what the model expected, a daily P&L calendar, Model vs results, a sortable P&L table split by league, market, Power, edge, pregame or live, YES/NO or month, streaks, best and worst bets, and the full bet history with search and CSV export. Filter everything by 7, 30 or 90 days or by league. It reads this browser's bets plus `sports-algo-bets.json` when it's connected.
-- **The bet file.** Every bet and result is kept in `sports-algo-bets.json`, a documented JSON format ([BETS_FORMAT.md](BETS_FORMAT.md), schema in `bets.schema.json`) that other programs can read. In Chrome or Edge, press *Connect bet file* in the Bets tab and pick your Sportsbetting Log folder: the file is created if it isn't there and saves after every change. Other browsers use *Download file* and *Load file*; loading combines bets rather than replacing them. `node tools/bet-stats.js sports-algo-bets.json` prints the stats from any file in this format.
+- **The bet file.** Every bet and result is kept in `sports-algo-bets.json`, a documented JSON format ([docs/BETS_FORMAT.md](docs/BETS_FORMAT.md), schema in `docs/bets.schema.json`) that other programs can read. In Chrome or Edge, press *Connect bet file* in the Bets tab and pick your Sportsbetting Log folder: the file is created if it isn't there and saves after every change. Other browsers use *Download file* and *Load file*; loading combines bets rather than replacing them. `node tools/bet-stats.js sports-algo-bets.json` prints the stats from any file in this format.
 - **Live prices.** Kalshi doesn't let websites read its prices (the browser blocks the request), so the lab fills Live Lines from DraftKings' live odds through ESPN instead: moneyline, spread and total every 15 seconds, the pregame odds before the start. Set the fee to 0 in Model and Staking when you're betting at a sportsbook rather than Robinhood. If Kalshi ever allows it, the lab uses Kalshi first: when the loaded game is listed on Kalshi (the exchange behind Robinhood's prediction markets), Live Lines fill themselves every 15 seconds with the price to buy each contract: both moneyline sides, the most even spread and total on Kalshi's ladder (the line on screen stays while it trades between 20% and 80%). The gold price adds the fee. Type in a moneyline, spread or total field and that market is left alone until Follow the feed again. Turn it off with the Kalshi prices switch in the feed card.
 - **Videos.** A page of YouTube videos (menu → Videos): each card shows the thumbnail, title and channel and opens the video in a new tab. Add videos on the page (saved in your browser) or permanently in `guides/videos.js`; Copy my list gives you the lines to paste.
 - **Menu.** Both pages keep a light/dark switch and a Menu button in the header (the lab shows the scoreboard on the left). The menu sets the league, odds format (Prob % / American / Decimal) and market style (Sportsbook / Yes / No), and holds League Guides (one dropdown, a page per league) and the Sports Betting Guide.
-- **Load Pregame.** At the bottom: pick a league and a day, scroll the games (each card shows both teams with their color chips and the DraftKings moneyline, spread and total) and click one. It switches to that league and fills in the teams, colors and the pregame lines as both the original and live lines. Schedules and lines come from ESPN's public scoreboard (`site.api.espn.com`), so it works when you open the site from your folder. The published preview can't go online; there it falls back to the saved Dec. 9, 2026 slate in `slate.js`.
+- **Load a Game.** At the bottom: pick a league and a day, scroll the games (each card shows both teams with their color chips and the DraftKings moneyline, spread and total) and click one. It switches to that league and fills in the teams, colors and the pregame lines as both the original and live lines. Schedules and lines come from ESPN's public scoreboard (`site.api.espn.com`), so it works when you open the site from your folder. The published preview can't go online; there it falls back to the saved Dec. 9, 2026 slate in `slate.js`.
 - **Team colors for every team.** `teamdata.js` holds the colors for all NBA, NFL and NHL teams and every college basketball and football team ESPN lists. `teams.js` keeps a hand-picked list on top (USC, UCLA, Big Ten, SEC and more) and matches full names, schools, cities, nicknames and abbreviations within the selected league.
 - **Sportsbook or Yes / No markets.** Switch in the menu. In Yes / No mode (Kalshi-style contracts) each market is one question, such as "Knicks win by more than 6.5", with a YES and a NO price. Pick the team the contract asks about and enter that team's own line. NO wins whenever YES loses, and landing exactly on the number settles NO.
 - **Rate a line (power score 0–10).** At the top of the inputs: choose a market, a contract or pick, any line, YES or NO, and the price you can get. The score is 5 when your price equals the model's probability, plus or minus 1 for every 2 percentage points of edge (8 ≈ 6 points of edge, 10 = 10 or more). It also shows the fair price and the price needed for an 8.
@@ -38,31 +38,42 @@ npx serve .
 
 ## Files
 
+```
+index.html  lab.html  profile.html    the three pages (kept at the top so their web addresses don't change)
+css/styles.css                        every style, light and dark
+js/pages/                             one script per page
+js/core/                              the logic, shared by the pages and the tests
+js/data/                              team colors and a saved slate
+js/shared/                            pieces used on every page
+guides/                               league guides, the betting guide and the videos page
+docs/                                 the bet file format and its schema
+tools/                                command-line helpers
+test/                                 tests (run with node)
+```
+
 | File | What it is |
 | --- | --- |
-| `index.html` | Home page: pick a day and league, load any game into the lab, links to every guide |
-| `home.js` | Home page script: header menu (shares settings with the lab) and the all-league game list |
+| `index.html` | Home page: pick a day and league, load any game into the lab, My Teams and Comp, links to every guide |
 | `lab.html` | The lab itself: dashboard on the left, inputs on the right, detail below |
-| `loader.js` | Shared game loader: reads ESPN's scoreboard, draws the game cards, hands a game from the home page to the lab |
-| `live.js` | Live game feed parser: turns ESPN's game summary into the lab's game state |
-| `BETS_FORMAT.md` | The bet file format: every field, how bets settle, what the summary numbers mean |
-| `bets.schema.json` | JSON Schema for `sports-algo-bets.json` |
+| `profile.html` | The Profile page: P&L, charts and every bet you logged |
+| `css/styles.css` | All styles, light and dark themes |
+| `js/pages/home.js` | Home page script: header menu, the all-league game list, live scores and lines, My Teams and Comp |
+| `js/pages/lab.js` | The lab: reads inputs, runs the model, draws the charts and tables, live feed, live prices, bet tracker |
+| `js/pages/profile.js` | The Profile page script |
+| `js/core/model.js` | The pricing model: pure functions, no DOM. Works in the browser and in Node |
+| `js/core/live.js` | Live game feed parser: turns ESPN's game summary into the lab's game state |
+| `js/core/loader.js` | ESPN scoreboard, odds and standings; draws the game cards; hands a game from the home page to the lab |
+| `js/core/kalshi.js` | Finds a game on Kalshi's public market data and turns its order book into prices (Kalshi blocks browsers for now) |
+| `js/core/bets.js` | Bet tracker: what each bet needs to win, settling, totals, and reading and writing the bet file |
+| `js/shared/profile-button.js` | The profile button next to the light/dark switch, with Load profile when nothing is loaded |
+| `js/data/teamdata.js` | Colors for every NBA, NFL, NHL and college team, from ESPN's team lists |
+| `js/data/teams.js` | Official colors for Big Ten, SEC, ACC, Big 12, Notre Dame and often-ranked teams, and team lookup |
+| `js/data/slate.js` | A saved day of games and lines, used when ESPN can't be reached |
+| `guides/` | A guide per league (`cbb.html`, `cfb.html`, `nfl.html`, `nba.html`, `nhl.html`), the Sports Betting Guide (`betting.html`), the videos page (`videos.html`, list in `videos.js`) and `guide.css` |
+| `docs/BETS_FORMAT.md` | The bet file format: every field, how bets settle, what the summary numbers mean |
+| `docs/bets.schema.json` | JSON Schema for `sports-algo-bets.json` |
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
-| `profile.html`, `profile.js` | The Profile page |
-| `pchip.js` | The profile button in the header, with Load profile when nothing is loaded |
-| `bets.js` | Bet tracker: what each bet needs to win, settling from the final score, totals and the Model vs results table |
-| `kalshi.js` | Finds the game on Kalshi's public market data and turns its order book into Live Lines prices |
-| `styles.css` | All styles, light and dark themes |
-| `model.js` | The pricing model: pure functions, no DOM. Works in the browser and in Node |
-| `app.js` | Reads inputs, runs the model, draws the charts and tables |
-| `teams.js` | Official colors for Big Ten, SEC, ACC, Big 12, Notre Dame and often-ranked teams, filled in when you type a team name |
-| `teamdata.js` | Colors for every NBA, NFL, NHL and college team, from ESPN's team lists |
-| `slate.js` | A saved day of games and lines, used by Load Pregame when ESPN can't be reached |
-| `guides/` | A guide page per league (`cbb.html`, `cfb.html`, `nfl.html`, `nba.html`, `nhl.html`), the Sports Betting Guide (`betting.html`) and `guide.css` |
-| `guides/videos.html`, `guides/videos.js` | Videos page: your YouTube list as thumbnail cards that open in a new tab. Edit `videos.js` to change the list |
-| `test/model.test.js` | Sanity tests for the model |
-| `test/bets.test.js` | Tests for settling bets and the tracker totals |
-| `test/kalshi.test.js` | Tests for matching Kalshi games and picking lines |
+| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js` |
 
 ## Test the model
 

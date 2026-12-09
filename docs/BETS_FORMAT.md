@@ -14,7 +14,7 @@ Loading a file combines it with what's already there and never replaces it. For 
 {
   "format": "sports-algo-bets",
   "version": 1,
-  "spec": "BETS_FORMAT.md in github.com/honwesley/SportsbettingAlgo",
+  "spec": "docs/BETS_FORMAT.md in github.com/honwesley/SportsbettingAlgo",
   "generator": "Sports Algo",
   "updated_at": "2026-12-09T21:10:46.299Z",
   "owner": { "name": "Wesley Hon" },

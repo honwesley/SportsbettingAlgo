@@ -1,4 +1,4 @@
-const {KX}=require('../kalshi.js');const assert=require('assert');
+const {KX}=require('../js/core/kalshi.js');const assert=require('assert');
 const M=(t,e,y,ya,na,extra={})=>({ticker:t,event_ticker:e,yes_sub_title:y,yes_ask_dollars:ya,no_ask_dollars:na,yes_bid_dollars:(1-na).toFixed(4),no_bid_dollars:(1-ya).toFixed(4),status:'active',...extra});
 const game=[M('KXNHLGAME-26DEC09SJLA-LA','KXNHLGAME-26DEC09SJLA','Los Angeles','0.6600','0.3500'),M('KXNHLGAME-26DEC09SJLA-SJ','KXNHLGAME-26DEC09SJLA','San Jose','0.3500','0.6600'),
  M('KXNHLGAME-26DEC09MTLUTA-UTA','KXNHLGAME-26DEC09MTLUTA','Utah','0.55','0.49'),M('KXNHLGAME-26DEC09MTLUTA-MTL','KXNHLGAME-26DEC09MTLUTA','Montreal','0.49','0.55'),

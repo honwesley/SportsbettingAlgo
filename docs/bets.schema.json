@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/honwesley/SportsbettingAlgo/bets.schema.json",
+  "$id": "https://github.com/honwesley/SportsbettingAlgo/docs/bets.schema.json",
   "title": "Sports Algo bet file",
-  "description": "sports-algo-bets.json: every logged bet and its result. See BETS_FORMAT.md.",
+  "description": "sports-algo-bets.json: every logged bet and its result. See docs/BETS_FORMAT.md.",
   "type": "object",
   "required": ["format", "version", "bets"],
   "properties": {

@@ -1,6 +1,6 @@
 // Run: node test/model.test.js
 const assert = require('assert');
-const M = require('../model.js');
+const M = require('../js/core/model.js');
 
 const base = {
   hs: 0, as: 0, period: 0, clock: 0, poss: 0, ytg: 75, runH: 0, runA: 0, runMin: 0,
@@ -141,7 +141,7 @@ assert.ok(M.epDD(30, 4, 1) < M.epDD(30, 3, 1), '4th down is worth less than 3rd'
 
 // Live feed parser: hockey power play from a penalty, football possession from the newest play
 {
-  const { LV } = require('../live.js');
+  const { LV } = require('../js/core/live.js');
   const hdr = (period, clock, hs, as) => ({ competitions: [{ status: { period, displayClock: clock, type: { state: 'in', name: 'STATUS_IN_PROGRESS' } },
     competitors: [{ homeAway: 'home', id: '12', score: String(hs), team: { abbreviation: 'NYI' } }, { homeAway: 'away', id: '17', score: String(as), team: { abbreviation: 'COL' } }] }] });
   const pen = { id: 'p', period: { number: 1 }, clock: { displayValue: '15:00' }, homeScore: 0, awayScore: 0, team: { id: '17' }, type: { text: 'High sticking', penaltyMinutes: '4' } };
@@ -164,7 +164,7 @@ console.log('All model tests passed');
 
 // Max price: a line priced over the limit (80% by default) is never recommended, however big its edge
 {
-  const { recommend } = require('../model.js');
+  const { recommend } = require('../js/core/model.js');
   const P = { sides: [{ label: 'Fav', listed: .85, ev: .1, edge: .06, power: 9 }, { label: 'Dog', listed: .6, ev: .05, edge: .04, power: 6 }] };
   let r = recommend(P, { thresh: .03, maxP: .8 });
   assert.strictEqual(r.best.label, 'Dog');

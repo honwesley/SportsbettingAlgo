@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Print the numbers from a Sports Algo bet file (sports-algo-bets.json, see BETS_FORMAT.md).
+// Print the numbers from a Sports Algo bet file (sports-algo-bets.json, see docs/BETS_FORMAT.md).
 // Usage: node tools/bet-stats.js path/to/sports-algo-bets.json [--league nhl]
 const fs = require('fs');
 const path = require('path');
-const { BT } = require(path.join(__dirname, '..', 'bets.js'));
+const { BT } = require(path.join(__dirname, '..', 'js', 'core', 'bets.js'));
 
 const args = process.argv.slice(2);
 const file = args.find(a => !a.startsWith('--')) || 'sports-algo-bets.json';

@@ -764,7 +764,7 @@ $('bfIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BF.h&&BF.st==='ok')bfSync()});
 setInterval(()=>{if(BF.st==='ok'&&!$('p_bets').hidden)bfUI()},5000);
 
-// ---------- Load Pregame: pick a league and day, list ESPN's games with DraftKings lines, load one (loader.js) ----------
+// ---------- Load a Game: pick a league and day, list ESPN's games (upcoming, live and final), load one (loader.js) ----------
 const PG={sport:st.sport,date:GL.today(),ctl:null,games:[],src:'',sel:null,seen:false};
 function pgRender(){const L=$('pgList'),q=$('pgFind').value.trim().toLowerCase(),list=PG.games.filter(g=>GL.matches(g,q));
  const n=PG.games.length,withL=PG.games.filter(g=>g.o).length;
@@ -792,8 +792,10 @@ function pgLoad(g,sp=PG.sport){const o=g.o||{};
  const lines=[];if(isFinite(GL.amP(o.mlH))&&isFinite(GL.amP(o.mlA))){const hf=GL.amP(o.mlH)>=GL.amP(o.mlA);lines.push(`${hf?H:A} ${GL.amTxt(hf?o.mlH:o.mlA)}`)}
  if(isFinite(sh))lines.push(sh===0?'spread pick':`${sh<0?H:A} −${Math.abs(sh)}`);if(isFinite(tot))lines.push(`total ${tot}`);
  const m=$('pgMsg');m.hidden=false;m.className='pg-done';
- m.innerHTML=`<span class="ok"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Loaded <b>${esc(A)} at ${esc(H)}</b> · ${esc(GL.NAME[sp])} · ${esc(new Date(g.t).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}${lines.length?` · ${esc(lines.join(', '))}`:' · no lines posted yet, so enter them yourself'}</span><button type="button" class="btn sm" id="pgTop">See the model</button>`;
+ m.innerHTML=`<span class="ok"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Loaded <b>${esc(A)} at ${esc(H)}</b> · ${esc(GL.NAME[sp])} · ${esc(new Date(g.t).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}${lines.length?` · pregame ${esc(lines.join(', '))}`:' · no pregame lines'}${g.st==='in'?' · following it live: score, clock and live lines fill in as it goes':g.st==='post'?' · final score loaded':''}</span><button type="button" class="btn sm" id="pgTop">See the model</button>`;
  $('pgTop').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));return{A,H}}
+$('pgUp').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+{const tt=$('toTop');let raf=0;const chk=()=>{raf=0;tt.hidden=window.scrollY<window.innerHeight*.9};addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(chk)},{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));chk()}
 $('pgSports').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;PG.sport=b.dataset.s;pgFetch()});
 $('pgPrev').addEventListener('click',()=>{PG.date=GL.shiftDay(PG.date,-1);pgFetch()});
 $('pgNext').addEventListener('click',()=>{PG.date=GL.shiftDay(PG.date,1);pgFetch()});
@@ -811,7 +813,39 @@ load(TS?TS.snap:BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'
 // after a reload: follow the same game again; the feed fetches the newest score straight away
 if(TS&&TS.live&&TS.live.id){if(TS.kson===false)KS.on=false;if(TS.pgSel)PG.sel=TS.pgSel;lfSet(TS.live.sp,TS.live.id,TS.live.t,true);(TS.live.held||[]).forEach(k=>LF.held.add(k));lfUI()}
 $('qMsg').textContent='Edit the numbers that changed and press Enter. Esc resets.';
-// a game picked on the home page: load it and show it in the Load Pregame box
+// ---------- Load game from the header: hover (or tap) for a small game picker with a search bar ----------
+{const HG={sp:'all',date:GL.today(),res:{},open:false,t:null,run:0};const ORD=['nfl','nba','nhl','cfb','cbb'];
+ const box=$('hgame'),pop=$('hgPop'),btn=$('hgBtn');
+ const show=o=>{if(o===HG.open)return;HG.open=o;pop.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){hgFetch();requestAnimationFrame(()=>{if(!matchMedia('(hover:none)').matches)$('hgFind').focus({preventScroll:true})})}};
+ const later=(o,ms)=>{clearTimeout(HG.t);HG.t=setTimeout(()=>show(o),ms)};
+ box.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches)later(true,120)});
+ box.addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches&&document.activeElement!==$('hgFind'))later(false,300)});
+ btn.addEventListener('click',e=>{e.stopPropagation();clearTimeout(HG.t);show(!HG.open)});
+ document.addEventListener('click',e=>{if(HG.open&&!box.contains(e.target))show(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HG.open){show(false);btn.focus()}});
+ const phCls=(g,sp)=>GL.phase(g,sp);
+ function hgRender(){const q=$('hgFind').value.trim().toLowerCase(),L=$('hgList');$('hgDay').textContent=GL.dayLabel(HG.date).replace(/,.*$/,'')==='Today'?'Today':new Date(HG.date+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+  document.querySelectorAll('#hgLg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===HG.sp));
+  const lgs=HG.sp==='all'?ORD:[HG.sp];let rows=[],busy=false,err=0;
+  for(const sp of lgs){const r=HG.res[sp];if(!r){busy=true;continue}if(r.err){err++;continue}for(const g of r.games)if(GL.matches(g,q))rows.push([sp,g])}
+  const rk={in:0,pre:1,post:2};rows.sort((a,b)=>(rk[a[1].st]??1)-(rk[b[1].st]??1)||String(a[1].t).localeCompare(String(b[1].t)));
+  const nm=(t,sp)=>esc(GL.PROS.includes(sp)?(t.name||t.loc):(t.loc||t.name));
+  const row=([sp,g])=>{const ph=phCls(g,sp),sc=(g.st!=='pre')&&g.a.score!=null,cur=LF.id===g.id;
+   const when=g.st==='in'?`<span class="hg-st st-${ph}"><i></i>${esc(GL.status(g))}</span>`:g.st==='post'?`<span class="hg-st st-final">Final</span>`:`<span class="hg-st">${esc(new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span>`;
+   return `<button type="button" class="hg-row ph-${ph}${cur?' on':''}" data-s="${sp}" data-id="${esc(g.id)}"><span class="hg-lgt">${GL.NAME[sp]}</span><span class="hg-tm"><span>${g.a.rank?`<b>${g.a.rank}</b>`:''}${nm(g.a,sp)}${sc?`<em>${g.a.score}</em>`:''}</span><span>${g.h.rank?`<b>${g.h.rank}</b>`:''}${nm(g.h,sp)}${sc?`<em>${g.h.score}</em>`:''}</span></span>${when}</button>`};
+  L.innerHTML=rows.length?rows.slice(0,80).map(row).join('')+(rows.length>80?`<p class="hg-more">${rows.length-80} more. Search to narrow it down.</p>`:''):`<p class="hg-none">${busy?'Loading games…':err===lgs.length?esc(GL.offline()):q?'No team matches that search.':'No games on this day.'}</p>`;
+  if(busy&&rows.length)L.insertAdjacentHTML('beforeend','<p class="hg-none">Loading more…</p>')}
+ async function hgFetch(){const run=++HG.run;hgRender();await Promise.all(ORD.map(async sp=>{if(HG.res[sp])return;try{HG.res[sp]=await GL.fetchDay(sp,HG.date)}catch(e){HG.res[sp]={err:true,games:[]}}if(run===HG.run)hgRender()}))}
+ const day=n=>{HG.date=GL.shiftDay(HG.date,n);HG.res={};hgFetch()};
+ $('hgPrev').addEventListener('click',()=>day(-1));$('hgNext').addEventListener('click',()=>day(1));
+ $('hgFind').addEventListener('input',hgRender);
+ $('hgFind').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=$('hgList').querySelector('.hg-row');if(r){e.preventDefault();r.click()}}});
+ $('hgLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){HG.sp=b.dataset.s;hgRender();$('hgFind').focus()}});
+ $('hgList').addEventListener('click',e=>{const b=e.target.closest('.hg-row');if(!b)return;const r=HG.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
+  show(false);$('hgFind').value='';PG.sport=b.dataset.s;try{PG.date=HG.date}catch(x){}pgLoad(g,b.dataset.s);window.scrollTo({top:0,behavior:'smooth'})});
+}
+
+// a game picked on the home page: load it and show it in the Load a Game box
 {const p=GL.takePending();if(p){PG.sport=p.sp;try{PG.date=GL.ymd(new Date(p.g.t))}catch(e){}pgLoad(p.g,p.sp);PG.seen=true;
  GL.fetchDay(PG.sport,PG.date).then(r=>{PG.games=r.games;PG.src=GL.srcText(r.src);$('pgDate').value=PG.date;[...$('pgSports').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===PG.sport));pgRender()}).catch(()=>{PG.games=[p.g];PG.src='';pgRender()});
  $('qMsg').textContent=`Loaded ${GL.name(p.g.a,p.sp)} at ${GL.name(p.g.h,p.sp)} from the home page.`;

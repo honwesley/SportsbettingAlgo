@@ -1,4 +1,4 @@
-// Sports Algo: shared game loader (home page and the lab's Load Pregame box).
+// Sports Algo: shared game loader (home page and the lab's Load a Game box).
 // Reads ESPN's public scoreboard for a league and day and turns each game into
 // {id, t, st, sd, a:{loc,name,abbr,c,alt,rank}, h:{...}, o:{prov,mlH,mlA,spH,spHo,spAo,tot,ov,un}, neutral}.
 // Needs teams.js (team colors) and, optionally, slate.js (a saved day used when ESPN can't be reached).

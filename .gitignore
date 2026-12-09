@@ -1,0 +1,4 @@
+# Mac and editor clutter
+.DS_Store
+# old downloads kept locally, not part of the site
+Claude outputs/

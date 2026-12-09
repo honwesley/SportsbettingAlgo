@@ -57,7 +57,7 @@ function csv(list){const cols=['logged','league','away','home','bet','game_state
  const q=v=>{const s=v==null?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const f=v=>isFinite(v)?(+v).toFixed(4):'';
  return[cols.join(','),...list.map(b=>[b.at,b.sp,b.away,b.home,b.label,b.state,f(b.listed),f(b.cost),f(b.mp),f(b.fair),f(b.edge),isFinite(b.power)?b.power.toFixed(1):'',b.stake,b.mk?f(b.mk.p):'',b.res||'open',b.fin?`${b.fin.as}-${b.fin.hs}`:'',b.pnl??''].map(q).join(','))].join('\n')}
-// ---------- the bet file: sports-algo-bets.json (format described in BETS_FORMAT.md) ----------
+// ---------- the bet file: sports-algo-bets.json (format described in docs/BETS_FORMAT.md) ----------
 const FILE='sports-algo-bets.json',FORMAT='sports-algo-bets',VERSION=1;
 const MK={ml:'moneyline',sp:'spread',tot:'total'},SD={h:'home',a:'away',o:'over',u:'under'},EX={push:'push',win:'win',lose:'lose'};
 const inv=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[v,k]));const MKi=inv(MK),SDi=inv(SD);
@@ -96,7 +96,7 @@ function stats(list){const S=summary(list),done=list.filter(b=>b.res&&b.res!=='v
   staked:S.staked,profit:S.profit,roi:S.roi,avg_reward_to_risk:nr?rrs/nr:NaN,profit_factor:gl>0?gw/gl:gw>0?Infinity:NaN,
   expected_profit:ss>0?exp:NaN,max_drawdown:dd,at_risk:S.risk,avg_edge:S.avgEdge,beat_market_rate:S.beat,avg_market_move:S.avgMove}}
 function toFile(list,deleted=[],owner=profile()){const st=stats(list),clean=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?(isFinite(v)?r4(v):null):v]));
- return{format:FORMAT,version:VERSION,spec:'BETS_FORMAT.md in github.com/honwesley/SportsbettingAlgo',generator:'Sports Algo',updated_at:new Date().toISOString(),owner:owner&&owner.name?{name:String(owner.name).slice(0,60)}:null,currency:'USD',
+ return{format:FORMAT,version:VERSION,spec:'docs/BETS_FORMAT.md in github.com/honwesley/SportsbettingAlgo',generator:'Sports Algo',updated_at:new Date().toISOString(),owner:owner&&owner.name?{name:String(owner.name).slice(0,60)}:null,currency:'USD',
   prices:'implied probability from 0 to 1 (a 46¢ contract is 0.46)',summary:clean(st),bets:list.map(toPublic),deleted:deleted.slice(-500)}}
 function fromFile(o){if(typeof o==='string')o=JSON.parse(o);if(!o||o.format!==FORMAT||!Array.isArray(o.bets))throw new Error('Not a Sports Algo bet file');
  if(+o.version>VERSION)throw new Error('This bet file is from a newer version of Sports Algo');

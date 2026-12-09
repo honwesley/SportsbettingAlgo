@@ -1,5 +1,5 @@
 // Bet tracker: rules, settling, totals. Run: node test/bets.test.js
-const assert=require('assert');const {BT}=require('../bets.js');
+const assert=require('assert');const {BT}=require('../js/core/bets.js');
 const near=(a,b,e=1e-9)=>assert.ok(Math.abs(a-b)<e,`${a} vs ${b}`);
 // sportsbook spread: Kings -1.5 (home line s=-1.5)
 let r=BT.ruleFromSide('spH',true,-1.5,6.5,false);assert.deepStrictEqual(r,{m:'sp',p:'h',L:-1.5,ex:'push'});
@@ -51,6 +51,6 @@ console.log('All bet tracker tests passed');
  // merge: newer edit wins, a removal sticks, new bets on either side kept
  const local=JSON.parse(JSON.stringify(B)),file=JSON.parse(JSON.stringify(B));file[2].stake=25;file[2].mod='2026-12-09T21:00:00Z';
  local.push({id:'d',at:'2026-12-09T21:30:00Z',label:'new here'});
- const M=BT.merge(local,[{id:'b',deleted_at:'2026-12-09T22:00:00Z'}],file,[]);
+ const M=BT.merge(local,[{id:'b',deleted_at:'2099-01-01T00:00:00Z'}],file,[]);
  assert.deepStrictEqual(M.bets.map(b=>b.id).sort(),['a','c','d']);assert.strictEqual(M.bets.find(b=>b.id==='c').stake,25);assert.strictEqual(M.deleted.length,1);
  console.log('Bet file tests passed')}

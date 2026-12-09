@@ -1,5 +1,5 @@
 // Saved copy of one day's schedule and DraftKings lines from ESPN (Dec. 9, 2026, read about 2:40 a.m. PT).
-// Load Pregame uses it only when the live ESPN schedule can't be reached (for example in the published preview).
+// Load a Game uses it only when the live ESPN schedule can't be reached (for example in the published preview).
 const SLATE={date:'2026-12-09',saved:'2026-12-09T10:40:00Z',nba:[],nfl:[],cfb:[],
 nhl:[
 {id:'401892891',t:'2026-12-10T00:00Z',sd:'12/9 - 7:00 PM EST',a:{loc:'Detroit',name:'Red Wings',abbr:'DET',c:'e30526'},h:{loc:'New Jersey',name:'Devils',abbr:'NJ',c:'e30b2b'},o:{prov:'Draft Kings',mlH:'-218',mlA:'+180',spH:'-1.5',spHo:'+120',spAo:'-142',tot:'5.5',ov:'-135',un:'+114'}},
