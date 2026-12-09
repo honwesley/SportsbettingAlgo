@@ -47,26 +47,38 @@ async function fetchDay(sp,date,signal,fresh){const key=sp+date;if(!fresh&&cache
  const out={games,src};cache.set(key,out);return out}
 const srcText=src=>src==='live'?'Live from ESPN · lines from DraftKings':`Saved copy from ${typeof SLATE!=='undefined'?new Date(SLATE.saved).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'earlier'}: the live schedule can't be reached here`;
 const offline=()=>`Couldn't reach ESPN's schedule. The published preview can't go online, so open the site from your folder to load live games${typeof SLATE!=='undefined'?`, or pick ${new Date(SLATE.date+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'})} to see a saved slate`:''}.`;
-// a live game's status: "12:34 · 2nd", "Halftime", "End of 1st"
+const REG={nba:4,nfl:4,cfb:4,cbb:2,nhl:3};
+// where a game is: pre, live, break (halftime, between periods), ot, final, delay
+function phase(g,sp){const sd=String(g.sd||'');if(g.st==='post')return /postpon|cancel/i.test(sd)?'delay':'final';if(g.st!=='in')return /delay|postpon/i.test(sd)?'delay':'pre';
+ if(/delay/i.test(sd))return 'delay';if(g.per>(REG[sp]||99)||/\bOT\b|overtime|shootout/i.test(sd))return 'ot';if(g.half||/halftime|^end of|intermission/i.test(sd))return 'break';return 'live'}
+// a live game's status: "12:34 · 2nd", "Halftime", "End of 1st\"
 function status(g){const sd=String(g.sd||'');if(g.half)return 'Halftime';if(/^end/i.test(sd))return sd;const m=sd.match(/^(.+?) - (.+)$/);return m?`${m[1]} · ${m[2]}`:sd}
 // a price in the chosen odds format (prob / am / dec)
 function fmtP(p,f){if(!(p>0&&p<1))return '';if(f==='am')return p>=.5?'−'+Math.round(100*p/(1-p)):'+'+Math.round(100*(1-p)/p);if(f==='dec')return(1/p).toFixed(2);return Math.round(p*100)+'¢'}
-function card(g,sp,opt={}){const o=g.o||{},mlA=amTxt(o.mlA),mlH=amTxt(o.mlH),pA=amP(o.mlA),pH=amP(o.mlH),sel=opt.sel===g.id;
- const live=g.st==='in',post=g.st==='post',scored=(live||post)&&g.a.score!=null&&g.h.score!=null,kx=live?opt.kx:null;
- const when=live?`<span class="live"><i class="ldot" aria-hidden="true"></i>Live · ${esc(status(g))}</span>`:post?`<span class="fin">${esc(/final/i.test(g.sd)?g.sd:'Final')}</span>`:`<span>${esc(tm(g.t))}</span>`;
+function card(g,sp,opt={}){const lv=opt.live||null,base=g.o||(opt.pre||null),o=base||{},sel=opt.sel===g.id,ph=phase(g,sp);
+ const live=g.st==='in',post=g.st==='post',scored=(live||post)&&g.a.score!=null&&g.h.score!=null;
+ // the line shown on each team's row: live moneyline while the game is on (DraftKings live, or Kalshi if it was read), the pregame one before
+ const L=live&&lv?lv:o,mlA=amTxt(L.mlA),mlH=amTxt(L.mlH),pA=amP(L.mlA),pH=amP(L.mlH),kx=live&&!lv?opt.kx:null;
+ const lab={live:'Live',ot:'OT',break:'Break',final:'Final',delay:'Delayed',pre:''}[ph];
+ const when=live?`<span class="st st-${ph}"><i class="ldot" aria-hidden="true"></i>${ph==='live'||ph==='ot'?'Live · ':ph==='delay'?'Delayed · ':''}${esc(status(g))}</span>`:post?`<span class="st st-${ph}">${esc(/final/i.test(g.sd)?g.sd:'Final')}</span>`:`<span>${esc(tm(g.t))}</span>`;
  const row=(t,ml,fav,other,kp)=>{const[c1,c2]=colors(t,sp),lead=scored&&t.score>other.score,lose=post&&scored&&t.score<other.score;
-  const price=live?(kp?`<span class="gm-ml gm-kx ${kp>=.5?'fav':'dog'}" title="Kalshi price to buy now">${esc(fmtP(kp,opt.fmt))}</span>`:'<span class="gm-ml"></span>'):`<span class="gm-ml ${fav?'fav':'dog'}">${esc(ml||'')}</span>`;
-  return `<div class="gm-t${scored?' sc':''}${lose?' lose':''}"><span class="chip"><i style="background:${esc(c1)}"></i><i style="background:${esc(c2)}"></i></span><span class="gm-n">${t.rank?`<b>${t.rank}</b>`:''}${opt.mine&&opt.mine(t,sp)?'<i class="gm-star" title="One of your teams">★</i>':''}${esc(name(t,sp))}${opt.tag&&opt.tag(t,sp)?`<em class="gm-seed">${esc(opt.tag(t,sp))}</em>`:''}<small>${esc(sub(t,sp)||'')}</small></span>${scored&&!post?price:post?'':price}${scored?`<span class="gm-sc${lead?' lead':''}">${t.score}</span>`:''}</div>`};
- const sh=num(o.spH),bits=[];
- if(scored&&g.o)bits.push('<span class="pre">Pregame</span>');
- if(scored&&g.o&&(mlA||mlH))bits.push(`<span>ML <b>${esc(g.a.abbr||name(g.a,sp))} ${esc(mlA)}</b> / <b>${esc(g.h.abbr||name(g.h,sp))} ${esc(mlH)}</b></span>`);
- if(isFinite(sh)){const fav=sh<0?g.h:sh>0?g.a:null,ln=Math.abs(sh),pr=amTxt(sh<0?o.spHo:o.spAo);bits.push(fav?`<span>Spread <b>${esc(fav.abbr||name(fav,sp))} −${ln}</b>${pr&&!scored?` (${esc(pr)})`:''}</span>`:`<span>Spread <b>pick</b></span>`)}
- if(isFinite(num(o.tot)))bits.push(`<span>Total <b>${esc(String(num(o.tot)))}</b>${amTxt(o.ov)&&!scored?` (o ${esc(amTxt(o.ov))} / u ${esc(amTxt(o.un))})`:''}</span>`);
- if(!g.o)bits.push(`<span>${scored?'No pregame lines':'No lines posted yet'}</span>`);else if(o.prov&&!scored)bits.push(`<span>${esc(o.prov.replace('Draft Kings','DraftKings'))}</span>`);
- if(kx)bits.push('<span class="kxs">Live prices: Kalshi</span>');
- if(g.neutral)bits.push('<span>Neutral site</span>');
+  const price=live?(ml?`<span class="gm-ml gm-lv ${fav?'fav':'dog'}" title="Live moneyline">${esc(ml)}</span>`:kp?`<span class="gm-ml gm-lv ${kp>=.5?'fav':'dog'}" title="Kalshi price to buy now">${esc(fmtP(kp,opt.fmt))}</span>`:'<span class="gm-ml"></span>'):`<span class="gm-ml ${fav?'fav':'dog'}">${esc(ml||'')}</span>`;
+  return `<div class="gm-t${scored?' sc':''}${lose?' lose':''}"><span class="chip"><i style="background:${esc(c1)}"></i><i style="background:${esc(c2)}"></i></span><span class="gm-n">${t.rank?`<b>${t.rank}</b>`:''}${opt.mine&&opt.mine(t,sp)?'<i class="gm-star" title="One of your teams">★</i>':''}${esc(name(t,sp))}${opt.tag&&opt.tag(t,sp)?`<em class="gm-seed">${esc(opt.tag(t,sp))}</em>`:''}<small>${esc(sub(t,sp)||'')}</small></span>${post?'':price}${scored?`<span class="gm-sc${lead?' lead':''}">${t.score}</span>`:''}</div>`};
+ // spread and total text for a set of odds
+ const lines=(x,full)=>{const b=[],sh=num(x.spH);
+  if(isFinite(sh)){const fav=sh<0?g.h:sh>0?g.a:null,ln=Math.abs(sh),pr=amTxt(sh<0?x.spHo:x.spAo);b.push(fav?`<span>Spread <b>${esc(fav.abbr||name(fav,sp))} −${ln}</b>${pr&&full?` (${esc(pr)})`:''}</span>`:`<span>Spread <b>pick</b></span>`)}
+  if(isFinite(num(x.tot)))b.push(`<span>Total <b>${esc(String(num(x.tot)))}</b>${amTxt(x.ov)&&full?` (o ${esc(amTxt(x.ov))} / u ${esc(amTxt(x.un))})`:''}</span>`);return b};
+ const rows=[];const J=b=>b.join('<span aria-hidden="true">·</span>');
+ if(live&&lv){rows.push(`<div class="gm-l gm-live"><span class="pre lv">Live</span>${J(lines(lv,true))||'<span>No live spread or total</span>'}<span class="src">${esc(lv.prov||'DraftKings live')}</span></div>`)}
+ const pb=[];
+ if(scored&&base){pb.push(`<span class="pre">Pregame</span>`);if(amTxt(o.mlA)||amTxt(o.mlH))pb.push(`<span>ML <b>${esc(g.a.abbr||name(g.a,sp))} ${esc(amTxt(o.mlA))}</b> / <b>${esc(g.h.abbr||name(g.h,sp))} ${esc(amTxt(o.mlH))}</b></span>`)}
+ pb.push(...lines(o,!scored));
+ if(!base)pb.push(`<span>${scored?'No pregame lines':'No lines posted yet'}</span>`);else if(o.prov&&!scored)pb.push(`<span>${esc(String(o.prov).replace('Draft Kings','DraftKings'))}</span>`);
+ if(kx)pb.push('<span class="kxs">Live prices: Kalshi</span>');
+ if(g.neutral)pb.push('<span>Neutral site</span>');
+ rows.push(`<div class="gm-l">${J(pb)}</div>`);
  const act=opt.action||(sel?'Loaded':'Load');
- return `<button type="button" class="gm${sel?' on':''}${live?' is-live':''}" data-id="${esc(g.id)}" data-s="${sp}" aria-label="Load ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}${scored?`, ${g.a.score} to ${g.h.score}`:''}"><div class="gm-top">${when}<span>${opt.league?`<em class="lg">${NAME[sp]}</em> `:''}${esc(act)} ›</span></div>${row(g.a,mlA,pA>pH,g.h,kx&&kx.a)}${row(g.h,mlH,pH>pA,g.a,kx&&kx.h)}<div class="gm-l">${bits.join('<span aria-hidden="true">·</span>')}</div></button>`}
+ return `<button type="button" class="gm ph-${ph}${sel?' on':''}${live?' is-live':''}" data-id="${esc(g.id)}" data-s="${sp}" aria-label="Load ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}${scored?`, ${g.a.score} to ${g.h.score}`:''}${lab?`, ${lab}`:''}"><div class="gm-top">${when}<span>${opt.league?`<em class="lg">${NAME[sp]}</em> `:''}${esc(act)} ›</span></div>${row(g.a,mlA,pA>pH,g.h,kx&&kx.a)}${row(g.h,mlH,pH>pA,g.a,kx&&kx.h)}${rows.join('')}</button>`}
 const matches=(g,q)=>!q||[g.a.loc,g.a.name,g.a.abbr,g.h.loc,g.h.name,g.h.abbr].some(x=>String(x).toLowerCase().includes(q));
 // hand-off from the home page to the lab: the chosen game waits in localStorage for a few minutes
 const PENDING='lll-pending';
@@ -86,5 +98,13 @@ async function standings(sp){if(!ST_PATH[sp])return null;const K='sa-standings-'
  try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<6*36e5&&c.rows.length)return new Map(c.rows)}catch(e){}
  const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${ST_PATH[sp]}/standings`);if(!r.ok)throw new Error('HTTP '+r.status);const m=parseStandings(await r.json());
  try{localStorage.setItem(K,JSON.stringify({at:Date.now(),rows:[...m]}))}catch(e){}return m}
-return{status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
+// ESPN's detailed odds for one game: DraftKings pregame and, once it starts, DraftKings live odds
+const CORE={nba:'basketball/leagues/nba',nfl:'football/leagues/nfl',nhl:'hockey/leagues/nhl',cbb:'basketball/leagues/mens-college-basketball',cfb:'football/leagues/college-football'};
+function parseOdds(j){const out={live:null,pre:null};const s=v=>v==null||v===''?null:String(v);
+ for(const i of(j&&j.items)||[]){const name=String(i.provider&&i.provider.name||''),h=i.homeTeamOdds||{},a=i.awayTeamOdds||{};
+  const o={prov:name.replace('Draft Kings','DraftKings').replace(/ - Live Odds$/i,' live'),mlH:s(h.moneyLine),mlA:s(a.moneyLine),spH:i.spread!=null?s(i.spread):null,spHo:s(h.spreadOdds),spAo:s(a.spreadOdds),tot:s(i.overUnder),ov:s(i.overOdds),un:s(i.underOdds)};
+  if(/live/i.test(name)){if(!out.live)out.live=o}else if(!out.pre)out.pre=o}
+ return out}
+async function odds(sp,id,signal){if(!CORE[sp])return null;const r=await fetch(`https://sports.core.api.espn.com/v2/sports/${CORE[sp]}/events/${id}/competitions/${id}/odds`,{cache:'no-store',signal});if(!r.ok)throw new Error('HTTP '+r.status);return parseOdds(await r.json())}
+return{phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
 if(typeof module!=='undefined')module.exports={GL};

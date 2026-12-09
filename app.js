@@ -600,19 +600,30 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LF.on&&Da
 // ---------- Kalshi prices (kalshi.js): fill Live Lines with what each contract costs to buy right now ----------
 const KXG={mlA:'ml',mlH:'ml',spLine:'sp',spA:'sp',spH:'sp',spTeam:'sp',totLine:'tot',ov:'tot',un:'tot'};
 Object.assign(LIVENAME,{ml:'Moneyline prices',sp:'Spread line and prices',tot:'Total line and prices'});
-function kxReset(){clearTimeout(KS.timer);Object.assign(KS,{raw:null,ev:null,tried:false,busy:false,timer:null,last:0,fails:0,st:'',info:'',prev:{},got:null})}
+function kxReset(){clearTimeout(KS.timer);Object.assign(KS,{src:'',why:'',dk:null,raw:null,ev:null,tried:false,busy:false,timer:null,last:0,fails:0,st:'',info:'',prev:{},got:null})}
 function kxLater(ms){clearTimeout(KS.timer);KS.timer=LF.on&&KS.on&&KS.ev?setTimeout(kxPoll,ms):null}
 async function kxStart(r){KS.tried=true;KS.st='find';kxUI();const sp=LF.sp,id=LF.id;
  let ev=null,err=false;try{ev=await KX.locate(sp,{date:r.date||LF.t,h:r.teams.h,a:r.teams.a})}catch(e){err=true}
  if(LF.id!==id)return;
- if(err){KS.st='off';KS.info="Can't reach Kalshi from this page, so type the prices in. (The published preview can't go online; open the site from GitHub Pages or your folder.)"}
- else if(!ev){KS.st='none'}
- else{KS.ev=ev;KS.st='wait';kxPoll()}
+ if(err||!ev){KS.src='dk';KS.why=err?'blocked':'none';KS.ev={dk:true};KS.st='wait';kxPoll()}
+ else{KS.src='kx';KS.ev=ev;KS.st='wait';kxPoll()}
  kxUI()}
+// DraftKings odds (live once the game starts, pregame before) from ESPN, in the same shape as Kalshi's
+const amP2=v=>{const n=Number(String(v??'').replace('−','-'));if(!isFinite(n)||Math.abs(n)<100)return NaN;return n<0?-n/(100-n):100/(n+100)};
+const ok2=p=>p>0&&p<1;
+function dkBuild(o){const x=o&&(o.live||o.pre);if(!x)return null;const out={ml:null,sp:null,tot:null,prov:x.prov||'DraftKings',live:!!(o&&o.live)};
+ const h=amP2(x.mlH),a=amP2(x.mlA);if(ok2(h)&&ok2(a))out.ml={h:{yes:h,no:a},a:{yes:a,no:h}};
+ const L=parseFloat(x.spH),sh=amP2(x.spHo),sa=amP2(x.spAo);if(isFinite(L)&&L!==0&&ok2(sh)&&ok2(sa))out.sp=L<0?{side:'h',s:-L,yes:sh,no:sa,ticker:'dk'}:{side:'a',s:L,yes:sa,no:sh,ticker:'dk'};
+ const t=parseFloat(x.tot),ov=amP2(x.ov),un=amP2(x.un);if(isFinite(t)&&ok2(ov)&&ok2(un))out.tot={s:t,yes:ov,no:un,ticker:'dk'};
+ return out.ml||out.sp||out.tot?out:null}
+function dkQuote(o,r){const x=o&&(o.live||o.pre);if(!x||!r)return NaN;
+ if(r.m==='ml')return amP2(r.p==='h'?x.mlH:x.mlA);
+ if(r.m==='sp'){const L=parseFloat(x.spH),mine=r.p==='h'?L:-L;return Math.abs(mine-r.L)<1e-9?amP2(r.p==='h'?x.spHo:x.spAo):NaN}
+ if(r.m==='tot')return Math.abs(parseFloat(x.tot)-r.L)<1e-9?amP2(r.p==='o'?x.ov:x.un):NaN;return NaN}
 async function kxPoll(){if(!KS.ev||!KS.on||!LF.on)return;if(document.hidden){kxLater(5000);return}if(KS.busy)return;KS.busy=true;const id=LF.id;let b=null,d=null;
- try{d=await KX.fetchAll(LF.sp,KS.ev);b=KX.build(KS.ev,d.game,d.spread,d.total,KS.prev);KS.fails=0}catch(e){KS.fails++}
+ try{if(KS.src==='dk'){const o=await GL.odds(LF.sp,LF.id);KS.dk=o;b=dkBuild(o)||{ml:null,sp:null,tot:null}}else{d=await KX.fetchAll(LF.sp,KS.ev);b=KX.build(KS.ev,d.game,d.spread,d.total,KS.prev)}KS.fails=0}catch(e){KS.fails++}
  KS.busy=false;if(LF.id!==id||!KS.on||!LF.on)return;
- if(!b){if(KS.fails>=3){KS.st='off';KS.info="Lost the connection to Kalshi. Turn Kalshi prices off and on to try again.";kxUI();return}KS.st='err';kxUI();kxLater(15000);return}
+ if(!b){if(KS.fails>=3){KS.st='off';KS.info=KS.src==='dk'?"Can't reach ESPN's odds. Turn live prices off and on to try again.":"Lost the connection to Kalshi. Turn live prices off and on to try again.";kxUI();return}KS.st='err';kxUI();kxLater(15000);return}
  KS.prev={sp:b.sp&&b.sp.ticker,tot:b.tot&&b.tot.ticker};KS.got=b;KS.raw=d;btMarket(d);KS.last=Date.now();KS.st=b.ml||b.sp||b.tot?'live':'shut';
  kxApply(b);kxUI();kxLater(LF.st==='live'?15000:30000)}
 function kxRe(){if(KS.got&&KS.on)kxApply(KS.got)}
@@ -627,19 +638,20 @@ function kxApply(b){if(!b||LF.sp!==st.sport)return;const yn=st.mode==='yn',F=p=>
  if(!n)return;
  LF.snap=null;if(LF.note&&/pregame prices were cleared/.test(LF.note))LF.note='';
  update();$('quick').value=quickNow()}
-function kxUI(){const box=$('kx');if(!box)return;box.hidden=!LF.id;if(!LF.id)return;const N=names(),b=KS.got;
+function kxUI(){const box=$('kx');if(!box)return;box.hidden=!LF.id;if(!LF.id)return;const N=names(),b=KS.got,dk=KS.src==='dk';
+ $('kxHead').textContent=dk?'DraftKings live prices':KS.src==='kx'?'Kalshi prices':'Live prices';
  $('kxTog').setAttribute('aria-pressed',KS.on);$('kxTogTxt').textContent=KS.on?'On':'Off';
- const lk=$('kxLink');lk.hidden=!KS.ev;if(KS.ev)lk.href=KX.link(LF.sp,KS.ev);
+ const lk=$('kxLink');lk.hidden=!(KS.ev&&!dk);if(KS.ev&&!dk)lk.href=KX.link(LF.sp,KS.ev);
  let t;
  if(!KS.on)t='Off. Type the prices in yourself.';
  else if(KS.st==='off')t=KS.info;
- else if(KS.st==='none')t="Kalshi doesn't list this game, so type the prices in.";
- else if(KS.st==='find'||!KS.st)t='Looking for this game on Kalshi…';
- else if(KS.st==='err')t='Kalshi didn’t answer. Retrying…';
- else if(KS.st==='shut')t='Kalshi has stopped trading this game.';
+ else if(KS.st==='find'||!KS.st)t='Looking for live prices…';
+ else if(KS.st==='err')t=`${dk?'ESPN':'Kalshi'} didn’t answer. Retrying…`;
+ else if(KS.st==='shut')t=dk?'No DraftKings odds for this game right now, so type the prices in.':'Kalshi has stopped trading this game.';
  else if(KS.st==='live'&&b){const x=[];if(b.ml)x.push('moneyline');if(b.sp)x.push(`${b.sp.side==='h'?N.h:N.a} ${fmtLine(-b.sp.s).replace('-','−')}`);if(b.tot)x.push(`over ${b.tot.s}`);
-  const s=Math.round((Date.now()-KS.last)/1000);t=`Buy prices for ${x.join(', ')}, updated ${s<5?'just now':s<60?s+'s ago':Math.round(s/60)+' min ago'}. Gold shows the price with the fee.`}
- else t='Connecting to Kalshi…';
+  const s=Math.round((Date.now()-KS.last)/1000),ago=s<5?'just now':s<60?s+'s ago':Math.round(s/60)+' min ago';
+  t=dk?`DraftKings ${b.live?'live':'pregame'} odds for ${x.join(', ')}, updated ${ago}. ${KS.why==='blocked'?'Kalshi blocks websites from reading its prices, so these come from ESPN. ':''}Gold adds the fee.`:`Kalshi buy prices for ${x.join(', ')}, updated ${ago}. Gold shows the price with the fee.`}
+ else t='Connecting…';
  if(LF.sp!==st.sport)t='Paused while another league is showing.';
  $('kxTxt').textContent=t}
 $('kxTog').addEventListener('click',()=>{KS.on=!KS.on;if(KS.on){KS.fails=0;if(KS.st==='off')KS.st=KS.ev?'wait':'';if(!KS.ev){KS.tried=false;lfPoll()}else kxPoll()}else clearTimeout(KS.timer);kxUI()});
@@ -667,8 +679,8 @@ function btSettleGame(sp,gid,as,hs){if(!gid||!isFinite(as)||!isFinite(hs))return
  for(const b of BETS)if(!b.res&&b.gid===gid&&b.sp===sp){const res=BT.outcome(b.rule,as,hs);if(res){BT.settle(b,res,{as,hs});b.auto=true;n++}}
  if(n)btSave()}
 // where the market went after the bet: the last price before the start for pregame bets, the price 5 minutes later for live bets
-function btMarket(d){if(!KS.ev||!d)return;let n=0;const now=Date.now();
- for(const b of BETS){if(b.res||b.gid!==LF.id||b.sp!==LF.sp||!b.rule)continue;const q=KX.quote(d,KS.ev,b.rule);if(!isFinite(q))continue;
+function btMarket(d){if(!KS.ev||(!d&&!KS.dk))return;let n=0;const now=Date.now();
+ for(const b of BETS){if(b.res||b.gid!==LF.id||b.sp!==LF.sp||!b.rule)continue;const q=KS.src==='dk'?dkQuote(KS.dk,b.rule):KX.quote(d,KS.ev,b.rule);if(!isFinite(q))continue;
   if(b.pre){if((LF.st==='pre'||LF.st==='wait')&&(!b.mk||b.mk.p!==q)){b.mk={p:q,at:new Date(now).toISOString(),k:'start'};b.mod=b.mk.at;n++}}
   else if(!b.mk&&now-Date.parse(b.at)>=5*60e3){b.mk={p:q,at:new Date(now).toISOString(),k:'5m'};b.mod=b.mk.at;n++}}
  if(n)btSave()}

@@ -29,7 +29,7 @@ pressed();
 
 // ---- game loader: every league (or one) for a day ----
 const ORDER=['nfl','nba','nhl','cfb','cbb'];
-const D={lg:'all',date:GL.today(),res:{},run:0,ctl:null,kx:{},kxOk:null,st:{},stErr:false};
+const D={lg:'all',date:GL.today(),res:{},run:0,ctl:null,lo:{},loOk:false,st:{},stErr:false};
 const VIEWS=['all','mine','comp'];
 // ---- My Teams: teams you follow (college picks count for both basketball and football) ----
 const MK='sa-myteams';
@@ -76,7 +76,7 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
   if(!pool.length){if(!multi)out.push(`<div class="pg-empty">No ${GL.NAME[sp]} games on this day.</div>`);continue}
   if(!list.length)continue;
   const wl=pool.filter(g=>g.o).length;
-  out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} game${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small></h3><div class="pg-list ld-list">${list.map(g=>GL.card(g,sp,{action:'Open in lab',kx:D.kx[sp]&&D.kx[sp][g.id],fmt:S.fmt,mine:isMyTeam,tag:tagOf})).join('')}</div></section>`)}
+  out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} game${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small></h3><div class="pg-list ld-list">${list.map(g=>{const lo=D.lo[sp]&&D.lo[sp][g.id];return GL.card(g,sp,{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf})}).join('')}</div></section>`)}
  const done=lgs.every(sp=>D.res[sp]);
  if(done&&multi){if(fails===lgs.length)out.push(`<div class="pg-empty">${esc(GL.offline())}</div>`);else if(!total)out.push(`<div class="pg-empty">${D.lg==='mine'?(MY.length?'None of your teams play on this day.':'Add a team above to follow it.'):D.lg==='comp'?'No games with a ranked or top-4 team on this day.':'No games in any league on this day.'}</div>`);}
  if(D.lg==='comp')sum.push(D.stErr?"Pro standings couldn't be loaded, so only ranked college teams count":'Ranked college teams and the top 4 in each NBA, NFL and NHL conference');
@@ -84,30 +84,25 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
  if(total)sum.push(`${total} game${total>1?'s':''}${q?` · ${shown} shown`:''}`);
  if(done&&fails&&fails<lgs.length)sum.push(`Couldn't reach: ${lgs.filter(sp=>D.res[sp]&&D.res[sp].err).map(sp=>GL.NAME[sp]).join(', ')}`);
  if(anyLive)sum.push('Live from ESPN · lines from DraftKings');
- if(D.date===GL.today()&&lgs.some(sp=>D.res[sp]&&D.res[sp].games.some(g=>g.st==='in')))sum.push(`Scores update every 30 s${D.kxOk?' · live prices from Kalshi':''}`);if(anySaved)sum.push(GL.srcText('saved'));
+ if(D.date===GL.today()&&lgs.some(sp=>D.res[sp]&&D.res[sp].games.some(g=>g.st==='in')))sum.push(`Scores and live lines update every 30 s${D.loOk?' · live lines: DraftKings':''}`);if(anySaved)sum.push(GL.srcText('saved'));
  $('ldSum').textContent=sum.join(' · ');$('ldOut').innerHTML=out.join('')}
 async function fetchAll(){$('ldDate').value=D.date;$('ldDay').textContent=GL.dayLabel(D.date);
  [...$('ldLeagues').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===D.lg));
  if(D.ctl)D.ctl.abort();const ctl=new AbortController();D.ctl=ctl;D.res={};render();
  const lgs=ORDER;
  await Promise.all(lgs.map(async sp=>{try{const r=await GL.fetchDay(sp,D.date,ctl.signal);if(D.ctl!==ctl)return;D.res[sp]=r}catch(e){if(ctl.signal.aborted)return;D.res[sp]={err:true,games:[]}}if(D.ctl===ctl)render()}));
- if(D.ctl===ctl)kxLive()}
-// live games: Kalshi's price to buy each side right now (one request per league with games in progress)
-const kt=t=>({abbr:t.abbr,loc:t.loc,short:t.name,name:t.name,disp:`${t.loc} ${t.name}`});
-async function kxLive(){if(typeof KX==='undefined')return;
- const sps=ORDER.filter(sp=>D.res[sp]&&D.res[sp].games&&D.res[sp].games.some(g=>g.st==='in'));if(!sps.length)return;
- await Promise.all(sps.map(async sp=>{try{const r=await fetch(KX.url.series(KX.series(sp,'GAME')),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const ms=(await r.json()).markets||[];
-  const m={};for(const g of D.res[sp].games.filter(g=>g.st==='in')){const ev=KX.findEvent(ms,{date:g.t,h:kt(g.h),a:kt(g.a)});if(!ev)continue;
-   const pick=c=>KX.prices(ms.find(x=>x.event_ticker===ev.event&&KX.code(x)===c)),ph=pick(ev.h),pa=pick(ev.a);
-   if(ph||pa)m[g.id]={h:ph?ph.yes:pa.no,a:pa?pa.yes:ph.no}}
-  D.kx[sp]=m;D.kxOk=true}catch(e){if(D.kxOk==null)D.kxOk=false}}));
- render()}
+ if(D.ctl===ctl)oddsLive()}
+// live games: DraftKings live odds from ESPN for every game in progress (Kalshi doesn't let websites read its prices)
+async function oddsLive(){const jobs=[];for(const sp of ORDER){const r=D.res[sp];if(!r||!r.games)continue;for(const g of r.games)if(g.st==='in')jobs.push([sp,g])}
+ if(!jobs.length)return;let i=0,ok=0;
+ const work=async()=>{while(i<jobs.length){const[sp,g]=jobs[i++];try{const o=await GL.odds(sp,g.id);(D.lo[sp]=D.lo[sp]||{})[g.id]=o;if(o&&o.live)ok++}catch(e){}}};
+ await Promise.all(Array.from({length:Math.min(6,jobs.length)},work));D.loOk=ok>0;render()}
 // while games are on (today only), refresh scores, clocks and prices every 30 seconds
 async function refresh(){if(document.hidden||D.date!==GL.today())return;const soon=Date.now()+60e3;
  const sps=ORDER.filter(sp=>{const r=D.res[sp];return r&&!r.err&&r.src==='live'&&r.games.some(g=>g.st==='in'||(g.st==='pre'&&Date.parse(g.t)<=soon))});
  if(!sps.length)return;const ctl=D.ctl;
  await Promise.all(sps.map(async sp=>{try{const r=await GL.fetchDay(sp,D.date,undefined,true);if(D.ctl===ctl)D.res[sp]=r}catch(e){}}));
- if(D.ctl===ctl){render();kxLive()}}
+ if(D.ctl===ctl){render();oddsLive()}}
 setInterval(refresh,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 $('ldLeagues').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;D.lg=b.dataset.s;[...$('ldLeagues').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===D.lg));render();if(innerWidth<760)$('ldOut').scrollIntoView({behavior:'smooth',block:'start'})});
