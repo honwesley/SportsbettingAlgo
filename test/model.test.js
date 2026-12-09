@@ -119,4 +119,24 @@ assert.ok(M.epDD(30, 4, 1) < M.epDD(30, 3, 1), '4th down is worth less than 3rd'
   near(pre.meanM, 3, 0.05, 'drive model keeps the pregame margin');
 }
 
+// Hockey: no ties in the final score (OT/shootout adds a goal), the pregame moneyline is reproduced,
+// and a late one-goal deficit gets a boost from the pulled goalie.
+{
+  const nhl = M.SPORTS.nhl, h = { ...base, preSp: NaN, preMLh: 0.6, preMLa: 0.44, preTot: 6.5, spLine: NaN, totLine: NaN, poss: 0 };
+  const pre = M.model(h, nhl), P = M.price(h, pre, { h: 'H', a: 'A' });
+  near(P.wH, 0.6 / 1.04, 0.005, 'NHL pregame moneyline reproduced');
+  assert.strictEqual(pre.D.pm.get(0) || 0, 0, 'no ties in a hockey final');
+  near(M.sumIf(pre.D.pt, t => t > 6.5), 0.5, 0.03, 'pregame total line near 50/50');
+  assert.ok(pre.D.ot > 0.15 && pre.D.ot < 0.28, 'about one game in five goes to overtime');
+  const late = { ...h, hs: 1, as: 2, period: 3, clock: 2 };
+  const withEN = M.model(late, nhl), wl = M.price(late, withEN, { h: 'H', a: 'A' }).wH;
+  assert.ok(wl > 0.05 && wl < 0.14, 'down one with 2:00 left wins about 1 in 11');
+  const pp = M.model({ ...late, poss: 1, pp: 1.5 }, nhl);
+  assert.ok(M.price(late, pp, { h: 'H', a: 'A' }).wH > wl * 1.5, 'a power play helps the trailing team a lot');
+  const tied = M.model({ ...h, hs: 2, as: 2, period: 3, clock: 0 }, nhl);
+  assert.ok(tied.tRem > 0 && tied.D.ot > 0.999, 'tied at the end of regulation is not final');
+  const otGoal = M.model({ ...h, hs: 3, as: 2, period: 4, clock: 2 }, nhl);
+  assert.strictEqual(otGoal.tRem, 0, 'an overtime goal ends it');
+}
+
 console.log('All model tests passed');

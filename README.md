@@ -1,6 +1,6 @@
 # Live Line Lab
 
-An in-browser tool for live betting on college basketball (CBB), college football (CFB), the NFL and the NBA. Enter the score, the clock, the original pregame lines and the live lines (moneyline, spread, total). It projects the final score, measures momentum, prices every bet against the market and recommends one when a line is off.
+An in-browser tool for live betting on college basketball (CBB), college football (CFB), the NFL, the NBA and the NHL. Enter the score, the clock, the original pregame lines and the live lines (moneyline, spread, total). It projects the final score, measures momentum, prices every bet against the market and recommends one when a line is off.
 
 No build step, no dependencies, no server. Everything runs in the browser.
 
@@ -60,9 +60,10 @@ To host it for free, turn on GitHub Pages in the repository settings (Settings �
 - **Momentum.** How far each team is running ahead of its pregame expectation, and any recent run, are shrunk toward zero and scaled by the momentum slider (default 40%). Research finds runs predict little, so they are shrunk hard. Scoring pace is shrunk less.
 - **Blowout slowdown.** In the final period, a big lead cuts expected scoring for the rest of the game: from 0 at a 16-point lead (NFL; 17 CFB, 18 NBA, 15 CBB) up to 35% fewer points in football and 12% in basketball at 28+ (30 CFB, 30 NBA, 25 CBB). The remaining spread of outcomes shrinks by the square root of the same factor. Toggle it in Model and Staking.
 - **Score map.** Football is modeled drive by drive so only reachable scores appear: each remaining drive scores a field goal (3) or touchdown (7, sometimes 6 or 8) or nothing; no safeties. Drives per team: about 11 (NFL) or 12.5 (college) per full game, scaled by time left and the blowout slowdown. The drive in progress uses yards to goal and down and distance. A light key-number adjustment that fades late reflects end-of-game strategy, with the average margin held fixed. Basketball uses a normal distribution on whole-number scores.
+- **Hockey (NHL).** Goals arrive one at a time. The rest of regulation is stepped in 10-second slices with each team's scoring rate set by the baseline and the game state: a power play (Power play team and PP time left; about 2.6× the rate for the team with the extra skater, about half for the short-handed team, ending early on a power-play goal) and, late in the 3rd, an empty net when a team trails by 1 (last 2:15) or 2 (last 3:15): the trailing team scores about 2.3× as often and the leader adds empty-net goals. Ties after regulation go to OT or a shootout, which adds one goal for the winner, as sportsbooks settle it, so ±1.5 never pushes. The baseline is backed out of the pregame moneyline and total (or the live lines). Momentum counts half. Blowout slowdown starts at a 3-goal lead in the 3rd (full at 5, 15% fewer goals).
 - **Pricing.** Two-way prices are de-vigged proportionally. Edge = model probability − no-vig market probability. EV uses the price you entered. Stakes use the Kelly fraction you choose.
 
-Default standard deviations (full game, margin / total): NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5. You can change them in the app under "Advanced".
+Default standard deviations (full game, margin / total): NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5, NHL 2.45 / 2.45. You can change them in the app under "Advanced".
 
 ## Limits
 

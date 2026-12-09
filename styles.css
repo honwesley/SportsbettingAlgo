@@ -226,6 +226,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--h
 .ro .cap{grid-column:1/-1}
 .pw{display:inline-block;font:600 14px Inter,sans-serif;padding:1px 8px;border-radius:99px;color:#111318;white-space:nowrap}
 .fb .fbonly{display:grid}
+.hk .hkalso{display:grid}
 details{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 summary{cursor:pointer;font-weight:600;font-size:14px;min-height:32px}
 details .grid2{margin:6px 0}

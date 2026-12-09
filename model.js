@@ -4,7 +4,10 @@ const SPORTS={
  nba:{blow:{start:18,full:30,cut:.12},name:'NBA',per:4,len:12,ot:5,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:12.5,sdT:17.5,T:228,poss:'bb',key:null},
  cbb:{blow:{start:15,full:25,cut:.12},name:'CBB',per:2,len:20,ot:5,lab:['1st half','2nd half'],sdM:11,sdT:14,T:143,poss:'bb',key:null},
  nfl:{blow:{start:16,full:28,cut:.35},name:'NFL',per:4,len:15,ot:10,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:13.5,sdT:13,T:44,poss:'fb',key:{0:1.3,1:1.4,2:.95,3:2.1,4:1.25,6:1.1,7:1.5,8:1.05,10:1.3,14:1.25,17:1.1}},
- cfb:{blow:{start:17,full:30,cut:.35},name:'CFB',per:4,len:15,ot:8,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:16,sdT:16.5,T:55,poss:'fb',key:{1:1.2,3:1.6,4:1.1,7:1.35,10:1.15,14:1.15}}
+ cfb:{blow:{start:17,full:30,cut:.35},name:'CFB',per:4,len:15,ot:8,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:16,sdT:16.5,T:55,poss:'fb',key:{1:1.2,3:1.6,4:1.1,7:1.35,10:1.15,14:1.15}},
+ // Hockey: goals one at a time (Poisson-style), no ties (overtime or a shootout adds one goal for the winner).
+ // 'poss' here is the power play. mk scales momentum down: hockey scoring is streaky but mostly noise.
+ nhl:{blow:{start:3,full:5,cut:.15},name:'NHL',per:3,len:20,ot:5,lab:['1st period','2nd period','3rd period'],sdM:2.45,sdT:2.45,T:6.1,poss:'hk',key:null,mk:.5}
 };
 const cdf=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804*Math.exp(-0.5*x*x),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
 const inv=p=>{p=Math.min(.998,Math.max(.002,p));const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742],pl=0.02425;let q,r;
@@ -27,31 +30,63 @@ const pair=(a,b)=>{const A=isFinite(a),B=isFinite(b);if(A&&B){const s=a+b;return
 const parseClock=s=>{s=String(s||'').trim();if(!s)return 0;if(s.includes(':')){const[m,x]=s.split(':');return(+m||0)+(+x||0)/60}return Math.max(0,num(s)||0)};
 const sumIf=(map,fn)=>{let s=0;for(const[k,v]of map)if(fn(k))s+=v;return s};
 
+// Hockey helpers: independent Poisson goals for the rest of regulation; a tie goes to overtime/shootout,
+// which adds one goal for the winner (how sportsbooks settle NHL moneylines, puck lines and totals).
+const pois=(l,n=22)=>{l=Math.max(l,1e-9);const o=[Math.exp(-l)];for(let k=1;k<=n;k++)o.push(o[k-1]*l/k);return o};
+const HK={enBase:.25,pp:2.6,sh:.45,pull:{1:2.25,2:3.25},trail:2.3,en:.17,otTilt:.3,dt:1/6,cap:15};
+const hkOT=(rH,rA)=>rH+rA>1e-9?Math.min(.7,Math.max(.3,.5+HK.otTilt*(rH-rA)/(rH+rA))):.5;
+function hkMaps(curM,curT,lH,lA,pOT){const H=pois(lH),A=pois(lA),pm=new Map(),pt=new Map(),add=(m,k,v)=>m.set(k,(m.get(k)||0)+v);
+ for(let h=0;h<H.length;h++)for(let a=0;a<A.length;a++){const w=H[h]*A[a],m=curM+h-a,t=curT+h+a;
+  if(m===0){add(pm,1,w*pOT);add(pm,-1,w*(1-pOT));add(pt,t+1,w)}else{add(pm,m,w);add(pt,t,w)}}
+ return{pm,pt}}
+const hkNoPush=(map,fn)=>{let w=0,l=0;for(const[k,v]of map){const x=fn(k);if(x>0)w+=v;else if(x<0)l+=v}return w+l>0?w/(w+l):.5};
+const bisect=(f,lo,hi,target,n=34)=>{for(let i=0;i<n;i++){const md=(lo+hi)/2;f(md)<target?lo=md:hi=md}return(lo+hi)/2};
+// Back out expected remaining goals: d = home minus away, T = total. Win chance rises with d, over chance with T.
+const hkBackM=(curM,curT,T,fn,target,ratio)=>bisect(d=>{const lH=Math.max(.001,(T+d)/2),lA=Math.max(.001,(T-d)/2);return hkNoPush(hkMaps(curM,curT,lH,lA,hkOT(ratio?ratio[0]:lH,ratio?ratio[1]:lA)).pm,fn)},-T*.98,T*.98,target);
+const hkBackT=(curM,curT,d,line,target)=>bisect(T=>{const Tt=Math.max(T,Math.abs(d)+.002),lH=(Tt+d)/2,lA=(Tt-d)/2;return hkNoPush(hkMaps(curM,curT,lH,lA,hkOT(lH,lA)).pt,x=>x-line)},.01,16,target);
+function hkBase(I,cfg,tRem,L,curM,curT){
+ // returns {mu0,src,T0,tsrc} for hockey: totals first (needs a margin guess), then the margin, then the total again
+ const reg=I.period>cfg.per?0:tRem,pre=pair(I.preMLh,I.preMLa),sp=pair(I.spH,I.spA),ml=pair(I.mlH,I.mlA),tp=pair(I.ov,I.un);
+ let d=0,T=cfg.T,src='none',tsrc='none';
+ for(let it=0;it<2;it++){
+  if(isFinite(I.preTot)&&I.preTot>0){T=hkBackT(0,0,d,I.preTot,.5);tsrc='pregame'}
+  else if(reg>0&&isFinite(I.totLine)){const Tr=hkBackT(curM,curT,d*reg/L,I.totLine,tp?tp.fa:.5);T=Tr/reg*L;tsrc='live'}
+  if(pre){d=hkBackM(0,0,T,m=>m,pre.fa);src='moneyline'}
+  else if(isFinite(I.preSp)){d=-I.preSp*.45;src='spread'}
+  else if(reg>0&&(isFinite(I.spLine)||ml)){const Tr=T*reg/L;let dr;
+   if(isFinite(I.spLine)){dr=hkBackM(curM,curT,Tr,m=>m+I.spLine,sp?sp.fa:.5);src='live spread'}
+   else{dr=hkBackM(curM,curT,Tr,m=>m,ml.fa);src='live moneyline'}
+   d=dr/reg*L}}
+ return{mu0:d,src,T0:T,tsrc}}
 function model(I,cfg){
  const L=cfg.per*cfg.len,ck=Math.max(0,I.clock);let tRem,el;
  if(I.period<=0){tRem=L;el=0}
  else if(I.period<=cfg.per){const c=Math.min(ck,cfg.len);tRem=(cfg.per-I.period)*cfg.len+c;el=L-tRem}
  else{const c=Math.min(ck,cfg.ot);tRem=c;el=L+cfg.ot-c}
+ const hk=cfg.poss==='hk',tied=I.hs===I.as;
+ // hockey: a tie at the end of regulation (or in overtime) still has a winner to come; a goal in overtime ends it
+ if(hk&&I.period>cfg.per&&!tied){tRem=0}else if(hk&&tRem<=0&&tied&&I.period>=cfg.per)tRem=1e-3;
  const f=tRem/L,curM=I.hs-I.as,curT=I.hs+I.as,sdM=I.sdM||cfg.sdM,sdT=I.sdT||cfg.sdT;
  let sM=Math.max(sdM*Math.sqrt(f),.45),sT=Math.max(sdT*Math.sqrt(f),.45);
  let pm=0,pt=0;
- if(I.poss&&tRem>0){const sc=Math.min(1,tRem*(cfg.poss==='fb'?1:3)),v=cfg.poss==='fb'?epDD(I.ytg,I.down,I.dist):.55;pm=I.poss*v*sc;pt=Math.max(0,v)*(cfg.poss==='fb'?.6:1)*sc}
+ if(I.poss&&tRem>0&&!hk){const sc=Math.min(1,tRem*(cfg.poss==='fb'?1:3)),v=cfg.poss==='fb'?epDD(I.ytg,I.down,I.dist):.55;pm=I.poss*v*sc;pt=Math.max(0,v)*(cfg.poss==='fb'?.6:1)*sc}
  const pre=pair(I.preMLh,I.preMLa);
  // Baseline scoring rates: from the pregame lines, or, without them, backed out of the live lines.
  let mu0=0,src='none',T0=cfg.T,tsrc='none';
- if(isFinite(I.preSp)){mu0=-I.preSp;src='spread'}else if(pre){mu0=sdM*inv(pre.fa);src='moneyline'}
+ if(hk)({mu0,src,T0,tsrc}=hkBase(I,cfg,tRem,L,curM,curT));
+ else{if(isFinite(I.preSp)){mu0=-I.preSp;src='spread'}else if(pre){mu0=sdM*inv(pre.fa);src='moneyline'}
  else if(tRem>0){const sp=pair(I.spH,I.spA),ml=pair(I.mlH,I.mlA);let mF=NaN;
   if(isFinite(I.spLine)){mF=(sp?sM*inv(sp.fa):0)-I.spLine;src='live spread'}else if(ml){mF=sM*inv(ml.fa);src='live moneyline'}
   if(isFinite(mF))mu0=(mF-curM-pm)/tRem*L}
  if(isFinite(I.preTot)&&I.preTot>0){T0=I.preTot;tsrc='pregame'}
- else if(tRem>0&&isFinite(I.totLine)){const tp=pair(I.ov,I.un),tF=I.totLine+(tp?sT*inv(tp.fa):0),x=(tF-curT-pt)/tRem*L;if(x>0){T0=x;tsrc='live'}}
+ else if(tRem>0&&isFinite(I.totLine)){const tp=pair(I.ov,I.un),tF=I.totLine+(tp?sT*inv(tp.fa):0),x=(tF-curT-pt)/tRem*L;if(x>0){T0=x;tsrc='live'}}}
  const rP=mu0/L,pP=T0/L,S=I.mom;
  let dG=0,dR=0,dPg=0,dPr=0,z=0,rz=0,run=false;
  if(el>0){dG=(curM/el-rP)*el/(el+L);dPg=(curT/el-pP)*el/(el+L/2);z=(curM-rP*el)/(sdM*Math.sqrt(el/L))}
  if(el>0&&I.runMin>0&&(I.runH>0||I.runA>0)){const rm=Math.min(I.runMin,el);run=true;
   dR=((I.runH-I.runA)/rm-rP)*rm/(rm+3*L);dPr=((I.runH+I.runA)/rm-pP)*rm/(rm+3*L);rz=((I.runH-I.runA)-rP*rm)/(sdM*Math.sqrt(rm/L))}
  const momIdx=el>0?Math.tanh((run?.6*z+.4*rz:z)/1.5):0;
- const shM=S*(dG+dR)*tRem,shT=S*(dPg+dPr)*tRem,shRun=S*dR*tRem,shGame=S*dG*tRem;
+ const mk=cfg.mk||1,shM=mk*S*(dG+dR)*tRem,shT=mk*S*(dPg+dPr)*tRem,shRun=mk*S*dR*tRem,shGame=mk*S*dG*tRem;
  // Blowout slowdown: a big lead in the final period means the leader runs the clock and backups play,
  // so fewer points are scored the rest of the way and the remaining margin moves less.
  const B=cfg.blow,lead=Math.abs(curM),finalPer=I.period===cfg.per&&tRem>0;
@@ -102,9 +137,38 @@ function footballDist(I,cfg,r){const F=FBD[cfg.name]||FBD.NFL,q=F.q,has=r.tRem>0
  let lo=-.3,hi=.3;for(let i=0;i<40;i++){const md=(lo+hi)/2;meanAt(md)<target?lo=md:hi=md}
  const t=(lo+hi)/2;for(const c of cells){c[2]*=Math.exp(t*c[3]);c.length=3}
  return cells}
+// Hockey: step through the rest of regulation in 10-second slices. Each slice either team may score, at its
+// baseline rate, changed by the game state: a power play (scoring team's rate up, the short-handed team's down,
+// ended by a power-play goal) and, late in the 3rd period, an empty net when a team trails by 1 or 2
+// (trailing team scores more often, leader adds empty-net goals). A tie after regulation goes to OT/shootout.
+function hockeyDist(I,cfg,r){
+ const reg=I.period>cfg.per?0:Math.max(0,r.tRem),cells=[];
+ const muH=Math.max(0,(r.muT+r.muM)/2),muA=Math.max(0,(r.muT-r.muM)/2);
+ const bH=(r.pP+r.rP)/2,bA=(r.pP-r.rP)/2,pOT=hkOT(Math.max(bH,.01),Math.max(bA,.01));
+ const C=HK.cap,W=C+1,idx=(p,h,a)=>(p*W+h)*W+a;let P=new Float64Array(2*W*W);
+ const ppLeft=I.poss&&reg>0?Math.min(5,Math.max(0,isFinite(I.pp)?I.pp:2)):0;P[idx(ppLeft>0?1:0,0,0)]=1;
+ if(reg>1e-6){const n=Math.max(1,Math.ceil(reg/HK.dt)),dt=reg/n,k0=1-HK.enBase/Math.max(3,r.pP*r.L),rH=k0*muH/reg,rA=k0*muA/reg; // the baseline already includes the usual empty-net goals; take them out so the model doesn't count them twice
+  for(let k=0;k<n;k++){const tr=reg-k*dt,Q=new Float64Array(P.length),late=tr<=cfg.len+1e-9;
+   for(let p=0;p<2;p++)for(let h=0;h<W;h++)for(let a=0;a<W;a++){const w=P[idx(p,h,a)];if(!w)continue;
+    let xh=rH,xa=rA,pp=p&&k*dt<ppLeft;
+    if(pp){if(I.poss>0){xh*=HK.pp;xa*=HK.sh}else{xa*=HK.pp;xh*=HK.sh}}
+    const df=r.curM+h-a,ad=Math.abs(df);
+    if(late&&(ad===1||ad===2)&&tr<=HK.pull[ad]){if(df<0){xh*=HK.trail;xa+=HK.en}else{xa*=HK.trail;xh+=HK.en}}
+    const ph=1-Math.exp(-xh*dt),pa=1-Math.exp(-xa*dt),h1=Math.min(C,h+1),a1=Math.min(C,a+1);
+    const pend=sc=>pp&&sc===(I.poss>0?'h':'a')?0:(pp?1:0); // a power-play goal ends the power play
+    Q[idx(pp?1:0,h,a)]+=w*(1-ph)*(1-pa);
+    Q[idx(pend('h'),h1,a)]+=w*ph*(1-pa);
+    Q[idx(pend('a'),h,a1)]+=w*pa*(1-ph);
+    Q[idx(0,h1,a1)]+=w*ph*pa}
+   P=Q}}
+ let ot=0;
+ for(let p=0;p<2;p++)for(let h=0;h<W;h++)for(let a=0;a<W;a++){const w=P[idx(p,h,a)];if(w<1e-12)continue;
+  const H=I.hs+h,A=I.as+a;if(H===A){ot+=w;cells.push([H+1,A,w*pOT],[H,A+1,w*(1-pOT)])}else cells.push([H,A,w])}
+ return{cells,ot,pOT}}
 function dist(I,cfg,r){
- const pm=new Map(),pt=new Map();let cells=[];
+ const pm=new Map(),pt=new Map();let cells=[],ot=0,pOT=NaN;
  if(r.tRem<=0)cells.push([I.hs,I.as,1]);
+ else if(cfg.poss==='hk'){const o=hockeyDist(I,cfg,r);cells=o.cells;ot=o.ot;pOT=o.pOT}
  else if(cfg.poss==='fb')cells=footballDist(I,cfg,r);
  else{const muH=(r.muT+r.muM)/2,muA=(r.muT-r.muM)/2,sh=Math.sqrt(r.sT*r.sT+r.sM*r.sM)/2;
   const lo=x=>Math.max(0,Math.floor(x-5*sh)),hi=x=>Math.ceil(x+5*sh)+1;
@@ -114,10 +178,11 @@ function dist(I,cfg,r){
  const tot=cells.reduce((x,c)=>x+c[2],0);for(const c of cells)c[2]/=tot;
  let max=0,best=cells[0];
  for(const c of cells){if(c[2]>max){max=c[2];best=c}const m=c[0]-c[1],t=c[0]+c[1];pm.set(m,(pm.get(m)||0)+c[2]);pt.set(t,(pt.get(t)||0)+c[2])}
- // football: the real spread of outcomes comes from the drive model
- if(cfg.poss==='fb'&&r.tRem>0){const mom=(map)=>{let m=0,v=0;for(const[k,p]of map)m+=k*p;for(const[k,p]of map)v+=p*(k-m)**2;return[m,Math.sqrt(v)]};
+ // football and hockey: the real spread of outcomes comes from the drive / goal model
+ if(cfg.poss!=='bb'&&r.tRem>0){const mom=(map)=>{let m=0,v=0;for(const[k,p]of map)m+=k*p;for(const[k,p]of map)v+=p*(k-m)**2;return[m,Math.sqrt(v)]};
   const[mM,sM]=mom(pm),[mT,sT]=mom(pt);r.meanM=mM;r.meanT=mT;r.sM=Math.max(sM,.45);r.sT=Math.max(sT,.45)}
- return{pm,pt,cells,max,best};
+ if(cfg.poss!=='hk')ot=pm.get(0)||0;
+ return{pm,pt,cells,max,best,ot,pOT};
 }
 function fairLine(map,sign){let best=0,bd=9;for(let x=-150;x<=400;x+=.5){const a=sumIf(map,k=>sign*(k-x)>0),b=sumIf(map,k=>sign*(k-x)<0),d=Math.abs(a-b);if(d<bd){bd=d;best=x}}return best}
 const power=(mp,price)=>isFinite(mp)&&price>0&&price<1?Math.max(0,Math.min(10,5+50*(mp-price))):NaN;
@@ -172,4 +237,4 @@ function recommend(P,I){
  return{best:good[0]||null,others:good.slice(1),near,count:ok.length};
 }
 
-if(typeof module!=='undefined')module.exports={SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};
+if(typeof module!=='undefined')module.exports={hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};

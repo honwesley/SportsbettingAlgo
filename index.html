@@ -14,7 +14,7 @@
 <header class="top" id="top">
   <h1 class="vh">Live line lab</h1>
   <div class="sb" id="sb" aria-live="polite"></div>
-  <div class="seg" id="sports" aria-label="Sport"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button></div>
+  <div class="seg" id="sports" aria-label="Sport"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button><button data-s="nhl">NHL</button></div>
   <div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob" title="Probability %">Prob %</button><button data-f="am" title="American odds">Amer.</button><button data-f="dec" title="Decimal odds">Dec.</button></div>
   <div class="seg sm" id="themes"><button id="themeBtn" class="icon" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
   <div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div>
@@ -58,8 +58,8 @@
         <label>Clock left in period<input id="clock" inputmode="decimal" placeholder="mm:ss"></label>
       </div>
       <div class="grid3 possrow">
-        <label>Possession<select id="poss"><option value="0">Neither</option><option value="-1">Away</option><option value="1">Home</option></select></label>
-        <label class="fbonly">Yards to goal<input id="ytg" inputmode="numeric" placeholder="75"></label>
+        <label><span id="l_poss">Possession</span><select id="poss"><option value="0">Neither</option><option value="-1">Away</option><option value="1">Home</option></select></label>
+        <label class="fbonly hkalso"><span id="l_ytg">Yards to goal</span><input id="ytg" inputmode="numeric" placeholder="75"></label>
         <label class="fbonly">Down, yards<input id="dd" inputmode="text" placeholder="3, 7"></label>
       </div>
       <div class="runh"><span class="sub">Recent Run</span><button type="button" class="tog" id="runTog" aria-pressed="false"><i></i><span id="runTxt">Off</span></button></div>
@@ -132,7 +132,7 @@
           <label>Full-game margin SD<input id="sdM" inputmode="decimal"></label>
           <label>Full-game total SD<input id="sdT" inputmode="decimal"></label>
         </div>
-        <p class="cap">Typical closing-line errors: NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5. They shrink with the square root of time left. Football outcomes come from the drive model; there these only convert a pregame moneyline to points.</p>
+        <p class="cap">Typical closing-line errors: NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5, NHL 2.45 / 2.45. They shrink with the square root of time left. Football and hockey outcomes come from the drive and goal models; there these only set momentum and, in football, convert a pregame moneyline to points.</p>
       </details>
       <div class="btns">
         <button class="btn" id="clear">Clear game</button>
@@ -152,7 +152,7 @@
     <span class="cap" id="qStamp"></span>
     <p class="cap" id="qMsg"></p>
     <details class="qhelp"><summary>Format</summary>
-        <p class="cap"><b class="ink">14-10</b> score, away first · <b class="ink">q2</b> period (q1–q4, h1–h2, ht, ot, pre) · <b class="ink">3:10</b> clock · <b class="ink">ml 73/31</b> moneyline · <b class="ink">sp +7.5 48/56</b> spread line and prices · <b class="ink">t 50.5 51/53</b> total line and prices · <b class="ink">poss h 48 3,7</b> possession, yards to end zone, then down and yards to go · <b class="ink">run 12-2 4</b> recent run in the last 4 min. Prices go in the same order as the boxes below, in the odds format you picked. Use - to leave a price blank. Any part can be left out.</p>
+        <p class="cap"><b class="ink">14-10</b> score, away first · <b class="ink">q2</b> period (q1–q4, h1–h2, p1–p3 for NHL, ht, ot, pre) · <b class="ink">3:10</b> clock · <b class="ink">ml 73/31</b> moneyline · <b class="ink">sp +7.5 48/56</b> spread line and prices · <b class="ink">t 50.5 51/53</b> total line and prices · <b class="ink">poss h 48 3,7</b> possession, yards to end zone, then down and yards to go · <b class="ink">run 12-2 4</b> recent run in the last 4 min. Prices go in the same order as the boxes below, in the odds format you picked. Use - to leave a price blank. Any part can be left out.</p>
       </details>
   </div>
 </section>
@@ -187,6 +187,7 @@
     <p><b>Momentum.</b> How far each team is running ahead of its pregame expectation, and the recent run, are shrunk toward zero (game flow by elapsed ÷ (elapsed + game length), runs much harder) and scaled by the momentum slider. Research finds in-game runs carry little predictive signal, so the default is modest; pace carries more and is shrunk less.</p>
     <p><b>Blowout slowdown.</b> In the final period, a big lead means the leader runs the clock and backups play. Starting at a 16-point lead (NFL), 17 (college football), 18 (NBA) or 15 (college basketball), the expected scoring for the rest of the game is cut, reaching the full cut at 28, 30, 30 and 25 points: 35% fewer points in football, 12% in basketball. The spread of outcomes narrows with it. It can be switched off in Model and Staking.</p>
     <p><b>Score map.</b> Football is built drive by drive, so only reachable scores get any probability: each team's remaining drives either score or not, and a score is a field goal (3) or a touchdown (7, occasionally 6 or 8). No safeties. About 11 drives per team per NFL game and 12.5 in college, fewer when time is short or in a blowout. The drive in progress has its own chance to score from yards to goal and down and distance. A light key-number adjustment (3, 7, 10...) that fades as the game ends reflects end-of-game strategy, and the average margin is kept unchanged. Basketball uses a smooth normal distribution of whole-number scores. A tie at the end of regulation is split evenly for the moneyline.</p>
+    <p><b>Hockey (NHL).</b> Goals come one at a time. The rest of regulation is stepped through in 10-second slices, each team scoring at its baseline rate, changed by the game state. On a power play (Power play team and PP time left, e.g. 1:30) the team with the extra skater scores about 2.6 times as often and the short-handed team about half as often, until the penalty ends or the power play scores. Late in the 3rd period, a team down by 1 (last 2:15) or 2 (last 3:15) pulls its goalie: it scores about 2.3 times as often, and the leader adds empty-net goals. A tie after regulation goes to overtime or a shootout, which adds one goal for the winner (a slight edge to the better team), so there are no ties and no pushes on ±1.5. The baseline comes from the pregame moneyline and total (a puck line alone is a rough guide), or is backed out of the live lines. Momentum counts half as much as in other sports, since hockey scoring is mostly noise. A 3-goal lead in the 3rd starts the blowout slowdown (full at 5 goals, 15% less scoring).</p>
     <p><b>Yes / No contracts.</b> Prediction markets such as Kalshi list one question per contract (for example, Celtics win by more than 6.5) with a YES and a NO price. Buying NO wins whenever YES loses. There are no pushes: landing exactly on the number settles NO. Pick the team the contract asks about and enter that team's own line.</p>
     <p><b>Power score.</b> 0 to 10. A 5 means your price equals the model's probability; each point above or below is 2 percentage points of edge against the price you pay, so 8 means about 6 points of edge and 10 means 10 or more.</p>
     <p><b>Pricing.</b> Two-way prices are de-vigged proportionally. EV uses the price you entered; stake is your chosen Kelly fraction, never negative. A bet is recommended only if its edge clears your minimum and its EV is positive.</p>
@@ -209,7 +210,7 @@
     </div>
     <p class="cap" id="ioMsg" aria-live="polite"></p>
   </div>
-  <footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA</footer>
+  <footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
 </section>
 
 <div class="mini" id="mini"><span id="miniTxt"></span><button id="miniBtn">View slip</button></div>

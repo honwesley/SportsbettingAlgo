@@ -90,18 +90,55 @@ const TEAMS=[
  [['uconn','connecticut','connecticut huskies','uconn huskies'],'#000E2F','#A2AAAD'],
  [['creighton','bluejays','creighton bluejays'],'#005CA9','#00235D'],
 ];
+// NHL (matched only when the sport is NHL, so names like Ducks, Kings or Hurricanes don't clash with college teams)
+const NHL_TEAMS=[
+ [['anaheim ducks','ducks','anaheim','ana'],'#F47A38','#B9975B'],
+ [['boston bruins','bruins','boston','bos'],'#FFB81C','#000000'],
+ [['buffalo sabres','sabres','buffalo','buf'],'#003087','#FFB81C'],
+ [['calgary flames','flames','calgary','cgy'],'#C8102E','#F1BE48'],
+ [['carolina hurricanes','hurricanes','canes','carolina','car'],'#CE1126','#000000'],
+ [['chicago blackhawks','blackhawks','hawks','chicago','chi'],'#CF0A2C','#000000'],
+ [['colorado avalanche','avalanche','avs','colorado','col'],'#6F263D','#236192'],
+ [['columbus blue jackets','blue jackets','jackets','columbus','cbj'],'#002654','#CE1126'],
+ [['dallas stars','stars','dallas','dal'],'#006847','#8F8F8C'],
+ [['detroit red wings','red wings','wings','detroit','det'],'#CE1126','#FFFFFF'],
+ [['edmonton oilers','oilers','edmonton','edm'],'#FF4C00','#041E42'],
+ [['florida panthers','panthers','florida','fla'],'#C8102E','#041E42'],
+ [['los angeles kings','la kings','kings','los angeles','la','lak'],'#A2AAAD','#111111'],
+ [['minnesota wild','wild','minnesota','min'],'#154734','#A6192E'],
+ [['montreal canadiens','canadiens','habs','montreal','mtl'],'#AF1E2D','#192168'],
+ [['nashville predators','predators','preds','nashville','nsh'],'#FFB81C','#041E42'],
+ [['new jersey devils','devils','new jersey','nj','njd'],'#CE1126','#000000'],
+ [['new york islanders','islanders','isles','nyi'],'#00539B','#F47D30'],
+ [['new york rangers','rangers','nyr'],'#0038A8','#CE1126'],
+ [['ottawa senators','senators','sens','ottawa','ott'],'#DA1A32','#B79257'],
+ [['philadelphia flyers','flyers','philadelphia','philly','phi'],'#F74902','#000000'],
+ [['pittsburgh penguins','penguins','pens','pittsburgh','pit'],'#FCB514','#000000'],
+ [['san jose sharks','sharks','san jose','sj','sjs'],'#006D75','#EA7200'],
+ [['seattle kraken','kraken','seattle','sea'],'#99D9D9','#001628'],
+ [['st louis blues','blues','st louis','stl'],'#002F87','#FCB514'],
+ [['tampa bay lightning','lightning','bolts','tampa bay','tampa','tb','tbl'],'#002868','#FFFFFF'],
+ [['toronto maple leafs','maple leafs','leafs','toronto','tor'],'#00205B','#FFFFFF'],
+ [['utah mammoth','mammoth','utah hockey club','utah hc','utah','uta'],'#69B3E7','#010101'],
+ [['vancouver canucks','canucks','vancouver','van'],'#00205B','#00843D'],
+ [['vegas golden knights','golden knights','knights','vegas','vgk'],'#B4975A','#333F42'],
+ [['washington capitals','capitals','caps','washington','wsh'],'#C8102E','#041E42'],
+ [['winnipeg jets','jets','winnipeg','wpg'],'#004C97','#041E42'],
+];
+const NHL_INDEX=new Map();
+for(const[names,p,s]of NHL_TEAMS)for(const n of names)if(!NHL_INDEX.has(n))NHL_INDEX.set(n,{p,s,name:names[0]});
 const TEAM_INDEX=new Map();
 for(const[names,p,s]of TEAMS)for(const n of names)if(!TEAM_INDEX.has(n))TEAM_INDEX.set(n,{p,s,name:names[0]});
 const normTeam=x=>String(x||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim().replace(/^the /,'').replace(/ st$/,' state');
-function findTeam(name){const n=normTeam(name);return TEAM_INDEX.get(n)||TEAM_INDEX.get(n.replace(/ state$/,' st'))||null}
+function findTeam(name,sport){const n=normTeam(name);if(sport==='nhl'){const k=String(name||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim();return NHL_INDEX.get(k)||NHL_INDEX.get(n)||null}return TEAM_INDEX.get(n)||TEAM_INDEX.get(n.replace(/ state$/,' st'))||null}
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function lum(h){return hexRGB(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
 const neutral=h=>{const c=hexRGB(h);return Math.max(...c)-Math.min(...c)<40};
 const cdist=(a,b)=>{const x=hexRGB(a),y=hexRGB(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
 // Primary color, unless it is too dark to read on the charts (then the colorful secondary),
 // and the other color if it would clash with the opponent's.
-function teamColor(name,other){const t=findTeam(name);if(!t)return null;
+function teamColor(name,other,sport){const t=findTeam(name,sport);if(!t)return null;
  let c=t.p,alt=t.s;if(lum(c)<.03&&!neutral(alt)){[c,alt]=[alt,c]}
  if(other&&/^#[0-9a-f]{6}$/i.test(other)&&cdist(c,other)<90&&!neutral(alt)&&lum(alt)>=.03)c=alt;
  return c.toLowerCase()}
-if(typeof module!=='undefined')module.exports={TEAMS,findTeam,teamColor};
+if(typeof module!=='undefined')module.exports={NHL_TEAMS,TEAMS,findTeam,teamColor};
