@@ -2,11 +2,14 @@
 
 An in-browser tool for live betting on college basketball (CBB), college football (CFB), the NFL, the NBA and the NHL. Enter the score, the clock, the original pregame lines and the live lines (moneyline, spread, total). It projects the final score, measures momentum, prices every bet against the market and recommends one when a line is off.
 
-No build step, no dependencies, no server. Everything runs in the browser.
+No build step, no dependencies, no server. Everything runs in the browser. The only network call is Load Pregame, which reads ESPN's public schedule.
 
 ## Features
 
-- **Sportsbook or Yes / No markets.** Switch in the header. In Yes / No mode (Kalshi-style contracts) each market is one question, such as "Knicks win by more than 6.5", with a YES and a NO price. Pick the team the contract asks about and enter that team's own line. NO wins whenever YES loses, and landing exactly on the number settles NO.
+- **Menu.** The header keeps the scoreboard on the left; the Menu button (or the summary chip beside it) opens league, odds format (Prob % / American / Decimal), market style (Sportsbook / Yes / No), light or dark mode, and League Guides (placeholders for now).
+- **Load Pregame.** At the bottom: pick a league and a day, scroll the games (each card shows both teams with their color chips and the DraftKings moneyline, spread and total) and click one. It switches to that league and fills in the teams, colors and the pregame lines as both the original and live lines. Schedules and lines come from ESPN's public scoreboard (`site.api.espn.com`), so it works when you open `index.html` from your folder. The published preview can't go online; there it falls back to the saved Dec. 9, 2026 slate in `slate.js`.
+- **Team colors for every team.** `teamdata.js` holds the colors for all NBA, NFL and NHL teams and every college basketball and football team ESPN lists. `teams.js` keeps a hand-picked list on top (USC, UCLA, Big Ten, SEC and more) and matches full names, schools, cities, nicknames and abbreviations within the selected league.
+- **Sportsbook or Yes / No markets.** Switch in the menu. In Yes / No mode (Kalshi-style contracts) each market is one question, such as "Knicks win by more than 6.5", with a YES and a NO price. Pick the team the contract asks about and enter that team's own line. NO wins whenever YES loses, and landing exactly on the number settles NO.
 - **Rate a line (power score 0–10).** At the top of the inputs: choose a market, a contract or pick, any line, YES or NO, and the price you can get. The score is 5 when your price equals the model's probability, plus or minus 1 for every 2 percentage points of edge (8 ≈ 6 points of edge, 10 = 10 or more). It also shows the fair price and the price needed for an 8.
 - **Quick entry.** At the top of the Current state tab, one line holds the whole game state, for example `20-17 q4 5:00 ml 40/64 sp -1.5 47/57 t 45.5 50/54 poss a 30 3,7`. Edit the numbers that changed and press Enter; everything updates at once. Esc resets the line.
 - **Football possession.** Team, yards to goal, and down and yards to go (typed as `3, 7`) set the value of the current possession.
@@ -32,6 +35,8 @@ npx serve .
 | `model.js` | The pricing model: pure functions, no DOM. Works in the browser and in Node |
 | `app.js` | Reads inputs, runs the model, draws the charts and tables |
 | `teams.js` | Official colors for Big Ten, SEC, ACC, Big 12, Notre Dame and often-ranked teams, filled in when you type a team name |
+| `teamdata.js` | Colors for every NBA, NFL, NHL and college team, from ESPN's team lists |
+| `slate.js` | A saved day of games and lines, used by Load Pregame when ESPN can't be reached |
 | `test/model.test.js` | Sanity tests for the model |
 
 ## Test the model

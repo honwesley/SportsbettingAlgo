@@ -130,7 +130,21 @@ for(const[names,p,s]of NHL_TEAMS)for(const n of names)if(!NHL_INDEX.has(n))NHL_I
 const TEAM_INDEX=new Map();
 for(const[names,p,s]of TEAMS)for(const n of names)if(!TEAM_INDEX.has(n))TEAM_INDEX.set(n,{p,s,name:names[0]});
 const normTeam=x=>String(x||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim().replace(/^the /,'').replace(/ st$/,' state');
-function findTeam(name,sport){const n=normTeam(name);if(sport==='nhl'){const k=String(name||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim();return NHL_INDEX.get(k)||NHL_INDEX.get(n)||null}return TEAM_INDEX.get(n)||TEAM_INDEX.get(n.replace(/ state$/,' st'))||null}
+// Every other team: ESPN's colors (teamdata.js), indexed per league by full name, school/city,
+// nickname and abbreviation. A short name is only used when it points to one team in that league.
+const TD=typeof TEAMDATA!=='undefined'?TEAMDATA:(typeof require!=='undefined'?require('./teamdata.js').TEAMDATA:{});
+const keyOf=x=>normTeam(String(x||'').replace(/[\u2018\u2019\u02bb']/g,'').replace(/&/g,' and ').replace(/[()]/g,' '));
+function buildIndex(str){const rows=String(str||'').split(';').filter(Boolean).map(r=>{const[loc,name,abbr,c,alt]=r.split('|');return{loc,name,abbr,p:'#'+c.toLowerCase(),s:alt?'#'+alt.toLowerCase():'#'+c.toLowerCase(),full:(loc+' '+name).trim()}}).filter(t=>/^#[0-9a-f]{6}$/.test(t.p)&&!(t.p==='#000000'&&t.s==='#000000'));
+ const cnt=new Map(),bump=k=>k&&cnt.set(k,(cnt.get(k)||0)+1);
+ for(const t of rows){bump(keyOf(t.loc));bump(keyOf(t.name));bump(keyOf(t.abbr))}
+ const m=new Map();
+ for(const t of rows){const v={p:t.p,s:t.s,name:t.full};m.set(keyOf(t.full),v);for(const k of[keyOf(t.loc),keyOf(t.name),keyOf(t.abbr)])if(k&&cnt.get(k)===1&&!m.has(k))m.set(k,v)}
+ return m}
+const ESPN_IDX={nba:buildIndex(TD.nba),nfl:buildIndex(TD.nfl),nhl:buildIndex(TD.nhl),college:buildIndex([TD.cbb,TD.cfb].filter(Boolean).join(';'))};
+function findTeam(name,sport){const n=normTeam(name),k=keyOf(name);if(!n)return null;
+ if(sport==='nhl'){const c=String(name||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim();return NHL_INDEX.get(c)||NHL_INDEX.get(n)||ESPN_IDX.nhl.get(k)||null}
+ if(sport==='nba'||sport==='nfl')return ESPN_IDX[sport].get(k)||null;
+ return TEAM_INDEX.get(n)||TEAM_INDEX.get(n.replace(/ state$/,' st'))||ESPN_IDX.college.get(k)||ESPN_IDX.college.get(k.replace(/ state$/,' st'))||null}
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function lum(h){return hexRGB(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
 const neutral=h=>{const c=hexRGB(h);return Math.max(...c)-Math.min(...c)<40};
@@ -138,7 +152,9 @@ const cdist=(a,b)=>{const x=hexRGB(a),y=hexRGB(b);return Math.hypot(x[0]-y[0],x[
 // Primary color, unless it is too dark to read on the charts (then the colorful secondary),
 // and the other color if it would clash with the opponent's.
 function teamColor(name,other,sport){const t=findTeam(name,sport);if(!t)return null;
- let c=t.p,alt=t.s;if(lum(c)<.03&&!neutral(alt)){[c,alt]=[alt,c]}
+ let c=t.p,alt=t.s;
+ // near-black reads as nothing on the dark charts: use a colorful (or silver/grey) secondary instead, or a mid grey
+ if(lum(c)<.03){if(!neutral(alt)&&lum(alt)>=.03)[c,alt]=[alt,c];else if(neutral(c)){if(lum(alt)>=.03&&lum(alt)<.85)[c,alt]=[alt,c];else c='#8a8f98'}}
  if(other&&/^#[0-9a-f]{6}$/i.test(other)&&cdist(c,other)<90&&!neutral(alt)&&lum(alt)>=.03)c=alt;
  return c.toLowerCase()}
-if(typeof module!=='undefined')module.exports={NHL_TEAMS,TEAMS,findTeam,teamColor};
+if(typeof module!=='undefined')module.exports={NHL_TEAMS,TEAMS,findTeam,teamColor,ESPN_IDX};

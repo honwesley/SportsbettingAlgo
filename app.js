@@ -9,8 +9,8 @@ const PRESETS={
  cbb:{awayName:'Duke',homeName:'North Carolina',as:41,hs:46,period:2,clock:'13:40',poss:'1',ytg:'75',runA:2,runH:9,runMin:3,preSp:'+1.5',preTot:'151.5',preMLh:.45,preMLa:.59,mlA:.22,mlH:.82,spLine:'-5.5',spA:.52,spH:.52,totLine:'139.5',ov:.50,un:.54,sdM:11,sdT:14},
  nfl:{awayName:'Chiefs',homeName:'Bills',as:17,hs:20,period:4,clock:'8:15',poss:'-1',ytg:'62',dd:'2, 6',runA:10,runH:0,runMin:9,preSp:'-2.5',preTot:'47.5',preMLh:.59,preMLa:.45,mlA:.33,mlH:.71,spLine:'-1.5',spA:.47,spH:.57,totLine:'45.5',ov:.50,un:.54,sdM:13.5,sdT:13},
  cfb:{awayName:'Ohio State',homeName:'Michigan',as:14,hs:10,period:2,clock:'3:10',poss:'1',ytg:'48',dd:'1, 10',runA:0,runH:0,runMin:0,preSp:'+7.5',preTot:'45.5',preMLh:.31,preMLa:.73,mlA:.73,mlH:.31,spLine:'+7.5',spA:.48,spH:.56,totLine:'50.5',ov:.51,un:.53,sdM:16,sdT:16.5},
- // NHL sample: Sharks at Kings, pregame, with the FanDuel lines from their Nov. 4, 2026 meeting in LA
- nhl:{awayName:'Sharks',homeName:'Kings',awayColor:'#006d75',homeColor:'#a2aaad',as:'',hs:'',period:0,clock:'',poss:'0',ytg:'',runA:'',runH:'',runMin:'',preSp:'-1.5',preTot:'6.5',preMLh:.63768,preMLa:.40650,mlA:.40650,mlH:.63768,spLine:'-1.5',spA:.64286,spH:.40650,totLine:'6.5',ov:.47619,un:.57265,sdM:2.45,sdT:2.45}
+ // NHL sample: Sharks at Kings, Wed. Dec. 9, 2026, pregame lines as posted the morning of the game
+ nhl:{awayName:'Sharks',homeName:'Kings',awayColor:'#006d75',homeColor:'#a2aaad',as:'',hs:'',period:0,clock:'',poss:'0',ytg:'',runA:'',runH:'',runMin:'',preSp:'-1.5',preTot:'6.5',preMLh:.68553,preMLa:.35714,mlA:.35714,mlH:.68553,spLine:'-1.5',spA:.58678,spH:.45455,totLine:'6.5',ov:.48780,un:.55556,sdM:2.45,sdT:2.45}
 };
 // Hockey helpers: scoring unit word, power-play time ("1:30", "90" seconds or "1.5" minutes)
 const isHK=()=>SPORTS[st.sport].poss==='hk',unit=()=>isHK()?'goals':'pts';
@@ -157,14 +157,15 @@ function importEntry(text){let e;try{e=JSON.parse(String(text).trim())}catch(x){
  return e}
 function setMode(m){if(m===st.mode)return;if(m==='book'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}st.mode=m;pressed();update()}
 function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
-function pressed(){document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
+function pressed(){{const F={prob:'Prob %',am:'American',dec:'Decimal'}[st.fmt],M=st.mode==='yn'?'Yes / No':'Sportsbook';$('hsum').textContent=`${SPORTS[st.sport].name} · ${F} · ${M}`;$('hsum').title='Change league, odds format or market style'}
+document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
  document.querySelectorAll('#fmts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.fmt));
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
  {const L=st.theme==='light',b=$('themeBtn');b.innerHTML=L?'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>';const t=L?'Switch to dark mode':'Switch to light mode';b.title=t;b.setAttribute('aria-label',t)}
  if(st.theme==='light')document.documentElement.dataset.mode='light';else delete document.documentElement.dataset.mode;
  $('work').classList.toggle('yn',st.mode==='yn');
  const ph={prob:'52',am:'-110',dec:'1.91'}[st.fmt];ODDS.forEach(k=>$(k).placeholder=ph);
- $('work').classList.toggle('fb',SPORTS[st.sport].poss==='fb');$('work').classList.toggle('hk',isHK());$('demoSec').hidden=!isHK();$('demoMsg').textContent=''}
+ $('work').classList.toggle('fb',SPORTS[st.sport].poss==='fb');$('work').classList.toggle('hk',isHK())}
 function setSport(s){qDirty=false;qPrev=null;$('qUndo').disabled=true;if(s!==st.sport)st.saved[st.sport]=snap();st.sport=s;load(st.saved[s]||BLANK(s));pressed();update()}
 function setFmt(f){ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);if(isFinite(p))$(k).value=fromProb(p,f)});st.fmt=f;pressed();update()}
 
@@ -526,6 +527,13 @@ $('ladLeg').addEventListener('click',e=>{const b=e.target.closest('.lchip');if(!
 {let tip=null;const show=e=>{const m=e.target.closest('.mk');if(!m)return;const p=m.closest('.lplot'),r=m.getBoundingClientRect(),q=p.getBoundingClientRect();if(!tip||tip.parentNode!==p){tip?.remove();tip=document.createElement('div');tip.className='ltip';p.appendChild(tip);void tip.offsetWidth}tip.textContent=m.dataset.tip;tip.style.left=Math.min(Math.max(r.left+r.width/2-q.left,130),q.width-130)+'px';tip.style.top=(r.top-q.top)+'px';tip.classList.add('show')},hide=()=>{tip&&tip.classList.remove('show')};
  const L=$('ladder');L.addEventListener('mouseover',show);L.addEventListener('focusin',show);L.addEventListener('click',show);L.addEventListener('mouseout',e=>{if(e.target.closest('.mk'))hide()});L.addEventListener('focusout',hide)}
 $('preTog').addEventListener('click',()=>{st.preOn=!st.preOn;update()});
+// Header menu: league, odds format, market style, appearance and league guides
+{const menu=$('menu'),btns=[$('menuBtn'),$('hsum')];
+ const setOpen=o=>{btns.forEach(b=>b.setAttribute('aria-expanded',o));if(o){menu.hidden=false;requestAnimationFrame(()=>menu.classList.add('open'))}else{menu.classList.remove('open');setTimeout(()=>{if(!menu.classList.contains('open'))menu.hidden=true},180)}};
+ btns.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();setOpen(menu.hidden||!menu.classList.contains('open'))}));
+ document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))setOpen(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setOpen(false);$('menuBtn').focus()}});
+ menu.querySelector('.mlink').addEventListener('click',()=>setOpen(false))}
 $('themeBtn').addEventListener('click',()=>{st.theme=st.theme==='light'?'dark':'light';pressed();save();drawAll()});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('spTeam').addEventListener('change',()=>flip('spLine'));
@@ -534,14 +542,94 @@ $('rMkt').addEventListener('change',()=>fillRate(true));
 $('rFill').addEventListener('click',()=>{fillRate(false);update()});
 $('clear').addEventListener('click',()=>{load(BLANK(st.sport));qPrev=null;$('qUndo').disabled=true;qDirty=false;update()});
 $('reset').addEventListener('click',()=>{load(PRESETS[st.sport]);update()});
-// Sample NHL game at the bottom of the page (shown when NHL is selected)
-$('demoNhl').addEventListener('click',()=>{qPrev=qSnap();$('qUndo').disabled=false;st.preOn=true;st.runOn=false;load(PRESETS.nhl);update();$('demoMsg').textContent='Loaded Sharks at Kings, pregame. Undo last apply in Quick Entry puts back what you had.';window.scrollTo({top:0,behavior:'smooth'})});
 $('miniBtn').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 $('copy').addEventListener('click',async()=>{const{I,N,r,P,Rc}=R,b=Rc.best;
  const t=`${SPORTS[st.sport].name}: ${N.a} ${I.as} @ ${N.h} ${I.hs}, ${$('period').selectedOptions[0].text}${isHT()?'':' '+$('clock').value}\nModel: ${side(r.meanM,N)}, total ${r.meanT.toFixed(1)}, ${N.h} win ${pct(P.wH)}\n`+(b?`Bet: ${b.label} at ${toAm(b.listed)} (model ${pct(b.mp)}, no-vig ${pct(b.fair)}, edge ${pp(b.edge)} pts, EV ${money(b.ev*100)}/$100)`:'No bet');
  try{await navigator.clipboard.writeText(t);$('copied').textContent='Summary copied.'}catch(e){$('copied').textContent='Copy was blocked by the browser.'}});
 
 st.runOn=false; // recent run always starts off
+// ---------- Load Pregame: pick a league and day, list ESPN's games with DraftKings lines, load one ----------
+const PG={sport:st.sport,date:'',cache:new Map(),ctl:null,games:[],src:'',sel:null,seen:false};
+const ESPN='https://site.api.espn.com/apis/site/v2/sports/';
+const PGPATH={nba:'basketball/nba/scoreboard?',nfl:'football/nfl/scoreboard?',nhl:'hockey/nhl/scoreboard?',cbb:'basketball/mens-college-basketball/scoreboard?groups=50&limit=400&',cfb:'football/college-football/scoreboard?groups=80&limit=300&'};
+const PROS=['nba','nfl','nhl'];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const todayLocal=()=>ymd(new Date());
+const shiftDay=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+// American odds text ("-218", "+180", "EVEN") to a probability; anything else (OFF, blank) is no line
+const amP=v=>{const x=String(v??'').trim().toUpperCase();if(x==='EVEN'||x==='EV')return .5;const n=Number(x.replace('−','-'));if(!isFinite(n)||Math.abs(n)<100)return NaN;return n<0?-n/(100-n):100/(n+100)};
+const amTxt=v=>{const p=amP(v);if(!isFinite(p))return '';const n=Number(String(v).replace('−','-'));return isFinite(n)?(n>0?'+'+n:'−'+Math.abs(n)):'EVEN'};
+function parseESPN(j){return(j.events||[]).map(e=>{const c=(e.competitions&&e.competitions[0])||{};
+ const side=w=>{const x=(c.competitors||[]).find(t=>t.homeAway===w)||{},t=x.team||{},rk=x.curatedRank&&x.curatedRank.current;return{loc:t.location||'',name:t.name||t.shortDisplayName||'',abbr:t.abbreviation||'',c:t.color||'',alt:t.alternateColor||'',rank:rk&&rk<26?rk:null}};
+ const o=(c.odds||[])[0]||null;let L=null;
+ if(o){const pick=(p,k,f)=>{const s=p&&p[k];if(!s)return null;const v=(s.close&&s.close[f])??(s.open&&s.open[f]);return v==null?null:String(v)};
+  const ml=o.moneyline,ps=o.pointSpread,to=o.total,ho=o.homeTeamOdds||{},ao=o.awayTeamOdds||{},str=v=>v==null?null:String(v);
+  L={prov:(o.provider&&o.provider.name)||'',mlH:pick(ml,'home','odds')??str(ho.moneyLine),mlA:pick(ml,'away','odds')??str(ao.moneyLine),
+   spH:pick(ps,'home','line')??str(o.spread),spHo:pick(ps,'home','odds')??str(ho.spreadOdds),spAo:pick(ps,'away','odds')??str(ao.spreadOdds),
+   tot:(pick(to,'over','line')||'').replace(/^[ou]/i,'')||str(o.overUnder),ov:pick(to,'over','odds')??str(o.overOdds),un:pick(to,'under','odds')??str(o.underOdds)}}
+ const s=(e.status&&e.status.type)||{};
+ return{id:e.id,t:e.date,st:s.state||'pre',sd:s.shortDetail||'',a:side('away'),h:side('home'),o:L,neutral:!!c.neutralSite}})}
+const gName=(t,sp)=>PROS.includes(sp)?(t.name||t.loc):(t.loc||t.name);
+const gSub=(t,sp)=>PROS.includes(sp)?t.loc:t.name;
+// both colors for the chip: the stored team colors first, ESPN's colors from the schedule otherwise
+function gColors(t,sp){const f=typeof findTeam==='function'?findTeam(gName(t,sp),sp)||findTeam(`${t.loc} ${t.name}`,sp):null;
+ const hx=v=>v&&/^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():null;return f?[f.p,f.s]:[hx(t.c)||'#6e7581',hx(t.alt)||hx(t.c)||'#6e7581']}
+const tm=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+function pgCard(g){const sp=PG.sport,o=g.o||{},mlA=amTxt(o.mlA),mlH=amTxt(o.mlH),pA=amP(o.mlA),pH=amP(o.mlH);
+ const when=g.st==='in'?`<span class="live">Live · ${esc(g.sd.replace(/^.*? - /,''))}</span>`:g.st==='post'?`<span class="fin">Final</span>`:`<span>${esc(tm(g.t))}</span>`;
+ const row=(t,ml,fav)=>{const[c1,c2]=gColors(t,sp);return `<div class="gm-t"><span class="chip"><i style="background:${esc(c1)}"></i><i style="background:${esc(c2)}"></i></span><span class="gm-n">${t.rank?`<b>${t.rank}</b>`:''}${esc(gName(t,sp))}<small>${esc(gSub(t,sp)||'')}</small></span><span class="gm-ml ${fav?'fav':'dog'}">${esc(ml||'')}</span></div>`};
+ const sh=num(o.spH),bits=[];
+ if(isFinite(sh)){const fav=sh<0?g.h:sh>0?g.a:null,ln=Math.abs(sh),pr=amTxt(sh<0?o.spHo:o.spAo);bits.push(fav?`<span>Spread <b>${esc(fav.abbr||gName(fav,sp))} −${ln}</b>${pr?` (${esc(pr)})`:''}</span>`:`<span>Spread <b>pick</b></span>`)}
+ if(isFinite(num(o.tot)))bits.push(`<span>Total <b>${esc(String(num(o.tot)))}</b>${amTxt(o.ov)?` (o ${esc(amTxt(o.ov))} / u ${esc(amTxt(o.un))})`:''}</span>`);
+ if(!g.o)bits.push('<span>No lines posted yet</span>');else if(o.prov)bits.push(`<span>${esc(o.prov.replace('Draft Kings','DraftKings'))}</span>`);
+ if(g.neutral)bits.push('<span>Neutral site</span>');
+ return `<button type="button" class="gm${PG.sel===g.id?' on':''}" data-id="${esc(g.id)}" aria-label="Load ${esc(gName(g.a,sp))} at ${esc(gName(g.h,sp))}"><div class="gm-top">${when}<span>${PG.sel===g.id?'Loaded':'Load'} ›</span></div>${row(g.a,mlA,pA>pH)}${row(g.h,mlH,pH>pA)}<div class="gm-l">${bits.join('<span aria-hidden="true">·</span>')}</div></button>`}
+function pgRender(){const L=$('pgList'),q=$('pgFind').value.trim().toLowerCase();
+ const list=PG.games.filter(g=>!q||[g.a.loc,g.a.name,g.a.abbr,g.h.loc,g.h.name,g.h.abbr].some(x=>String(x).toLowerCase().includes(q)));
+ const n=PG.games.length,withL=PG.games.filter(g=>g.o).length;
+ $('pgCount').textContent=n?`${n} game${n>1?'s':''}${withL<n?`, ${withL} with lines`:''}${q?` · ${list.length} shown`:''}`:'';
+ $('pgSrc').textContent=PG.src;
+ L.innerHTML=list.length?list.map(pgCard).join(''):`<div class="pg-empty">${n?'No team matches that search.':`No ${SPORTS[PG.sport].name} games on this day.`}</div>`}
+async function pgFetch(){if(!PG.date)PG.date=todayLocal();$('pgDate').value=PG.date;
+ [...$('pgSports').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===PG.sport));
+ const key=PG.sport+PG.date;if(PG.ctl)PG.ctl.abort();
+ if(PG.cache.has(key)){({games:PG.games,src:PG.src}=PG.cache.get(key));pgRender();return}
+ $('pgList').innerHTML=Array.from({length:6},()=>'<div class="pg-sk"></div>').join('');$('pgCount').textContent='Loading games…';$('pgSrc').textContent='';
+ const ctl=new AbortController();PG.ctl=ctl;let games=null,src='';
+ try{const r=await fetch(ESPN+PGPATH[PG.sport]+'dates='+PG.date.replace(/-/g,''),{signal:ctl.signal});if(!r.ok)throw new Error(r.status);games=parseESPN(await r.json());src='Live from ESPN · lines from DraftKings'}
+ catch(e){if(ctl.signal.aborted)return;
+  if(typeof SLATE!=='undefined'&&SLATE.date===PG.date&&SLATE[PG.sport]){games=SLATE[PG.sport];src=`Saved copy from ${new Date(SLATE.saved).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}: the live schedule can't be reached here`}
+  else{PG.games=[];$('pgCount').textContent='';$('pgSrc').textContent='';$('pgList').innerHTML=`<div class="pg-empty">Couldn't reach ESPN's schedule. The published preview can't go online, so open index.html from your folder to load live games${typeof SLATE!=='undefined'?`, or pick ${new Date(SLATE.date+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'})} to see a saved slate`:''}.</div>`;return}}
+ if(PG.ctl!==ctl)return;
+ games=[...games].sort((x,y)=>(x.st==='post')-(y.st==='post')||String(x.t).localeCompare(String(y.t)));
+ PG.cache.set(key,{games,src});PG.games=games;PG.src=src;pgRender()}
+function pgLoad(g){const sp=PG.sport,o=g.o||{};
+ if(sp!==st.sport)setSport(sp);
+ qPrev=qSnap();$('qUndo').disabled=false;
+ const A=gName(g.a,sp),H=gName(g.h,sp),cA=teamColor(A,null,sp)||teamColor(`${g.a.loc} ${g.a.name}`,null,sp)||gColors(g.a,sp)[0];
+ const cH=teamColor(H,cA,sp)||teamColor(`${g.h.loc} ${g.h.name}`,cA,sp)||gColors(g.h,sp)[0];
+ const P=v=>{const p=amP(v);return isFinite(p)?p:''},sh=num(o.spH),tot=num(o.tot);
+ const N={...BLANK(sp),awayName:A,homeName:H,awayColor:cA,homeColor:cH,
+  preMLa:P(o.mlA),preMLh:P(o.mlH),mlA:P(o.mlA),mlH:P(o.mlH),
+  preSp:isFinite(sh)?fmtLine(sh):'',spLine:isFinite(sh)?fmtLine(sh):'',spH:P(o.spHo),spA:P(o.spAo),
+  preTot:isFinite(tot)?String(tot):'',totLine:isFinite(tot)?String(tot):'',ov:P(o.ov),un:P(o.un)};
+ st.preOn=true;st.runOn=false;load(N);update();$('quick').value=quickNow();
+ PG.sel=g.id;pgRender();
+ const lines=[];if(isFinite(amP(o.mlH))&&isFinite(amP(o.mlA))){const hf=amP(o.mlH)>=amP(o.mlA);lines.push(`${hf?H:A} ${amTxt(hf?o.mlH:o.mlA)}`)}
+ if(isFinite(sh))lines.push(sh===0?'spread pick':`${sh<0?H:A} −${Math.abs(sh)}`);if(isFinite(tot))lines.push(`total ${tot}`);
+ const m=$('pgMsg');m.hidden=false;m.className='pg-done';
+ m.innerHTML=`<span class="ok"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Loaded <b>${esc(A)} at ${esc(H)}</b> · ${esc(SPORTS[sp].name)} · ${esc(new Date(g.t).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}${lines.length?` · ${esc(lines.join(', '))}`:' · no lines posted yet, so enter them yourself'}</span><button type="button" class="btn sm" id="pgTop">See the model</button>`;
+ $('pgTop').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}))}
+$('pgSports').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;PG.sport=b.dataset.s;pgFetch()});
+$('pgPrev').addEventListener('click',()=>{PG.date=shiftDay(PG.date||todayLocal(),-1);pgFetch()});
+$('pgNext').addEventListener('click',()=>{PG.date=shiftDay(PG.date||todayLocal(),1);pgFetch()});
+$('pgToday').addEventListener('click',()=>{PG.date=todayLocal();pgFetch()});
+$('pgDate').addEventListener('change',()=>{if($('pgDate').value){PG.date=$('pgDate').value;pgFetch()}});
+$('pgFind').addEventListener('input',pgRender);
+$('pgList').addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)return;const g=PG.games.find(x=>x.id===b.dataset.id);if(g)pgLoad(g)});
+// fetch the first time the box comes into view, in the league you're on
+{PG.date=todayLocal();$('pgDate').value=PG.date;[...$('pgSports').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===PG.sport));
+ const pgIO=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&!PG.seen){PG.seen=true;PG.sport=st.sport;pgFetch();pgIO.disconnect()}},{rootMargin:'300px'});pgIO.observe($('pgSec'))}
 st.saved={};st.preOn=true; // every launch starts with an empty game and the pregame lines open
 const g=st.g||GDEF;GLOBAL.forEach(k=>$(k).value=g[k]??GDEF[k]);
 load(BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();

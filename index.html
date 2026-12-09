@@ -14,11 +14,26 @@
 <header class="top" id="top">
   <h1 class="vh">Live line lab</h1>
   <div class="sb" id="sb" aria-live="polite"></div>
-  <div class="seg" id="sports" aria-label="Sport"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button><button data-s="nhl">NHL</button></div>
-  <div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob" title="Probability %">Prob %</button><button data-f="am" title="American odds">Amer.</button><button data-f="dec" title="Decimal odds">Dec.</button></div>
-  <div class="seg sm" id="themes"><button id="themeBtn" class="icon" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
-  <div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div>
-  <a class="more-link" href="#more">Every bet, checks and model ↓</a>
+  <div class="hnav">
+    <button type="button" class="hsum" id="hsum" aria-controls="menu" aria-expanded="false"></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
+    <div class="menu" id="menu" hidden>
+      <div class="msec"><h3>League</h3><div class="seg" id="sports" aria-label="League"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button><button data-s="nhl">NHL</button></div></div>
+      <div class="msec"><h3>Odds format</h3><div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob" title="Probability %">Prob %</button><button data-f="am" title="American odds">American</button><button data-f="dec" title="Decimal odds">Decimal</button></div></div>
+      <div class="msec"><h3>Market style</h3><div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div></div>
+      <div class="msec mrow"><h3>Appearance</h3><div class="seg sm" id="themes"><button id="themeBtn" class="icon" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div></div>
+      <div class="msec"><h3>League Guides</h3>
+        <div class="guides">
+          <details class="guide"><summary>College Basketball (CBB)</summary><p>Coming soon: how CBB games work and how the model treats it (clock and periods, scoring, overtime, what moves the lines).</p></details>
+          <details class="guide"><summary>College Football (CFB)</summary><p>Coming soon: how CFB games work and how the model treats it (clock and periods, scoring, overtime, what moves the lines).</p></details>
+          <details class="guide"><summary>NFL</summary><p>Coming soon: how NFL games work and how the model treats it (clock and periods, scoring, overtime, what moves the lines).</p></details>
+          <details class="guide"><summary>NBA</summary><p>Coming soon: how NBA games work and how the model treats it (clock and periods, scoring, overtime, what moves the lines).</p></details>
+          <details class="guide"><summary>NHL</summary><p>Coming soon: how NHL games work and how the model treats it (clock and periods, scoring, overtime, what moves the lines).</p></details>
+        </div>
+      </div>
+      <a class="mlink" href="#more">Every bet, checks and model ↓</a>
+    </div>
+  </div>
 </header>
 
 <main class="first" id="work">
@@ -210,11 +225,24 @@
     </div>
     <p class="cap" id="ioMsg" aria-live="polite"></p>
   </div>
-  <div class="sec" id="demoSec" hidden>
-    <h2>Sample Game</h2>
-    <p class="lead">Load Sharks at Kings before puck drop: Kings −176 / Sharks +146, puck line Kings −1.5 (+146) / Sharks +1.5 (−180), total 6.5 (Over +110 / Under −134). These are FanDuel’s lines from their Nov. 4, 2026 meeting in Los Angeles; edit them to today’s lines. It replaces the current NHL entry.</p>
-    <div class="btns"><button class="btn" type="button" id="demoNhl">Load Kings vs. Sharks (pregame)</button></div>
-    <p class="cap" id="demoMsg" aria-live="polite"></p>
+  <div class="sec" id="pgSec">
+    <h2>Load Pregame</h2>
+    <p class="lead">Pick a league and a day, then a game. It fills in both teams, their colors and the pregame moneyline, spread and total, as the original and the live lines. Schedules and DraftKings lines come from ESPN.</p>
+    <div class="pg">
+      <div class="pg-bar">
+        <div class="seg sm" id="pgSports" aria-label="League"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button><button data-s="nhl">NHL</button></div>
+        <div class="pg-date">
+          <button type="button" id="pgPrev" aria-label="Previous day"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <label class="vh" for="pgDate">Day</label><input type="date" id="pgDate">
+          <button type="button" id="pgNext" aria-label="Next day"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="btn sm" id="pgToday">Today</button>
+        </div>
+        <label class="pg-find"><span class="vh">Find a team</span><input type="search" id="pgFind" placeholder="Find a team" autocomplete="off"></label>
+      </div>
+      <div class="pg-head"><span id="pgCount"></span><span id="pgSrc"></span></div>
+      <div class="pg-list" id="pgList" aria-live="polite"></div>
+    </div>
+    <div class="pg-done" id="pgMsg" aria-live="polite" hidden></div>
   </div>
   <footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
 </section>
@@ -222,7 +250,9 @@
 <div class="mini" id="mini"><span id="miniTxt"></span><button id="miniBtn">View slip</button></div>
 
 <script src="model.js"></script>
+<script src="teamdata.js"></script>
 <script src="teams.js"></script>
+<script src="slate.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
