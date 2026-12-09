@@ -158,7 +158,11 @@ function importEntry(text){let e;try{e=JSON.parse(String(text).trim())}catch(x){
  if(e.live&&e.live.id&&e.live.sp===e.sport)lfSet(e.live.sp,String(e.live.id),e.live.t,true);else lfSet(null);
  return e}
 function setMode(m){if(m===st.mode)return;if(m==='book'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}st.mode=m;pressed();update();kxRe()}
-function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
+function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}
+ // this tab's game, so a reload (or coming back to the tab) picks up where it was
+ try{if(typeof LF!=='undefined')sessionStorage.setItem(TABKEY,JSON.stringify({sport:st.sport,snap:snap(),preOn:st.preOn,live:LF.id?{sp:LF.sp,id:LF.id,t:LF.t,held:[...LF.held]}:null,kson:typeof KS!=='undefined'?KS.on:true,pgSel:typeof PG!=='undefined'?PG.sel:null,at:Date.now()}))}catch(e){}}
+const TABKEY='lll-tab';
+function tabState(){try{const v=JSON.parse(sessionStorage.getItem(TABKEY)||'null');return v&&v.snap&&SPORTS[v.sport]?v:null}catch(e){return null}}
 function pressed(){try{lfUI()}catch(e){}
 {const F={prob:'Prob %',am:'American',dec:'Decimal'}[st.fmt],M=st.mode==='yn'?'Yes / No':'Sportsbook';$('hsum').textContent=`${SPORTS[st.sport].name} · ${F} · ${M}`;$('hsum').title='Change league, odds format or market style'}
 document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
@@ -802,7 +806,10 @@ $('pgList').addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)r
  const pgIO=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&!PG.seen){PG.seen=true;if(!PG.games.length){PG.sport=st.sport;pgFetch()}pgIO.disconnect()}},{rootMargin:'300px'});pgIO.observe($('pgSec'))}
 st.saved={};st.preOn=true; // every launch starts with an empty game and the pregame lines open
 const g=st.g||GDEF;GLOBAL.forEach(k=>$(k).value=g[k]??GDEF[k]);
-load(BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();btRender();bfInit();setTimeout(btSweep,3000);
+const TS=tabState();if(TS){st.sport=TS.sport;if(TS.preOn!=null)st.preOn=TS.preOn}
+load(TS?TS.snap:BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();btRender();bfInit();setTimeout(btSweep,3000);
+// after a reload: follow the same game again; the feed fetches the newest score straight away
+if(TS&&TS.live&&TS.live.id){if(TS.kson===false)KS.on=false;if(TS.pgSel)PG.sel=TS.pgSel;lfSet(TS.live.sp,TS.live.id,TS.live.t,true);(TS.live.held||[]).forEach(k=>LF.held.add(k));lfUI()}
 $('qMsg').textContent='Edit the numbers that changed and press Enter. Esc resets.';
 // a game picked on the home page: load it and show it in the Load Pregame box
 {const p=GL.takePending();if(p){PG.sport=p.sp;try{PG.date=GL.ymd(new Date(p.g.t))}catch(e){}pgLoad(p.g,p.sp);PG.seen=true;
