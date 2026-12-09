@@ -39,4 +39,5 @@ document.addEventListener('click',e=>{const a=e.target.closest('#mprof');if(!a||
 fill();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fill()});
 window.addEventListener('storage',e=>{if(e.key===BT.KEY||e.key===BT.PKEY)fill()});
+window.addEventListener('sa-bets',fill);
 return{fill,avatar,initials,show}})();

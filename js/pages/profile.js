@@ -235,4 +235,5 @@ function render(){const L=sel();
  kpis(L);draw();calendar(L);table(L);streaks(L);history_()}
 let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(draw)}).observe($('pfBody'));
 profileUI();srcUI();render();fileInit();
+setTimeout(()=>BT.sweep(),1500);setInterval(()=>{if(!document.hidden&&BT.openCount())BT.sweep()},120e3);
 }

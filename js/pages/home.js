@@ -76,7 +76,7 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
   if(!pool.length){if(!multi)out.push(`<div class="pg-empty">No ${GL.NAME[sp]} games on this day.</div>`);continue}
   if(!list.length)continue;
   const wl=pool.filter(g=>g.o).length;
-  out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} game${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small></h3><div class="pg-list ld-list">${list.map(g=>{const lo=D.lo[sp]&&D.lo[sp][g.id];return GL.card(g,sp,{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf})}).join('')}</div></section>`)}
+  out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} game${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small></h3><div class="pg-list ld-list">${list.map(g=>{const lo=D.lo[sp]&&D.lo[sp][g.id];return GL.card(g,sp,{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf,comp:isCompTeam})}).join('')}</div></section>`)}
  const done=lgs.every(sp=>D.res[sp]);
  if(done&&multi){if(fails===lgs.length)out.push(`<div class="pg-empty">${esc(GL.offline())}</div>`);else if(!total)out.push(`<div class="pg-empty">${D.lg==='mine'?(MY.length?'None of your teams play on this day.':'Add a team above to follow it.'):D.lg==='comp'?'No games with a ranked or top-4 team on this day.':'No games in any league on this day.'}</div>`);}
  if(D.lg==='comp')sum.push(D.stErr?"Pro standings couldn't be loaded, so only ranked college teams count":'Ranked college teams and the top 4 in each NBA, NFL and NHL conference');
@@ -91,7 +91,9 @@ async function fetchAll(){$('ldDate').value=D.date;$('ldDay').textContent=GL.day
  if(D.ctl)D.ctl.abort();const ctl=new AbortController();D.ctl=ctl;D.res={};render();
  const lgs=ORDER;
  await Promise.all(lgs.map(async sp=>{try{const r=await GL.fetchDay(sp,D.date,ctl.signal);if(D.ctl!==ctl)return;D.res[sp]=r}catch(e){if(ctl.signal.aborted)return;D.res[sp]={err:true,games:[]}}if(D.ctl===ctl)render()}));
- if(D.ctl===ctl)oddsLive()}
+ if(D.ctl===ctl){settleFinals();oddsLive()}}
+// finished games settle any open bets logged on them (bet tracker, bets.js)
+function settleFinals(){if(typeof BT==='undefined'||!BT.openCount())return;for(const sp of ORDER){const r=D.res[sp];if(!r||!r.games||r.src!=='live')continue;for(const g of r.games)if(g.st==='post'&&g.a.score!=null&&g.h.score!=null)BT.settleGame(sp,g.id,g.a.score,g.h.score)}}
 // live games: DraftKings live odds from ESPN for every game in progress (Kalshi doesn't let websites read its prices)
 async function oddsLive(){const jobs=[];for(const sp of ORDER){const r=D.res[sp];if(!r||!r.games)continue;for(const g of r.games)if(g.st==='in')jobs.push([sp,g])}
  if(!jobs.length)return;let i=0,ok=0;
@@ -102,7 +104,7 @@ async function refresh(){if(document.hidden||D.date!==GL.today())return;const so
  const sps=ORDER.filter(sp=>{const r=D.res[sp];return r&&!r.err&&r.src==='live'&&r.games.some(g=>g.st==='in'||(g.st==='pre'&&Date.parse(g.t)<=soon))});
  if(!sps.length)return;const ctl=D.ctl;
  await Promise.all(sps.map(async sp=>{try{const r=await GL.fetchDay(sp,D.date,undefined,true);if(D.ctl===ctl)D.res[sp]=r}catch(e){}}));
- if(D.ctl===ctl){render();oddsLive()}}
+ if(D.ctl===ctl){render();settleFinals();oddsLive()}}
 setInterval(refresh,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 $('ldLeagues').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;D.lg=b.dataset.s;[...$('ldLeagues').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===D.lg));render();if(innerWidth<760)$('ldOut').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -113,5 +115,5 @@ $('ldDate').addEventListener('change',()=>{if($('ldDate').value){D.date=$('ldDat
 $('ldFind').addEventListener('input',render);
 $('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
  b.classList.add('on');b.querySelector('.gm-top span:last-child').textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
-fetchAll();loadStandings();
+fetchAll();loadStandings();if(typeof BT!=='undefined')setTimeout(()=>BT.sweep(),4000);
 }

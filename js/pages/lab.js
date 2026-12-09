@@ -132,7 +132,7 @@ function applyQuick(){const{o,bad}=parseQuick($('quick').value);if(bad.length){q
  const m=$('qMsg');m.className='cap ok';m.textContent=`Set: ${describeQuick(o)}`}
 function syncQuick(){if(!qDirty&&document.activeElement!==$('quick'))$('quick').value=quickNow()}
 function scoreboard(){const N=names(),c=SPORTS[st.sport],per=perNum(),ht=isHT(),as=num($('as').value)||0,hs=num($('hs').value)||0,po=+$('poss').value;
- const clk=$('clock').value.trim()||'0:00',pre=per===0,hk=c.poss==='hk',over=!pre&&(hk?(per>c.per?as!==hs:per===c.per&&parseClock(clk)<=0&&as!==hs):per>=c.per&&parseClock(clk)<=0);
+ const clk=$('clock').value.trim()||'0:00',pre=per===0,hk=c.poss==='hk',over=(LF.st==='final'&&LF.id&&LF.sp===st.sport)||!pre&&(hk?(per>c.per?as!==hs:per===c.per&&parseClock(clk)<=0&&as!==hs):per>=c.per&&parseClock(clk)<=0);
  let ddChip='';const lab=pre?'Pregame':ht?'Halftime':per>c.per?'Overtime':c.lab[per-1].replace(' qtr',' Qtr').replace(' half',' Half').replace(' period',' Period');
  if(hk&&!pre&&!ht&&!over&&po!==0){const who=po>0?N.h:N.a;ddChip=`<span class="sb-dd"><b>Power Play</b><small>${esc(who)} · ${esc($('ytg').value.trim()||'2:00')}</small></span>`}
  if(c.poss==='fb'&&!pre&&!ht&&!over&&po!==0){const d=parseDD($('dd').value),y=Math.min(99,Math.max(1,num($('ytg').value)||75)),ord=['','1st','2nd','3rd','4th'],who=po>0?N.h:N.a;
@@ -209,7 +209,14 @@ function recLabel(text,list,cur){const{I}=R;
  const tot=list.reduce((a,x)=>a+I.bank*x.kelly*I.kelly,0);
  const body=list.length?`<table><thead><tr><th>Bet</th><th>Power</th><th>Edge</th><th>Stake</th></tr></thead><tbody>${rows}</tbody></table><p class="cap">${list.length} bet${list.length>1?'s':''} · ${money(tot)} total stake · edge in percentage points. Click a bet to show it.</p>`:`<p class="cap">No bets clear your ${(I.thresh*100).toFixed(1)}-point minimum edge right now.</p>`;
  return `<span class="srec" tabindex="0" aria-haspopup="true">${text} <i aria-hidden="true">ⓘ</i><span class="spop" role="tooltip">${body}</span></span>`}
-function slip(){const{I,N,r,Rc}=R,list=Rc.best?[Rc.best,...Rc.others]:[];let i=Math.max(0,list.findIndex(x=>x.key===slipKey));const b=list[i]||null;R.cur=b;slipKey=b?b.key:null;let h;
+function slip(){const{I,N,r,Rc}=R;
+ // game over: no more bets to make, say how it ended and what got settled
+ if(LF.st==='final'&&LF.id&&LF.sp===st.sport){const f=LF.fin||{as:num($('as').value),hs:num($('hs').value)},w=f.as>f.hs?N.a:f.hs>f.as?N.h:null,mine=BETS.filter(b=>b.gid===LF.id&&b.sp===LF.sp),won=mine.filter(b=>b.res==='win').length,lost=mine.filter(b=>b.res==='loss').length,pl=mine.reduce((s,b)=>s+(+b.pnl||0),0);
+  R.cur=null;slipKey=null;
+  $('slip').innerHTML=`<div class="slip-h">${recLabel('Recommended Bet',[],null)}<span class="tag fin-tag">Final</span></div><div class="pick"><b>Game over</b><span>${esc(N.a)} ${isFinite(f.as)?f.as:'–'}, ${esc(N.h)} ${isFinite(f.hs)?f.hs:'–'}${w?` · ${esc(w)} won`:''}</span></div>
+  <p class="why">${mine.length?`Your ${mine.length} bet${mine.length>1?'s':''} on this game ${mine.length>1?'are':'is'} settled: ${won} won, ${lost} lost, ${pl>=0?'+':''}${money(pl)}. See the Bets tab.`:'No bets were logged on this game.'} Load another game from the header to keep going.</p>`;
+  $('miniTxt').innerHTML=`<b>Final</b> · ${esc(N.a)} ${isFinite(f.as)?f.as:''}–${isFinite(f.hs)?f.hs:''} ${esc(N.h)}`;return}
+ const list=Rc.best?[Rc.best,...Rc.others]:[];let i=Math.max(0,list.findIndex(x=>x.key===slipKey));const b=list[i]||null;R.cur=b;slipKey=b?b.key:null;let h;
  const nav=list.length>1?`<span class="snav"><button type="button" data-d="-1" aria-label="Previous recommended bet">‹</button><span>${i+1}/${list.length}</span><button type="button" data-d="1" aria-label="Next recommended bet">›</button></span>`:'';
  const fl=R.flags?`<p class="flags">${R.flags} line check${R.flags>1?'s':''} flagged · <a href="#checksSec">see below</a></p>`:'';
  if(b){const stake=I.bank*b.kelly*I.kelly,play=b.mp-I.thresh-I.fee;
@@ -562,7 +569,7 @@ const LIVENAME={as:'Away score',hs:'Home score',period:'Period',clock:'Clock',po
 const KS={on:true,ev:null,tried:false,busy:false,timer:null,last:0,fails:0,st:'',info:'',prev:{},got:null};
 const LF={sp:null,id:null,t:null,on:false,timer:null,busy:false,last:0,fails:0,held:new Set(),st:'',info:'',snap:null,note:''};
 const LIVEP=['mlA','mlH','spA','spH','ov','un'],lfPrices=()=>LIVEP.map(k=>$(k).value).join('|');
-function lfSet(sp,id,t,on){clearTimeout(LF.timer);LF.timer=null;kxReset();Object.assign(LF,{sp,id:id||null,t:t||null,on:!!(id&&on),last:0,fails:0,st:id?'wait':'',info:'',snap:id?lfPrices():null,note:''});LF.held.clear();lfUI();if(LF.on)lfPoll()}
+function lfSet(sp,id,t,on){clearTimeout(LF.timer);LF.timer=null;kxReset();Object.assign(LF,{sp,id:id||null,t:t||null,on:!!(id&&on),last:0,fails:0,st:id?'wait':'',info:'',snap:id?lfPrices():null,note:'',fin:null,settled:0});LF.held.clear();lfUI();if(LF.on)lfPoll()}
 function lfLater(ms){clearTimeout(LF.timer);LF.timer=LF.on?setTimeout(lfPoll,ms):null}
 async function lfPoll(){if(!LF.on||!LF.id)return;if(document.hidden){lfLater(5000);return}if(LF.busy)return;
  LF.busy=true;let r=null;
@@ -573,7 +580,8 @@ async function lfPoll(){if(!LF.on||!LF.id)return;if(document.hidden){lfLater(500
  LF.last=Date.now();LF.st=r.final?'final':r.state==='pre'?'pre':'live';
  if(r.state!=='pre')lfApply(r);
  if(r.teams&&!KS.tried&&KS.on&&!r.final)kxStart(r);
- if(r.final){LF.on=false;LF.info='Final score loaded. The feed has stopped.';clearTimeout(KS.timer);btSettleGame(LF.sp,LF.id,r.as,r.hs)}
+ if(r.final){LF.on=false;clearTimeout(KS.timer);LF.held.clear();LF.fin={as:r.as,hs:r.hs};lfApply(r);btSettleGame(LF.sp,LF.id,r.as,r.hs);LF.settled=BETS.filter(b=>b.gid===LF.id&&b.sp===LF.sp&&b.res).length;
+  LF.info=`Final: ${names().a} ${r.as}, ${names().h} ${r.hs}.${LF.settled?` Your ${LF.settled} bet${LF.settled>1?'s':''} on this game ${LF.settled>1?'are':'is'} settled.`:''} The feed has stopped.`;update()}
  lfUI();lfLater(r.state==='in'?20000:60000)}
 function lfApply(r){if(LF.sp!==st.sport)return;const c=SPORTS[LF.sp];
  // once the game is under way, pregame prices left in Live Lines would read as fake edges: clear them
@@ -679,9 +687,7 @@ $('slip').addEventListener('click',e=>{if(!e.target.closest('#logBet'))return;co
  btAdd({...b},BT.ruleFromSide(b.key,b.yes,I.spLine,I.totLine,st.mode==='yn'),b.label,st.mode==='yn'?(b.yes?'yes':'no'):null,'rec')});
 $('rOut').addEventListener('click',e=>{if(!e.target.closest('#logRate')||!R.rate)return;const{x,desc,m,pk,line,side,yn}=R.rate;
  btAdd({...x,listed:R.I.rPrice,power:x.score},BT.ruleFromRate(m,pk,line,side,yn),desc,yn?side:null,'rate')});
-function btSettleGame(sp,gid,as,hs){if(!gid||!isFinite(as)||!isFinite(hs))return;let n=0;
- for(const b of BETS)if(!b.res&&b.gid===gid&&b.sp===sp){const res=BT.outcome(b.rule,as,hs);if(res){BT.settle(b,res,{as,hs});b.auto=true;n++}}
- if(n)btSave()}
+function btSettleGame(sp,gid,as,hs){const n=BT.settleGame(sp,gid,as,hs);if(n){BETS=BT.load();BTD=BT.loadDel();btRender();bfQueue()}return n}
 // where the market went after the bet: the last price before the start for pregame bets, the price 5 minutes later for live bets
 function btMarket(d){if(!KS.ev||(!d&&!KS.dk))return;let n=0;const now=Date.now();
  for(const b of BETS){if(b.res||b.gid!==LF.id||b.sp!==LF.sp||!b.rule)continue;const q=KS.src==='dk'?dkQuote(KS.dk,b.rule):KX.quote(d,KS.ev,b.rule);if(!isFinite(q))continue;
@@ -689,10 +695,7 @@ function btMarket(d){if(!KS.ev||(!d&&!KS.dk))return;let n=0;const now=Date.now()
   else if(!b.mk&&now-Date.parse(b.at)>=5*60e3){b.mk={p:q,at:new Date(now).toISOString(),k:'5m'};b.mod=b.mk.at;n++}}
  if(n)btSave()}
 // settle bets on games that aren't open in the lab
-async function btSweep(){if(Date.now()-BTV.swept<120e3)return;BTV.swept=Date.now();
- const due=BETS.filter(b=>!b.res&&b.gid&&!(LF.on&&b.gid===LF.id)&&Date.now()>Date.parse(b.gt||b.at)+90*60e3);
- const games=[...new Map(due.map(b=>[b.sp+'|'+b.gid,b])).values()].slice(0,8);
- for(const g of games){try{const res=await fetch(GL.SUMMARY(g.sp)+encodeURIComponent(g.gid),{cache:'no-store'});if(!res.ok)continue;const r=LV.parse(await res.json(),g.sp,{});if(r&&r.final)btSettleGame(g.sp,g.gid,r.as,r.hs)}catch(e){}}}
+async function btSweep(){if(Date.now()-BTV.swept<60e3)return;BTV.swept=Date.now();await BT.sweep()}
 function btRender(){const box=$('btList');if(!box)return;const open=BETS.filter(b=>!b.res).length;$('btCount').textContent=open;$('btCount').hidden=!open;
  if($('p_bets').hidden)return;
  const S=BT.summary(BETS),done=S.w+S.l+S.p,cls=v=>v>0?'pos':v<0?'neg':'';
@@ -809,14 +812,22 @@ $('pgList').addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)r
 st.saved={};st.preOn=true; // every launch starts with an empty game and the pregame lines open
 const g=st.g||GDEF;GLOBAL.forEach(k=>$(k).value=g[k]??GDEF[k]);
 const TS=tabState();if(TS){st.sport=TS.sport;if(TS.preOn!=null)st.preOn=TS.preOn}
-load(TS?TS.snap:BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();btRender();bfInit();setTimeout(btSweep,3000);
+load(TS?TS.snap:BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();btRender();bfInit();setTimeout(btSweep,3000);setInterval(()=>{if(!document.hidden&&BT.openCount())btSweep()},120e3);
 // after a reload: follow the same game again; the feed fetches the newest score straight away
 if(TS&&TS.live&&TS.live.id){if(TS.kson===false)KS.on=false;if(TS.pgSel)PG.sel=TS.pgSel;lfSet(TS.live.sp,TS.live.id,TS.live.t,true);(TS.live.held||[]).forEach(k=>LF.held.add(k));lfUI()}
 $('qMsg').textContent='Edit the numbers that changed and press Enter. Esc resets.';
 // ---------- Load game from the header: hover (or tap) for a small game picker with a search bar ----------
-{const HG={sp:'all',date:GL.today(),res:{},open:false,t:null,run:0};const ORD=['nfl','nba','nhl','cfb','cbb'];
+{const HG={sp:'all',date:GL.today(),res:{},open:false,t:null,run:0,st:{}};const ORD=['nfl','nba','nhl','cfb','cbb'];
+ // My Teams (saved on the home page) and Comp: ranked college teams and the top 4 in each pro conference
+ const grp=sp=>sp==='cbb'||sp==='cfb'?'college':sp,nrm=s=>String(s||'').toLowerCase().replace(/\bst\b\.?/g,'state').replace(/[^a-z0-9]+/g,' ').trim();
+ const myList=()=>{try{const v=JSON.parse(localStorage.getItem('sa-myteams')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};let MYT=myList();
+ const isMyTeam=(t,sp)=>MYT.some(m=>m.g===grp(sp)&&((m.abbr&&t.abbr&&m.abbr===t.abbr)||(nrm(m.loc)===nrm(t.loc)&&(grp(sp)==='college'||nrm(m.name)===nrm(t.name)))));
+ const seedOf=(t,sp)=>{const m=HG.st[sp],x=m&&t.abbr?m.get(t.abbr):null;return x&&x.seed<=4?x:null};
+ const isComp=(t,sp)=>grp(sp)==='college'?!!t.rank:!!seedOf(t,sp);
+ const keep=(g,sp)=>HG.sp==='mine'?isMyTeam(g.a,sp)||isMyTeam(g.h,sp):HG.sp==='comp'?isComp(g.a,sp)||isComp(g.h,sp):HG.sp==='all'||HG.sp===sp;
+ const loadSt=()=>Promise.all(['nba','nfl','nhl'].map(async sp=>{if(HG.st[sp])return;try{HG.st[sp]=await GL.standings(sp)}catch(e){}})).then(()=>{if(HG.open)hgRender()});
  const box=$('hgame'),pop=$('hgPop'),btn=$('hgBtn');
- const show=o=>{if(o===HG.open)return;HG.open=o;pop.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){hgFetch();requestAnimationFrame(()=>{if(!matchMedia('(hover:none)').matches)$('hgFind').focus({preventScroll:true})})}};
+ const show=o=>{if(o===HG.open)return;HG.open=o;pop.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){MYT=myList();loadSt();hgFetch();requestAnimationFrame(()=>{if(!matchMedia('(hover:none)').matches)$('hgFind').focus({preventScroll:true})})}};
  const later=(o,ms)=>{clearTimeout(HG.t);HG.t=setTimeout(()=>show(o),ms)};
  box.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches)later(true,120)});
  box.addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches&&document.activeElement!==$('hgFind'))later(false,300)});
@@ -825,21 +836,23 @@ $('qMsg').textContent='Edit the numbers that changed and press Enter. Esc resets
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HG.open){show(false);btn.focus()}});
  const phCls=(g,sp)=>GL.phase(g,sp);
  function hgRender(){const q=$('hgFind').value.trim().toLowerCase(),L=$('hgList');$('hgDay').textContent=GL.dayLabel(HG.date).replace(/,.*$/,'')==='Today'?'Today':new Date(HG.date+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
-  document.querySelectorAll('#hgLg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===HG.sp));
-  const lgs=HG.sp==='all'?ORD:[HG.sp];let rows=[],busy=false,err=0;
-  for(const sp of lgs){const r=HG.res[sp];if(!r){busy=true;continue}if(r.err){err++;continue}for(const g of r.games)if(GL.matches(g,q))rows.push([sp,g])}
+  pop.querySelectorAll('.hg-lg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===HG.sp));
+  const lgs=ORD.includes(HG.sp)?[HG.sp]:ORD;let rows=[],busy=false,err=0;
+  for(const sp of lgs){const r=HG.res[sp];if(!r){busy=true;continue}if(r.err){err++;continue}for(const g of r.games)if(keep(g,sp)&&GL.matches(g,q))rows.push([sp,g])}
   const rk={in:0,pre:1,post:2};rows.sort((a,b)=>(rk[a[1].st]??1)-(rk[b[1].st]??1)||String(a[1].t).localeCompare(String(b[1].t)));
   const nm=(t,sp)=>esc(GL.PROS.includes(sp)?(t.name||t.loc):(t.loc||t.name));
   const row=([sp,g])=>{const ph=phCls(g,sp),sc=(g.st!=='pre')&&g.a.score!=null,cur=LF.id===g.id;
    const when=g.st==='in'?`<span class="hg-st st-${ph}"><i></i>${esc(GL.status(g))}</span>`:g.st==='post'?`<span class="hg-st st-final">Final</span>`:`<span class="hg-st">${esc(new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span>`;
-   return `<button type="button" class="hg-row ph-${ph}${cur?' on':''}" data-s="${sp}" data-id="${esc(g.id)}"><span class="hg-lgt">${GL.NAME[sp]}</span><span class="hg-tm"><span>${g.a.rank?`<b>${g.a.rank}</b>`:''}${nm(g.a,sp)}${sc?`<em>${g.a.score}</em>`:''}</span><span>${g.h.rank?`<b>${g.h.rank}</b>`:''}${nm(g.h,sp)}${sc?`<em>${g.h.score}</em>`:''}</span></span>${when}</button>`};
-  L.innerHTML=rows.length?rows.slice(0,80).map(row).join('')+(rows.length>80?`<p class="hg-more">${rows.length-80} more. Search to narrow it down.</p>`:''):`<p class="hg-none">${busy?'Loading games…':err===lgs.length?esc(GL.offline()):q?'No team matches that search.':'No games on this day.'}</p>`;
+   const tm=t=>{const c=isComp(t,sp),s=seedOf(t,sp);return `<span class="${c?'is-comp':''}">${isMyTeam(t,sp)?'<i class="star" title="One of your teams">★</i>':''}${c?'<i class="cup" title="Comp: ranked or top 4 in its conference"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i>':''}${t.rank?`<b>${t.rank}</b>`:''}${nm(t,sp)}${s?`<small>${esc(s.conf)} #${s.seed}</small>`:''}${sc?`<em>${t.score}</em>`:''}</span>`};
+   return `<button type="button" class="hg-row ph-${ph}${cur?' on':''}" data-s="${sp}" data-id="${esc(g.id)}"><span class="hg-lgt">${GL.NAME[sp]}</span><span class="hg-tm">${tm(g.a)}${tm(g.h)}</span>${when}</button>`};
+  L.innerHTML=rows.length?rows.slice(0,80).map(row).join('')+(rows.length>80?`<p class="hg-more">${rows.length-80} more. Search to narrow it down.</p>`:''):`<p class="hg-none">${busy?'Loading games…':err===lgs.length?esc(GL.offline()):q?'No team matches that search.':HG.sp==='mine'?(MYT.length?'None of your teams play on this day.':'No teams yet. Add them under My Teams on the home page.'):HG.sp==='comp'?'No ranked or top-4 teams play on this day.':'No games on this day.'}</p>`;
   if(busy&&rows.length)L.insertAdjacentHTML('beforeend','<p class="hg-none">Loading more…</p>')}
  async function hgFetch(){const run=++HG.run;hgRender();await Promise.all(ORD.map(async sp=>{if(HG.res[sp])return;try{HG.res[sp]=await GL.fetchDay(sp,HG.date)}catch(e){HG.res[sp]={err:true,games:[]}}if(run===HG.run)hgRender()}))}
  const day=n=>{HG.date=GL.shiftDay(HG.date,n);HG.res={};hgFetch()};
  $('hgPrev').addEventListener('click',()=>day(-1));$('hgNext').addEventListener('click',()=>day(1));
  $('hgFind').addEventListener('input',hgRender);
  $('hgFind').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=$('hgList').querySelector('.hg-row');if(r){e.preventDefault();r.click()}}});
+ pop.querySelector('.hg-x').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){HG.sp=HG.sp===b.dataset.s?'all':b.dataset.s;hgRender();$('hgFind').focus()}});
  $('hgLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){HG.sp=b.dataset.s;hgRender();$('hgFind').focus()}});
  $('hgList').addEventListener('click',e=>{const b=e.target.closest('.hg-row');if(!b)return;const r=HG.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
   show(false);$('hgFind').value='';PG.sport=b.dataset.s;try{PG.date=HG.date}catch(x){}pgLoad(g,b.dataset.s);window.scrollTo({top:0,behavior:'smooth'})});

@@ -54,3 +54,10 @@ console.log('All bet tracker tests passed');
  const M=BT.merge(local,[{id:'b',deleted_at:'2099-01-01T00:00:00Z'}],file,[]);
  assert.deepStrictEqual(M.bets.map(b=>b.id).sort(),['a','c','d']);assert.strictEqual(M.bets.find(b=>b.id==='c').stake,25);assert.strictEqual(M.deleted.length,1);
  console.log('Bet file tests passed')}
+// final score from ESPN's game summary
+{const S=(state,completed,a,h,name='STATUS_FINAL')=>({header:{competitions:[{status:{type:{state,completed,name}},competitors:[{homeAway:'home',score:String(h)},{homeAway:'away',score:String(a)}]}]}});
+ assert.deepStrictEqual(BT.finalFrom(S('post',true,61,53)),{as:61,hs:53});
+ assert.strictEqual(BT.finalFrom(S('in',false,40,38,'STATUS_IN_PROGRESS')),null);
+ assert.strictEqual(BT.finalFrom(S('post',true,0,0,'STATUS_POSTPONED')),null);
+ assert.strictEqual(BT.settleGame('nba','1',NaN,3),0);
+ console.log('Final score tests passed')}

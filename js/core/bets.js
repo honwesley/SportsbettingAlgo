@@ -106,5 +106,25 @@ function merge(a,da,b,db){const del=new Map();for(const d of[...(da||[]),...(db|
  const by=new Map();for(const x of[...a,...b]){const y=by.get(x.id);if(!y||String(x.mod||x.at)>String(y.mod||y.at))by.set(x.id,x)}
  const bets=[...by.values()].filter(x=>{const t=del.get(x.id);return!t||String(x.mod||x.at)>String(t)}).sort((x,y)=>String(y.at).localeCompare(String(x.at)));
  return{bets,deleted:[...del].map(([id,deleted_at])=>({id,deleted_at}))}}
-return{PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
+// ---------- settling: once ESPN calls a game final, every open bet on it is settled (any page can do this) ----------
+const ESPN_PATH={nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl',cbb:'basketball/mens-college-basketball',cfb:'football/college-football'};
+const tell=d=>{try{window.dispatchEvent(new CustomEvent('sa-bets',{detail:d}))}catch(e){}};
+// settle the open bets on one finished game; returns how many were settled
+function settleGame(sp,gid,as,hs){if(!gid||!isFinite(as)||!isFinite(hs))return 0;const L=load();let n=0;
+ for(const b of L)if(!b.res&&String(b.gid)===String(gid)&&b.sp===sp){const r=outcome(b.rule,+as,+hs);if(r){settle(b,r,{as:+as,hs:+hs});b.auto=true;n++}}
+ if(n){save(L);tell({settled:n,sp,gid})}return n}
+// the final score from ESPN's game summary, or null while the game isn't over
+function finalFrom(j){const c=j&&j.header&&j.header.competitions&&j.header.competitions[0];if(!c)return null;const t=(c.status&&c.status.type)||{};
+ if(!(t.completed||t.state==='post')||/postpon|cancel|suspend/i.test(String(t.name||t.description||'')))return null;
+ const side=k=>(c.competitors||[]).find(x=>x.homeAway===k)||{},as=parseFloat(side('away').score),hs=parseFloat(side('home').score);return isFinite(as)&&isFinite(hs)?{as,hs}:null}
+// check every game that still has open bets; settle the ones that have finished
+let sweeping=false;
+async function sweep(){if(sweeping||typeof fetch!=='function')return 0;sweeping=true;let n=0;
+ try{const open=load().filter(b=>!b.res&&b.gid&&ESPN_PATH[b.sp]&&Date.now()>Date.parse(b.gt||b.at)-36e5);
+  const games=[...new Map(open.map(b=>[b.sp+'|'+b.gid,b])).values()].slice(0,12);
+  for(const g of games){try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_PATH[g.sp]}/summary?event=${encodeURIComponent(g.gid)}`,{cache:'no-store'});if(!r.ok)continue;
+   const f=finalFrom(await r.json());if(f)n+=settleGame(g.sp,g.gid,f.as,f.hs)}catch(e){}}}
+ finally{sweeping=false}return n}
+const openCount=()=>load().filter(b=>!b.res&&b.gid).length;
+return{settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
 if(typeof module!=='undefined')module.exports={BT};

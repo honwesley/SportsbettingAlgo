@@ -951,3 +951,17 @@ body.home{min-height:100svh;display:flex;flex-direction:column}
 .totop:hover{border-color:#ffd60a}
 .totop[hidden]{display:none}
 @media(max-width:1000px){.totop{bottom:72px;right:12px;padding:0 12px}.totop span{display:none}}
+.fin-tag{background:color-mix(in srgb,var(--ph-final) 18%,transparent)!important;color:var(--ph-final)!important;border-color:var(--ph-final)!important}
+
+/* comp teams (ranked college, top 4 pro) and my teams */
+.gm-n.gm-comp{color:light-dark(#8a6400,#ffd60a)}
+.gm-cup{display:inline-flex;margin-right:4px;vertical-align:-1px;color:light-dark(#8a6400,#ffd60a);font-style:normal}
+.hg-x{margin-top:0}
+.hg-x button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.hg-x .star,.hg-x svg{color:#ffd60a}
+.hg-x button[aria-pressed=true] .star,.hg-x button[aria-pressed=true] svg{color:#8a6400}
+.hg-tm .is-comp{color:#ffd60a}
+.hg-tm i{font-style:normal;display:inline-flex;align-items:center;flex:none}
+.hg-tm .star{color:#ffd60a;font-size:12px}
+.hg-tm .cup svg{width:11px;height:11px}
+.hg-tm small{font-size:10.5px;color:#9aa3af;font-weight:600}
