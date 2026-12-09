@@ -64,9 +64,10 @@
       </div>
     </div>
     <div class="ld-body">
-      <nav class="ld-side" id="ldLeagues" aria-label="League"><button type="button" data-s="all"><span class="sl-a">All</span><span class="sl-n">Every league</span><span class="sl-c" data-c="all"></span></button><button type="button" data-s="nfl"><span class="sl-a">NFL</span><span class="sl-n">National Football League</span><span class="sl-c" data-c="nfl"></span></button><button type="button" data-s="nba"><span class="sl-a">NBA</span><span class="sl-n">National Basketball Association</span><span class="sl-c" data-c="nba"></span></button><button type="button" data-s="nhl"><span class="sl-a">NHL</span><span class="sl-n">National Hockey League</span><span class="sl-c" data-c="nhl"></span></button><button type="button" data-s="cfb"><span class="sl-a">CFB</span><span class="sl-n">College Football</span><span class="sl-c" data-c="cfb"></span></button><button type="button" data-s="cbb"><span class="sl-a">CBB</span><span class="sl-n">Men's College Basketball</span><span class="sl-c" data-c="cbb"></span></button></nav>
+      <nav class="ld-side" id="ldLeagues" aria-label="League"><button type="button" data-s="all"><span class="sl-a">All</span><span class="sl-n">Every league</span><span class="sl-c" data-c="all"></span></button><button type="button" data-s="mine" class="sl-x"><span class="sl-a sm"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="m10 1.8 2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.7l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z" fill="currentColor"/></svg>My Teams</span><span class="sl-n">Teams you follow</span><span class="sl-c" data-c="mine"></span></button><button type="button" data-s="comp" class="sl-x sl-end"><span class="sl-a sm"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>Comp</span><span class="sl-n">Ranked and top-4 teams</span><span class="sl-c" data-c="comp"></span></button><button type="button" data-s="nfl"><span class="sl-a">NFL</span><span class="sl-n">National Football League</span><span class="sl-c" data-c="nfl"></span></button><button type="button" data-s="nba"><span class="sl-a">NBA</span><span class="sl-n">National Basketball Association</span><span class="sl-c" data-c="nba"></span></button><button type="button" data-s="nhl"><span class="sl-a">NHL</span><span class="sl-n">National Hockey League</span><span class="sl-c" data-c="nhl"></span></button><button type="button" data-s="cfb"><span class="sl-a">CFB</span><span class="sl-n">College Football</span><span class="sl-c" data-c="cfb"></span></button><button type="button" data-s="cbb"><span class="sl-a">CBB</span><span class="sl-n">Men's College Basketball</span><span class="sl-c" data-c="cbb"></span></button></nav>
       <div class="ld-main">
         <div class="ld-bar"><label class="pg-find"><span class="vh">Find a team</span><input type="search" id="ldFind" placeholder="Find a team" autocomplete="off"></label></div>
+        <div class="mt" id="myTeams" hidden></div>
         <p class="ld-sum" id="ldSum" aria-live="polite"></p>
         <div class="ld-out" id="ldOut"></div>
       </div>
@@ -94,6 +95,7 @@
 <script src="teams.js"></script>
 <script src="slate.js"></script>
 <script src="loader.js"></script>
+<script src="kalshi.js"></script>
 <script src="bets.js"></script>
 <script src="pchip.js"></script>
 <script src="home.js"></script>
