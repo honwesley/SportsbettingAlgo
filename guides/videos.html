@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videos · Sports Algo</title>
+<meta name="claude:search" content="The Sports Algo videos page: a personal list of YouTube videos about sports betting, shown as cards with a thumbnail, title and channel that open the video in a new tab. Videos can be added from the page or by editing the list file.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+<style>
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin-top:24px}
+.vcard{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.vcard:hover{transform:translateY(-2px);border-color:var(--mute);box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.vcard>a{color:inherit;text-decoration:none;display:flex;flex-direction:column;flex:1}
+.vcard>a:focus-visible{outline:3px solid var(--mark);outline-offset:-3px}
+.vthumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#1d2430,#0f1216);overflow:hidden}
+.vthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vthumb .ph{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;font:600 18px/1.15 "Barlow Condensed",sans-serif;color:#c9ced6}
+.vplay{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:99px;background:rgba(0,0,0,.72);color:#fff;font:600 12.5px Inter,sans-serif}
+.vplay svg{width:14px;height:14px}
+.vbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
+.vbody b{font:600 19px/1.2 "Barlow Condensed",sans-serif}
+.vbody span{font-size:13.5px;color:var(--mute)}
+.vbody p{font-size:14px;color:var(--mute);margin-top:4px}
+.vrm{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:8px;border:0;background:rgba(0,0,0,.65);color:#fff;font:600 16px/1 Inter,sans-serif;cursor:pointer}
+.vtag{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:99px;background:var(--mark);color:#111318;font:600 11.5px Inter,sans-serif}
+.vadd{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.vadd h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin-bottom:10px}
+.vform{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,.8fr) auto;gap:10px;align-items:end}
+.vform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.vform input{height:42px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter,sans-serif;padding:0 11px}
+.vbtn{height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.vbtn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.vmsg{font-size:13px;color:var(--mute);margin-top:8px;min-height:1.3em}
+.vtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.vcount{font-size:14px;color:var(--mute);margin-top:6px}
+@media(max-width:760px){.vform{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html">← Home</a><a class="back" href="../lab.html">The Lab</a>
+  <nav class="tabs" aria-label="Guides"><a href="cbb.html">CBB</a><a href="cfb.html">CFB</a><a href="nfl.html">NFL</a><a href="nba.html">NBA</a><a href="nhl.html">NHL</a><a href="betting.html">Betting</a><a href="videos.html" aria-current="page">Videos</a></nav>
+</header>
+<main>
+  <p class="kicker">Watch</p>
+  <h1>Videos</h1>
+  <p class="lead">Your list of sports betting videos. Click one to watch it on YouTube in a new tab.</p>
+  <p class="vcount" id="vCount"></p>
+  <div class="vgrid" id="vGrid"></div>
+
+  <section class="vadd" aria-labelledby="vAddT">
+    <h2 id="vAddT">Add a Video</h2>
+    <form class="vform" id="vForm">
+      <label>YouTube link<input id="vUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." required autocomplete="off"></label>
+      <label>Title<input id="vTitle" placeholder="What to call it" autocomplete="off"></label>
+      <label>Channel (optional)<input id="vBy" placeholder="Who made it" autocomplete="off"></label>
+      <button class="vbtn" type="submit">Add</button>
+    </form>
+    <p class="vmsg" id="vMsg" aria-live="polite"></p>
+    <div class="vtools"><button class="vbtn alt" type="button" id="vCopy">Copy my list</button></div>
+    <p class="vmsg">Videos added here are saved in this browser. To keep them for good (and in git), press Copy my list and paste the lines into <b>guides/videos.js</b>.</p>
+  </section>
+</main>
+<footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+<script src="videos.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='sa-videos';
+const ytId=u=>{const s=String(u||'').trim();const m=s.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(s)?s:null};
+const mine=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
+const saveMine=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}};
+const PLAY='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>';
+function card(v,own){const id=ytId(v.url);if(!id)return '';const href='https://www.youtube.com/watch?v='+id;
+ return `<article class="vcard"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer"><div class="vthumb"><span class="ph">${esc(v.title||'YouTube video')}</span><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="vplay">${PLAY}Watch on YouTube</span></div><div class="vbody"><b>${esc(v.title||'YouTube video')}</b>${v.by?`<span>${esc(v.by)}</span>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}</div></a>${own?`<span class="vtag">Added here</span><button class="vrm" type="button" data-rm="${esc(id)}" aria-label="Remove ${esc(v.title||'video')}">×</button>`:''}</article>`}
+function render(){const base=(typeof VIDEOS!=='undefined'?VIDEOS:[]),ids=new Set(base.map(v=>ytId(v.url))),own=mine().filter(v=>!ids.has(ytId(v.url)));
+ $('vGrid').innerHTML=base.map(v=>card(v,false)).join('')+own.map(v=>card(v,true)).join('')||'<p class="lead">No videos yet. Add one below.</p>';
+ const n=base.length+own.length;$('vCount').textContent=`${n} video${n===1?'':'s'}`}
+$('vForm').addEventListener('submit',e=>{e.preventDefault();const url=$('vUrl').value.trim(),id=ytId(url);
+ if(!id){$('vMsg').textContent="That doesn't look like a YouTube link.";return}
+ const list=mine();if(list.some(v=>ytId(v.url)===id)||(typeof VIDEOS!=='undefined'&&VIDEOS.some(v=>ytId(v.url)===id))){$('vMsg').textContent='That video is already on the list.';return}
+ list.push({url:'https://www.youtube.com/watch?v='+id,title:$('vTitle').value.trim()||'YouTube video',by:$('vBy').value.trim(),note:''});
+ $('vMsg').textContent=saveMine(list)?'Added.':"Couldn't save in this browser, so it will disappear on reload. Use Copy my list to keep it.";
+ $('vForm').reset();render()});
+$('vGrid').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;saveMine(mine().filter(v=>ytId(v.url)!==b.dataset.rm));render()});
+$('vCopy').addEventListener('click',async()=>{const all=[...(typeof VIDEOS!=='undefined'?VIDEOS:[]),...mine()];const seen=new Set();
+ const lines=all.filter(v=>{const id=ytId(v.url);if(!id||seen.has(id))return false;seen.add(id);return true}).map(v=>` {url:${JSON.stringify('https://www.youtube.com/watch?v='+ytId(v.url))},title:${JSON.stringify(v.title||'')},by:${JSON.stringify(v.by||'')},note:${JSON.stringify(v.note||'')}},`).join('\n');
+ const text=`const VIDEOS=[\n${lines}\n];`;try{await navigator.clipboard.writeText(text);$('vMsg').textContent='Copied. Paste it over the VIDEOS list in guides/videos.js.'}catch(err){$('vMsg').textContent="Couldn't copy here; select and copy this instead: "+text}});
+render();
+}
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ No build step, no dependencies, no server. Everything runs in the browser. The o
 
 - **Home page.** `index.html` opens on today's games in every league (or one league), with a day picker and team search. Click a game and the lab opens with it loaded. It also links to the lab and every guide.
 - **Live game feed.** Load a game (from the home page or Load Pregame) and the lab follows it from ESPN every 20 seconds: score, period, clock, halftime, and the recent run; in football the possession, down and distance and yards to goal; in hockey a power play and its time left, worked out from the penalties. A red Live chip sits by the scoreboard. If you type in a field, the feed leaves that field alone until you press Follow the feed again. Live odds are still entered by you, and ESPN usually runs 10–30 seconds behind TV. Like Load Pregame, it needs the page to be able to go online (open it from your folder or GitHub Pages).
+- **Videos.** A page of YouTube videos (menu → Videos): each card shows the thumbnail, title and channel and opens the video in a new tab. Add videos on the page (saved in your browser) or permanently in `guides/videos.js`; Copy my list gives you the lines to paste.
 - **Menu.** Both pages keep a light/dark switch and a Menu button in the header (the lab shows the scoreboard on the left). The menu sets the league, odds format (Prob % / American / Decimal) and market style (Sportsbook / Yes / No), and holds League Guides (one dropdown, a page per league) and the Sports Betting Guide.
 - **Load Pregame.** At the bottom: pick a league and a day, scroll the games (each card shows both teams with their color chips and the DraftKings moneyline, spread and total) and click one. It switches to that league and fills in the teams, colors and the pregame lines as both the original and live lines. Schedules and lines come from ESPN's public scoreboard (`site.api.espn.com`), so it works when you open the site from your folder. The published preview can't go online; there it falls back to the saved Dec. 9, 2026 slate in `slate.js`.
 - **Team colors for every team.** `teamdata.js` holds the colors for all NBA, NFL and NHL teams and every college basketball and football team ESPN lists. `teams.js` keeps a hand-picked list on top (USC, UCLA, Big Ten, SEC and more) and matches full names, schools, cities, nicknames and abbreviations within the selected league.
@@ -44,6 +45,7 @@ npx serve .
 | `teamdata.js` | Colors for every NBA, NFL, NHL and college team, from ESPN's team lists |
 | `slate.js` | A saved day of games and lines, used by Load Pregame when ESPN can't be reached |
 | `guides/` | A guide page per league (`cbb.html`, `cfb.html`, `nfl.html`, `nba.html`, `nhl.html`), the Sports Betting Guide (`betting.html`) and `guide.css` |
+| `guides/videos.html`, `guides/videos.js` | Videos page: your YouTube list as thumbnail cards that open in a new tab. Edit `videos.js` to change the list |
 | `test/model.test.js` | Sanity tests for the model |
 
 ## Test the model
