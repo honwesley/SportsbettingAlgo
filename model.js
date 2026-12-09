@@ -192,11 +192,12 @@ const verdict=x=>!isFinite(x)?'':x>=8?'Strong':x>=6?'Lean':x>4?'Fair, no edge':x
 // o = {yn: Yes/No contracts, mlTeam/spTeam: 'h'|'a' team the contract asks about}
 // In Yes/No mode there are no pushes: a tie on the number settles NO.
 function price(I,r,names,o={}){
- const yn=!!o.yn,{pm,pt}=r.D,p0=pm.get(0)||0,wH=sumIf(pm,m=>m>0)+p0/2,sides=[];
+ const yn=!!o.yn,fee=isFinite(o.fee)?o.fee:0,{pm,pt}=r.D,p0=pm.get(0)||0,wH=sumIf(pm,m=>m>0)+p0/2,sides=[];
  const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
  const add=(key,grp,label,listed,fair,w,push,yes)=>{const l=Math.max(0,1-w-push),mp=w+l>0?w/(w+l):0;
   const x={key,grp,label,listed,fair,w,push,mp,yes};
-  if(isFinite(listed)){const d=1/listed,b=d-1;x.ev=w*b-l;x.kelly=Math.max(0,(b*w-l)/b);x.edge=fair!=null?mp-fair:NaN;x.power=power(mp,listed)}
+  // cost = the listed price plus the fee per contract; edge, EV, stake and power all use what you actually pay
+  if(isFinite(listed)){const cost=Math.min(.995,listed+fee),b=1/cost-1;x.cost=cost;x.ev=w*b-l;x.kelly=Math.max(0,(b*w-l)/b);x.edge=mp-cost;x.power=power(mp,cost)}
   sides.push(x)};
  const ml=pair(I.mlH,I.mlA);
  if(yn){const C=o.mlTeam==='a'?'a':'h',q=`${names[C]} wins`;
@@ -222,14 +223,14 @@ function price(I,r,names,o={}){
 }
 // Rate any line at any price. S = {mkt:'ml'|'sp'|'tot', pick:'h'|'a'|'o'|'u', line, side:'yes'|'no', price}
 // Power score: 5 = price equals the model's probability; each point = 2 percentage points of edge; 0 to 10.
-function rate(r,S,yn){
+function rate(r,S,yn,fee=0){
  const{pm,pt}=r.D,p0=pm.get(0)||0;let w,pu=0;
  if(S.mkt==='ml'){const wH=sumIf(pm,m=>m>0)+p0/2;w=S.pick==='a'?1-wH:wH}
  else if(S.mkt==='sp'){if(!isFinite(S.line))return null;const d=S.pick==='a'?-1:1;w=sumIf(pm,m=>d*m+S.line>0);pu=sumIf(pm,m=>d*m+S.line===0)}
  else{if(!isFinite(S.line))return null;const ov=S.pick!=='u';w=sumIf(pt,t=>ov?t>S.line:t<S.line);pu=sumIf(pt,t=>t===S.line)}
  if(yn){if(S.side==='no')w=1-w;pu=0}
  const l=Math.max(0,1-w-pu),mp=w+l>0?w/(w+l):0,out={w,push:pu,mp};
- if(S.price>0&&S.price<1){const b=1/S.price-1;out.ev=w*b-l;out.edge=mp-S.price;out.score=power(mp,S.price);out.kelly=Math.max(0,(b*w-l)/b)}
+ if(S.price>0&&S.price<1){const cost=Math.min(.995,S.price+fee),b=1/cost-1;out.cost=cost;out.ev=w*b-l;out.edge=mp-cost;out.score=power(mp,cost);out.kelly=Math.max(0,(b*w-l)/b)}
  return out;
 }
 function recommend(P,I){

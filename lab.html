@@ -17,6 +17,7 @@
   <div class="sb" id="sb" aria-live="polite"></div>
   <button type="button" class="lfchip" id="lfChip" hidden title="Live game feed: click to pause or resume"><i></i><span id="lfChipTxt">Live</span></button>
   <div class="hnav">
+    <a class="hprof" href="profile.html" id="mprof"><span class="mp-av" id="mpAv" aria-hidden="true"></span><span class="mp-t"><b id="mpName">Profile</b><span class="mp-pl" id="mpPl"></span></span></a>
     <div class="seg sm" id="themes"><button id="themeBtn" class="icon" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
     <button type="button" class="hsum" id="hsum" aria-controls="menu" aria-expanded="false"></button>
     <button type="button" class="menu-btn" id="menuBtn" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
@@ -68,12 +69,14 @@
       <button role="tab" id="t_state" data-t="state" aria-controls="p_state">Current State</button>
       <button role="tab" id="t_rate" data-t="rate" aria-controls="p_rate">Rate a Line</button>
       <button role="tab" id="t_model" data-t="model" aria-controls="p_model">Model and Staking</button>
+      <button role="tab" id="t_bets" data-t="bets" aria-controls="p_bets">Bets<span class="bt-n" id="btCount" hidden></span></button>
     </div>
     <div class="tp" role="tabpanel" id="p_state" aria-labelledby="t_state">
     <div class="lf" id="lf" hidden>
       <div class="lf-h"><span class="lf-dot" aria-hidden="true"></span><b>Live Game Feed</b><button type="button" class="tog" id="lfTog" aria-pressed="false"><i></i><span id="lfTogTxt">Off</span></button></div>
       <p class="lf-t" id="lfTxt"></p>
       <p class="lf-note" id="lfNote" hidden></p>
+      <div class="kx" id="kx" hidden><div class="kx-h"><b>Kalshi prices</b><a id="kxLink" href="#" target="_blank" rel="noopener" hidden>Open on Kalshi</a><button type="button" class="tog" id="kxTog" aria-pressed="true"><i></i><span id="kxTogTxt">On</span></button></div><p class="lf-t" id="kxTxt"></p></div>
       <p class="lf-hold" id="lfHold" hidden>You changed <b id="lfHeld"></b>, so the feed leaves those alone. <button type="button" class="btn sm" id="lfResume">Follow the feed again</button></p>
     </div>
     <div class="card">
@@ -148,6 +151,7 @@
       <label>Momentum influence: <span id="momTxt" class="ink"></span><input id="mom" type="range" min="0" max="100" step="5"></label>
       <div class="grid3">
         <label>Min edge (pts)<input id="thresh" inputmode="decimal"></label>
+        <label>Fee per contract (pts)<input id="fee" inputmode="decimal"></label>
         <label>Bankroll $<input id="bank" inputmode="decimal"></label>
         <label>Stake size<select id="kelly"><option value="1">Full Kelly</option><option value="0.5">½ Kelly</option><option value="0.25">¼ Kelly</option><option value="0.125">⅛ Kelly</option></select></label>
       </div>
@@ -169,6 +173,17 @@
       <p class="cap" id="copied" aria-live="polite"></p>
     </div>
     </div>
+    <div class="tp" role="tabpanel" id="p_bets" aria-labelledby="t_bets" hidden>
+    <div class="card bt-card">
+      <div class="rate-h"><h3>Bet Tracker</h3><button class="btn sm" id="btCsv" type="button">Export CSV</button></div>
+      <p class="cap first-sub">Log a bet from the Recommended Bet or Rate a Line. It settles itself from the final score.</p>
+      <div class="bf" id="bf"><p class="bf-t" id="bfTxt"></p><div class="bf-a"><button class="btn sm" id="bfCon" type="button">Connect bet file</button><button class="btn sm" id="bfDl" type="button">Download file</button><button class="btn sm" id="bfLoad" type="button">Load file</button><input type="file" id="bfIn" accept=".json,application/json" hidden></div></div>
+      <div class="bt-sum" id="btSum"></div>
+      <div id="btCal"></div>
+      <div class="bt-f" id="btF" role="group" aria-label="Show bets"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="open" aria-pressed="false">Open</button><button type="button" data-f="done" aria-pressed="false">Settled</button></div>
+      <div id="btList"></div>
+    </div>
+    </div>
   </aside>
 </main>
 
@@ -188,7 +203,7 @@
   </div>
   <div class="sec">
     <h2>Every Listed Bet, Priced</h2>
-    <p class="lead">No-vig is the market's probability with the bookmaker margin removed. Edge is model minus no-vig, in percentage points. Pushes are left out of probabilities and refund the stake in EV.</p>
+    <p class="lead">No-vig is the market's probability with the bookmaker margin removed. Edge is the model minus the price you pay (the listed price plus the fee per contract, shown in gold), in percentage points. Pushes are left out of probabilities and refund the stake in EV.</p>
     <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Bet</th><th>Listed</th><th>No-vig</th><th>Model</th><th>Edge</th><th>Power</th><th>EV per $100</th><th>Stake</th></tr></thead><tbody></tbody></table></div>
   </div>
   <div class="sec" id="checksSec">
@@ -259,7 +274,7 @@
   <footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
 </section>
 
-<div class="mini" id="mini"><span id="miniTxt"></span><button id="miniBtn">View slip</button></div>
+<div class="mini" id="mini"><span id="miniTxt"></span><span class="mini-b"><button id="miniIn" class="ghost" type="button">Inputs</button><button id="miniBtn" type="button">View slip</button></span></div>
 
 <script src="model.js"></script>
 <script src="teamdata.js"></script>
@@ -267,6 +282,9 @@
 <script src="slate.js"></script>
 <script src="loader.js"></script>
 <script src="live.js"></script>
+<script src="kalshi.js"></script>
+<script src="bets.js"></script>
+<script src="pchip.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

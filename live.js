@@ -20,6 +20,9 @@ function parse(j,sp,o={}){const f=FMT[sp];if(!f||!j)return null;
  const stt=hc.status||j.status||{},ty=stt.type||{},name=String(ty.name||'');
  const out={state:ty.state||'pre',final:!!ty.completed||ty.state==='post',half:/HALFTIME/.test(name),endPer:/END_PERIOD/.test(name),
   detail:ty.shortDetail||ty.detail||'',period:+stt.period||0,hs:num(H.score),as:num(A.score),clock:'',poss:null,ytg:null,dd:null,run:null,pp:null};
+ // who is playing and when, so other feeds (Kalshi prices) can find the same game
+ const tm=c=>{const t=c.team||{};return{abbr:t.abbreviation||'',loc:t.location||'',short:t.shortDisplayName||'',disp:t.displayName||'',name:t.name||''}};
+ out.teams={h:tm(H),a:tm(A)};out.date=hc.date||'';
  // every play with a time, oldest first
  let plays=Array.isArray(j.plays)?j.plays.slice():[];
  if(j.drives){const ds=[...(j.drives.previous||[]),...(j.drives.current?[j.drives.current]:[])];const seen=new Set(plays.map(p=>p.id));for(const d of ds)for(const p of(d.plays||[]))if(!seen.has(p.id)){seen.add(p.id);plays.push(p)}}

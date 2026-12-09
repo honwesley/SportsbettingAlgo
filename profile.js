@@ -1,0 +1,238 @@
+// Sports Algo profile page: everything the bet tracker knows, added up (bets.js, sports-algo-bets.json).
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NAME={nfl:'NFL',nba:'NBA',nhl:'NHL',cfb:'CFB',cbb:'CBB'};
+const fin=v=>typeof v==='number'&&isFinite(v);
+const money=v=>fin(v)?(v<0?'−$':'$')+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:Math.abs(v)<1000?2:0,maximumFractionDigits:Math.abs(v)<1000?2:0}):'—';
+const smoney=v=>fin(v)?(v>0?'+':'')+money(v):'—';
+const short=v=>{if(!fin(v))return '';if(Math.abs(v)<.005)return '$0';const a=Math.abs(v),s=v>0?'+':v<0?'−':'';return s+'$'+(a>=1000?(a/1000).toFixed(a>=10000?0:1)+'k':a>=100?Math.round(a):a.toFixed(a>=10?0:1))};
+const pct=v=>fin(v)?(v*100).toFixed(1)+'%':'—';
+const pts=v=>fin(v)?(v>=0?'+':'−')+Math.abs(v*100).toFixed(1):'—';
+const toAm=p=>!(p>0&&p<1)?'—':p>=.5?'−'+Math.round(100*p/(1-p)):'+'+Math.round(100*(1-p)/p);
+const cls=v=>fin(v)?(v>0?'pos':v<0?'neg':''):'';
+const day=s=>{const d=new Date(s);return isNaN(d)?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const fdate=(s,o={month:'short',day:'numeric'})=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString([],o)};
+const when=b=>b.setAt||b.at;
+
+// ---------- header menu and theme (shared settings with the lab, localStorage 'lll') ----------
+const readS=()=>{try{return JSON.parse(localStorage.getItem('lll')||'null')||{}}catch(e){return{}}};
+const writeS=patch=>{const s=Object.assign(readS(),patch);try{localStorage.setItem('lll',JSON.stringify(s))}catch(e){}return s};
+let ST=Object.assign({sport:'nba',fmt:'prob',mode:'book',theme:'dark'},readS());
+const SUN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>';
+const MOON='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
+function pressed(){
+ document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===ST.sport));
+ document.querySelectorAll('#fmts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===ST.fmt));
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===ST.mode));
+ const L=ST.theme==='light',b=$('themeBtn');b.innerHTML=L?MOON:SUN;b.setAttribute('aria-label',L?'Switch to dark mode':'Switch to light mode');b.title=b.getAttribute('aria-label');
+ if(L)document.documentElement.dataset.mode='light';else delete document.documentElement.dataset.mode;
+ $('hsum').textContent=`${NAME[ST.sport]||'NBA'} · ${{prob:'Prob %',am:'American',dec:'Decimal'}[ST.fmt]||'Prob %'} · ${ST.mode==='yn'?'Yes / No':'Sportsbook'}`;
+ $('hsum').title='Change league, odds format or market style (used when you open the lab)'}
+$('sports').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){ST=writeS({sport:b.dataset.s});pressed()}});
+$('fmts').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){ST=writeS({fmt:b.dataset.f});pressed()}});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){ST=writeS({mode:b.dataset.m});pressed()}});
+$('themeBtn').addEventListener('click',()=>{ST=writeS({theme:ST.theme==='light'?'dark':'light'});pressed();draw()});
+{const menu=$('menu'),btns=[$('menuBtn'),$('hsum')];
+ const setOpen=o=>{btns.forEach(b=>b.setAttribute('aria-expanded',o));if(o){menu.hidden=false;requestAnimationFrame(()=>menu.classList.add('open'))}else{menu.classList.remove('open');setTimeout(()=>{if(!menu.classList.contains('open'))menu.hidden=true},180)}};
+ btns.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();setOpen(menu.hidden||!menu.classList.contains('open'))}));
+ document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))setOpen(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setOpen(false);$('menuBtn').focus()}})}
+pressed();
+
+// ---------- the data: this browser's copy, combined with sports-algo-bets.json when it's connected ----------
+let ALL=BT.load(),DEL=BT.loadDel();
+const F={dir:null,h:null,st:'local'};
+const FS=typeof window.showDirectoryPicker==='function';
+const kv=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}})();
+function take(o){const M=BT.merge(ALL,DEL,o.bets,o.deleted);ALL=M.bets;DEL=M.deleted;BT.save(ALL);BT.saveDel(DEL);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name})}
+async function fileSync(){try{const t=await(await F.h.getFile()).text();if(t.trim())take(BT.fromFile(t));
+  const w=await F.h.createWritable();await w.write(JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n');await w.close();F.st='file'}catch(e){F.st=e&&e.name==='NotAllowedError'?'reconnect':'local'}
+ srcUI();render()}
+async function fileInit(){if(!FS){srcUI();return}try{const dir=await kv.get('logDir');if(!dir){srcUI();return}F.dir=dir;
+  const p=await dir.queryPermission({mode:'readwrite'});if(p==='granted'){F.h=await dir.getFileHandle(BT.FILE,{create:true});await fileSync()}else{F.st='reconnect';srcUI()}}catch(e){srcUI()}}
+function srcUI(){const n=ALL.length,b=`${n} bet${n===1?'':'s'}`;$('pfCon').hidden=F.st!=='reconnect';
+ $('pfSrc').innerHTML=F.st==='file'?`<span class="pf-dot on"></span>${b} from <b>${BT.FILE}</b>${F.dir&&F.dir.name?` in <b>${esc(F.dir.name)}</b>`:''}, combined with this browser.`
+  :F.st==='reconnect'?`<span class="pf-dot"></span>${b} from this browser. Reconnect to add the ones in <b>${BT.FILE}</b>.`
+  :`<span class="pf-dot"></span>${b} from this browser.${FS?` Connect <b>${BT.FILE}</b> in the lab's Bets tab to keep them in a file.`:` Use Load file to add a <b>${BT.FILE}</b>.`}`}
+$('pfCon').addEventListener('click',async()=>{try{if(!F.dir)return;const p=await F.dir.requestPermission({mode:'readwrite'});if(p==='granted'){F.h=await F.dir.getFileHandle(BT.FILE,{create:true});await fileSync()}}catch(e){}});
+$('pfLoad').addEventListener('click',()=>$('pfIn').click());
+$('pfIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ try{take(BT.fromFile(await f.text()));if(F.h)await fileSync();srcUI();profileUI();render()}catch(x){$('pfSrc').innerHTML=`<span class="pf-dot bad"></span>${esc(x.message||"That isn't a Sports Algo bet file.")}`}});
+$('pfDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n'],{type:'application/json'}));a.download=BT.FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+window.addEventListener('storage',e=>{if(e.key===BT.KEY){ALL=BT.load();DEL=BT.loadDel();srcUI();render()}});
+window.addEventListener('sa-bets',e=>{ALL=BT.load();DEL=BT.loadDel();profileUI();srcUI();render();if(e.detail&&e.detail.dir)fileInit()});
+
+// ---------- name, starting bankroll, filters ----------
+const V={r:'all',l:'all',by:'league',sort:{k:'pnl',d:-1},hx:'all',q:'',page:0,hs:{k:'at',d:-1},mo:null};
+function profileUI(){const P=BT.profile();if(document.activeElement!==$('pfName'))$('pfName').value=P.name||'';if(document.activeElement!==$('pfBank'))$('pfBank').value=P.bank??'';PCHIP.avatar($('pfAv'),P.name);
+ document.title=(P.name?P.name+' · ':'')+'Profile · Sports Algo'}
+$('pfName').addEventListener('input',()=>{BT.setProfile({name:$('pfName').value.trim()});PCHIP.avatar($('pfAv'),$('pfName').value);PCHIP.fill();document.title=($('pfName').value.trim()?$('pfName').value.trim()+' · ':'')+'Profile · Sports Algo'});
+$('pfBank').addEventListener('input',()=>{const v=parseFloat($('pfBank').value);BT.setProfile({bank:isFinite(v)&&v>0?v:null});kpis(sel())});
+const seg=(id,key,attr)=>$(id).addEventListener('click',e=>{const b=e.target.closest(`button[data-${attr}]`);if(!b)return;V[key]=b.dataset[attr];V.page=0;render()});
+seg('pfRange','r','r');seg('pfLg','l','l');seg('brBy','by','b');seg('hiRes','hx','x');
+$('hiFind').addEventListener('input',()=>{V.q=$('hiFind').value.trim().toLowerCase();V.page=0;history_()});
+function sel(){const cut=V.r==='all'?0:Date.now()-(+V.r)*864e5;return ALL.filter(b=>(V.l==='all'||b.sp===V.l)&&Date.parse(when(b))>=cut)}
+const settled=L=>L.filter(b=>b.res&&b.res!=='void').sort((a,b)=>String(when(a)).localeCompare(String(when(b))));
+const expOf=b=>b.res==='push'||!fin(b.mp)||!(b.cost>0)?0:(+b.stake||0)*(b.mp/b.cost-1);
+
+// ---------- headline numbers ----------
+function kpis(L){const S=BT.stats(L),done=S.wins+S.losses+S.pushes,P=BT.profile(),allP=BT.stats(ALL).profit;
+ const pw=L.filter(b=>fin(b.power)),avgPow=pw.length?pw.reduce((s,b)=>s+b.power,0)/pw.length:NaN;
+ const be=S.break_even_win_rate,wr=S.win_rate;
+ const track=fin(wr)&&fin(be)?`<span class="pf-track" title="Win rate against the break-even rate for your prices"><i class="be" style="left:${be*100}%"></i><i class="wr ${wr>=be?'pos':'neg'}" style="left:${wr*100}%"></i></span>`:'';
+ let peak=0,run=0;for(const b of settled(L)){run+=+b.pnl||0;peak=Math.max(peak,run)}
+ const T=[
+  {k:'P&amp;L',v:done?smoney(S.profit):'—',c:cls(S.profit),s:done?`ROI ${fin(S.roi)?pts(S.roi)+'%':'—'} on ${money(S.staked)} staked`:'Nothing settled yet',hero:1},
+  {k:'Win rate',v:pct(wr),c:fin(wr)&&fin(be)?cls(wr-be):'',s:`${S.wins}–${S.losses}${S.pushes?'–'+S.pushes:''}${fin(be)?` · break-even ${pct(be)}`:''}`,x:track},
+  {k:'Reward : Risk',v:fin(S.avg_reward_to_risk)?S.avg_reward_to_risk.toFixed(2)+' : 1':'—',s:`profit factor ${fin(S.profit_factor)?S.profit_factor.toFixed(2):S.profit_factor===Infinity?'∞':'—'}`,t:'Average profit per $1 staked when a bet wins. Profit factor is money won divided by money lost; above 1 makes money.'},
+  {k:'Model expected',v:fin(S.expected_profit)?smoney(S.expected_profit):'—',c:cls(S.expected_profit),s:fin(S.expected_profit)&&done?(S.profit>=S.expected_profit?`actual ${money(S.profit-S.expected_profit)} above`:`actual ${money(S.expected_profit-S.profit)} below`):'—',t:'What the model expected these bets to make at the prices you paid.'},
+  {k:'Max drawdown',v:done?(S.max_drawdown>0?money(-S.max_drawdown):'$0'):'—',c:S.max_drawdown>0?'neg':'',s:done?`high point ${smoney(peak)}`:'—',t:'The biggest drop in running profit from a high point.'},
+  {k:'Bankroll',v:P.bank>0?money(P.bank+allP):'—',c:P.bank>0?cls(allP):'',s:P.bank>0?`${pts(allP/P.bank)}% from ${money(P.bank)}`:'Set a starting bankroll above',t:'Starting bankroll plus all-time profit (every league, all time).'},
+  {k:'Avg edge',v:fin(S.avg_edge)?pts(S.avg_edge)+' pts':'—',c:cls(S.avg_edge),s:fin(avgPow)?`avg Power ${avgPow.toFixed(1)}/10`:'—'},
+  {k:'Beat the market',v:pct(S.beat_market_rate),s:fin(S.avg_market_move)?`avg move ${pts(S.avg_market_move)} pts`:'Kalshi price after you bet',t:"How often Kalshi's price for your side moved your way after you bet."},
+  {k:'Open bets',v:String(S.open),s:S.open?`${money(S.at_risk)} at risk`:'All settled'}];
+ $('pfKpis').innerHTML=T.map(t=>`<div class="pf-k${t.hero?' hero':''}"${t.t?` title="${esc(t.t)}"`:''}><small>${t.k}</small><strong class="${t.c||''}">${t.v}</strong>${t.x||''}<span>${t.s}</span></div>`).join('')}
+
+// ---------- charts: small SVG helpers ----------
+const NS='http://www.w3.org/2000/svg';
+const nice=(lo,hi,n=4)=>{const span=hi-lo||1,raw=span/n,mag=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw)||10*mag,t=[];for(let v=Math.floor(lo/st)*st;v<=hi+1e-9;v+=st)t.push(+v.toFixed(10));return t};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function tipAt(tip,wrap,x,y,html){tip.innerHTML=html;tip.hidden=false;const W=wrap.clientWidth,tw=tip.offsetWidth,th=tip.offsetHeight;let l=x+14;if(l+tw>W)l=x-14-tw;tip.style.left=Math.max(0,l)+'px';tip.style.top=Math.max(0,Math.min(y-th/2,wrap.clientHeight-th))+'px'}
+
+// running P&L, actual against model expected
+function equity(L){const svg=$('eq'),wrap=$('eqWrap'),tip=$('eqTip'),D=settled(L);const W=wrap.clientWidth,H=Math.max(220,Math.min(320,W*.42));svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ $('eqLeg').innerHTML=D.length?'<span><i class="ln act"></i>Actual</span><span><i class="ln exp"></i>Model expected</span>':'';
+ if(D.length<1){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Settle a bet to start the line</text>`;$('eqCap').textContent='';return}
+ const pts_=[{i:0,a:0,e:0,b:null}];let a=0,e=0;D.forEach((b,i)=>{a+=+b.pnl||0;e+=expOf(b);pts_.push({i:i+1,a,e,b})});
+ const vals=pts_.flatMap(p=>[p.a,p.e]),lo0=Math.min(0,...vals),hi0=Math.max(0,...vals),pad=(hi0-lo0||10)*.08,ty=nice(lo0-pad,hi0+pad,5);
+ const lo=Math.min(ty[0],lo0-pad),hi=Math.max(ty[ty.length-1],hi0+pad),m={l:W<520?50:58,r:W<520?84:118,t:14,b:28},lab=v=>W<520?short(v):smoney(v),iw=W-m.l-m.r,ih=H-m.t-m.b,n=pts_.length-1;
+ const X=i=>m.l+(n?i/n:0.5)*iw,Y=v=>m.t+(hi-v)/(hi-lo)*ih;
+ const path=k=>pts_.map((p,j)=>`${j?'L':'M'}${X(p.i).toFixed(1)},${Y(p[k]).toFixed(1)}`).join('');
+ const xt=nice(0,n,Math.min(6,Math.max(1,n))).filter(v=>Number.isInteger(v)&&v>=0&&v<=n);
+ let h='<defs><linearGradient id="eqG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--home)" stop-opacity=".22"/><stop offset="1" stop-color="var(--home)" stop-opacity="0"/></linearGradient></defs>';
+ h+=ty.filter(v=>v>=lo&&v<=hi).map(v=>`<line class="gr${v===0?' z':''}" x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${short(v)||'$0'}</text>`).join('');
+ h+=xt.map(v=>`<text x="${X(v)}" y="${H-8}" text-anchor="middle">${v}</text>`).join('');
+ h+=`<path d="${path('a')}L${X(n)},${Y(0)}L${X(0)},${Y(0)}Z" fill="url(#eqG)"/>`;
+ h+=`<path d="${path('e')}" class="ln-exp"/><path d="${path('a')}" class="ln-act"/>`;
+ // end labels, pushed apart if they'd overlap
+ let ya=Y(pts_[n].a),ye=Y(pts_[n].e);if(Math.abs(ya-ye)<16){const mid=(ya+ye)/2,s=ya<=ye?-1:1;ya=mid+s*8;ye=mid-s*8}
+ h+=`<circle cx="${X(n)}" cy="${Y(pts_[n].a)}" r="4" class="dot-act"/><text class="el" x="${X(n)+8}" y="${ya+4}">Actual ${lab(pts_[n].a)}</text><text class="el mute" x="${X(n)+8}" y="${ye+4}">Model ${lab(pts_[n].e)}</text>`;
+ h+=`<line id="eqX" class="xh" y1="${m.t}" y2="${m.t+ih}" visibility="hidden"/><circle id="eqDa" r="5" class="dot-act" visibility="hidden"/><circle id="eqDe" r="4" class="dot-exp" visibility="hidden"/><rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/>`;
+ svg.innerHTML=h;
+ $('eqCap').textContent=`${D.length} settled bet${D.length===1?'':'s'} in order, from ${fdate(when(D[0]))} to ${fdate(when(D[D.length-1]))}. The dashed line is what the model expected at the prices paid.`;
+ const hit=svg.querySelector('.hit'),xh=svg.querySelector('#eqX'),da=svg.querySelector('#eqDa'),de=svg.querySelector('#eqDe');
+ const show=ev=>{const r=svg.getBoundingClientRect(),x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;const i=Math.max(1,Math.min(n,Math.round((x-m.l)/iw*n)));const p=pts_[i],b=p.b;
+  [xh].forEach(el=>{el.setAttribute('x1',X(i));el.setAttribute('x2',X(i));el.setAttribute('visibility','visible')});da.setAttribute('cx',X(i));da.setAttribute('cy',Y(p.a));de.setAttribute('cx',X(i));de.setAttribute('cy',Y(p.e));da.setAttribute('visibility','visible');de.setAttribute('visibility','visible');
+  tipAt(tip,wrap,X(i),Y(p.a),`<b>#${i} · ${esc(fdate(when(b)))}</b><span>${esc(b.label)}</span><span class="${b.res==='win'?'pos':b.res==='loss'?'neg':''}">${b.res==='win'?'Won':b.res==='loss'?'Lost':'Push'} ${smoney(+b.pnl||0)}</span><span>Running <b>${smoney(p.a)}</b> · model ${smoney(p.e)}</span>`)};
+ const hide=()=>{tip.hidden=true;[xh,da,de].forEach(el=>el.setAttribute('visibility','hidden'))};
+ hit.addEventListener('mousemove',show);hit.addEventListener('touchstart',show,{passive:true});hit.addEventListener('touchmove',show,{passive:true});hit.addEventListener('mouseleave',hide)}
+
+// model chance against how often bets actually won
+function calib(L){const svg=$('calib'),wrap=svg.parentNode,tip=$('calibTip'),C=BT.calibration(settled(L));const W=wrap.clientWidth,H=Math.min(320,Math.max(240,W*.78));svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ const n=C.reduce((s,c)=>s+c.n,0);$('calibCap').textContent=n?`${n} settled win/loss bet${n===1?'':'s'}. On the dashed line, the model is spot on.${n<50?' Needs about 50 to 100 bets to mean much.':''}`:'Settle some bets to see how the model\'s chances hold up.';
+ const m={l:46,r:14,t:24,b:36},iw=W-m.l-m.r,ih=H-m.t-m.b,lo=Math.min(.4,...C.map(c=>Math.floor(Math.min(c.model,c.actual)*10)/10)),hi=1;
+ const X=v=>m.l+(v-lo)/(hi-lo)*iw,Y=v=>m.t+(hi-v)/(hi-lo)*ih,ticks=[];for(let v=lo;v<=hi+1e-9;v+=.1)ticks.push(+v.toFixed(1));
+ let h=ticks.map(v=>`<line class="gr" x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>${iw<380&&Math.round(v*10)%2?'':`<text x="${X(v)}" y="${m.t+ih+16}" text-anchor="middle">${Math.round(v*100)}%</text>`}`).join('');
+ h+=`<text x="${m.l+iw/2}" y="${H-2}" text-anchor="middle" class="axl">Model's chance</text><text x="${m.l-6}" y="${m.t-10}" text-anchor="end" class="axl">Won</text>`;
+ h+=`<line class="diag" x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}"/>`;
+ h+=C.map((c,i)=>{const r=Math.min(14,4+Math.sqrt(c.n)*1.6);return `<circle class="cdot ${c.actual>=c.model?'over':'under'}" data-i="${i}" cx="${X(Math.max(lo,c.model))}" cy="${Y(Math.max(lo,c.actual))}" r="${r}"/><text x="${X(Math.max(lo,c.model))+r+4}" y="${Y(Math.max(lo,c.actual))+4}">${c.n}</text>`}).join('');
+ svg.innerHTML=h;
+ svg.querySelectorAll('.cdot').forEach(el=>{const c=C[+el.dataset.i];el.addEventListener('mouseenter',()=>tipAt(tip,wrap,+el.getAttribute('cx'),+el.getAttribute('cy'),`<b>Model said ${c.name}</b><span>${c.n} bet${c.n===1?'':'s'} · model avg ${pct(c.model)}</span><span class="${c.actual>=c.model?'pos':'neg'}">Won ${pct(c.actual)}</span>`));el.addEventListener('mouseleave',()=>tip.hidden=true)})}
+
+// ---------- P&L calendar ----------
+function calendar(L){const D=settled(L),by=new Map();for(const b of D){const k=day(when(b));const x=by.get(k)||{p:0,n:0,w:0,l:0};x.p+=+b.pnl||0;x.n++;if(b.res==='win')x.w++;if(b.res==='loss')x.l++;by.set(k,x)}
+ if(!V.mo){const last=D.length?new Date(when(D[D.length-1])):new Date();V.mo=[last.getFullYear(),last.getMonth()]}
+ const[y,mo]=V.mo,first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate(),lead=first.getDay(),today=day(new Date().toISOString());
+ $('calMo').textContent=first.toLocaleDateString([],{month:'long',year:'numeric'});
+ const inMo=[...by].filter(([k])=>k.startsWith(`${y}-${String(mo+1).padStart(2,'0')}`)),mx=Math.max(1,...inMo.map(([,x])=>Math.abs(x.p)));
+ let h=['S','M','T','W','T','F','S'].map(d=>`<b class="dw">${d}</b>`).join('')+'<i></i>'.repeat(lead);
+ for(let d=1;d<=days;d++){const k=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=by.get(k);
+  const t=x?Math.min(1,Math.abs(x.p)/mx):0,col=x&&x.p>0?'var(--win)':x&&x.p<0?'var(--loss)':null;
+  h+=`<div class="cd${x?' has':''}${k===today?' today':''}"${col?` style="background:color-mix(in srgb,${col} ${Math.round(18+t*62)}%,var(--panel))"`:''}${x?` title="${fdate(k+'T12:00:00')}: ${x.n} bet${x.n>1?'s':''}, ${x.w}–${x.l}, ${smoney(x.p)}"`:''}><span>${d}</span>${x?`<b>${short(x.p)||'$0'}</b>`:''}</div>`}
+ $('cal').innerHTML=h;
+ const tot=inMo.reduce((s,[,x])=>s+x.p,0),nb=inMo.reduce((s,[,x])=>s+x.n,0),up=inMo.filter(([,x])=>x.p>0).length,dn=inMo.filter(([,x])=>x.p<0).length,best=inMo.slice().sort((a,b)=>b[1].p-a[1].p)[0];
+ $('calSum').innerHTML=nb?`${first.toLocaleDateString([],{month:'long'})}: <b class="${cls(tot)}">${smoney(tot)}</b> on ${nb} bet${nb>1?'s':''} · ${up} up day${up===1?'':'s'}, ${dn} down${best&&best[1].p>0?` · best ${fdate(best[0]+'T12:00:00')} ${smoney(best[1].p)}`:''}`:'No settled bets this month.'}
+$('calPrev').addEventListener('click',()=>{let[y,m]=V.mo;m--;if(m<0){m=11;y--}V.mo=[y,m];calendar(sel())});
+$('calNext').addEventListener('click',()=>{let[y,m]=V.mo;m++;if(m>11){m=0;y++}V.mo=[y,m];calendar(sel())});
+
+// ---------- P&L table ----------
+const GROUPS={
+ league:b=>[b.sp,NAME[b.sp]||b.sp],
+ market:b=>{const m=b.rule&&b.rule.m;return[m,{ml:'Moneyline',sp:'Spread',tot:'Total'}[m]||'Other']},
+ power:b=>!fin(b.power)?['z','No score']:b.power>=8?['a','Power 8–10']:b.power>=6?['b','Power 6–8']:b.power>=4?['c','Power 4–6']:['d','Power under 4'],
+ edge:b=>!fin(b.edge)?['z','No edge']:b.edge>=.1?['a','10+ pts']:b.edge>=.06?['b','6–10 pts']:b.edge>=.03?['c','3–6 pts']:b.edge>=0?['d','0–3 pts']:['e','Negative'],
+ timing:b=>b.pre?['a','Pregame']:['b','Live'],
+ contract:b=>b.ct==='yes'?['a','YES']:b.ct==='no'?['b','NO']:['c','Sportsbook'],
+ month:b=>{const d=new Date(when(b));return[`${9999-d.getFullYear()}-${String(99-d.getMonth()).padStart(2,'0')}`,d.toLocaleDateString([],{month:'short',year:'numeric'})]}};
+const COLS=[['name','Split',0],['n','Bets',1],['rec','W–L–P',0],['wr','Win %',1],['be','Break-even',1],['staked','Staked',1],['pnl','P&L',1],['roi','ROI',1],['edge','Avg edge',1]];
+function rowOf(name,list){const S=BT.stats(list);return{name,n:S.wins+S.losses+S.pushes,rec:`${S.wins}–${S.losses}–${S.pushes}`,wr:S.win_rate,be:S.break_even_win_rate,staked:S.staked,pnl:S.profit,roi:S.roi,edge:S.avg_edge}}
+function table(L){const D=settled(L),g=GROUPS[V.by],by=new Map();for(const b of D){const[k,name]=g(b);if(!by.has(k))by.set(k,{name,list:[]});by.get(k).list.push(b)}
+ document.querySelectorAll('#brBy button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===V.by));
+ if(!D.length){$('brT').innerHTML='<tbody><tr><td class="pf-none">No settled bets in this range.</td></tr></tbody>';return}
+ let rows=[...by].map(([k,x])=>({k,...rowOf(x.name,x.list)}));const{k,d}=V.sort;
+ rows.sort((a,b)=>k==='name'?(V.by==='month'||V.by==='power'||V.by==='edge'||V.by==='timing'||V.by==='contract'?String(a.k).localeCompare(String(b.k))*d*-1:String(a.name).localeCompare(String(b.name))*d*-1):((fin(a[k])?a[k]:-1e18)-(fin(b[k])?b[k]:-1e18))*d);
+ const mx=Math.max(1,...rows.map(r=>Math.abs(r.pnl))),T=rowOf('All',D);
+ const cell=(r,c)=>{const v=r[c];switch(c){case 'name':return `<th scope="row">${esc(v)}</th>`;case 'n':return `<td>${v}</td>`;case 'rec':return `<td class="c-rec">${v}</td>`;
+  case 'wr':return `<td class="${fin(r.wr)&&fin(r.be)?cls(r.wr-r.be):''}">${pct(v)}</td>`;case 'be':return `<td class="mute c-be">${pct(v)}</td>`;case 'staked':return `<td class="c-staked">${money(v)}</td>`;
+  case 'pnl':return `<td class="pl"><div class="plw"><span class="pf-bar"><i class="${v>=0?'p':'n'}" style="width:${Math.abs(v)/mx*50}%"></i></span><b class="${cls(v)}">${smoney(v)}</b></div></td>`;
+  case 'roi':return `<td class="${cls(v)}">${fin(v)?pts(v)+'%':'—'}</td>`;case 'edge':return `<td class="c-edge">${fin(v)?pts(v):'—'}</td>`}};
+ $('brT').innerHTML=`<thead><tr>${COLS.map(([c,t,num])=>`<th scope="col" class="c-${c} ${num?'num':''}${V.sort.k===c?' on':''}" data-k="${c}" aria-sort="${V.sort.k===c?(V.sort.d<0?'descending':'ascending'):'none'}"><button type="button">${t}${V.sort.k===c?(V.sort.d<0?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead>
+ <tbody>${rows.map(r=>`<tr>${COLS.map(([c])=>cell(r,c)).join('')}</tr>`).join('')}</tbody><tfoot><tr>${COLS.map(([c])=>cell(T,c)).join('')}</tr></tfoot>`}
+$('brT').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;V.sort=V.sort.k===k?{k,d:-V.sort.d}:{k,d:k==='name'?1:-1};table(sel())});
+
+// ---------- streaks, best and worst ----------
+function streaks(L){const D=settled(L).filter(b=>b.res==='win'||b.res==='loss');
+ if(!D.length){$('streak').innerHTML='<p class="pf-none">No wins or losses yet.</p>';$('bw').innerHTML='<p class="pf-none">No settled bets yet.</p>';return}
+ let cur=0,curT='',bw=0,bl=0,run=0,rt='';for(const b of D){if(b.res===rt)run++;else{rt=b.res;run=1}if(rt==='win')bw=Math.max(bw,run);else bl=Math.max(bl,run)}cur=run;curT=rt;
+ const last=D.slice(-12);
+ $('streak').innerHTML=`<div class="pf-sk"><div><small>Current</small><strong class="${curT==='win'?'pos':'neg'}">${curT==='win'?'W':'L'}${cur}</strong></div><div><small>Longest win run</small><strong>${bw}</strong></div><div><small>Longest losing run</small><strong>${bl}</strong></div></div>
+  <p class="pf-lh">Last ${last.length}, oldest first</p><div class="pf-last">${last.map(b=>`<span class="${b.res==='win'?'w':'l'}" title="${esc(fdate(when(b)))} · ${esc(b.label)} · ${smoney(+b.pnl||0)}">${b.res==='win'?'W':'L'}</span>`).join('')}</div>${numbers(L)}`;
+ const S=settled(L).filter(b=>fin(+b.pnl)),top=S.filter(b=>b.pnl>0).sort((a,b)=>b.pnl-a.pnl).slice(0,3),bot=S.filter(b=>b.pnl<0).sort((a,b)=>a.pnl-b.pnl).slice(0,3);
+ const li=b=>`<li><div><b>${esc(b.label)}</b><span>${esc(NAME[b.sp]||b.sp)} · ${esc(b.away)} @ ${esc(b.home)} · ${esc(fdate(when(b)))} · paid ${pct(b.cost)}</span></div><strong class="${cls(b.pnl)}">${smoney(b.pnl)}</strong></li>`;
+ $('bw').innerHTML=`<p class="pf-lh">Best</p><ul class="pf-bl">${top.map(li).join('')||'<li class="pf-none">No wins yet.</li>'}</ul><p class="pf-lh">Worst</p><ul class="pf-bl">${bot.map(li).join('')||'<li class="pf-none">No losses yet.</li>'}</ul>`}
+
+// the everyday numbers: what a typical bet looks like, best and worst days, pregame against live
+function numbers(L){const D=settled(L),avg=f=>{const v=D.map(f).filter(fin);return v.length?v.reduce((s,x)=>s+x,0)/v.length:NaN};
+ const by=new Map();for(const b of D){const k=day(when(b));by.set(k,(by.get(k)||0)+(+b.pnl||0))}const days=[...by].sort((a,b)=>b[1]-a[1]);
+ const part=f=>{const S=BT.stats(D.filter(f));return S.wins+S.losses+S.pushes?`${smoney(S.profit)} · ${S.wins}–${S.losses}`:'—'};
+ const span=D.length?Math.max(1,(Date.parse(when(D[D.length-1]))-Date.parse(when(D[0])))/864e5):0;
+ const R=[['Avg stake',money(avg(b=>+b.stake))],['Avg price paid',`${pct(avg(b=>b.cost))} · ${toAm(avg(b=>b.cost))}`],['Avg model chance',pct(avg(b=>b.mp))],
+  ['Best day',days.length&&days[0][1]>0?`${fdate(days[0][0]+'T12:00:00')} · <b class="pos">${smoney(days[0][1])}</b>`:'—'],['Worst day',days.length&&days[days.length-1][1]<0?`${fdate(days[days.length-1][0]+'T12:00:00')} · <b class="neg">${smoney(days[days.length-1][1])}</b>`:'—'],
+  ['Pregame bets',part(b=>b.pre)],['Live bets',part(b=>!b.pre)],['Bets per day',span?(D.length/span).toFixed(1):'—']];
+ return `<p class="pf-lh">By the numbers</p><dl class="pf-num">${R.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`}
+
+// ---------- bet history ----------
+const HCOLS=[['at','Date'],['sp','League'],['game','Game'],['label','Bet'],['cost','Paid'],['mp','Model'],['edge','Edge'],['power','Power'],['stake','Stake'],['res','Result'],['pnl','P&L']];
+const PER=25;
+function hlist(){const L=sel().filter(b=>V.hx==='all'?true:V.hx==='open'?!b.res:b.res===V.hx).filter(b=>!V.q||`${b.label} ${b.away} ${b.home} ${NAME[b.sp]||''}`.toLowerCase().includes(V.q));
+ const{k,d}=V.hs,val=b=>k==='game'?`${b.away} ${b.home}`:k==='res'?(b.res||'open'):k==='at'?String(b.at):b[k];
+ return L.sort((a,b)=>{const x=val(a),y=val(b);return(typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??'')))*d})}
+function history_(){const L=hlist(),pages=Math.max(1,Math.ceil(L.length/PER));V.page=Math.min(V.page,pages-1);const P=L.slice(V.page*PER,V.page*PER+PER);
+ document.querySelectorAll('#hiRes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===V.hx));
+ $('hiCap').textContent=`${L.length} bet${L.length===1?'':'s'}${V.q?` matching “${V.q}”`:''}.`;
+ const res=b=>!b.res?'<span class="bt-r">Open</span>':b.res==='void'?'<span class="bt-r">Void</span>':`<span class="bt-r ${b.res}">${b.res==='win'?'Won':b.res==='loss'?'Lost':'Push'}</span>`;
+ $('hiT').innerHTML=`<thead><tr>${HCOLS.map(([c,t])=>`<th scope="col" data-k="${c}" class="${['cost','mp','edge','power','stake','pnl'].includes(c)?'num':''}${V.hs.k===c?' on':''}" aria-sort="${V.hs.k===c?(V.hs.d<0?'descending':'ascending'):'none'}"><button type="button">${t}${V.hs.k===c?(V.hs.d<0?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead><tbody>${P.length?P.map(b=>`<tr>
+  <td class="nw c-at">${esc(fdate(b.at))}<small>${esc(new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</small></td><td class="c-sp">${esc(NAME[b.sp]||b.sp)}</td><td class="nw c-game"><span class="mob">${esc(NAME[b.sp]||b.sp)} · ${esc(fdate(b.at))} · </span>${esc(b.away)} @ ${esc(b.home)}${b.state?`<small>${esc(b.state.split(' · ').slice(1).join(' · '))}</small>`:''}</td>
+  <td class="c-label"><b>${esc(b.label)}</b></td><td class="num c-cost"><span class="feep">${pct(b.cost)}</span><small>${toAm(b.cost)}</small></td><td class="num c-mp">${pct(b.mp)}</td><td class="num c-edge ${cls(b.edge)}">${pts(b.edge)}</td><td class="num c-power">${fin(b.power)?b.power.toFixed(1):'—'}</td><td class="num c-stake">${money(+b.stake||0)}</td><td class="c-res">${res(b)}${b.fin?`<small>${b.fin.as}–${b.fin.hs}</small>`:''}</td><td class="num c-pnl"><b class="${cls(b.pnl)}">${b.res?smoney(+b.pnl||0):'—'}</b></td>
+  <td class="c-meta"><span>Paid <b class="feep">${pct(b.cost)}</b> ${toAm(b.cost)}</span><span>Model <b>${pct(b.mp)}</b></span><span>Edge <b>${pts(b.edge)}</b></span>${fin(b.power)?`<span>Power <b>${b.power.toFixed(1)}</b></span>`:''}<span>Stake <b>${money(+b.stake||0)}</b></span></td></tr>`).join(''):`<tr><td colspan="${HCOLS.length}" class="pf-none">No bets here.</td></tr>`}</tbody>`;
+ $('hiPg').innerHTML=pages>1?`<button type="button" data-p="-1" ${V.page?'':'disabled'}>‹ Newer</button><span>Page ${V.page+1} of ${pages}</span><button type="button" data-p="1" ${V.page<pages-1?'':'disabled'}>Older ›</button>`:''}
+$('hiT').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;V.hs=V.hs.k===k?{k,d:-V.hs.d}:{k,d:['at','pnl','stake','edge','mp','power','cost'].includes(k)?-1:1};history_()});
+$('hiPg').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){V.page+= +b.dataset.p;history_()}});
+$('hiCsv').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BT.csv(hlist())],{type:'text/csv'}));a.download=`sports-algo-bets_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+
+// ---------- put it together ----------
+function since(){const D=ALL.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));if(!D.length)return 'No bets logged yet.';
+ const lg=[...new Set(D.map(b=>NAME[b.sp]||b.sp))].join(', ');return `Betting since ${fdate(D[0].at,{month:'long',day:'numeric',year:'numeric'})} · ${D.length} bet${D.length>1?'s':''} · ${lg}`}
+function draw(){const L=sel();equity(L);calib(L)}
+function render(){const L=sel();
+ document.querySelectorAll('#pfRange button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===V.r));
+ document.querySelectorAll('#pfLg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===V.l));
+ $('pfSince').textContent=since();
+ const empty=!ALL.length;$('pfEmpty').hidden=!empty;$('pfBody').hidden=empty;
+ if(empty){$('pfEmpty').innerHTML=`<h2>No bets yet</h2><p>Open the <a href="lab.html">lab</a>, then press <b>Log this bet</b> on the Recommended Bet or <b>Log this line</b> in Rate a Line. Bets settle themselves from the final score, and everything adds up here.</p><p>Already have a <b>${BT.FILE}</b>? Use <b>Load file</b> above.</p>`;return}
+ kpis(L);draw();calendar(L);table(L);streaks(L);history_()}
+let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(draw)}).observe($('pfBody'));
+profileUI();srcUI();render();fileInit();
+}

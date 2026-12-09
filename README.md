@@ -7,7 +7,11 @@ No build step, no dependencies, no server. Everything runs in the browser. The o
 ## Features
 
 - **Home page.** `index.html` opens on today's games in every league (or one league), with a day picker and team search. Click a game and the lab opens with it loaded. It also links to the lab and every guide.
-- **Live game feed.** Load a game (from the home page or Load Pregame) and the lab follows it from ESPN every 20 seconds: score, period, clock, halftime, and the recent run; in football the possession, down and distance and yards to goal; in hockey a power play and its time left, worked out from the penalties. A red Live chip sits by the scoreboard. If you type in a field, the feed leaves that field alone until you press Follow the feed again. Live odds are still entered by you, and ESPN usually runs 10–30 seconds behind TV. Like Load Pregame, it needs the page to be able to go online (open it from your folder or GitHub Pages).
+- **Live game feed.** Load a game (from the home page or Load Pregame) and the lab follows it from ESPN every 20 seconds: score, period, clock, halftime, and the recent run; in football the possession, down and distance and yards to goal; in hockey a power play and its time left, worked out from the penalties. A red Live chip sits by the scoreboard. If you type in a field, the feed leaves that field alone until you press Follow the feed again. ESPN usually runs 10–30 seconds behind TV. Like Load Pregame, it needs the page to be able to go online (open it from your folder or GitHub Pages).
+- **Bet tracker.** The Bets tab on the right keeps every bet you log with *Log this bet* (Recommended Bet) or *Log this line* (Rate a Line): the price, the price with the fee, the model's chance, edge, stake and game state. A bet on a loaded game settles itself from ESPN's final score (bets on other games settle the next time the lab opens); you can also mark Won, Lost or Push by hand. It shows P&L and ROI, win rate against the break-even rate for your prices, reward to risk and profit factor, what the model expected you to make, max drawdown, how often Kalshi's price moved your way after you bet (the last price before the start for pregame bets, the price 5 minutes later for live bets), and a Model vs results table.
+- **Profile.** The profile button next to the light/dark switch (on every page) shows your initials, first name and P&L and opens `profile.html`. With no bets loaded it reads *Load profile* and offers to load `sports-algo-bets.json` from a file or your Sportsbetting Log folder. The page has headline numbers (P&L, win rate against break-even, reward to risk, model expected, max drawdown, bankroll, edge, beat the market), running P&L against what the model expected, a daily P&L calendar, Model vs results, a sortable P&L table split by league, market, Power, edge, pregame or live, YES/NO or month, streaks, best and worst bets, and the full bet history with search and CSV export. Filter everything by 7, 30 or 90 days or by league. It reads this browser's bets plus `sports-algo-bets.json` when it's connected.
+- **The bet file.** Every bet and result is kept in `sports-algo-bets.json`, a documented JSON format ([BETS_FORMAT.md](BETS_FORMAT.md), schema in `bets.schema.json`) that other programs can read. In Chrome or Edge, press *Connect bet file* in the Bets tab and pick your Sportsbetting Log folder: the file is created if it isn't there and saves after every change. Other browsers use *Download file* and *Load file*; loading combines bets rather than replacing them. `node tools/bet-stats.js sports-algo-bets.json` prints the stats from any file in this format.
+- **Kalshi prices.** When the loaded game is listed on Kalshi (the exchange behind Robinhood's prediction markets), Live Lines fill themselves every 15 seconds with the price to buy each contract: both moneyline sides, the most even spread and total on Kalshi's ladder (the line on screen stays while it trades between 20% and 80%). The gold price adds the fee. Type in a moneyline, spread or total field and that market is left alone until Follow the feed again. Turn it off with the Kalshi prices switch in the feed card.
 - **Videos.** A page of YouTube videos (menu → Videos): each card shows the thumbnail, title and channel and opens the video in a new tab. Add videos on the page (saved in your browser) or permanently in `guides/videos.js`; Copy my list gives you the lines to paste.
 - **Menu.** Both pages keep a light/dark switch and a Menu button in the header (the lab shows the scoreboard on the left). The menu sets the league, odds format (Prob % / American / Decimal) and market style (Sportsbook / Yes / No), and holds League Guides (one dropdown, a page per league) and the Sports Betting Guide.
 - **Load Pregame.** At the bottom: pick a league and a day, scroll the games (each card shows both teams with their color chips and the DraftKings moneyline, spread and total) and click one. It switches to that league and fills in the teams, colors and the pregame lines as both the original and live lines. Schedules and lines come from ESPN's public scoreboard (`site.api.espn.com`), so it works when you open the site from your folder. The published preview can't go online; there it falls back to the saved Dec. 9, 2026 slate in `slate.js`.
@@ -38,6 +42,13 @@ npx serve .
 | `lab.html` | The lab itself: dashboard on the left, inputs on the right, detail below |
 | `loader.js` | Shared game loader: reads ESPN's scoreboard, draws the game cards, hands a game from the home page to the lab |
 | `live.js` | Live game feed parser: turns ESPN's game summary into the lab's game state |
+| `BETS_FORMAT.md` | The bet file format: every field, how bets settle, what the summary numbers mean |
+| `bets.schema.json` | JSON Schema for `sports-algo-bets.json` |
+| `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
+| `profile.html`, `profile.js` | The Profile page |
+| `pchip.js` | The profile button in the header, with Load profile when nothing is loaded |
+| `bets.js` | Bet tracker: what each bet needs to win, settling from the final score, totals and the Model vs results table |
+| `kalshi.js` | Finds the game on Kalshi's public market data and turns its order book into Live Lines prices |
 | `styles.css` | All styles, light and dark themes |
 | `model.js` | The pricing model: pure functions, no DOM. Works in the browser and in Node |
 | `app.js` | Reads inputs, runs the model, draws the charts and tables |
@@ -47,11 +58,15 @@ npx serve .
 | `guides/` | A guide page per league (`cbb.html`, `cfb.html`, `nfl.html`, `nba.html`, `nhl.html`), the Sports Betting Guide (`betting.html`) and `guide.css` |
 | `guides/videos.html`, `guides/videos.js` | Videos page: your YouTube list as thumbnail cards that open in a new tab. Edit `videos.js` to change the list |
 | `test/model.test.js` | Sanity tests for the model |
+| `test/bets.test.js` | Tests for settling bets and the tracker totals |
+| `test/kalshi.test.js` | Tests for matching Kalshi games and picking lines |
 
 ## Test the model
 
 ```bash
 node test/model.test.js
+node test/kalshi.test.js
+node test/bets.test.js
 ```
 
 ## Push to GitHub
@@ -75,7 +90,7 @@ To host it for free, turn on GitHub Pages in the repository settings (Settings �
 - **Blowout slowdown.** In the final period, a big lead cuts expected scoring for the rest of the game: from 0 at a 16-point lead (NFL; 17 CFB, 18 NBA, 15 CBB) up to 35% fewer points in football and 12% in basketball at 28+ (30 CFB, 30 NBA, 25 CBB). The remaining spread of outcomes shrinks by the square root of the same factor. Toggle it in Model and Staking.
 - **Score map.** Football is modeled drive by drive so only reachable scores appear: each remaining drive scores a field goal (3) or touchdown (7, sometimes 6 or 8) or nothing; no safeties. Drives per team: about 11 (NFL) or 12.5 (college) per full game, scaled by time left and the blowout slowdown. The drive in progress uses yards to goal and down and distance. A light key-number adjustment that fades late reflects end-of-game strategy, with the average margin held fixed. Basketball uses a normal distribution on whole-number scores.
 - **Hockey (NHL).** Goals arrive one at a time. The rest of regulation is stepped in 10-second slices with each team's scoring rate set by the baseline and the game state: a power play (Power play team and PP time left; about 2.6× the rate for the team with the extra skater, about half for the short-handed team, ending early on a power-play goal) and, late in the 3rd, an empty net when a team trails by 1 (last 2:15) or 2 (last 3:15): the trailing team scores about 2.3× as often and the leader adds empty-net goals. Ties after regulation go to OT or a shootout, which adds one goal for the winner, as sportsbooks settle it, so ±1.5 never pushes. The baseline is backed out of the pregame moneyline and total (or the live lines). Momentum counts half. Blowout slowdown starts at a 3-goal lead in the 3rd (full at 5, 15% fewer goals).
-- **Pricing.** Two-way prices are de-vigged proportionally. Edge = model probability − no-vig market probability. EV uses the price you entered. Stakes use the Kelly fraction you choose.
+- **Pricing.** Two-way prices are de-vigged proportionally. Edge = model probability − the price you pay (the listed price plus the fee per contract, 2 points by default, set in Model and Staking and shown in gold). EV, stakes and the power score use that price too. Stakes use the Kelly fraction you choose.
 
 Default standard deviations (full game, margin / total): NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5, NHL 2.45 / 2.45. You can change them in the app under "Advanced".
 

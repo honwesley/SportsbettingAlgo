@@ -1,0 +1,113 @@
+# Sports Algo bet file — `sports-algo-bets.json`
+
+One JSON file holds every bet you log and how it turned out. Sports Algo writes it, but it's plain JSON with a fixed layout, so any program can read it or add to it. The JSON Schema is in [`bets.schema.json`](bets.schema.json), and `node tools/bet-stats.js sports-algo-bets.json` prints the numbers from any file in this format.
+
+## Where it lives
+
+In Chrome or Edge, open the **Bets** tab in the lab and press **Connect bet file**. Then pick your `Sportsbetting Log` folder. If `sports-algo-bets.json` isn't there yet, it's created. After that the file saves itself after every change: logging, settling, a stake edit or removing a bet. Other browsers use **Download file** and **Load file** instead.
+
+Loading a file combines it with what's already there and never replaces it. For each bet, the newest edit wins, and a bet removed in either copy stays removed.
+
+## Layout
+
+```json
+{
+  "format": "sports-algo-bets",
+  "version": 1,
+  "spec": "BETS_FORMAT.md in github.com/honwesley/SportsbettingAlgo",
+  "generator": "Sports Algo",
+  "updated_at": "2026-12-09T21:10:46.299Z",
+  "owner": { "name": "Wesley Hon" },
+  "currency": "USD",
+  "prices": "implied probability from 0 to 1 (a 46¢ contract is 0.46)",
+  "summary": { "...": "worked out from bets; see below" },
+  "bets": [ { "...": "one object per bet; see below" } ],
+  "deleted": [ { "id": "mxgmhbacpbnj", "deleted_at": "2026-12-09T21:20:00.000Z" } ]
+}
+```
+
+`owner` is optional: the name from the Profile page, or null. A reader should check that `format` is `"sports-algo-bets"`, and refuse a `version` it doesn't know. Every price is a probability from 0 to 1, so a 46¢ contract or a +117 line is `0.46`. Times are ISO 8601 in UTC.
+
+## A bet
+
+```json
+{
+  "id": "mxgmhbacpbnj",
+  "placed_at": "2026-12-09T21:10:45.348Z",
+  "updated_at": "2026-12-09T23:58:02.120Z",
+  "league": "nhl",
+  "game": { "espn_id": "401803512", "start": "2026-12-10T03:30Z", "away": "Sharks", "home": "Kings" },
+  "bet": "YES · Kings −1.5",
+  "market": "spread",
+  "side": "home",
+  "line": -1.5,
+  "on_exact_line": "lose",
+  "contract": "yes",
+  "mode": "yes_no",
+  "price": 0.46,
+  "price_with_fee": 0.48,
+  "american_with_fee": "+108",
+  "stake": 30.75,
+  "to_win": 33.31,
+  "reward_to_risk": 1.0833,
+  "model": { "prob": 0.544, "no_vig": 0.455, "edge": 0.064, "power": 8.2 },
+  "game_state": "Sharks 1, Kings 2 · 2nd period 12:00",
+  "timing": "live",
+  "source": "recommended",
+  "market_after": { "price": 0.5, "at": "2026-12-09T21:15:50.000Z", "when": "5_min_after" },
+  "result": { "outcome": "win", "final": { "away": 1, "home": 4 }, "settled_at": "2026-12-09T23:58:02.120Z", "settled_by": "auto", "profit": 33.31 },
+  "notes": ""
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique within the file. Any string. |
+| `placed_at`, `updated_at` | When it was logged, and when it last changed. `updated_at` is what decides which copy wins when two files are combined. |
+| `league` | `nba`, `nfl`, `nhl`, `cbb` (men's college basketball) or `cfb` (college football). |
+| `game` | `espn_id` is ESPN's event id and can be null for a game typed in by hand. `start` is the scheduled start. `away` and `home` are team names. |
+| `bet` | The bet in words, as the lab showed it. |
+| `market` | `moneyline`, `spread` or `total`. |
+| `side` | The side that has to come through for the bet to win: `home` or `away`, or `over` or `under` for totals. A NO contract is written as the side it really backs: NO on "Kings −1.5" is `side: "away"`, `line: 1.5`. |
+| `line` | The spread from `side`'s point of view (−1.5 means that team must win by 2 or more), or the total for totals. Null for moneylines. |
+| `on_exact_line` | What happens if the result lands exactly on a whole-number line: `push` (a sportsbook refund), `lose` (a YES contract on "wins by over 3" loses at exactly 3), or `win` (the matching NO). |
+| `contract` | `yes` or `no` for prediction-market contracts, null for a sportsbook bet. `mode` is `yes_no` or `sportsbook`. |
+| `price` | What the contract cost before fees. |
+| `price_with_fee` | What you really paid per $1 of payout, fee included. Profit, ROI, edge and reward to risk all use this. |
+| `stake` | Dollars risked. `to_win` is profit if it wins: `stake × (1 − price_with_fee) / price_with_fee`. |
+| `reward_to_risk` | Profit per $1 staked if it wins: `(1 − price_with_fee) / price_with_fee`. |
+| `model` | The model's win chance (`prob`, pushes left out), the market's no-vig chance, the edge (`prob − price_with_fee`) and the Power score (0–10) when it was logged. |
+| `game_state` | Score, period and clock when it was logged. |
+| `timing` | `pregame` if it was logged before the start of a game the lab was following, otherwise `live`. |
+| `source` | `recommended` (the Recommended Bet) or `rate_a_line`. |
+| `market_after` | Kalshi's price for the same side after the bet. For a bet logged before the start (`last_before_start`), it's the last price before the game began. For a live bet (`5_min_after`), it's the price 5 minutes later. Higher than `price` means the market moved your way. Null if Kalshi prices weren't on. |
+| `result` | Null while the bet is open. `outcome` is `win`, `loss`, `push` or `void`. `final` is the final score. `settled_by` is `auto` (from ESPN's final score) or `manual`. `profit` is in dollars, negative for a loss. |
+| `notes` | Free text. |
+
+How a bet settles, with `m` = (points for `side` − points against) and `t` = the combined total:
+
+* **Moneyline:** wins if `m > 0`, pushes if `m = 0`.
+* **Spread:** wins if `m + line > 0`, loses if it's below 0, and follows `on_exact_line` at exactly 0.
+* **Total:** wins if `t − line` is above 0 for `over` (below 0 for `under`), and follows `on_exact_line` at exactly 0.
+
+## `summary`
+
+The summary is written for convenience and worked out again on every save. It is never read back in. The stats count settled bets only, and voids are left out of everything except `settled` and `voids`.
+
+| Field | Meaning |
+|---|---|
+| `bets`, `open`, `settled`, `wins`, `losses`, `pushes`, `voids` | Counts. |
+| `win_rate` | wins ÷ (wins + losses). |
+| `break_even_win_rate` | The win rate these prices need just to break even: total stake ÷ Σ(stake ÷ `price_with_fee`). Beating it is what counts. 55% at an average price of 60¢ loses money. |
+| `staked`, `profit`, `roi` | Dollars risked, net profit, and profit ÷ staked. |
+| `avg_reward_to_risk` | The average `reward_to_risk`. 1.08 means a win pays $1.08 for each $1 risked. |
+| `profit_factor` | Money won ÷ money lost. Above 1 is profitable. |
+| `expected_profit` | What the model expected these bets to make at their prices: Σ stake × (`model.prob` ÷ `price_with_fee` − 1). If actual profit stays well below this over hundreds of bets, the model is too confident. |
+| `max_drawdown` | The biggest drop in running profit from a high point, in the order bets settled. |
+| `at_risk` | Stake on open bets. |
+| `avg_edge` | The average `model.edge` when logged. |
+| `beat_market_rate`, `avg_market_move` | The share of bets where `market_after.price` came in above `price`, and the average difference. |
+
+## `deleted`
+
+These are bets removed on purpose, so that combining with an older copy doesn't bring them back. The app keeps the last 500.

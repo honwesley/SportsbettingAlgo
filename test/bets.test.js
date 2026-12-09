@@ -1,0 +1,56 @@
+// Bet tracker: rules, settling, totals. Run: node test/bets.test.js
+const assert=require('assert');const {BT}=require('../bets.js');
+const near=(a,b,e=1e-9)=>assert.ok(Math.abs(a-b)<e,`${a} vs ${b}`);
+// sportsbook spread: Kings -1.5 (home line s=-1.5)
+let r=BT.ruleFromSide('spH',true,-1.5,6.5,false);assert.deepStrictEqual(r,{m:'sp',p:'h',L:-1.5,ex:'push'});
+assert.strictEqual(BT.outcome(r,1,3),'win');assert.strictEqual(BT.outcome(r,2,3),'loss');
+// away +1.5 side
+r=BT.ruleFromSide('spA',false,-1.5,6.5,false);assert.strictEqual(BT.outcome(r,2,3),'win');assert.strictEqual(BT.outcome(r,1,3),'loss');
+// whole-number line pushes in sportsbook mode, and in Yes/No the YES loses, the NO wins
+assert.strictEqual(BT.outcome(BT.ruleFromSide('spH',true,-3,0,false),20,23),'push');
+assert.strictEqual(BT.outcome(BT.ruleFromSide('spH',true,-3,0,true),20,23),'loss');
+assert.strictEqual(BT.outcome(BT.ruleFromSide('spA',false,-3,0,true),20,23),'win');
+// totals
+assert.strictEqual(BT.outcome(BT.ruleFromSide('ov',true,0,6.5,true),3,4),'win');
+assert.strictEqual(BT.outcome(BT.ruleFromSide('un',false,0,6.5,true),3,4),'loss');
+assert.strictEqual(BT.outcome(BT.ruleFromSide('un',false,0,7,true),3,4),'win');
+// moneyline, tie pushes
+assert.strictEqual(BT.outcome(BT.ruleFromSide('mlA',false,0,0,true),4,2),'win');
+assert.strictEqual(BT.outcome(BT.ruleFromSide('mlH',true,0,0,false),17,17),'push');
+// Rate a Line: NO on "Kings -2" = Sharks +2, wins on exactly 2
+r=BT.ruleFromRate('sp','h',-2,'no',true);assert.deepStrictEqual(r,{m:'sp',p:'a',L:2,ex:'win'});assert.strictEqual(BT.outcome(r,1,3),'win');
+r=BT.ruleFromRate('tot','o',220.5,'yes',true);assert.strictEqual(BT.outcome(r,110,111),'win');
+// profit at the price with fee
+near(BT.pnl('win',10,.5),10);near(BT.pnl('win',48,.48),52);assert.strictEqual(BT.pnl('loss',10,.4),-10);assert.strictEqual(BT.pnl('push',10,.4),0);
+// summary and calibration
+const L=[{stake:10,cost:.5,mp:.62,edge:.05,listed:.48,mk:{p:.52}},{stake:10,cost:.5,mp:.64,edge:.04,listed:.48,mk:{p:.45}},{stake:20,cost:.4,mp:.55,edge:.06,listed:.38},{stake:5,cost:.5,mp:.6,listed:.48}];
+BT.settle(L[0],'win',{as:1,hs:3});BT.settle(L[1],'loss');BT.settle(L[2],'win');
+const S=BT.summary(L);assert.deepStrictEqual([S.w,S.l,S.p,S.open],[2,1,0,1]);near(S.profit,10-10+30);near(S.roi,30/40);near(S.beat,.5);near(S.avgMove,(.04-.03)/2);near(S.risk,5);
+const C=BT.calibration(L);assert.deepStrictEqual(C.map(x=>[x.name,x.n,x.actual]),[['50–60%',1,1],['60–70%',2,.5]]);
+assert.ok(BT.csv(L).split('\n').length===5);
+BT.reopen(L[0]);assert.strictEqual(L[0].res,undefined);
+console.log('All bet tracker tests passed');
+// the bet file: round trip, stats, merge
+{const B=[{id:'a',at:'2026-12-09T20:00:00Z',sp:'nhl',gid:'777',gt:'2026-12-10T03:30Z',away:'Sharks',home:'Kings',label:'YES · Kings −1.5',rule:{m:'sp',p:'h',L:-1.5,ex:'lose'},ct:'yes',mode:'yn',listed:.46,cost:.48,mp:.544,fair:.455,edge:.064,power:8.2,stake:30.75,state:'Sharks 1, Kings 2 · 2nd period 12:00',src:'rec'},
+  {id:'b',at:'2026-12-09T20:05:00Z',sp:'nhl',gid:'777',away:'Sharks',home:'Kings',label:'NO on “Over 6.5”',rule:{m:'tot',p:'u',L:6.5,ex:'win'},ct:'no',mode:'yn',listed:.5,cost:.52,mp:.6,edge:.08,power:7,stake:20,src:'rate'},
+  {id:'c',at:'2026-12-09T20:06:00Z',sp:'nba',away:'Heat',home:'Magic',label:'Heat moneyline',rule:{m:'ml',p:'a',ex:'push'},mode:'book',listed:.4,cost:.42,mp:.5,edge:.08,stake:10,src:'rec'}];
+ BT.settle(B[0],'win',{as:1,hs:4});B[0].auto=true;BT.settle(B[1],'loss',{as:1,hs:4});
+ const F=BT.toFile(B,[{id:'z',deleted_at:'2026-12-01T00:00:00Z'}]);
+ assert.strictEqual(F.format,'sports-algo-bets');assert.strictEqual(F.bets.length,3);
+ const p0=F.bets[0];assert.deepStrictEqual([p0.market,p0.side,p0.line,p0.on_exact_line,p0.contract,p0.mode,p0.result.outcome,p0.result.settled_by,p0.result.final.home],['spread','home',-1.5,'lose','yes','yes_no','win','auto',4]);
+ near(p0.to_win,33.31,1e-9);near(p0.reward_to_risk,1.0833,1e-9);assert.strictEqual(F.bets[2].result,null);assert.strictEqual(F.bets[2].line,null);
+ // summary
+ assert.deepStrictEqual([F.summary.wins,F.summary.losses,F.summary.open],[1,1,1]);near(F.summary.win_rate,.5);near(F.summary.profit,33.31-20,1e-6);
+ near(F.summary.break_even_win_rate,(30.75+20)/(30.75/.48+20/.52),1e-4);near(F.summary.profit_factor,33.31/20,1e-4);near(F.summary.max_drawdown,20,1e-9);
+ near(F.summary.expected_profit,30.75*(.544/.48-1)+20*(.6/.52-1),1e-3);
+ // JSON round trip gives the same bets back
+ const back=BT.fromFile(JSON.stringify(F));assert.strictEqual(back.bets.length,3);assert.strictEqual(back.deleted.length,1);
+ const b0=back.bets.find(b=>b.id==='a');assert.deepStrictEqual(b0.rule,{m:'sp',p:'h',L:-1.5,ex:'lose'});assert.strictEqual(b0.res,'win');assert.strictEqual(b0.pnl,33.31);assert.strictEqual(BT.outcome(b0.rule,1,4),'win');
+ assert.deepStrictEqual(BT.toFile(back.bets).bets.map(x=>JSON.stringify({...x})),BT.toFile(B).bets.map(x=>JSON.stringify({...x})));
+ assert.throws(()=>BT.fromFile({format:'other',bets:[]}));
+ // merge: newer edit wins, a removal sticks, new bets on either side kept
+ const local=JSON.parse(JSON.stringify(B)),file=JSON.parse(JSON.stringify(B));file[2].stake=25;file[2].mod='2026-12-09T21:00:00Z';
+ local.push({id:'d',at:'2026-12-09T21:30:00Z',label:'new here'});
+ const M=BT.merge(local,[{id:'b',deleted_at:'2026-12-09T22:00:00Z'}],file,[]);
+ assert.deepStrictEqual(M.bets.map(b=>b.id).sort(),['a','c','d']);assert.strictEqual(M.bets.find(b=>b.id==='c').stake,25);assert.strictEqual(M.deleted.length,1);
+ console.log('Bet file tests passed')}

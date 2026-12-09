@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile · Sports Algo</title>
+<meta name="claude:search" content="Your Sports Algo profile: every bet you logged in the lab and how it did. Running P&amp;L against what the model expected, a daily P&amp;L calendar, a P&amp;L table by league, market, power score, edge, timing and contract, model calibration, streaks, best and worst bets, and the full bet history.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+</head>
+<body class="home pf-page">
+<header class="top" id="top">
+  <a class="brand" href="index.html" aria-label="Sports Algo home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo</span></a>
+  <div class="hnav">
+    <a class="hprof" href="profile.html" id="mprof" aria-current="page"><span class="mp-av" id="mpAv" aria-hidden="true"></span><span class="mp-t"><b id="mpName">Profile</b><span class="mp-pl" id="mpPl"></span></span></a>
+    <div class="seg sm" id="themes"><button id="themeBtn" class="icon" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
+    <button type="button" class="hsum" id="hsum" aria-controls="menu" aria-expanded="false"></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
+    <div class="menu" id="menu" hidden>
+      <div class="msec"><h3>League</h3><div class="seg" id="sports" aria-label="League"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button><button data-s="nhl">NHL</button></div></div>
+      <div class="msec"><h3>Odds format</h3><div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob" title="Probability %">Prob %</button><button data-f="am" title="American odds">American</button><button data-f="dec" title="Decimal odds">Decimal</button></div></div>
+      <div class="msec"><h3>Market style</h3><div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div></div>
+      <div class="msec"><h3>League Guides</h3>
+        <details class="guide" id="guideDrop"><summary>Choose a league</summary>
+          <nav class="glist" aria-label="League guides">
+          <a href="guides/cbb.html"><b>CBB</b><span>Men's College Basketball</span></a>
+          <a href="guides/cfb.html"><b>CFB</b><span>College Football</span></a>
+          <a href="guides/nfl.html"><b>NFL</b><span>National Football League</span></a>
+          <a href="guides/nba.html"><b>NBA</b><span>National Basketball Association</span></a>
+          <a href="guides/nhl.html"><b>NHL</b><span>National Hockey League</span></a>
+          </nav>
+        </details>
+        <a class="mguide" href="guides/betting.html"><b>Sports Betting Guide</b><span>Odds, the vig, bet types, EV and staking</span></a>
+        <a class="mguide mg-yt" href="guides/videos.html"><svg class="mg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff3b30" stroke-width="2"/><path d="M10 8.2v7.6l6-3.8z" fill="#ff3b30"/></svg><b>YouTube Videos</b></a>
+      </div>
+      <div class="mlinks"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="lab.html">Open the Lab →</a></div>
+    </div>
+  </div>
+</header>
+
+<main class="pf">
+  <section class="pf-hero">
+    <div class="pf-id">
+      <span class="pf-av" id="pfAv" aria-hidden="true"></span>
+      <div class="pf-who">
+        <label class="vh" for="pfName">Your name</label><input id="pfName" class="pf-name" placeholder="Your name" maxlength="40" autocomplete="name">
+        <p class="pf-since" id="pfSince"></p>
+      </div>
+    </div>
+    <div class="pf-src">
+      <p id="pfSrc"></p>
+      <div class="pf-srcb"><button class="btn sm" id="pfCon" type="button" hidden>Reconnect bet file</button><button class="btn sm" id="pfLoad" type="button">Load file</button><button class="btn sm" id="pfDl" type="button">Download file</button><input type="file" id="pfIn" accept=".json,application/json" hidden></div>
+    </div>
+  </section>
+
+  <div class="pf-filter" id="pfFilter" role="group" aria-label="Filter">
+    <div class="pf-seg" id="pfRange" aria-label="Time range"><button data-r="7">7 days</button><button data-r="30">30 days</button><button data-r="90">90 days</button><button data-r="all">All time</button></div>
+    <div class="pf-seg" id="pfLg" aria-label="League"><button data-l="all">All</button><button data-l="nfl">NFL</button><button data-l="nba">NBA</button><button data-l="nhl">NHL</button><button data-l="cfb">CFB</button><button data-l="cbb">CBB</button></div>
+    <label class="pf-bank">Starting bankroll $<input id="pfBank" inputmode="decimal" placeholder="1000"></label>
+  </div>
+
+  <div id="pfEmpty" class="pf-empty" hidden></div>
+  <div id="pfBody">
+  <section class="pf-kpis" id="pfKpis" aria-label="Summary"></section>
+
+  <section class="pf-card pf-wide">
+    <div class="pf-ch"><div><h2>Running P&amp;L</h2><p class="cap" id="eqCap"></p></div><div class="pf-leg" id="eqLeg"></div></div>
+    <div class="pf-plot" id="eqWrap"><svg id="eq" role="img" aria-label="Running profit and loss over settled bets, actual against what the model expected"></svg><div class="pf-tip" id="eqTip" hidden></div></div>
+  </section>
+
+  <div class="pf-two">
+    <section class="pf-card">
+      <div class="pf-ch"><div><h2>P&amp;L Calendar</h2><p class="cap">Profit by the day bets settled.</p></div><div class="pf-mo"><button type="button" id="calPrev" aria-label="Previous month">‹</button><b id="calMo"></b><button type="button" id="calNext" aria-label="Next month">›</button></div></div>
+      <div class="pf-cal" id="cal"></div>
+      <p class="cap pf-calsum" id="calSum"></p>
+    </section>
+    <section class="pf-card">
+      <div class="pf-ch"><div><h2>Model vs Results</h2><p class="cap" id="calibCap"></p></div></div>
+      <div class="pf-plot sq"><svg id="calib" role="img" aria-label="How often bets won against the model's chance, by band"></svg><div class="pf-tip" id="calibTip" hidden></div></div>
+    </section>
+  </div>
+
+  <section class="pf-card pf-wide">
+    <div class="pf-ch"><div><h2>P&amp;L Table</h2><p class="cap">Every settled bet, split up. Click a column to sort.</p></div>
+      <div class="pf-seg" id="brBy" aria-label="Split by"><button data-b="league">League</button><button data-b="market">Market</button><button data-b="power">Power</button><button data-b="edge">Edge</button><button data-b="timing">Timing</button><button data-b="contract">YES / NO</button><button data-b="month">Month</button></div></div>
+    <div class="pf-tw"><table class="pf-t" id="brT"></table></div>
+  </section>
+
+  <div class="pf-two">
+    <section class="pf-card"><div class="pf-ch"><div><h2>Streaks</h2></div></div><div class="pf-streak" id="streak"></div></section>
+    <section class="pf-card"><div class="pf-ch"><div><h2>Best and Worst</h2></div></div><div class="pf-bw" id="bw"></div></section>
+  </div>
+
+  <section class="pf-card pf-wide">
+    <div class="pf-ch"><div><h2>Bet History</h2><p class="cap" id="hiCap"></p></div>
+      <div class="pf-hf"><label class="pg-find"><span class="vh">Find a bet</span><input type="search" id="hiFind" placeholder="Find a team or bet" autocomplete="off"></label>
+      <div class="pf-seg" id="hiRes" aria-label="Result"><button data-x="all">All</button><button data-x="open">Open</button><button data-x="win">Won</button><button data-x="loss">Lost</button></div><button class="btn sm" id="hiCsv" type="button">Export CSV</button></div></div>
+    <div class="pf-tw"><table class="pf-t pf-hist" id="hiT"></table></div>
+    <div class="pf-pg" id="hiPg"></div>
+  </section>
+  </div>
+  <p class="cap pf-foot">To log or settle bets, open the <a href="lab.html">lab</a>'s Bets tab. The bet file format is in BETS_FORMAT.md.</p>
+</main>
+<footer class="hm-foot">Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+<script src="bets.js"></script>
+<script src="pchip.js"></script>
+<script src="profile.js"></script>
+</body>
+</html>
