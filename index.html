@@ -41,9 +41,12 @@
 
 <main class="hm">
   <section class="hm-hero">
-    <div>
-      <h1>Pick a game. Get the live read.</h1>
-      <p class="lead">Choose any league and day, load a game with its pregame lines and team colors, and Sports Algo tracks it from there: momentum, where the score will end up, and which live line is off.</p>
+    <div class="hm-title">
+      <svg class="hm-mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <h1>Sports Algo</h1>
+        <p class="hm-sub">Live betting model <span aria-hidden="true">·</span> CBB <span aria-hidden="true">·</span> CFB <span aria-hidden="true">·</span> NFL <span aria-hidden="true">·</span> NBA <span aria-hidden="true">·</span> NHL</p>
+      </div>
     </div>
     <div class="hm-cta"><a class="btn hm-go" href="lab.html">Open the lab with a blank game</a></div>
   </section>
@@ -58,12 +61,14 @@
         <button type="button" class="btn sm" id="ldToday">Today</button>
       </div>
     </div>
-    <div class="ld-bar">
-      <div class="seg sm ld-lg" id="ldLeagues" aria-label="League"><button data-s="all">All leagues</button><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button><button data-s="nhl">NHL</button></div>
-      <label class="pg-find"><span class="vh">Find a team</span><input type="search" id="ldFind" placeholder="Find a team" autocomplete="off"></label>
+    <div class="ld-body">
+      <nav class="ld-side" id="ldLeagues" aria-label="League"><button type="button" data-s="all"><span class="sl-a">All</span><span class="sl-n">Every league</span><span class="sl-c" data-c="all"></span></button><button type="button" data-s="nfl"><span class="sl-a">NFL</span><span class="sl-n">National Football League</span><span class="sl-c" data-c="nfl"></span></button><button type="button" data-s="nba"><span class="sl-a">NBA</span><span class="sl-n">National Basketball Association</span><span class="sl-c" data-c="nba"></span></button><button type="button" data-s="nhl"><span class="sl-a">NHL</span><span class="sl-n">National Hockey League</span><span class="sl-c" data-c="nhl"></span></button><button type="button" data-s="cfb"><span class="sl-a">CFB</span><span class="sl-n">College Football</span><span class="sl-c" data-c="cfb"></span></button><button type="button" data-s="cbb"><span class="sl-a">CBB</span><span class="sl-n">Men's College Basketball</span><span class="sl-c" data-c="cbb"></span></button></nav>
+      <div class="ld-main">
+        <div class="ld-bar"><label class="pg-find"><span class="vh">Find a team</span><input type="search" id="ldFind" placeholder="Find a team" autocomplete="off"></label></div>
+        <p class="ld-sum" id="ldSum" aria-live="polite"></p>
+        <div class="ld-out" id="ldOut"></div>
+      </div>
     </div>
-    <p class="ld-sum" id="ldSum" aria-live="polite"></p>
-    <div class="ld-out" id="ldOut"></div>
     <p class="cap ld-note">Click a game to open it in the lab with both teams, their colors and the pregame moneyline, spread and total filled in. Schedules and DraftKings lines come from ESPN.</p>
   </section>
 

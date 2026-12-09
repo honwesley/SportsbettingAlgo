@@ -30,7 +30,10 @@ pressed();
 // ---- game loader: every league (or one) for a day ----
 const ORDER=['nfl','nba','nhl','cfb','cbb'];
 const D={lg:'all',date:GL.today(),res:{},run:0,ctl:null};
-function render(){const q=$('ldFind').value.trim().toLowerCase(),out=[],sum=[];let total=0,shown=0,anyLive=false,anySaved=false,fails=0;
+function counts(){let all=0,busy=false;for(const sp of ORDER){const r=D.res[sp],el=document.querySelector(`.sl-c[data-c="${sp}"]`);
+  if(!r){busy=true;el.textContent='…';el.className='sl-c busy'}else if(r.err){el.textContent='—';el.className='sl-c off';el.title="Couldn't reach ESPN"}else{all+=r.games.length;el.textContent=r.games.length;el.className='sl-c'+(r.games.length?'':' zero');el.title=''}}
+ const a=document.querySelector('.sl-c[data-c="all"]');a.textContent=busy&&!all?'…':all;a.className='sl-c'+(busy&&!all?' busy':'')}
+function render(){counts();const q=$('ldFind').value.trim().toLowerCase(),out=[],sum=[];let total=0,shown=0,anyLive=false,anySaved=false,fails=0;
  const lgs=D.lg==='all'?ORDER:[D.lg];
  for(const sp of lgs){const r=D.res[sp];
   if(!r){out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>Loading…</small></h3><div class="pg-list ld-list">${'<div class="pg-sk"></div>'.repeat(D.lg==='all'?3:6)}</div></section>`);continue}
@@ -51,9 +54,9 @@ function render(){const q=$('ldFind').value.trim().toLowerCase(),out=[],sum=[];l
 async function fetchAll(){$('ldDate').value=D.date;$('ldDay').textContent=GL.dayLabel(D.date);
  [...$('ldLeagues').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===D.lg));
  if(D.ctl)D.ctl.abort();const ctl=new AbortController();D.ctl=ctl;D.res={};render();
- const lgs=D.lg==='all'?ORDER:[D.lg];
+ const lgs=ORDER;
  await Promise.all(lgs.map(async sp=>{try{const r=await GL.fetchDay(sp,D.date,ctl.signal);if(D.ctl!==ctl)return;D.res[sp]=r}catch(e){if(ctl.signal.aborted)return;D.res[sp]={err:true,games:[]}}if(D.ctl===ctl)render()}))}
-$('ldLeagues').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;D.lg=b.dataset.s;fetchAll()});
+$('ldLeagues').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;D.lg=b.dataset.s;[...$('ldLeagues').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===D.lg));render();if(innerWidth<760)$('ldOut').scrollIntoView({behavior:'smooth',block:'start'})});
 $('ldPrev').addEventListener('click',()=>{D.date=GL.shiftDay(D.date,-1);fetchAll()});
 $('ldNext').addEventListener('click',()=>{D.date=GL.shiftDay(D.date,1);fetchAll()});
 $('ldToday').addEventListener('click',()=>{D.date=GL.today();fetchAll()});
