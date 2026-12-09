@@ -24,8 +24,8 @@ const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','run
 const SELS=['mlTeam','spTeam','rPick'];
 const PREOFF=['clock','poss','ytg','dd','runA','runH','runMin','hs','as'];
 const fmtLine=v=>v>0?'+'+v:String(v);
-const GLOBAL=['mom','thresh','bank','kelly','fee'];
-const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25',fee:'2'};
+const GLOBAL=['mom','thresh','bank','kelly','fee','maxp'];
+const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25',fee:'2',maxp:'80'};
 let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',runOn:false,preOn:false,theme:'dark',blowOn:true,hypOn:false,hypTeam:'h',hypPts:7,saved:{}};
 try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport])st=Object.assign(st,s)}catch(e){}
 
@@ -180,7 +180,7 @@ function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k)
  const pre=$('period').value==='0',ht=isHT(),run=!!st.runOn&&!pre;PREOFF.forEach(k=>{$(k).disabled=pre});if(ht)$('clock').disabled=$('poss').disabled=true;$('runTog').disabled=pre;$('runTog').setAttribute('aria-pressed',!!st.runOn);$('runTxt').textContent=st.runOn?'On':'Off';$('runBox').hidden=!st.runOn;$('preTog').setAttribute('aria-pressed',!!st.preOn);$('preTxt').textContent=st.preOn?'Shown':'Hidden';$('preBox').hidden=!st.preOn;$('preNote').textContent=st.preOn?'':preSummary();const gr=k=>run?z(k):0;$('ytg').disabled=$('dd').disabled=pre||ht||$('poss').value==='0';const dd=parseDD($('dd').value);$('dd').classList.toggle('bad',$('dd').value.trim()!==''&&!dd);const g=k=>pre?0:z(k);
  const I={hs:g('hs'),as:g('as'),period:perNum(),clock:pre||ht?0:parseClock($('clock').value),poss:pre||ht?0:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),pp:ppMin($('ytg').value),down:dd?dd.down:NaN,dist:dd?dd.dist:NaN,
   runH:gr('runH'),runA:gr('runA'),runMin:gr('runMin'),preSp:n('preSp'),preTot:n('preTot'),spLine:(st.mode==='yn'&&$('spTeam').value==='a'?-1:1)*n('spLine'),totLine:n('totLine'),
-  mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,fee:Math.max(0,isFinite(n('fee'))?n('fee'):2)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
+  mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,fee:Math.max(0,isFinite(n('fee'))?n('fee'):2)/100,maxP:(n('maxp')>0&&n('maxp')<100?n('maxp'):80)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
  ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
   const h=$('h_'+k);if(h)h.textContent=isFinite(I[k])?`${(I[k]*100).toFixed(1)}% · ${toAm(I[k])} · ${(1/I[k]).toFixed(2)}`:$(k).value.trim()?'Not a valid price':''});
  I.blow=st.blowOn!==false;$('blowTog').setAttribute('aria-pressed',I.blow);$('blowTxt').textContent=I.blow?'On':'Off';
@@ -219,7 +219,7 @@ function slip(){const{I,N,r,Rc}=R,list=Rc.best?[Rc.best,...Rc.others]:[];let i=M
   <p class="why">${esc(why(b))}</p><div class="slip-act">${btBtn('logBet','Log this bet',b.label)}</div>${fl}`}
  else{const n=Rc.near;h=`<div class="slip-h">${recLabel('Recommended Bet',list,null)}<span class="tag">Pass</span></div>
   <div class="pick"><b>No bet</b>${n?`<span>closest: ${esc(n.label)}</span>`:''}</div>
-  <p class="why">${Rc.count?esc(`No listed line beats the model by ${(I.thresh*100).toFixed(1)} points with positive EV.${n?` Best is ${n.label} at ${pp(n.edge)} pts.`:''}`):'Enter live prices to price the bets. The projection already uses the score and clock.'}</p>${fl}`}
+  <p class="why">${Rc.count?esc(`No listed line beats the model by ${(I.thresh*100).toFixed(1)} points with positive EV${Rc.capped.length?` at ${Math.round(Rc.cap*100)}% or less`:''}.${Rc.capped.length?` ${Rc.capped[0].label} has ${pp(Rc.capped[0].edge)} pts of edge but costs ${pct(Rc.capped[0].listed)}, over your ${Math.round(Rc.cap*100)}% limit.`:''}${n?` Best is ${n.label} at ${pp(n.edge)} pts.`:''}`):'Enter live prices to price the bets. The projection already uses the score and clock.'}</p>${fl}`}
  $('slip').innerHTML=h;
  $('miniTxt').innerHTML=b?`Pick: <b>${esc(b.label)}</b> · ${pp(b.edge)} pts`:`<b>No bet</b> · ${esc(side(r.meanM,N))}`;
 }
@@ -291,7 +291,7 @@ function stats(){const{N,r,P,I}=R,be=r.D.best;
 }
 function table(){const{I,P,Rc}=R;
  $('tbl').tBodies[0].innerHTML=P.sides.map(s=>{const has=isFinite(s.listed),stake=has?I.bank*s.kelly*I.kelly:0;
-  return `<tr class="${R.cur===s?'rec':''}"><td data-l="Bet">${esc(s.label)}${s.push>.01?` <small style="color:var(--mute)">push ${pct(s.push)}</small>`:''}</td><td data-l="Listed">${has?`${pct(s.listed)} · ${toAm(s.listed)}${I.fee>0?`<br><em class="feep" title="Price with the fee">${pct(s.cost)} · ${toAm(s.cost)}</em>`:''}`:'—'}</td><td data-l="No-vig">${pct(s.fair)}</td><td data-l="Model">${pct(s.mp)}</td><td data-l="Edge" class="${s.edge>=I.thresh?'pos':s.edge<0?'neg':''}">${pp(s.edge)}</td><td data-l="Power">${isFinite(s.power)?`<span class="pw" style="background:${pill(s.power)}">${s.power.toFixed(1)}</span>`:'—'}</td><td data-l="EV per $100" class="${s.ev>0?'pos':s.ev<0?'neg':''}">${has?money(s.ev*100):'—'}</td><td data-l="Stake">${stake>0&&s.ev>0&&s.edge>=I.thresh?money(stake):'—'}</td></tr>`}).join('');
+  return `<tr class="${R.cur===s?'rec':''}"><td data-l="Bet">${esc(s.label)}${s.push>.01?` <small style="color:var(--mute)">push ${pct(s.push)}</small>`:''}</td><td data-l="Listed">${has?`${pct(s.listed)} · ${toAm(s.listed)}${I.fee>0?`<br><em class="feep" title="Price with the fee">${pct(s.cost)} · ${toAm(s.cost)}</em>`:''}`:'—'}</td><td data-l="No-vig">${pct(s.fair)}</td><td data-l="Model">${pct(s.mp)}</td><td data-l="Edge" class="${s.edge>=I.thresh?'pos':s.edge<0?'neg':''}">${pp(s.edge)}</td><td data-l="Power">${isFinite(s.power)?`<span class="pw" style="background:${pill(s.power)}">${s.power.toFixed(1)}</span>`:'—'}</td><td data-l="EV per $100" class="${s.ev>0?'pos':s.ev<0?'neg':''}">${has?money(s.ev*100):'—'}</td><td data-l="Stake">${s.over&&has?`<span class="overcap" title="Priced over your ${Math.round(I.maxP*100)}% limit, so never recommended">Over ${Math.round(I.maxP*100)}%</span>`:stake>0&&s.ev>0&&s.edge>=I.thresh?money(stake):'—'}</td></tr>`}).join('');
 }
 function checks(){const{I,N,r,P}=R,L=[],mk=P.mk,th=I.thresh;
  const pairs=[['Moneyline',mk.ml,P.sides.filter(s=>s.grp==='ml')],['Spread',mk.sp,P.sides.filter(s=>s.grp==='sp')],['Total',mk.tp,P.sides.filter(s=>s.grp==='tot')]];
@@ -395,7 +395,7 @@ function rateOut(){R.rate=null;const{I,N,r}=R,yn=st.mode==='yn',m=$('rMkt').valu
  const sc=x.score,on=Math.round(sc),p8=x.mp-.06;
  $('rOut').innerHTML=`<div class="ro"><div class="big">${sc.toFixed(1)}<small>/10</small></div><div><div class="vd" style="color:${pcol(sc)}">${verdict(sc)}</div><div class="pbar">${Array.from({length:10},(_,i)=>`<i style="${i<on?`background:${pcol(sc)}`:''}"></i>`).join('')}</div><small class="cap">${esc(desc)}</small></div>
  <div class="kv"><div><small>Model</small><strong>${pct(x.mp)}</strong></div>${I.fee>0?`<div><small>Price with fee</small><strong class="feep">${pct(x.cost)} · ${toAm(x.cost)}</strong></div>`:''}<div><small>Edge vs price</small><strong class="${x.edge>0?'pos':x.edge<0?'neg':''}">${pp(x.edge)} pts</strong></div><div><small>EV per $100</small><strong>${money(x.ev*100)}</strong></div></div>
- <p class="cap">Fair price ${pct(x.mp)} (${toAm(x.mp)}).${p8>0?` Scores 8 at ${pct(p8)} (${toAm(p8)}) or better.`:''}${x.push>.005?` Push ${pct(x.push)}.`:''}${x.ev>0&&I.bank>0?` Stake ${money(I.bank*x.kelly*I.kelly)}.`:''}</p><div class="slip-act">${btBtn('logRate','Log this line',desc)}</div></div>`;R.rate={x,desc,m,pk,line,side,yn}}
+ ${I.rPrice>I.maxP+1e-9?`<p class="overcap-n">Priced at ${pct(I.rPrice)}, over your ${Math.round(I.maxP*100)}% limit: you don't take lines this expensive.</p>`:''}<p class="cap">Fair price ${pct(x.mp)} (${toAm(x.mp)}).${p8>0?` Scores 8 at ${pct(p8)} (${toAm(p8)}) or better.`:''}${x.push>.005?` Push ${pct(x.push)}.`:''}${x.ev>0&&I.bank>0?` Stake ${money(I.bank*x.kelly*I.kelly)}.`:''}</p><div class="slip-act">${btBtn('logRate','Log this line',desc)}</div></div>`;R.rate={x,desc,m,pk,line,side,yn}}
 function ticks(lo,hi,W){const span=hi-lo,want=W<520?4:8,raw=span/want,s=[1,2,5,10,20,25,50].find(x=>x>=raw)||100;const t=[];for(let v=Math.ceil(lo/s)*s;v<=hi;v+=s)t.push(v);return t}
 function bars(svg,map,line,kind,pre){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const{N}=R;
  const ks=[...map.keys()],mx=Math.max(...map.values());let lo=Math.min(...ks.filter(k=>map.get(k)>=mx*.01)),hi=Math.max(...ks.filter(k=>map.get(k)>=mx*.01));

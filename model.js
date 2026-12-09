@@ -234,10 +234,14 @@ function rate(r,S,yn,fee=0){
  return out;
 }
 function recommend(P,I){
- const ok=P.sides.filter(x=>isFinite(x.ev)&&isFinite(x.edge));
- const good=ok.filter(x=>x.edge>=I.thresh&&x.ev>0).sort((a,b)=>(b.power-a.power)||(b.ev-a.ev)); // strongest power score first
- const near=[...ok].sort((a,b)=>b.edge-a.edge)[0];
- return{best:good[0]||null,others:good.slice(1),near,count:ok.length};
+ const ok=P.sides.filter(x=>isFinite(x.ev)&&isFinite(x.edge)),cap=I.maxP>0&&I.maxP<1?I.maxP:1;
+ // a line priced above your limit (80% by default) is never recommended, however big the edge
+ ok.forEach(x=>{x.over=x.listed>cap+1e-9});
+ const pass=x=>x.edge>=I.thresh&&x.ev>0;
+ const good=ok.filter(x=>pass(x)&&!x.over).sort((a,b)=>(b.power-a.power)||(b.ev-a.ev)); // strongest power score first
+ const near=[...ok].filter(x=>!x.over).sort((a,b)=>b.edge-a.edge)[0]||null;
+ const capped=ok.filter(x=>pass(x)&&x.over).sort((a,b)=>b.edge-a.edge);
+ return{best:good[0]||null,others:good.slice(1),near,capped,cap,count:ok.length};
 }
 
 if(typeof module!=='undefined')module.exports={hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};

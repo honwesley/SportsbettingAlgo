@@ -907,3 +907,5 @@ body.home{min-height:100svh;display:flex;flex-direction:column}
 .ld-key span{display:inline-flex;align-items:center;gap:6px}
 .ld-key span::before{content:"";width:12px;height:9px;border-radius:3px;border:2px solid var(--c)}
 .ld-key .k-live{--c:var(--ph-live)}.ld-key .k-break{--c:var(--ph-break)}.ld-key .k-ot{--c:var(--ph-ot)}.ld-key .k-final{--c:var(--ph-final)}
+.overcap{display:inline-block;font:600 11.5px Inter,sans-serif;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 50%,transparent);border-radius:99px;padding:0 7px;white-space:nowrap}
+.overcap-n{font-size:13px;margin:8px 0 0;padding:6px 9px;border-radius:8px;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}

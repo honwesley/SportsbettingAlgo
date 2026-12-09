@@ -152,6 +152,7 @@
       <div class="grid3">
         <label>Min edge (pts)<input id="thresh" inputmode="decimal"></label>
         <label>Fee per contract (pts)<input id="fee" inputmode="decimal"></label>
+        <label title="Lines priced above this are never recommended">Max price you take (%)<input id="maxp" inputmode="decimal"></label>
         <label>Bankroll $<input id="bank" inputmode="decimal"></label>
         <label>Stake size<select id="kelly"><option value="1">Full Kelly</option><option value="0.5">½ Kelly</option><option value="0.25">¼ Kelly</option><option value="0.125">⅛ Kelly</option></select></label>
       </div>
@@ -222,6 +223,7 @@
       <h2>Momentum Breakdown</h2>
       <div id="momD"></div>
     </div>
+  </div>
   <details class="how">
     <summary>How the Model Works</summary>
     <p><b>Baseline.</b> The pregame spread sets the expected margin (the pregame moneyline if no spread is entered) and the pregame total sets the scoring rate, both spread evenly over the game clock. If no pregame lines are entered, the baseline is backed out of the live spread (or moneyline) and live total, so the model starts from the market and edges come from momentum, possession, key numbers and disagreements between markets.</p>

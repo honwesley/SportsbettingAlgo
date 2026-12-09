@@ -161,3 +161,17 @@ assert.ok(M.epDD(30, 4, 1) < M.epDD(30, 3, 1), '4th down is worth less than 3rd'
 }
 
 console.log('All model tests passed');
+
+// Max price: a line priced over the limit (80% by default) is never recommended, however big its edge
+{
+  const { recommend } = require('../model.js');
+  const P = { sides: [{ label: 'Fav', listed: .85, ev: .1, edge: .06, power: 9 }, { label: 'Dog', listed: .6, ev: .05, edge: .04, power: 6 }] };
+  let r = recommend(P, { thresh: .03, maxP: .8 });
+  assert.strictEqual(r.best.label, 'Dog');
+  assert.deepStrictEqual(r.capped.map(x => x.label), ['Fav']);
+  r = recommend({ sides: [P.sides[0]] }, { thresh: .03, maxP: .8 });
+  assert.strictEqual(r.best, null);
+  r = recommend({ sides: [P.sides[0]] }, { thresh: .03, maxP: .9 });
+  assert.strictEqual(r.best.label, 'Fav');
+  console.log('Max price tests passed');
+}
