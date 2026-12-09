@@ -49,7 +49,9 @@ function hkBase(I,cfg,tRem,L,curM,curT){
  const reg=I.period>cfg.per?0:tRem,pre=pair(I.preMLh,I.preMLa),sp=pair(I.spH,I.spA),ml=pair(I.mlH,I.mlA),tp=pair(I.ov,I.un);
  let d=0,T=cfg.T,src='none',tsrc='none';
  for(let it=0;it<2;it++){
-  if(isFinite(I.preTot)&&I.preTot>0){T=hkBackT(0,0,d,I.preTot,.5);tsrc='pregame'}
+  // before puck drop the live total and its prices are the pregame market, so use the over price too
+  if(I.period<=0&&isFinite(I.totLine)&&tp&&(!isFinite(I.preTot)||I.preTot===I.totLine)){T=hkBackT(0,0,d,I.totLine,tp.fa);tsrc=isFinite(I.preTot)?'pregame':'live'}
+  else if(isFinite(I.preTot)&&I.preTot>0){T=hkBackT(0,0,d,I.preTot,.5);tsrc='pregame'}
   else if(reg>0&&isFinite(I.totLine)){const Tr=hkBackT(curM,curT,d*reg/L,I.totLine,tp?tp.fa:.5);T=Tr/reg*L;tsrc='live'}
   if(pre){d=hkBackM(0,0,T,m=>m,pre.fa);src='moneyline'}
   else if(isFinite(I.preSp)){d=-I.preSp*.45;src='spread'}
