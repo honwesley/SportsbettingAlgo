@@ -9,7 +9,7 @@ const PRESETS={
  cbb:{awayName:'Duke',homeName:'North Carolina',as:41,hs:46,period:2,clock:'13:40',poss:'1',ytg:'75',runA:2,runH:9,runMin:3,preSp:'+1.5',preTot:'151.5',preMLh:.45,preMLa:.59,mlA:.22,mlH:.82,spLine:'-5.5',spA:.52,spH:.52,totLine:'139.5',ov:.50,un:.54,sdM:11,sdT:14},
  nfl:{awayName:'Chiefs',homeName:'Bills',as:17,hs:20,period:4,clock:'8:15',poss:'-1',ytg:'62',dd:'2, 6',runA:10,runH:0,runMin:9,preSp:'-2.5',preTot:'47.5',preMLh:.59,preMLa:.45,mlA:.33,mlH:.71,spLine:'-1.5',spA:.47,spH:.57,totLine:'45.5',ov:.50,un:.54,sdM:13.5,sdT:13},
  cfb:{awayName:'Ohio State',homeName:'Michigan',as:14,hs:10,period:2,clock:'3:10',poss:'1',ytg:'48',dd:'1, 10',runA:0,runH:0,runMin:0,preSp:'+7.5',preTot:'45.5',preMLh:.31,preMLa:.73,mlA:.73,mlH:.31,spLine:'+7.5',spA:.48,spH:.56,totLine:'50.5',ov:.51,un:.53,sdM:16,sdT:16.5},
- nhl:{awayName:'Kings',homeName:'Golden Knights',as:2,hs:1,period:3,clock:'4:10',poss:'0',ytg:'',runA:1,runH:0,runMin:6,preSp:'',preTot:'6.5',preMLh:.57,preMLa:.46,mlA:.70,mlH:.33,spLine:'+1.5',spA:.36,spH:.68,totLine:'4.5',ov:.47,un:.57,sdM:2.45,sdT:2.45}
+ nhl:{awayName:'Kings',homeName:'Sharks',awayColor:'#a2aaad',homeColor:'#006d75',as:3,hs:2,period:3,clock:'8:30',poss:'1',ytg:'1:10',runA:0,runH:1,runMin:5,preSp:'+1.5',preTot:'6.5',preMLh:.417,preMLa:.623,mlA:.80,mlH:.235,spLine:'+1.5',spA:.36,spH:.67,totLine:'6.5',ov:.57,un:.47,sdM:2.45,sdT:2.45}
 };
 // Hockey helpers: scoring unit word, power-play time ("1:30", "90" seconds or "1.5" minutes)
 const isHK=()=>SPORTS[st.sport].poss==='hk',unit=()=>isHK()?'goals':'pts';
@@ -163,7 +163,7 @@ function pressed(){document.querySelectorAll('#sports button').forEach(b=>b.setA
  if(st.theme==='light')document.documentElement.dataset.mode='light';else delete document.documentElement.dataset.mode;
  $('work').classList.toggle('yn',st.mode==='yn');
  const ph={prob:'52',am:'-110',dec:'1.91'}[st.fmt];ODDS.forEach(k=>$(k).placeholder=ph);
- $('work').classList.toggle('fb',SPORTS[st.sport].poss==='fb');$('work').classList.toggle('hk',isHK())}
+ $('work').classList.toggle('fb',SPORTS[st.sport].poss==='fb');$('work').classList.toggle('hk',isHK());$('demoSec').hidden=!isHK();$('demoMsg').textContent=''}
 function setSport(s){qDirty=false;qPrev=null;$('qUndo').disabled=true;if(s!==st.sport)st.saved[st.sport]=snap();st.sport=s;load(st.saved[s]||BLANK(s));pressed();update()}
 function setFmt(f){ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);if(isFinite(p))$(k).value=fromProb(p,f)});st.fmt=f;pressed();update()}
 
@@ -533,6 +533,8 @@ $('rMkt').addEventListener('change',()=>fillRate(true));
 $('rFill').addEventListener('click',()=>{fillRate(false);update()});
 $('clear').addEventListener('click',()=>{load(BLANK(st.sport));qPrev=null;$('qUndo').disabled=true;qDirty=false;update()});
 $('reset').addEventListener('click',()=>{load(PRESETS[st.sport]);update()});
+// Sample NHL game at the bottom of the page (shown when NHL is selected)
+$('demoNhl').addEventListener('click',()=>{qPrev=qSnap();$('qUndo').disabled=false;st.preOn=true;st.runOn=false;load(PRESETS.nhl);update();$('demoMsg').textContent='Loaded Kings at Sharks: 3rd period, 8:30 left, Kings up 3–2, Sharks on a power play. Undo last apply in Quick Entry puts back what you had.';window.scrollTo({top:0,behavior:'smooth'})});
 $('miniBtn').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 $('copy').addEventListener('click',async()=>{const{I,N,r,P,Rc}=R,b=Rc.best;
  const t=`${SPORTS[st.sport].name}: ${N.a} ${I.as} @ ${N.h} ${I.hs}, ${$('period').selectedOptions[0].text}${isHT()?'':' '+$('clock').value}\nModel: ${side(r.meanM,N)}, total ${r.meanT.toFixed(1)}, ${N.h} win ${pct(P.wH)}\n`+(b?`Bet: ${b.label} at ${toAm(b.listed)} (model ${pct(b.mp)}, no-vig ${pct(b.fair)}, edge ${pp(b.edge)} pts, EV ${money(b.ev*100)}/$100)`:'No bet');
