@@ -1,4 +1,4 @@
-// Live Line Lab: official team colors, filled in automatically when a team name is typed.
+// Sports Algo: official team colors, filled in automatically when a team name is typed.
 // Each entry: [names / nicknames / abbreviations], primary hex, secondary hex.
 // Sources: MSUthemes Big Ten palette, the FBS brand-guide color sheet, and school brand pages
 // (Tennessee, Texas, Texas A&M, TCU, Vanderbilt). Add or edit teams freely.

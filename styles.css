@@ -505,3 +505,76 @@ button,.btn,.seg button,.tabs button,.lchip,.tog,.tog i,.snav button,.sjump,a,in
 .guide p{padding:0 12px 11px;font-size:14px;color:#b6bdc8}
 .mlink{display:inline-block;margin-top:12px;color:#c9ced6;font-size:14px;text-decoration:none}.mlink:hover{color:#fff;text-decoration:underline}
 @media(max-width:700px){.hsum{display:none}.menu-btn span{display:none}.menu-btn{padding:0 10px}}
+
+/* Appearance switch sits in the header beside the menu; League Guides is one dropdown of links to guides/ */
+.hnav #themes button.icon{min-height:34px;height:34px}
+.glist{display:grid;padding:0 6px 6px}
+.glist a{display:flex;align-items:baseline;gap:10px;padding:9px 8px;border-radius:7px;color:#eceef2;text-decoration:none}
+.glist a:hover,.glist a:focus-visible{background:#262b33}
+.glist b{font:700 17px "Barlow Condensed",sans-serif;min-width:34px}
+.glist span{font-size:14px;color:#b6bdc8}
+
+/* Menu: betting guide link and the bottom links */
+.mguide{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:10px 12px;border:1px solid #2c323b;border-radius:9px;background:#1a1e24;color:#eceef2;text-decoration:none}
+.mguide b{font:600 17px "Barlow Condensed",sans-serif}.mguide span{font-size:13px;color:#b6bdc8}
+.mguide:hover,.mguide:focus-visible{background:#262b33}
+.mlinks{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---------- Home page ---------- */
+.brand{display:inline-flex;align-items:center;gap:10px;color:#f3f4f6;text-decoration:none;font:700 24px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.brand:hover span{text-decoration:underline;text-underline-offset:4px}
+body.home{min-height:100svh;display:flex;flex-direction:column}
+.hm{width:min(1240px,100%);margin:0 auto;padding:clamp(20px,3vw,40px) var(--gut,16px) 40px;flex:1}
+.hm-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;margin-bottom:22px}
+.hm-hero h1{font:700 clamp(34px,4.4vw,52px)/1.04 "Barlow Condensed",sans-serif;text-wrap:balance;margin-bottom:8px}
+.hm-hero .lead{font-size:16.5px;max-width:64ch;margin:0}
+.hm-go{display:inline-flex;align-items:center;text-decoration:none;min-height:44px}
+.ld{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2vw,22px)}
+.ld-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap}
+.ld-head h2{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.ld-day{font:600 15px Inter,sans-serif;color:var(--mute);margin-top:2px}
+.ld-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
+.ld-lg button{min-height:38px;padding:0 14px}
+.home .seg.sm button{border-color:var(--line);background:var(--bg);color:var(--ink)}
+.home .seg.sm button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.home .menu .seg button{border:1px solid #3a404a;background:#1d2128;color:#e7e9ee}
+.home .menu .seg button[aria-pressed=true]{background:#f3f4f6;color:#111318;border-color:#f3f4f6}
+.home .hnav #themes button{border:1px solid #3a404a;background:#1d2128;color:#e7e9ee}
+.ld-sum{font-size:13px;color:var(--mute);margin:14px 2px 4px;min-height:1.4em}
+.ld-out{display:grid;gap:18px}
+.ld-grp h3{display:flex;align-items:baseline;gap:10px;margin:6px 2px 8px}
+.ld-grp h3 .lgt{font:700 22px/1 "Barlow Condensed",sans-serif}
+.ld-grp h3 small{font:500 13px Inter,sans-serif;color:var(--mute)}
+.ld-list{max-height:none;overflow:visible;padding:0}
+.ld .gm{background:var(--bg)}
+.gm-top em.lg{font-style:normal;color:var(--mute)}
+.ld-note{margin-top:14px}
+.go{margin-top:40px}
+.go h2{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin-bottom:12px}
+.go-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.go-card{--acc:var(--ink);display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);color:var(--ink);text-decoration:none;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.go-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.35))}
+.go-card b{font:700 23px/1.1 "Barlow Condensed",sans-serif}
+.go-card span{font-size:14.5px;color:var(--mute)}
+.go-lab{background:var(--board);color:#f3f4f6;border-color:var(--board);border-top-color:var(--mark)}
+.go-lab span{color:#c9ced6}
+.hm-foot{padding:20px var(--gut,16px) 28px;text-align:center;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:600px){.hm-hero{margin-bottom:16px}.ld-lg{overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:2px}.ld-lg button{flex:none}}
+
+/* Live game feed: header chip and the card at the top of Game State */
+.lfchip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 11px;border-radius:99px;border:1px solid #3a404a;background:#1d2128;color:#e7e9ee;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap;flex:none}
+.lfchip i{width:8px;height:8px;border-radius:50%;background:#6b7280}
+.lfchip[data-st=live] i{background:#ff4d4f;box-shadow:0 0 0 0 rgba(255,77,79,.6);animation:lfp 1.6s infinite}
+.lfchip[data-st=live]{border-color:#ff4d4f66}
+.lfchip[data-st=pre] i{background:#ffd60a}.lfchip[data-st=final] i{background:#9aa3af}.lfchip[data-st=err] i,.lfchip[data-st=off] i{background:#f59e0b}
+@keyframes lfp{70%{box-shadow:0 0 0 7px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
+.lf{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--panel)}
+.lf-h{display:flex;align-items:center;gap:8px}
+.lf-h b{font:600 18px "Barlow Condensed",sans-serif}
+.lf-h .tog{margin-left:auto}
+.lf-dot{width:9px;height:9px;border-radius:50%;background:#ff4d4f;animation:lfp 1.6s infinite}
+.lf-t{font-size:13px;color:var(--mute);margin-top:4px}
+.lf-hold{font-size:13px;margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+@media(max-width:700px){.lfchip span{display:none}.lfchip{padding:0 9px}}
+.lf-note{font-size:13px;margin-top:6px;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,var(--mark) 16%,transparent);border:1px solid color-mix(in srgb,var(--mark) 45%,transparent)}
+.lf-hold[hidden],.lf-note[hidden],.lfchip[hidden]{display:none}

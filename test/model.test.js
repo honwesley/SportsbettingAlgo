@@ -139,4 +139,25 @@ assert.ok(M.epDD(30, 4, 1) < M.epDD(30, 3, 1), '4th down is worth less than 3rd'
   assert.strictEqual(otGoal.tRem, 0, 'an overtime goal ends it');
 }
 
+// Live feed parser: hockey power play from a penalty, football possession from the newest play
+{
+  const { LV } = require('../live.js');
+  const hdr = (period, clock, hs, as) => ({ competitions: [{ status: { period, displayClock: clock, type: { state: 'in', name: 'STATUS_IN_PROGRESS' } },
+    competitors: [{ homeAway: 'home', id: '12', score: String(hs), team: { abbreviation: 'NYI' } }, { homeAway: 'away', id: '17', score: String(as), team: { abbreviation: 'COL' } }] }] });
+  const pen = { id: 'p', period: { number: 1 }, clock: { displayValue: '15:00' }, homeScore: 0, awayScore: 0, team: { id: '17' }, type: { text: 'High sticking', penaltyMinutes: '4' } };
+  let r = LV.parse({ header: hdr(1, '3:30', 0, 0), plays: [pen] }, 'nhl');
+  assert.strictEqual(r.poss, 1, 'home power play after an away double minor');
+  assert.strictEqual(r.ytg, '2:30', '2:30 of the double minor left');
+  const goal = { id: 'g', period: { number: 1 }, clock: { displayValue: '15:40' }, homeScore: 1, awayScore: 0, scoringPlay: true, team: { id: '12' }, type: { text: 'Goal' } };
+  r = LV.parse({ header: hdr(1, '4:00', 1, 0), plays: [pen, goal] }, 'nhl');
+  assert.strictEqual(r.ytg, '1:40', 'a goal in the first half of a double minor leaves 2:00 from the goal');
+  const play = { id: 'f1', period: { number: 2 }, clock: { displayValue: '7:45' }, homeScore: 2, awayScore: 7, type: { text: 'Rush' },
+    end: { down: 4, distance: 3, yardsToEndzone: 51, team: { id: '17' } } };
+  r = LV.parse({ header: hdr(2, '7:45', 2, 7), drives: { previous: [{ plays: [play] }] } }, 'nfl');
+  assert.deepStrictEqual([r.poss, r.ytg, r.dd, r.clock, r.hs, r.as], [-1, 51, '4, 3', '7:45', 2, 7], 'football state from the last play');
+  const b = (c, h, a) => ({ id: c + h, period: { number: 3 }, clock: { displayValue: c }, homeScore: h, awayScore: a, scoringPlay: true });
+  r = LV.parse({ header: hdr(3, '6:00', 91, 80), plays: [b('11:00', 78, 72), b('9:30', 80, 75), b('8:00', 85, 77), b('6:30', 91, 80)] }, 'nba', { runMin: 4 });
+  assert.deepStrictEqual([r.run.h, r.run.a], [13, 8], 'points in the last 4 minutes');
+}
+
 console.log('All model tests passed');

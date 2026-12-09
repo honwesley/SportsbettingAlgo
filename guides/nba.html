@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA Guide · Sports Algo</title>
+<meta name="claude:search" content="A plain-language guide to National Basketball Association for live betting in Sports Algo: the game format and clock, every way to score and how many points it is worth, special plays, overtime, the key numbers, how bets settle and how the model treats the league.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html">← Home</a><a class="back" href="../lab.html">The Lab</a>
+  <nav class="tabs" aria-label="League guides"><a href="cbb.html">CBB</a><a href="cfb.html">CFB</a><a href="nfl.html">NFL</a><a href="nba.html" aria-current="page">NBA</a><a href="nhl.html">NHL</a><a href="betting.html">Betting</a></nav>
+</header>
+<main>
+  <p class="kicker">League Guide · NBA</p>
+  <h1>National Basketball Association</h1>
+  <p class="lead">Forty-eight minutes, about 100 possessions a side, a 24-second shot clock and three-point shooting everywhere. Scoring is frequent and spread out, so the final score behaves like a smooth bell curve.</p>
+  <div class="facts"><div class="fact"><b>4 × 12:00</b><span>quarters, 48 minutes</span></div><div class="fact"><b>24 s</b><span>shot clock (14 after an offensive rebound)</span></div><div class="fact"><b>5:00</b><span>each overtime</span></div><div class="fact"><b>6</b><span>personal fouls and you foul out</span></div><div class="fact"><b>~100</b><span>possessions per team per game</span></div><div class="fact"><b>~225</b><span>points in a typical game total</span></div></div>
+  <nav class="toc" aria-label="On this page"><a href="#format">Game Format and Clock</a><a href="#scoring">How to Score</a><a href="#fouls">Fouls and Free Throws</a><a href="#special">Special Plays and Moments</a><a href="#overtime">Overtime</a><a href="#numbers">Key Numbers and Common Results</a><a href="#betting">Betting Markets and How They Settle</a><a href="#live">Live Betting: What Moves the Lines</a><a href="#model">How Sports Algo Models the NBA</a></nav>
+  <section class="sec" id="format">
+    <h2>Game Format and Clock</h2>
+
+    <p>Five players a side, four 12-minute quarters, a 15-minute halftime. The game starts with a jump ball. The team that loses the opening tip gets the ball to start the 2nd and 3rd quarters, and the team that won it starts the 4th.</p>
+    <h3>Time limits</h3>
+    <ul>
+      <li><b>Shot clock: 24 seconds</b> to attempt a shot that hits the rim. It resets to 14 after an offensive rebound or some fouls in the front court.</li>
+      <li><b>8 seconds</b> to bring the ball past half court; once there, the offense can't go back (backcourt violation).</li>
+      <li><b>3 seconds:</b> an offensive player can't stand in the lane longer; defenders have the same limit unless guarding someone.</li>
+      <li><b>5 seconds</b> to inbound the ball, or to do something when closely guarded while holding it.</li>
+      <li>The game clock stops on every whistle (fouls, violations, out of bounds, timeouts). The last 2 minutes of a quarter run long in real time because of fouls and timeouts.</li>
+    </ul>
+    <h3>Timeouts and challenges</h3>
+    <ul>
+      <li>Each team gets <b>7 timeouts</b> a game, with no more than 4 in the 4th quarter and no more than 2 in the last 3 minutes. Each overtime adds 2.</li>
+      <li>Each team gets one <b>coach's challenge</b> (and a second if the first one wins).</li>
+      <li>After a timeout in the last 2 minutes of the 4th quarter or overtime, a team can advance the ball to the front court for the inbound, which makes last-second plays far more likely to work.</li>
+    </ul>
+  </section>
+  <section class="sec" id="scoring">
+    <h2>How to Score</h2>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Play</th><th>What happens</th><th class="n">Points</th></tr></thead>
+      <tbody>
+      <tr><td><b>Two-point field goal</b></td><td>Any made shot inside the 3-point line: layups, dunks, mid-range jumpers.</td><td class="n"><span class="pts">2</span></td></tr>
+      <tr><td><b>Three-pointer</b></td><td>A make from beyond the arc: 23 ft 9 in at the top, 22 ft in the corners. Teams now take about 35–40 threes a game.</td><td class="n"><span class="pts">3</span></td></tr>
+      <tr><td><b>Free throw</b></td><td>An unguarded 15-foot shot after a foul. NBA players make about 78% of them.</td><td class="n"><span class="pts">1</span></td></tr>
+      <tr><td><b>And-one</b></td><td>Fouled while making a shot: the basket counts plus one free throw (a 3-pointer plus one is a four-point play).</td><td class="n"><span class="pts">+1</span></td></tr>
+      <tr><td><b>Goaltending</b></td><td>A defender touches a shot on its way down or above the rim: the basket counts.</td><td class="n"><span class="pts">2 or 3</span></td></tr>
+      </tbody></table></div>
+    <p>A possession scores about 1.1–1.2 points on average, so 10 extra possessions (a fast game) add about 11–12 points to each team's total. One possession can be worth 0, 1, 2, 3 or 4 points.</p>
+  </section>
+  <section class="sec" id="fouls">
+    <h2>Fouls and Free Throws</h2>
+
+    <ul>
+      <li><b>Shooting foul:</b> 2 free throws on a missed two, 3 on a missed three, 1 if the shot went in.</li>
+      <li><b>Team bonus:</b> starting with a team's 5th foul in a quarter (4th in overtime), every defensive foul gives 2 free throws. In the last 2 minutes of a quarter, a team that hasn't reached the limit gets one foul "to give" before the bonus starts.</li>
+      <li><b>Personal fouls:</b> a player fouls out on his 6th. Foul trouble for a star changes rotations and live lines.</li>
+      <li><b>Technical foul:</b> 1 free throw and the team keeps possession. Two technicals is an ejection.</li>
+      <li><b>Flagrant foul:</b> 2 free throws plus possession; a flagrant 2 is an ejection.</li>
+      <li><b>Transition take foul:</b> fouling to stop a fast break gives 1 free throw (any player can shoot) plus possession.</li>
+      <li><b>Clear-path foul:</b> fouling a player with a clear path to the basket gives 2 free throws plus possession.</li>
+    </ul>
+  </section>
+  <section class="sec" id="special">
+    <h2>Special Plays and Moments</h2>
+
+    <ul>
+      <li><b>End-of-game fouling:</b> the trailing team fouls on purpose to stop the clock and get the ball back, hoping the leader misses free throws. This adds points late and is a big reason overs hit in close games.</li>
+      <li><b>Fouling when up 3:</b> late in a game, the leader may foul before the opponent can shoot a tying 3, giving only 2 free throws.</li>
+      <li><b>Hack-a-player:</b> deliberately fouling a poor free-throw shooter away from the ball. Off-ball fouls in the last 2 minutes give 1 free throw plus possession.</li>
+      <li><b>End-of-quarter heaves:</b> long desperation shots as the clock expires. They count for the score; for players' stats, a deep heave in the final seconds of the first three quarters now counts as a team attempt instead.</li>
+      <li><b>2-for-1:</b> with about 30–40 seconds left in a quarter, a team shoots quickly so it gets the last possession too.</li>
+      <li><b>Garbage time:</b> once a game is decided, starters sit, which changes player props and often the pace.</li>
+      <li><b>Runs:</b> 10–0 or 12–2 runs happen constantly and are mostly noise; teams often call a timeout to stop one.</li>
+    </ul>
+  </section>
+  <section class="sec" id="overtime">
+    <h2>Overtime</h2>
+
+    <ul>
+      <li>A 5-minute overtime, repeated until there is a winner. There are no ties.</li>
+      <li>About 6% of games go to overtime. An overtime usually adds about 20–25 combined points.</li>
+      <li>Team fouls reset for overtime with a lower bonus threshold (the 4th foul).</li>
+    </ul>
+    <div class="call"><b>Betting note</b>Full-game spreads, totals and moneylines include overtime. 4th-quarter and 2nd-half bets usually include overtime too; 1st-half and 1st-quarter bets don't.</div>
+  </section>
+  <section class="sec" id="numbers">
+    <h2>Key Numbers and Common Results</h2>
+
+    <ul>
+      <li>Margins are spread out with no dominant key number, but 5, 6, 7 and 8 are slightly more common because of late fouling and free throws.</li>
+      <li><b>Home court</b> is worth about 2–3 points.</li>
+      <li><b>Rest:</b> the second night of a back-to-back and long road trips matter; so do stars resting ("load management") and the injury report released before tip-off.</li>
+      <li><b>Blowouts</b> (20+ points) have become common, especially in games with tanking teams.</li>
+    </ul>
+  </section>
+  <section class="sec" id="betting">
+    <h2>Betting Markets and How They Settle</h2>
+
+    <ul>
+      <li><b>Moneyline, spread, total</b> for the game, each half and each quarter.</li>
+      <li><b>Player props:</b> points, rebounds, assists, threes and combinations; usually voided if the player doesn't play.</li>
+      <li><b>Live lines</b> update after every possession, and are often suspended briefly during free throws and reviews.</li>
+    </ul>
+  </section>
+  <section class="sec" id="live">
+    <h2>Live Betting: What Moves the Lines</h2>
+
+    <ul>
+      <li><b>Pace:</b> the live total mostly tracks possessions per minute so far, shrunk toward the pregame number.</li>
+      <li><b>Shooting luck:</b> a team going 10 of 15 from three in a half is likely to cool off; that regression is a common live edge.</li>
+      <li><b>Foul trouble and the bonus:</b> both lead to more free throws and slower, higher-scoring stretches.</li>
+      <li><b>Injuries and ejections</b> to stars move lines several points.</li>
+      <li><b>The last 2 minutes:</b> intentional fouls and timeouts add points and time, so late totals are stickier than they look.</li>
+    </ul>
+  </section>
+  <section class="sec" id="model">
+    <h2>How Sports Algo Models the NBA</h2>
+
+    <ul>
+      <li><b>Normal distribution:</b> basketball scoring has many small, independent possessions, so the final margin and total are close to a bell curve (about 12.5 points of margin SD before the game).</li>
+      <li><b>Pace and game flow:</b> the observed scoring pace and margin are blended with the pregame baseline, more as the game goes on.</li>
+      <li><b>Momentum</b> from the recent run counts a little; runs are mostly noise.</li>
+      <li><b>Blowout slowdown:</b> an 18+ point lead in the 4th starts cutting scoring a little (fully at 30).</li>
+      <li><b>Overtime:</b> ties after regulation show as the overtime chance and are split for the moneyline.</li>
+    </ul>
+  </section>
+  <p class="asof">Rules as of the 2026–27 NBA season. Percentages are approximate recent-season averages.</p>
+</main>
+<footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+</body>
+</html>

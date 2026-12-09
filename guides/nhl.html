@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHL Guide · Sports Algo</title>
+<meta name="claude:search" content="A plain-language guide to National Hockey League for live betting in Sports Algo: the game format and clock, every way to score and how many points it is worth, special plays, overtime, the key numbers, how bets settle and how the model treats the league.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html">← Home</a><a class="back" href="../lab.html">The Lab</a>
+  <nav class="tabs" aria-label="League guides"><a href="cbb.html">CBB</a><a href="cfb.html">CFB</a><a href="nfl.html">NFL</a><a href="nba.html">NBA</a><a href="nhl.html" aria-current="page">NHL</a><a href="betting.html">Betting</a></nav>
+</header>
+<main>
+  <p class="kicker">League Guide · NHL</p>
+  <h1>National Hockey League</h1>
+  <p class="lead">Three periods, goals one at a time, power plays, pulled goalies and a 3-on-3 overtime that ends in a shootout. Scoring is rare, so every goal, penalty and minute of a late one-goal lead moves the odds a lot.</p>
+  <div class="facts"><div class="fact"><b>3 × 20:00</b><span>periods, 60 minutes</span></div><div class="fact"><b>5:00</b><span>regular-season 3-on-3 overtime</span></div><div class="fact"><b>2:00</b><span>a minor penalty (power play)</span></div><div class="fact"><b>84</b><span>games per team from 2026–27</span></div><div class="fact"><b>1.5</b><span>the standard puck line</span></div><div class="fact"><b>~6</b><span>goals in a typical game total</span></div></div>
+  <nav class="toc" aria-label="On this page"><a href="#format">Game Format and Clock</a><a href="#scoring">How to Score</a><a href="#penalties">Penalties and Power Plays</a><a href="#special">Special Plays and Moments</a><a href="#overtime">Overtime and Shootouts</a><a href="#numbers">Key Numbers and Common Results</a><a href="#betting">Betting Markets and How They Settle</a><a href="#live">Live Betting: What Moves the Lines</a><a href="#model">How Sports Algo Models the NHL</a></nav>
+  <section class="sec" id="format">
+    <h2>Game Format and Clock</h2>
+
+    <p>Six players a side (five skaters and a goalie) play three 20-minute periods with two intermissions of about 17–18 minutes. Players change on the fly every 40–50 seconds. The clock stops on every whistle: goals, penalties, offside, icing, the puck leaving the rink or the goalie freezing it.</p>
+    <ul>
+      <li><b>Faceoffs</b> restart play after every stoppage; winning them gives possession.</li>
+      <li><b>Offside:</b> an attacker can't enter the offensive zone ahead of the puck.</li>
+      <li><b>Icing:</b> shooting the puck from your own half past the opponent's goal line stops play, the faceoff comes back to your zone, and you can't change players. Shorthanded teams may ice the puck freely.</li>
+      <li><b>Timeouts:</b> one 30-second timeout per team per game.</li>
+      <li><b>Coach's challenge:</b> for offside or goalie interference before a goal, or a missed stoppage; a failed challenge costs a 2-minute penalty.</li>
+      <li>From 2026–27 the regular season is <b>84 games</b> per team, up from 82.</li>
+    </ul>
+  </section>
+  <section class="sec" id="scoring">
+    <h2>How to Score</h2>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Play</th><th>What happens</th><th class="n">Goals</th></tr></thead>
+      <tbody>
+      <tr><td><b>Goal</b></td><td>The whole puck crosses the goal line between the posts. Can't be kicked in deliberately or directed in with a high stick.</td><td class="n"><span class="pts">1</span></td></tr>
+      <tr><td><b>Power-play goal</b></td><td>Scored while the other team is short a player for a penalty.</td><td class="n"><span class="pts">1</span></td></tr>
+      <tr><td><b>Shorthanded goal</b></td><td>Scored by the team that is short a player.</td><td class="n"><span class="pts">1</span></td></tr>
+      <tr><td><b>Empty-net goal</b></td><td>Scored into a net with no goalie, usually after the trailing team pulls him late.</td><td class="n"><span class="pts">1</span></td></tr>
+      <tr><td><b>Penalty shot</b></td><td>One shooter alone against the goalie, awarded when a foul takes away a clear scoring chance. Scores about a third of the time.</td><td class="n"><span class="pts">1</span></td></tr>
+      <tr><td><b>Shootout win</b></td><td>Not a real goal, but counts as one goal for the winner in the final score for betting.</td><td class="n"><span class="pts">+1</span></td></tr>
+      </tbody></table></div>
+    <p>Goals come one at a time: every change in the score is exactly 1. Teams score about 3 goals a game each, so scoring is rare and every goal moves the odds a lot.</p>
+  </section>
+  <section class="sec" id="penalties">
+    <h2>Penalties and Power Plays</h2>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Penalty</th><th>Time</th><th>What it means</th></tr></thead>
+      <tbody>
+      <tr><td><b>Minor</b> (tripping, hooking, slashing, holding, interference, too many men)</td><td class="n">2:00</td><td>The other team plays with one extra skater (a <b>power play</b>). It ends early if the power-play team scores.</td></tr>
+      <tr><td><b>Double minor</b> (e.g. a high stick that draws blood)</td><td class="n">4:00</td><td>Two minors in a row; a goal ends only the first one.</td></tr>
+      <tr><td><b>Major</b> (fighting, some hits)</td><td class="n">5:00</td><td>Served in full, even if the other team scores. A fight usually gives both players majors, so the teams stay even.</td></tr>
+      <tr><td><b>Misconduct</b></td><td class="n">10:00</td><td>The player sits but the team isn't short-handed.</td></tr>
+      <tr><td><b>Game misconduct / match</b></td><td>—</td><td>Ejection; a substitute serves any minutes.</td></tr>
+      </tbody></table></div>
+    <ul>
+      <li>Power plays score about 20–25% of the time. A <b>5-on-3</b> (two penalties at once) scores much more often.</li>
+      <li><b>Coincidental penalties</b> on both teams cancel out or lead to 4-on-4 hockey.</li>
+      <li><b>Delayed penalty:</b> when the defending team commits a foul, play goes on until it touches the puck, so the attacking team pulls its goalie for an extra skater with no risk.</li>
+    </ul>
+  </section>
+  <section class="sec" id="special">
+    <h2>Special Plays and Moments</h2>
+
+    <ul>
+      <li><b>Pulling the goalie:</b> a team down 1 or 2 late takes its goalie off for an extra attacker, usually with 2–3 minutes left (earlier than it used to be). It scores more, but gives up empty-net goals often.</li>
+      <li><b>Empty-net goals</b> are why a 1-goal lead with 2 minutes left so often becomes a 2-goal final, which matters for the −1.5 puck line and the total.</li>
+      <li><b>Score effects:</b> the trailing team pushes and outshoots the leader late, while the leader sits back.</li>
+      <li><b>Goalie changes:</b> a starter pulled after allowing several goals, or a backup starting on a back-to-back, changes the game a lot.</li>
+      <li><b>Too many men, delay of game</b> (shooting the puck over the glass from your own zone) and failed challenges all give 2-minute penalties.</li>
+    </ul>
+  </section>
+  <section class="sec" id="overtime">
+    <h2>Overtime and Shootouts</h2>
+
+    <ul>
+      <li><b>Regular season:</b> if tied after 60 minutes, a 5-minute, 3-on-3, sudden-death overtime. If still tied, a <b>shootout</b>: three shooters each, then one at a time until one team scores and the other doesn't.</li>
+      <li><b>Standings:</b> a win is 2 points; an overtime or shootout loss still earns 1.</li>
+      <li><b>Playoffs:</b> full 20-minute, 5-on-5 sudden-death periods until someone scores. No shootouts.</li>
+      <li>About 20–25% of regular-season games go past regulation.</li>
+    </ul>
+    <div class="call"><b>Betting note</b>Standard moneylines, puck lines and totals include overtime and the shootout. The shootout winner is credited with one goal, so a 2–2 game won in a shootout settles as 3–2. "Regulation" (60-minute) bets are three-way: home, away or tie, with overtime ignored.</div>
+  </section>
+  <section class="sec" id="numbers">
+    <h2>Key Numbers and Common Results</h2>
+
+    <ul>
+      <li><b>One-goal games</b> are the most common result (about 30%+ of games once overtime winners are counted), then 2-goal games, often with an empty-netter.</li>
+      <li><b>The puck line (±1.5)</b> is the standard spread: the favorite must win by 2+, the underdog covers by losing by 1 or winning. Favorites at −1.5 usually pay plus money.</li>
+      <li><b>Totals</b> are almost always 5.5 or 6.5 with the juice doing the work (for example over 5.5 at −130).</li>
+      <li><b>Home ice</b> is worth a little (about 52–55% win rate for evenly matched teams), partly from the last line change.</li>
+    </ul>
+  </section>
+  <section class="sec" id="betting">
+    <h2>Betting Markets and How They Settle</h2>
+
+    <ul>
+      <li><b>Moneyline</b> (overtime and shootout included), <b>puck line</b>, <b>total</b>, <b>regulation 3-way</b>, period bets (1st period total is popular), team totals and player props (shots on goal, points, anytime goal scorer).</li>
+      <li><b>Goalie confirmations</b> come close to puck drop and move lines; many bettors wait for them.</li>
+    </ul>
+  </section>
+  <section class="sec" id="live">
+    <h2>Live Betting: What Moves the Lines</h2>
+
+    <ul>
+      <li><b>Goals,</b> obviously: one goal can move a moneyline 15–20 points of probability.</li>
+      <li><b>Power plays</b> as they start, especially 5-on-3s.</li>
+      <li><b>Time left with a 1-goal lead:</b> the empty-net window in the last 3 minutes.</li>
+      <li><b>Shots and chances</b> (expected goals): a team badly outshooting the other but trailing is a classic live spot, though goalies can steal games.</li>
+      <li><b>Injuries and goalie changes.</b></li>
+    </ul>
+  </section>
+  <section class="sec" id="model">
+    <h2>How Sports Algo Models the NHL</h2>
+
+    <ul>
+      <li><b>Goal by goal:</b> the rest of regulation is stepped through in 10-second slices; each team scores at its baseline rate, so every score is a whole number of goals.</li>
+      <li><b>Power play:</b> enter the team and time left; the team with the extra skater scores about 2.6 times as often and the short-handed team about half as often, until the penalty ends or the power play scores.</li>
+      <li><b>Pulled goalie:</b> late in the 3rd, a team down 1 (last 2:15) or 2 (last 3:15) scores about 2.3 times as often, and the leader adds empty-net goals.</li>
+      <li><b>Overtime and shootout</b> add one goal to the winner, as books settle it, so there are no ties and ±1.5 never pushes.</li>
+      <li><b>Momentum</b> counts half as much as in other sports, since goals are rare and noisy.</li>
+      <li><b>Blowout slowdown</b> starts at a 3-goal lead in the 3rd and is full at 5.</li>
+    </ul>
+  </section>
+  <p class="asof">Rules as of the 2026–27 NHL season (84-game schedule under the new collective agreement). Percentages are approximate recent-season averages.</p>
+</main>
+<footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+</body>
+</html>

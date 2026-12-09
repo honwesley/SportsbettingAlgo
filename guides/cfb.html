@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFB Guide · Sports Algo</title>
+<meta name="claude:search" content="A plain-language guide to College Football for live betting in Sports Algo: the game format and clock, every way to score and how many points it is worth, special plays, overtime, the key numbers, how bets settle and how the model treats the league.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html">← Home</a><a class="back" href="../lab.html">The Lab</a>
+  <nav class="tabs" aria-label="League guides"><a href="cbb.html">CBB</a><a href="cfb.html" aria-current="page">CFB</a><a href="nfl.html">NFL</a><a href="nba.html">NBA</a><a href="nhl.html">NHL</a><a href="betting.html">Betting</a></nav>
+</header>
+<main>
+  <p class="kicker">League Guide · CFB</p>
+  <h1>College Football</h1>
+  <p class="lead">The college game: the same downs and distance as the NFL, with a faster clock in places, bigger talent gaps, more points, more trick plays and an overtime that ends in two-point shootouts.</p>
+  <div class="facts"><div class="fact"><b>4 × 15:00</b><span>quarters, 60 minutes of game clock</span></div><div class="fact"><b>~3.5 h</b><span>real time for a game</span></div><div class="fact"><b>3 + 3</b><span>timeouts per team, each half</span></div><div class="fact"><b>25</b><span>yard line where overtime starts</span></div><div class="fact"><b>3, 7, 10</b><span>key numbers, weaker than the NFL</span></div><div class="fact"><b>~55</b><span>points in a typical game total</span></div></div>
+  <nav class="toc" aria-label="On this page"><a href="#format">Game Format and Clock</a><a href="#scoring">How to Score</a><a href="#special">Special Plays and Moments</a><a href="#overtime">Overtime</a><a href="#numbers">Key Numbers and Common Results</a><a href="#betting">Betting Markets and How They Settle</a><a href="#live">Live Betting: What Moves the Lines</a><a href="#model">How Sports Algo Models CFB</a></nav>
+  <section class="sec" id="format">
+    <h2>Game Format and Clock</h2>
+
+    <p>The college game looks like the NFL: 11 players a side, four downs to gain 10 yards, four 15-minute quarters. Halftime is 20 minutes. There are about 130 teams in the top level (FBS), and the talent gap between them is far bigger than in the NFL, so spreads of 20, 30 or even 40 points are normal.</p>
+    <h3>The clock (where college differs from the NFL)</h3>
+    <ul>
+      <li><b>First downs:</b> the clock stops briefly while the chains move only in the last 2 minutes of each half; otherwise it keeps running once the ball is set. (Before 2023 it stopped after every first down, so older totals were higher.)</li>
+      <li><b>Incomplete passes and out of bounds</b> stop the clock. After going out of bounds, the clock restarts on the ready signal except in the last 2 minutes of a half.</li>
+      <li><b>Two-minute timeout:</b> each half now has an automatic stoppage at 2:00, like the NFL's two-minute warning.</li>
+      <li><b>Play clock:</b> 40 seconds, or 25 after some stoppages.</li>
+      <li><b>Timeouts:</b> 3 per team per half.</li>
+      <li><b>Down without contact:</b> a ball carrier is down as soon as a knee touches the ground, even if no one touched him (except a quarterback taking a knee or a holder). In the NFL he must be touched down.</li>
+      <li><b>One foot in bounds</b> is enough for a catch (the NFL needs two).</li>
+    </ul>
+  </section>
+  <section class="sec" id="scoring">
+    <h2>How to Score</h2>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Play</th><th>What happens</th><th class="n">Points</th></tr></thead>
+      <tbody>
+      <tr><td><b>Touchdown</b></td><td>Carry or catch the ball in the end zone, including on returns.</td><td class="n"><span class="pts">6</span></td></tr>
+      <tr><td><b>Extra point (kick)</b></td><td>Snapped from the 3-yard line, so a ~20-yard kick. Very reliable, though less so than in the NFL at weaker programs.</td><td class="n"><span class="pts">1</span></td></tr>
+      <tr><td><b>Two-point conversion</b></td><td>Run or pass from the 3-yard line.</td><td class="n"><span class="pts">2</span></td></tr>
+      <tr><td><b>Field goal</b></td><td>Kick through the uprights; about 17 yards longer than the line of scrimmage. College kickers are less accurate than NFL kickers, especially past 45 yards.</td><td class="n"><span class="pts">3</span></td></tr>
+      <tr><td><b>Safety</b></td><td>The offense is tackled in its own end zone; the team that gave it up then free-kicks.</td><td class="n"><span class="pts">2</span></td></tr>
+      <tr><td><b>Defensive conversion</b></td><td>The defense returns a try (fumble, interception, blocked kick) to the other end zone.</td><td class="n"><span class="pts">2</span></td></tr>
+      <tr><td><b>Conversion safety</b></td><td>Very rare safety on a try play.</td><td class="n"><span class="pts">1</span></td></tr>
+      </tbody></table></div>
+    <p>As in the NFL, most scoring drives are worth 3 or 7, but more two-point tries, more missed kicks and huge mismatches make college margins less concentrated on 3 and 7.</p>
+  </section>
+  <section class="sec" id="special">
+    <h2>Special Plays and Moments</h2>
+
+    <ul>
+      <li><b>Kickoffs:</b> from the 35. A touchback (kick into the end zone, or a fair catch inside the 25) puts the ball at the 25.</li>
+      <li><b>Onside kicks</b> must travel 10 yards before the kicking team can touch them.</li>
+      <li><b>Fair catch kick (new in 2026):</b> after a fair catch, a team may try a free-kick field goal from that spot, as in the NFL.</li>
+      <li><b>Targeting:</b> a forcible hit to the head or neck area. It is 15 yards and an ejection after review. From 2026 (on a trial basis) a player's first targeting ejection of the season no longer carries into the next game.</li>
+      <li><b>Pass interference:</b> defensive PI is a spot foul up to 15 yards with an automatic first down; offensive PI is now 10 yards (2026).</li>
+      <li><b>Trick plays, fakes and 4th-down attempts</b> are more common than in the NFL, and so are big plays: a short field can change in one snap.</li>
+      <li><b>Tempo:</b> some offenses snap the ball every 15–20 seconds, which means more plays and higher totals; others grind the clock.</li>
+      <li><b>Turnovers</b> happen more often than in the NFL, and returns for touchdowns are more common.</li>
+    </ul>
+  </section>
+  <section class="sec" id="overtime">
+    <h2>Overtime</h2>
+
+    <p>College overtime has no clock. Each team gets a possession starting from the opponent's 25-yard line:</p>
+    <ol>
+      <li><b>1st overtime:</b> each team gets one possession from the 25; kicking the extra point is allowed.</li>
+      <li><b>2nd overtime:</b> same, but a team that scores a touchdown must go for two.</li>
+      <li><b>3rd overtime on:</b> no more drives, just alternating two-point attempts from the 3-yard line, like a shootout, until one team makes one and the other misses.</li>
+    </ol>
+    <p>A game can't end in a tie. Because both teams usually score in the first overtime, overtime games often add 14+ points to the total.</p>
+    <div class="call"><b>Betting note</b>Spreads, totals and moneylines include overtime, and overtime points count toward the full-game total. That makes overs on games that go to overtime very likely.</div>
+  </section>
+  <section class="sec" id="numbers">
+    <h2>Key Numbers and Common Results</h2>
+
+    <ul>
+      <li><b>3 and 7</b> are still the most common margins (each around 7–9% of games), followed by 10, 14 and 4, but the distribution is flatter than in the NFL because spreads are bigger and scoring is higher.</li>
+      <li><b>Home field</b> is worth roughly 2–3 points, more at loud stadiums and for big rivalries.</li>
+      <li><b>Huge spreads</b> (−20 and up) are common between top and bottom teams, and the backdoor cover (a late, meaningless touchdown by the underdog) matters a lot.</li>
+      <li><b>Totals</b> run from the high 30s for defensive or service-academy games (Army, Navy and Air Force run the ball and shorten games) to the 70s for up-tempo offenses.</li>
+    </ul>
+  </section>
+  <section class="sec" id="betting">
+    <h2>Betting Markets and How They Settle</h2>
+
+    <ul>
+      <li>Same markets as the NFL: moneyline, spread, total, halves and quarters, team totals and props. Overtime counts in full-game bets.</li>
+      <li><b>Moneylines on big favorites</b> can be −2000 or longer and are often taken off the board.</li>
+      <li><b>Lines move more</b> on injury, depth-chart and weather news because information is less public than in the NFL.</li>
+      <li><b>Bowl games and the 12-team playoff</b> are at neutral sites (no home field), and players may sit out bowls, so check rosters.</li>
+    </ul>
+  </section>
+  <section class="sec" id="live">
+    <h2>Live Betting: What Moves the Lines</h2>
+
+    <ul>
+      <li><b>Possession and field position,</b> as in the NFL; the red zone and goal-to-go situations swing a lot.</li>
+      <li><b>Pace:</b> a game running faster or slower than expected moves the live total more than in the NFL.</li>
+      <li><b>Garbage time:</b> blowouts bring in backups, and a 30-point favorite may stop trying to score, which helps unders and backdoor covers.</li>
+      <li><b>Kicking:</b> uncertain kickers make 4th-down decisions and long field goals unpredictable.</li>
+      <li><b>Quarterback changes and injuries,</b> and weather at outdoor stadiums.</li>
+    </ul>
+  </section>
+  <section class="sec" id="model">
+    <h2>How Sports Algo Models CFB</h2>
+
+    <ul>
+      <li><b>Drive model:</b> about 12.5 drives per team per game (more than the NFL), with touchdowns a larger share of scores (about two-thirds).</li>
+      <li><b>Wider uncertainty:</b> the typical final-margin spread is larger than in the NFL (about 16 points before the game).</li>
+      <li><b>Key numbers</b> 3, 7, 10, 14 get a lighter weight than in the NFL.</li>
+      <li><b>Kicker:</b> the Next score panel shows an average college make rate, lower than the NFL's at every distance.</li>
+      <li><b>Blowout slowdown</b> starts at a 17-point lead in the 4th quarter and is full at 30.</li>
+      <li><b>Overtime:</b> a tie after regulation shows as the overtime chance.</li>
+    </ul>
+  </section>
+  <p class="asof">Rules as of the 2026 college season (FBS), including the 2026 fair catch kick, the 10-yard offensive pass interference penalty and the trial targeting rule. Percentages are approximate.</p>
+</main>
+<footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+</body>
+</html>

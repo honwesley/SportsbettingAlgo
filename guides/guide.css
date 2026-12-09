@@ -1,0 +1,50 @@
+/* League guide pages: same look as Sports Algo (dark by default, light when the app is set to light) */
+:root{color-scheme:dark;--bg:#0f1216;--ink:#eceef2;--mute:#9aa3af;--line:#272c34;--panel:#171b21;--board:#181c22;--mark:#ffd60a;--acc:#7898ff}
+:root[data-mode=light]{color-scheme:light;--bg:#ffffff;--ink:#111318;--mute:#5b6270;--line:#e2e5ea;--panel:#f4f6f8}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--board);color:#f3f4f6;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(4vw,16px)}
+.back{display:inline-flex;align-items:center;gap:6px;font:600 15px Inter,sans-serif;text-decoration:none;color:#c9ced6;min-height:38px;padding:0 12px;border:1px solid #3a404a;border-radius:9px}
+.back:hover{color:#fff;border-color:#6b7280}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.tabs a{font:600 18px/1 "Barlow Condensed",sans-serif;text-decoration:none;min-height:36px;min-width:54px;display:grid;place-items:center;padding:0 12px;border-radius:8px;border:1px solid #3a404a;background:#1d2128;color:#e7e9ee}
+.tabs a[aria-current=page]{background:#f3f4f6;color:#111318;border-color:#f3f4f6}
+main{max-width:980px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 64px}
+.kicker{font:600 14px Inter,sans-serif;color:var(--mute)}
+h1{font:700 clamp(38px,6vw,60px)/1.02 "Barlow Condensed",sans-serif;margin:4px 0 10px;text-wrap:balance}
+.lead{color:var(--mute);font-size:17px;max-width:62ch}
+.soon{display:inline-block;margin-top:14px;padding:4px 12px;border-radius:99px;background:var(--mark);color:#111318;font:600 13px Inter,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{font:600 22px/1.15 "Barlow Condensed",sans-serif;margin-bottom:6px}
+.card p{color:var(--mute);font-size:15px}
+footer{max-width:980px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:var(--mute);font-size:13px}
+/* Guide content */
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;margin-top:22px}
+.fact{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fact b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif}
+.fact span{font-size:13px;color:var(--mute)}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px;margin-top:18px;border-top:1px solid var(--line);scrollbar-width:thin}
+.toc a{flex:none;font:600 13.5px Inter,sans-serif;text-decoration:none;color:var(--ink);padding:7px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--mute)}
+@media(min-width:900px){.toc{position:sticky;top:58px;z-index:4;background:var(--bg)}}
+html{scroll-padding-top:120px}
+.sec{padding-top:34px}
+.sec>h2{font:700 30px/1.1 "Barlow Condensed",sans-serif;margin-bottom:10px;text-wrap:balance}
+.sec>h3,.sec h3{font:600 21px/1.2 "Barlow Condensed",sans-serif;margin:18px 0 6px}
+.sec p{max-width:72ch;margin-bottom:10px}
+.sec ul,.sec ol{max-width:72ch;padding-left:1.2em;margin-bottom:10px}
+.sec li{margin-bottom:6px}
+.sec li b,.sec p b{font-weight:600}
+table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:15px}
+th{text-align:left;font:600 13px Inter,sans-serif;color:var(--mute);border-bottom:1px solid var(--line);padding:6px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.pts{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 6px;border-radius:7px;background:var(--mark);color:#111318;font:700 15px Inter,sans-serif}
+.call{background:var(--panel);border-left:4px solid var(--mark);border-radius:0 10px 10px 0;padding:12px 16px;margin:12px 0 16px;max-width:76ch}
+.call b{display:block;font:600 18px "Barlow Condensed",sans-serif;margin-bottom:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.tbl{overflow-x:auto}
+.asof{margin-top:30px;color:var(--mute);font-size:13px}
+@media(max-width:600px){table{font-size:14px}}

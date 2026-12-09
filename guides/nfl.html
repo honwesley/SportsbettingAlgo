@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL Guide · Sports Algo</title>
+<meta name="claude:search" content="A plain-language guide to National Football League for live betting in Sports Algo: the game format and clock, every way to score and how many points it is worth, special plays, overtime, the key numbers, how bets settle and how the model treats the league.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html">← Home</a><a class="back" href="../lab.html">The Lab</a>
+  <nav class="tabs" aria-label="League guides"><a href="cbb.html">CBB</a><a href="cfb.html">CFB</a><a href="nfl.html" aria-current="page">NFL</a><a href="nba.html">NBA</a><a href="nhl.html">NHL</a><a href="betting.html">Betting</a></nav>
+</header>
+<main>
+  <p class="kicker">League Guide · NFL</p>
+  <h1>National Football League</h1>
+  <p class="lead">Four quarters of drives that end in touchdowns, field goals, punts or turnovers. Scores come in 3s and 7s, so the final margin lands on a few key numbers far more often than others. Everything here is what matters for watching and betting a game live.</p>
+  <div class="facts"><div class="fact"><b>4 × 15:00</b><span>quarters, 60 minutes of game clock</span></div><div class="fact"><b>~3 h</b><span>real time for a game</span></div><div class="fact"><b>40 s</b><span>play clock between snaps</span></div><div class="fact"><b>3 + 3</b><span>timeouts per team, each half</span></div><div class="fact"><b>3 and 7</b><span>the two biggest key numbers</span></div><div class="fact"><b>~44</b><span>points in a typical game total</span></div></div>
+  <nav class="toc" aria-label="On this page"><a href="#format">Game Format and Clock</a><a href="#scoring">How to Score</a><a href="#special">Special Plays and Moments</a><a href="#penalties">Penalties That Matter</a><a href="#overtime">Overtime</a><a href="#numbers">Key Numbers and Common Results</a><a href="#betting">Betting Markets and How They Settle</a><a href="#live">Live Betting: What Moves the Lines</a><a href="#model">How Sports Algo Models the NFL</a></nav>
+  <section class="sec" id="format">
+    <h2>Game Format and Clock</h2>
+
+    <p>Two teams of 11 try to move the ball into the other team's end zone. A game is four 15-minute quarters with a halftime of about 13 minutes after the second quarter. Teams switch ends after each quarter. The team with the ball (the offense) gets <b>four downs</b> (plays) to gain 10 yards; gain them and the count resets to a new <b>1st and 10</b>. Fail, and the ball goes to the other team where the play ended, which is why teams usually punt or kick a field goal on 4th down.</p>
+    <h3>The clock</h3>
+    <ul>
+      <li><b>Play clock:</b> 40 seconds from the end of one play to the next snap (25 seconds after some stoppages such as timeouts or penalties).</li>
+      <li><b>The game clock stops</b> on an incomplete pass, when a player goes out of bounds (only in the last 2 minutes of the first half and the last 5 minutes of the game, otherwise it restarts on the referee's signal), on a score, a change of possession, a penalty, a timeout or an injury.</li>
+      <li><b>Two-minute warning:</b> an automatic stoppage at 2:00 of the 2nd and 4th quarters. It works like a free timeout, so the last 2 minutes of each half last much longer than 2 real minutes.</li>
+      <li><b>10-second runoff:</b> if the offense causes a stoppage (for example a false start) in the last minute of a half with no timeouts left, 10 seconds come off the clock and the half can end.</li>
+      <li><b>Timeouts:</b> 3 per team per half; unused ones don't carry over. Clock management with timeouts decides many close finishes.</li>
+    </ul>
+    <h3>Field and positions</h3>
+    <p>The field is 100 yards plus two 10-yard end zones. Field position is described from the 50: "own 25" is 75 yards from scoring; "opponent's 30" (the red zone starts at the 20) is 30 yards away. In Sports Algo, <b>Yards to goal</b> is that distance.</p>
+  </section>
+  <section class="sec" id="scoring">
+    <h2>How to Score</h2>
+
+    <div class="tbl"><table>
+      <thead><tr><th>Play</th><th>What happens</th><th class="n">Points</th></tr></thead>
+      <tbody>
+      <tr><td><b>Touchdown</b></td><td>Carry the ball into the end zone, or catch it there. Also on returns of kicks, interceptions and fumbles.</td><td class="n"><span class="pts">6</span></td></tr>
+      <tr><td><b>Extra point (PAT kick)</b></td><td>After a touchdown, kicked from the 15-yard line (a 33-yard kick). Made about 94–96% of the time.</td><td class="n"><span class="pts">1</span></td></tr>
+      <tr><td><b>Two-point conversion</b></td><td>After a touchdown, run or pass it in from the 2-yard line instead of kicking. Succeeds roughly 45–50% of the time.</td><td class="n"><span class="pts">2</span></td></tr>
+      <tr><td><b>Field goal</b></td><td>Kick through the uprights from the field, usually on 4th down. The kick is about 17–18 yards longer than the line of scrimmage (10 yards of end zone plus 7–8 yards for the hold).</td><td class="n"><span class="pts">3</span></td></tr>
+      <tr><td><b>Safety</b></td><td>The defense tackles the ball carrier in his own end zone, or the offense commits certain fouls there. The team that gave up the safety then free-kicks to the other team.</td><td class="n"><span class="pts">2</span></td></tr>
+      <tr><td><b>Defensive conversion</b></td><td>On a two-point try or PAT, the defense returns a fumble, interception or blocked kick all the way to the other end zone.</td><td class="n"><span class="pts">2</span></td></tr>
+      <tr><td><b>Conversion safety</b></td><td>Extremely rare: a safety on a try play scores 1 point.</td><td class="n"><span class="pts">1</span></td></tr>
+      </tbody></table></div>
+    <p>So a touchdown drive is almost always worth 7 (6 + kick), sometimes 6 (missed kick) or 8 (two-pointer). A drive that stalls in range is worth 3. That is why final margins pile up on 3 and 7.</p>
+  </section>
+  <section class="sec" id="special">
+    <h2>Special Plays and Moments</h2>
+
+    <h3>Kickoffs</h3>
+    <p>Each half starts with a kickoff, and the team that just scored kicks off. Since 2024 the NFL uses the <b>dynamic kickoff</b>: the kicker kicks from his 35 while the other 10 kicking-team players line up at the opponent's 40, close to the returners, and nobody moves until the ball is caught or hits the ground. A kick that lands in the end zone and isn't returned is a <b>touchback</b> (ball at the 35 since 2025); a kick that lands short of the landing zone is brought out to the 40. The aim is more returns with fewer high-speed collisions.</p>
+    <h3>Onside kick</h3>
+    <p>The kicking team tries to recover its own short kickoff to keep the ball. In the dynamic-kickoff era it has to be declared in advance, and from 2026 a team may declare one at any time in the game (it used to be only in the 4th quarter). Success rates are low, roughly 1 in 10 or worse, so a trailing team that needs an onside kick is in deep trouble.</p>
+    <h3>Punts</h3>
+    <p>On 4th down out of field-goal range, the offense usually punts the ball away (about 40–50 yards). The returner can return it, call a <b>fair catch</b> (no return, can't be hit), or let it go. A punt into the end zone is a touchback at the 20. <b>Fake punts</b> and <b>fake field goals</b> are surprise runs or passes from kick formation.</p>
+    <h3>Going for it on 4th down</h3>
+    <p>Teams go for it far more often than they used to, especially on 4th and short near midfield and in the red zone. A failed attempt hands the opponent great field position, so 4th-down decisions swing win probability a lot.</p>
+    <h3>Turnovers</h3>
+    <ul>
+      <li><b>Interception:</b> the defense catches a pass. <b>Fumble:</b> the ball carrier loses it and the defense recovers. Either can be returned for a touchdown (a "pick-six" or "scoop and score").</li>
+      <li><b>Turnover on downs:</b> failing on 4th down.</li>
+      <li>A turnover is worth roughly 4 points of expected swing on average, more in the red zone.</li>
+    </ul>
+    <h3>Other rare scoring</h3>
+    <ul>
+      <li><b>Fair catch kick:</b> after a fair catch, the team may try a free-kick field goal from that spot with no rush. Worth 3; seen maybe once a season.</li>
+      <li><b>Blocked kicks</b> returned for touchdowns, and missed field goals returned out of the end zone.</li>
+      <li><b>Hail Mary:</b> a long desperation pass into the end zone at the end of a half; it works only a few percent of the time.</li>
+      <li><b>Kneel-downs</b> (the victory formation) let the leading team run out the clock, which is why late totals and spreads often go dead.</li>
+    </ul>
+  </section>
+  <section class="sec" id="penalties">
+    <h2>Penalties That Matter</h2>
+
+    <ul>
+      <li><b>Defensive pass interference:</b> a spot foul; the offense gets the ball where the foul happened with an automatic first down. It can be a 40-yard swing.</li>
+      <li><b>Holding:</b> 10 yards against the offense (often wipes out a big gain); 5 yards and an automatic first down against the defense.</li>
+      <li><b>Roughing the passer, unnecessary roughness, face mask:</b> 15 yards, and against the defense an automatic first down.</li>
+      <li><b>False start / offside / encroachment:</b> 5 yards before the snap.</li>
+      <li><b>Intentional grounding:</b> loss of down and yardage, and a safety if thrown from the end zone.</li>
+      <li>Coaches have <b>2 challenges</b> a game (a third if both succeed). All scores and turnovers are reviewed automatically by the replay booth.</li>
+    </ul>
+  </section>
+  <section class="sec" id="overtime">
+    <h2>Overtime</h2>
+
+    <ul>
+      <li><b>Regular season:</b> one 10-minute period. Since 2025 both teams are guaranteed a possession, even if the first team scores a touchdown; after that it is sudden death. If it is still tied after 10 minutes, the game ends in a <b>tie</b>.</li>
+      <li><b>Playoffs:</b> 15-minute periods until there is a winner, and both teams get the ball at least once.</li>
+      <li>About 5–6% of NFL games go to overtime. Ties are rare (a couple a season at most).</li>
+    </ul>
+    <div class="call"><b>Betting note</b>Point spreads, totals and moneylines include overtime. If a regular-season game ends in a tie, a two-way moneyline is usually refunded (a push) at most US books; check your book's rule. A three-way (60-minute) moneyline has "tie" as its own outcome and ignores overtime.</div>
+  </section>
+  <section class="sec" id="numbers">
+    <h2>Key Numbers and Common Results</h2>
+
+    <p>Because scores come in 3s and 7s, NFL final margins are lumpy. In recent seasons roughly:</p>
+    <div class="tbl"><table><thead><tr><th>Final margin</th><th class="n">Share of games</th></tr></thead><tbody>
+      <tr><td>3 points</td><td class="n">~14–15%</td></tr>
+      <tr><td>7 points</td><td class="n">~9–10%</td></tr>
+      <tr><td>6 points</td><td class="n">~6–7%</td></tr>
+      <tr><td>10 points</td><td class="n">~5–6%</td></tr>
+      <tr><td>4 points</td><td class="n">~5%</td></tr>
+      <tr><td>14 points</td><td class="n">~4–5%</td></tr>
+      <tr><td>1 and 2 points</td><td class="n">~3–5% each</td></tr>
+    </tbody></table></div>
+    <ul>
+      <li><b>Moving off or onto 3 or 7 matters most.</b> Getting +3.5 instead of +2.5 is worth far more than getting +5.5 instead of +4.5. Books charge more juice (for example −120) to buy onto a key number.</li>
+      <li><b>Totals</b> also cluster: common final totals include 37, 41, 44, 47 and 51 (combinations of 7s and 3s).</li>
+      <li><b>Home field</b> is now worth about 1.5 points, down from about 3 a decade ago.</li>
+      <li><b>Teasers</b> that move a line through both 3 and 7 (for example −8.5 to −2.5) are the classic "Wong teaser."</li>
+    </ul>
+  </section>
+  <section class="sec" id="betting">
+    <h2>Betting Markets and How They Settle</h2>
+
+    <ul>
+      <li><b>Moneyline:</b> pick the winner. −200 means risk $200 to win $100; +170 means risk $100 to win $170.</li>
+      <li><b>Spread:</b> the favorite must win by more than the number. Half-point lines (−3.5) can't push; whole numbers (−3) push on an exact 3-point win and the stake is returned.</li>
+      <li><b>Total (over/under):</b> combined points, overtime included.</li>
+      <li><b>Halves and quarters:</b> 1st-half and 1st-quarter bets ignore overtime; 2nd-half and 4th-quarter bets usually include it.</li>
+      <li><b>Team totals, alternate lines, props</b> (yards, touchdowns, anytime scorer) and <b>live</b> lines that update after every play.</li>
+    </ul>
+  </section>
+  <section class="sec" id="live">
+    <h2>Live Betting: What Moves the Lines</h2>
+
+    <ul>
+      <li><b>Possession and field position.</b> The team with 1st and goal at the 5 is worth about 5–6 expected points right now; a team pinned at its own 5 is worth slightly less than nothing. Live lines jump play to play for this reason.</li>
+      <li><b>Down and distance.</b> 3rd and 1 is very different from 3rd and 12.</li>
+      <li><b>Timeouts and the clock</b> late in halves: a team with 3 timeouts can get the ball back; one with none often can't.</li>
+      <li><b>Quarterback injuries</b> move lines more than anything else in the sport.</li>
+      <li><b>Weather and wind</b> push totals down and make long field goals less likely.</li>
+      <li><b>Garbage time:</b> big leads lead to soft defense and long, slow drives for the trailing team, or a leading team running the ball and the clock.</li>
+    </ul>
+  </section>
+  <section class="sec" id="model">
+    <h2>How Sports Algo Models the NFL</h2>
+
+    <ul>
+      <li><b>Drive model:</b> each team has about 11 drives a game, scaled by the time left. Each drive scores a field goal (3) or a touchdown (7, sometimes 6 or 8); there are no safeties, so only reachable scores get any probability.</li>
+      <li><b>The drive in progress</b> uses the ball's yard line and the down and distance to set its own chance of a touchdown or field goal; 4th down in range makes a field goal likelier.</li>
+      <li><b>Key numbers</b> get extra weight early in the game, fading by the end, while the average margin is kept.</li>
+      <li><b>Kicker:</b> the Next score panel shows the average NFL make rate for a field goal from the current spot.</li>
+      <li><b>Blowout slowdown:</b> a lead of 16+ in the 4th quarter starts cutting the scoring left (fully at 28+, up to 35% fewer points).</li>
+      <li><b>Overtime:</b> about 5–6% of games; a tie after regulation shows up as the overtime chance on the map.</li>
+    </ul>
+  </section>
+  <p class="asof">Rules as of the 2026 NFL season, including the 2026 change that lets a team declare an onside kick at any time. Percentages are approximate recent-season averages.</p>
+</main>
+<footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+</body>
+</html>

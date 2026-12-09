@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sports Algo · Lab</title>
+<meta name="claude:search" content="The Sports Algo lab, an interactive live sports betting model for college basketball, college football, the NFL, the NBA and the NHL. Enter the score, clock and live lines to see momentum, a heat map of final scores, fair lines, line checks and a recommended bet, or load a game with its pregame lines from the schedule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+</head>
+<body>
+<header class="top" id="top">
+  <h1 class="vh">Sports Algo lab</h1>
+  <div class="sb" id="sb" aria-live="polite"></div>
+  <button type="button" class="lfchip" id="lfChip" hidden title="Live game feed: click to pause or resume"><i></i><span id="lfChipTxt">Live</span></button>
+  <div class="hnav">
+    <div class="seg sm" id="themes"><button id="themeBtn" class="icon" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
+    <button type="button" class="hsum" id="hsum" aria-controls="menu" aria-expanded="false"></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
+    <div class="menu" id="menu" hidden>
+      <div class="msec"><h3>League</h3><div class="seg" id="sports" aria-label="League"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button><button data-s="nhl">NHL</button></div></div>
+      <div class="msec"><h3>Odds format</h3><div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob" title="Probability %">Prob %</button><button data-f="am" title="American odds">American</button><button data-f="dec" title="Decimal odds">Decimal</button></div></div>
+      <div class="msec"><h3>Market style</h3><div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div></div>
+      <div class="msec"><h3>League Guides</h3>
+        <details class="guide" id="guideDrop"><summary>Choose a league</summary>
+          <nav class="glist" aria-label="League guides">
+          <a href="guides/cbb.html"><b>CBB</b><span>Men's College Basketball</span></a>
+          <a href="guides/cfb.html"><b>CFB</b><span>College Football</span></a>
+          <a href="guides/nfl.html"><b>NFL</b><span>National Football League</span></a>
+          <a href="guides/nba.html"><b>NBA</b><span>National Basketball Association</span></a>
+          <a href="guides/nhl.html"><b>NHL</b><span>National Hockey League</span></a>
+          </nav>
+        </details>
+        <a class="mguide" href="guides/betting.html"><b>Sports Betting Guide</b><span>Odds, the vig, bet types, EV and staking</span></a>
+      </div>
+      <div class="mlinks"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="#more">Every bet, checks and model ↓</a></div>
+    </div>
+  </div>
+</header>
+
+<main class="first" id="work">
+  <section class="dash">
+    <div class="lcol">
+    <div class="slip" id="slip"></div>
+    <div class="stats" id="stats"></div>
+    <div class="panel momc">
+      <div class="gw"><svg viewBox="0 0 220 124" aria-hidden="true"><path d="M18 112A92 92 0 0 1 110 20" fill="none" stroke="var(--away)" stroke-width="18" opacity=".85"/><path d="M110 20A92 92 0 0 1 202 112" fill="none" stroke="var(--home)" stroke-width="18" opacity=".85"/><g class="needle" id="needle" style="transform-origin:110px 112px"><path d="M106 112L110 30L114 112Z" fill="var(--ink)"/></g><circle cx="110" cy="112" r="9" fill="var(--ink)"/></svg>
+        <div class="gl"><span id="gA">Away</span><span id="gH">Home</span></div></div>
+      <div id="momC"></div>
+    </div>
+    </div>
+    <div class="panel mapbox">
+      <h3 id="mapT">Where the Final Score Lands</h3>
+      <div class="leg"><span><i class="sw" style="background:var(--home)"></i><span id="lgH">Home</span> wins</span><span><i class="sw" style="background:var(--away)"></i><span id="lgA">Away</span> wins</span><span>Dashed: spread</span><span>Dotted: total</span><span>Ring: most likely</span></div>
+      <div class="fig" id="mapFig"><svg id="map" role="img" aria-label="Heat map of final score probabilities"></svg><div class="mbadge" id="mapBadge" aria-live="polite"></div></div>
+      <div class="quad" id="quad"></div>
+    </div>
+    <div class="panel chart cm"><h3 id="mT">Final Margin</h3><p class="cap" id="mL"></p><div class="fig"><svg id="mChart" role="img" aria-label="Final margin distribution"></svg></div></div>
+    <div class="panel chart ct"><h3 id="tT">Final Total</h3><p class="cap" id="tL"></p><div class="fig"><svg id="tChart" role="img" aria-label="Final total distribution"></svg></div></div>
+  </section>
+
+  <aside class="inputs" id="inputs">
+    <div class="tabs" role="tablist" aria-label="Input sections">
+      <button role="tab" id="t_state" data-t="state" aria-controls="p_state">Current State</button>
+      <button role="tab" id="t_rate" data-t="rate" aria-controls="p_rate">Rate a Line</button>
+      <button role="tab" id="t_model" data-t="model" aria-controls="p_model">Model and Staking</button>
+    </div>
+    <div class="tp" role="tabpanel" id="p_state" aria-labelledby="t_state">
+    <div class="lf" id="lf" hidden>
+      <div class="lf-h"><span class="lf-dot" aria-hidden="true"></span><b>Live Game Feed</b><button type="button" class="tog" id="lfTog" aria-pressed="false"><i></i><span id="lfTogTxt">Off</span></button></div>
+      <p class="lf-t" id="lfTxt"></p>
+      <p class="lf-note" id="lfNote" hidden></p>
+      <p class="lf-hold" id="lfHold" hidden>You changed <b id="lfHeld"></b>, so the feed leaves those alone. <button type="button" class="btn sm" id="lfResume">Follow the feed again</button></p>
+    </div>
+    <div class="card">
+      <h3>Game State</h3>
+      <div class="score"><label><span><i class="dotA"></i>Away team</span><input id="awayName" autocomplete="off" placeholder="Away team"></label><label>Color<input type="color" id="awayColor" aria-label="Away team color"></label><label>Score<input id="as" class="pts" inputmode="numeric" placeholder="0"></label></div>
+      <div class="score"><label><span><i class="dotH"></i>Home team</span><input id="homeName" autocomplete="off" placeholder="Home team"></label><label>Color<input type="color" id="homeColor" aria-label="Home team color"></label><label>Score<input id="hs" class="pts" inputmode="numeric" placeholder="0"></label></div>
+      <div class="grid2">
+        <label>Period<select id="period"></select></label>
+        <label>Clock left in period<input id="clock" inputmode="decimal" placeholder="mm:ss"></label>
+      </div>
+      <div class="grid3 possrow">
+        <label><span id="l_poss">Possession</span><select id="poss"><option value="0">Neither</option><option value="-1">Away</option><option value="1">Home</option></select></label>
+        <label class="fbonly hkalso"><span id="l_ytg">Yards to goal</span><input id="ytg" inputmode="numeric" placeholder="75"></label>
+        <label class="fbonly">Down, yards<input id="dd" inputmode="text" placeholder="3, 7"></label>
+      </div>
+      <div class="runh"><span class="sub">Recent Run</span><button type="button" class="tog" id="runTog" aria-pressed="false"><i></i><span id="runTxt">Off</span></button></div>
+      <div class="grid3" id="runBox" hidden>
+        <label><span id="l_runA">Away pts</span><input id="runA" inputmode="numeric"></label>
+        <label><span id="l_runH">Home pts</span><input id="runH" inputmode="numeric"></label>
+        <label>Last (min)<input id="runMin" inputmode="decimal"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Live Lines</h3>
+      <p class="sub first-sub">Moneyline</p>
+      <label class="ynonly ctr">Contract<select id="mlTeam"></select></label>
+      <div class="grid2">
+        <label id="w_mlA"><span id="l_mlA">Away</span><input id="mlA" inputmode="decimal"><span class="hint" id="h_mlA"></span></label>
+        <label id="w_mlH"><span id="l_mlH">Home</span><input id="mlH" inputmode="decimal"><span class="hint" id="h_mlH"></span></label>
+      </div>
+      <p class="sub">Spread</p>
+      <label class="ynonly ctr">Contract team<select id="spTeam"></select></label>
+      <div class="grid3">
+        <label><span id="l_spLine">Home line</span><input id="spLine" inputmode="decimal" placeholder="+6.5"></label>
+        <label id="w_spA"><span id="l_spA">Away price</span><input id="spA" inputmode="decimal"><span class="hint" id="h_spA"></span></label>
+        <label id="w_spH"><span id="l_spH">Home price</span><input id="spH" inputmode="decimal"><span class="hint" id="h_spH"></span></label>
+      </div>
+      <p class="sub">Total</p>
+      <div class="grid3">
+        <label><span id="l_totLine">Line</span><input id="totLine" inputmode="decimal" placeholder="47.5"></label>
+        <label><span id="l_ov">Over price</span><input id="ov" inputmode="decimal"><span class="hint" id="h_ov"></span></label>
+        <label><span id="l_un">Under price</span><input id="un" inputmode="decimal"><span class="hint" id="h_un"></span></label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="runh" style="margin:0 0 6px"><h3 style="margin:0">Original Pregame Lines</h3><button type="button" class="tog" id="preTog" aria-pressed="false" aria-controls="preBox"><i></i><span id="preTxt">Hidden</span></button></div>
+      <p class="cap" id="preNote"></p>
+      <div class="grid2" id="preBox" hidden>
+        <label><span id="l_preSp">Home spread</span><input id="preSp" inputmode="decimal" placeholder="-4.5"></label>
+        <label>Total<input id="preTot" inputmode="decimal" placeholder="47.5"></label>
+        <label><span id="l_preMLa">Away moneyline</span><input id="preMLa" inputmode="decimal"><span class="hint" id="h_preMLa"></span></label>
+        <label><span id="l_preMLh">Home moneyline</span><input id="preMLh" inputmode="decimal"><span class="hint" id="h_preMLh"></span></label>
+      </div>
+    </div>
+    </div>
+    <div class="tp" role="tabpanel" id="p_rate" aria-labelledby="t_rate" hidden>
+    <div class="card rate" id="rateCard">
+      <div class="rate-h"><h3>Rate a Line</h3><button class="btn sm" id="rFill" type="button">Use live line</button></div>
+      <div class="grid2">
+        <label>Market<select id="rMkt"><option value="sp">Spread</option><option value="ml">Moneyline</option><option value="tot">Total</option></select></label>
+        <label><span id="l_rPick">Pick</span><select id="rPick"></select></label>
+        <label id="w_rLine"><span id="l_rLine">Line</span><input id="rLine" inputmode="decimal"></label>
+        <label class="ynonly">Side<select id="rSide"><option value="yes">YES</option><option value="no">NO</option></select></label>
+        <label>Your price<input id="rPrice" inputmode="decimal"><span class="hint" id="h_rPrice"></span></label>
+      </div>
+      <div id="rOut"></div>
+    </div>
+    </div>
+    <div class="tp" role="tabpanel" id="p_model" aria-labelledby="t_model" hidden>
+    <div class="card">
+      <h3>Model and Staking</h3>
+      <label>Momentum influence: <span id="momTxt" class="ink"></span><input id="mom" type="range" min="0" max="100" step="5"></label>
+      <div class="grid3">
+        <label>Min edge (pts)<input id="thresh" inputmode="decimal"></label>
+        <label>Bankroll $<input id="bank" inputmode="decimal"></label>
+        <label>Stake size<select id="kelly"><option value="1">Full Kelly</option><option value="0.5">½ Kelly</option><option value="0.25">¼ Kelly</option><option value="0.125">⅛ Kelly</option></select></label>
+      </div>
+      <div class="runh"><span class="sub">Blowout slowdown</span><button type="button" class="tog" id="blowTog" aria-pressed="true"><i></i><span id="blowTxt">On</span></button></div>
+      <p class="cap">When a team leads big in the final period, expect the clock to run and fewer points the rest of the way.</p>
+      <details>
+        <summary>Advanced: Spread of Outcomes</summary>
+        <div class="grid2">
+          <label>Full-game margin SD<input id="sdM" inputmode="decimal"></label>
+          <label>Full-game total SD<input id="sdT" inputmode="decimal"></label>
+        </div>
+        <p class="cap">Typical closing-line errors: NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5, NHL 2.45 / 2.45. They shrink with the square root of time left. Football and hockey outcomes come from the drive and goal models; there these only set momentum and, in football, convert a pregame moneyline to points.</p>
+      </details>
+      <div class="btns">
+        <button class="btn" id="clear">Clear game</button>
+        <button class="btn" id="reset">Load example game</button>
+        <button class="btn" id="copy">Copy summary</button>
+      </div>
+      <p class="cap" id="copied" aria-live="polite"></p>
+    </div>
+    </div>
+  </aside>
+</main>
+
+<section class="qband" aria-label="Quick entry">
+  <div class="quick">
+    <h3>Quick Entry</h3>
+    <form class="qrow" id="qForm" autocomplete="off"><input id="quick" spellcheck="false" autocapitalize="off" aria-label="Quick entry: whole game state on one line" aria-describedby="qMsg"><button class="btn" type="submit">Apply</button><button class="btn" type="button" id="qUndo" disabled title="Put back the state from just before the last Apply">Undo last apply</button></form>
+    <span class="cap" id="qStamp"></span>
+    <p class="cap" id="qMsg"></p>
+    <details class="qhelp"><summary>Format</summary>
+        <p class="cap"><b class="ink">14-10</b> score, away first · <b class="ink">q2</b> period (q1–q4, h1–h2, p1–p3 for NHL, ht, ot, pre) · <b class="ink">3:10</b> clock · <b class="ink">ml 73/31</b> moneyline · <b class="ink">sp +7.5 48/56</b> spread line and prices · <b class="ink">t 50.5 51/53</b> total line and prices · <b class="ink">poss h 48 3,7</b> possession, yards to end zone, then down and yards to go · <b class="ink">run 12-2 4</b> recent run in the last 4 min. Prices go in the same order as the boxes below, in the odds format you picked. Use - to leave a price blank. Any part can be left out.</p>
+      </details>
+  </div>
+</section>
+
+<section class="band more" id="more">
+  </div>
+  <div class="sec">
+    <h2>Every Listed Bet, Priced</h2>
+    <p class="lead">No-vig is the market's probability with the bookmaker margin removed. Edge is model minus no-vig, in percentage points. Pushes are left out of probabilities and refund the stake in EV.</p>
+    <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Bet</th><th>Listed</th><th>No-vig</th><th>Model</th><th>Edge</th><th>Power</th><th>EV per $100</th><th>Stake</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="sec" id="checksSec">
+    <h2>Line Checks</h2>
+    <p class="lead">Lines that disagree with the model, with each other, or with the game so far.</p>
+    <ul class="checks" id="checks"></ul>
+  </div>
+  <div class="two">
+    <div class="sec">
+      <h2>Original vs Live vs Model</h2>
+      <p class="lead">Where the game started, where the market is now, and where the model disagrees. The yellow gap between the live market and the model is your edge. Click a key to show or hide it; hover or tap a marker for details.</p>
+      <div class="lleg" id="ladLeg"></div>
+      <div id="ladder"></div>
+    </div>
+    <div class="sec">
+      <h2>Momentum Breakdown</h2>
+      <div id="momD"></div>
+    </div>
+  <details class="how">
+    <summary>How the Model Works</summary>
+    <p><b>Baseline.</b> The pregame spread sets the expected margin (the pregame moneyline if no spread is entered) and the pregame total sets the scoring rate, both spread evenly over the game clock. If no pregame lines are entered, the baseline is backed out of the live spread (or moneyline) and live total, so the model starts from the market and edges come from momentum, possession, key numbers and disagreements between markets.</p>
+    <p><b>Live projection.</b> Expected final margin = current margin + pregame margin rate × minutes left + momentum shift + possession value. The final total works the same way with scoring pace. Uncertainty is the full-game SD × √(fraction of game left).</p>
+    <p><b>Momentum.</b> How far each team is running ahead of its pregame expectation, and the recent run, are shrunk toward zero (game flow by elapsed ÷ (elapsed + game length), runs much harder) and scaled by the momentum slider. Research finds in-game runs carry little predictive signal, so the default is modest; pace carries more and is shrunk less.</p>
+    <p><b>Blowout slowdown.</b> In the final period, a big lead means the leader runs the clock and backups play. Starting at a 16-point lead (NFL), 17 (college football), 18 (NBA) or 15 (college basketball), the expected scoring for the rest of the game is cut, reaching the full cut at 28, 30, 30 and 25 points: 35% fewer points in football, 12% in basketball. The spread of outcomes narrows with it. It can be switched off in Model and Staking.</p>
+    <p><b>Score map.</b> Football is built drive by drive, so only reachable scores get any probability: each team's remaining drives either score or not, and a score is a field goal (3) or a touchdown (7, occasionally 6 or 8). No safeties. About 11 drives per team per NFL game and 12.5 in college, fewer when time is short or in a blowout. The drive in progress has its own chance to score from yards to goal and down and distance. A light key-number adjustment (3, 7, 10...) that fades as the game ends reflects end-of-game strategy, and the average margin is kept unchanged. Basketball uses a smooth normal distribution of whole-number scores. A tie at the end of regulation is split evenly for the moneyline.</p>
+    <p><b>Hockey (NHL).</b> Goals come one at a time. The rest of regulation is stepped through in 10-second slices, each team scoring at its baseline rate, changed by the game state. On a power play (Power play team and PP time left, e.g. 1:30) the team with the extra skater scores about 2.6 times as often and the short-handed team about half as often, until the penalty ends or the power play scores. Late in the 3rd period, a team down by 1 (last 2:15) or 2 (last 3:15) pulls its goalie: it scores about 2.3 times as often, and the leader adds empty-net goals. A tie after regulation goes to overtime or a shootout, which adds one goal for the winner (a slight edge to the better team), so there are no ties and no pushes on ±1.5. The baseline comes from the pregame moneyline and total (a puck line alone is a rough guide), or is backed out of the live lines. Momentum counts half as much as in other sports, since hockey scoring is mostly noise. A 3-goal lead in the 3rd starts the blowout slowdown (full at 5 goals, 15% less scoring).</p>
+    <p><b>Yes / No contracts.</b> Prediction markets such as Kalshi list one question per contract (for example, Celtics win by more than 6.5) with a YES and a NO price. Buying NO wins whenever YES loses. There are no pushes: landing exactly on the number settles NO. Pick the team the contract asks about and enter that team's own line.</p>
+    <p><b>Power score.</b> 0 to 10. A 5 means your price equals the model's probability; each point above or below is 2 percentage points of edge against the price you pay, so 8 means about 6 points of edge and 10 means 10 or more.</p>
+    <p><b>Pricing.</b> Two-way prices are de-vigged proportionally. EV uses the price you entered; stake is your chosen Kelly fraction, never negative. A bet is recommended only if its edge clears your minimum and its EV is positive.</p>
+  </details>
+  <div class="sec" id="ioSec">
+    <h2>Save and Load</h2>
+    <p class="lead">Save the whole entry (game state, live and pregame lines, model settings and switches) as text you can keep in a note or a .txt file. Load it back here later.</p>
+    <div class="io">
+      <div class="iobox">
+        <h3>Save</h3>
+        <textarea id="ioOut" readonly spellcheck="false" aria-label="Saved entry"></textarea>
+        <div class="btns"><button class="btn" type="button" id="ioCopy">Copy</button><button class="btn" type="button" id="ioDl">Save .txt</button><button class="btn sm" type="button" id="ioDir" hidden>Change folder</button></div>
+        <p class="cap" id="ioWhere"></p>
+      </div>
+      <div class="iobox">
+        <h3>Load</h3>
+        <textarea id="ioIn" spellcheck="false" placeholder="Paste a saved entry here" aria-label="Entry to load"></textarea>
+        <div class="btns"><button class="btn" type="button" id="ioLoad">Load entry</button><button class="btn" type="button" id="ioOpen">Open .txt file</button><input type="file" id="ioFile" accept=".txt,.json,text/plain,application/json" hidden></div>
+      </div>
+    </div>
+    <p class="cap" id="ioMsg" aria-live="polite"></p>
+  </div>
+  <div class="sec" id="pgSec">
+    <h2>Load Pregame</h2>
+    <p class="lead">Pick a league and a day, then a game. It fills in both teams, their colors and the pregame moneyline, spread and total, as the original and the live lines. Schedules and DraftKings lines come from ESPN.</p>
+    <div class="pg">
+      <div class="pg-bar">
+        <div class="seg sm" id="pgSports" aria-label="League"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button><button data-s="nhl">NHL</button></div>
+        <div class="pg-date">
+          <button type="button" id="pgPrev" aria-label="Previous day"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <label class="vh" for="pgDate">Day</label><input type="date" id="pgDate">
+          <button type="button" id="pgNext" aria-label="Next day"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="btn sm" id="pgToday">Today</button>
+        </div>
+        <label class="pg-find"><span class="vh">Find a team</span><input type="search" id="pgFind" placeholder="Find a team" autocomplete="off"></label>
+      </div>
+      <div class="pg-head"><span id="pgCount"></span><span id="pgSrc"></span></div>
+      <div class="pg-list" id="pgList" aria-live="polite"></div>
+    </div>
+    <div class="pg-done" id="pgMsg" aria-live="polite" hidden></div>
+  </div>
+  <footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+</section>
+
+<div class="mini" id="mini"><span id="miniTxt"></span><button id="miniBtn">View slip</button></div>
+
+<script src="model.js"></script>
+<script src="teamdata.js"></script>
+<script src="teams.js"></script>
+<script src="slate.js"></script>
+<script src="loader.js"></script>
+<script src="live.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

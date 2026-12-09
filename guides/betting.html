@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betting Guide · Sports Algo</title>
+<meta name="claude:search" content="A plain-language guide to Sports Betting Guide for live betting in Sports Algo: the game format and clock, every way to score and how many points it is worth, special plays, overtime, the key numbers, how bets settle and how the model treats the league.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html">← Home</a><a class="back" href="../lab.html">The Lab</a>
+  <nav class="tabs" aria-label="League guides"><a href="cbb.html">CBB</a><a href="cfb.html">CFB</a><a href="nfl.html">NFL</a><a href="nba.html">NBA</a><a href="nhl.html">NHL</a><a href="betting.html" aria-current="page">Betting</a></nav>
+</header>
+<main>
+  <p class="kicker">Guide</p>
+  <h1>Sports Betting Guide</h1>
+  <p class="lead">How odds, the vig and fair prices work; every common bet type; expected value, stake sizing and the habits that separate good bets from bad ones. Plus how to use Sports Algo from start to finish.</p>
+  <div class="facts"><div class="fact"><b>−110</b><span>the standard price on spreads and totals</span></div><div class="fact"><b>52.4%</b><span>win rate needed to break even at −110</span></div><div class="fact"><b>~4.5%</b><span>the book's hold on a −110 / −110 market</span></div><div class="fact"><b>+100</b><span>even money: a 50% chance</span></div><div class="fact"><b>¼ Kelly</b><span>a common, safer stake size</span></div><div class="fact"><b>21+</b><span>legal betting age in most US states</span></div></div>
+  <nav class="toc" aria-label="On this page"><a href="#odds">How Odds Work</a><a href="#vig">The Vig and Fair (No-Vig) Odds</a><a href="#types">Bet Types</a><a href="#yesno">Yes / No Markets (Prediction Markets)</a><a href="#ev">Expected Value and Edge</a><a href="#bankroll">Bankroll and Stake Size</a><a href="#market">Reading the Market</a><a href="#live">Live Betting Tips</a><a href="#lab">Using Sports Algo</a><a href="#mistakes">Common Mistakes</a><a href="#rules">Settlement Rules Worth Knowing</a><a href="#safe">Bet Responsibly</a><a href="#glossary">Glossary</a></nav>
+  <section class="sec" id="odds">
+    <h2>How Odds Work</h2>
+
+    <p>Every price is a probability in disguise. Sports Algo lets you type any of the three formats.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Format</th><th>Example</th><th>Meaning</th><th>Implied probability</th></tr></thead>
+      <tbody>
+      <tr><td><b>American, favorite</b></td><td>−200</td><td>Risk $200 to win $100</td><td>200 ÷ (200 + 100) = 66.7%</td></tr>
+      <tr><td><b>American, underdog</b></td><td>+170</td><td>Risk $100 to win $170</td><td>100 ÷ (170 + 100) = 37.0%</td></tr>
+      <tr><td><b>Decimal</b></td><td>2.70</td><td>Total return per $1, stake included</td><td>1 ÷ 2.70 = 37.0%</td></tr>
+      <tr><td><b>Probability / Yes price</b></td><td>37¢ or 37%</td><td>Pay 37¢ for a contract that pays $1 if it happens</td><td>37%</td></tr>
+      </tbody></table></div>
+    <ul>
+      <li>Converting: a −X favorite is X ÷ (X + 100); a +X underdog is 100 ÷ (X + 100); decimal is 1 ÷ probability.</li>
+      <li><b>Even money</b> is +100, 2.00 or 50%.</li>
+    </ul>
+  </section>
+  <section class="sec" id="vig">
+    <h2>The Vig and Fair (No-Vig) Odds</h2>
+
+    <p>A sportsbook builds in a margin, called the <b>vig</b> or <b>juice</b>. Add up the implied probabilities of both sides and you get more than 100%:</p>
+    <div class="call"><b>Example: −110 on both sides</b>Each side implies 52.4%, so the two add to 104.8%. The extra 4.8% is the overround; the book's expected hold is about 4.5% of all money bet. To profit at −110 you have to win more than 52.4% of your bets.</div>
+    <p><b>No-vig (fair) odds</b> remove that margin: divide each side's implied probability by the total. −150 / +130 imply 60.0% and 43.5% (103.5% in all), which is 58.0% and 42.0% with the vig taken out. Sports Algo shows this as the <b>No-vig</b> column and measures your edge against it.</p>
+    <ul>
+      <li>Typical margins: about 4–5% on spreads and totals, often more on moneylines with big favorites, 8–15% or more on props, and a lot more on parlays and same-game parlays.</li>
+      <li>Live markets usually carry more vig than pregame ones.</li>
+    </ul>
+  </section>
+  <section class="sec" id="types">
+    <h2>Bet Types</h2>
+
+    <div class="two">
+      <div><h3>Moneyline</h3><p>Pick the winner. In the NFL a tie usually refunds a two-way moneyline; in hockey and basketball overtime decides it.</p></div>
+      <div><h3>Point spread (puck line, run line)</h3><p>The favorite must win by more than the number; the underdog covers by losing by less (or winning). Half-points (−3.5) can't push; whole numbers (−3) push on an exact result and refund the stake.</p></div>
+      <div><h3>Total (over/under)</h3><p>Combined points or goals in the game, overtime included. A total of 47 pushes on exactly 47.</p></div>
+      <div><h3>Alternate lines and team totals</h3><p>The same markets at other numbers (for example −7.5 at +160) or one team's points only.</p></div>
+      <div><h3>Props</h3><p>Player or game events: passing yards, points, shots on goal, first scorer. A player prop is usually void if the player doesn't play.</p></div>
+      <div><h3>Parlays</h3><p>Several bets that must all win; payouts multiply, and so does the vig. A 3-leg parlay of −110 bets pays about +596, but fair odds would be about +700.</p></div>
+      <div><h3>Teasers</h3><p>Parlays where you move every line in your favor (for example 6 points in football) at a lower payout. Best when the move crosses key numbers like 3 and 7.</p></div>
+      <div><h3>Futures</h3><p>Season-long outcomes such as champions, awards and win totals; holds are high and money is tied up for months.</p></div>
+      <div><h3>Live (in-game)</h3><p>Lines that update during the game; markets are suspended after big plays and can be "cashed out" early at a price that favors the book.</p></div>
+      <div><h3>Three-way / regulation</h3><p>Home, away or draw after regulation time only (common in hockey and soccer).</p></div>
+    </div>
+  </section>
+  <section class="sec" id="yesno">
+    <h2>Yes / No Markets (Prediction Markets)</h2>
+
+    <p>Exchanges such as Kalshi list each outcome as a contract that pays $1 if it happens. The price in cents is the market's probability.</p>
+    <ul>
+      <li>Buying <b>YES at 37¢</b> pays $1 if it happens (a 63¢ profit) and $0 if not. Buying <b>NO</b> on the same question costs about 100 minus the YES price.</li>
+      <li>Spreads become questions like "Kings win by more than 1.5". NO wins whenever YES loses, so landing exactly on a whole number settles NO, with no pushes.</li>
+      <li>The vig is in the gap between the YES and NO prices (and in fees), not in −110 juice.</li>
+      <li>Switch Sports Algo to <b>Yes / No</b> in the menu to enter these prices directly.</li>
+    </ul>
+  </section>
+  <section class="sec" id="ev">
+    <h2>Expected Value and Edge</h2>
+
+    <p>A bet is good when your probability of winning is higher than the price implies. <b>Edge</b> is the gap; <b>expected value (EV)</b> is what you'd make on average.</p>
+    <div class="call"><b>Example</b>A +150 underdog implies 40%. If you believe it wins 45% of the time, the edge is 5 points, and a $100 bet has an EV of 0.45 × $150 − 0.55 × $100 = <b>+$12.50</b>.</div>
+    <ul>
+      <li>EV is long-run: a +EV bet still loses often. A 55% bet loses 45% of the time.</li>
+      <li>Small edges (1–3 points) are common and fragile; large "edges" usually mean the model is missing something (an injury, a goalie change, weather).</li>
+      <li>Sports Algo's <b>Power score</b> turns edge into 0–10: 5 means fair, each 2 points of edge adds or subtracts 1, and 10 is 10+ points of edge.</li>
+    </ul>
+  </section>
+  <section class="sec" id="bankroll">
+    <h2>Bankroll and Stake Size</h2>
+
+    <ul>
+      <li><b>Bankroll:</b> money set aside only for betting, sized so losing all of it wouldn't hurt you.</li>
+      <li><b>Units:</b> bet a fixed share, often 1–2% of bankroll per play, so a bad week can't wipe you out.</li>
+      <li><b>Kelly criterion:</b> the growth-maximizing stake is edge ÷ odds: f = (b × p − q) ÷ b, where b is the net payout per $1, p your win chance and q = 1 − p. In the +150, 45% example, full Kelly is 8.3% of bankroll.</li>
+      <li><b>Fractional Kelly</b> (¼ or ½) is what most bettors use, because full Kelly swings wildly and your probability estimates are never perfect. Sports Algo's stake uses the Kelly fraction you set in Model and Staking.</li>
+      <li>Never chase losses by raising stakes, and expect long losing streaks even with a real edge.</li>
+    </ul>
+  </section>
+  <section class="sec" id="market">
+    <h2>Reading the Market</h2>
+
+    <ul>
+      <li><b>Line shopping:</b> different books post different prices. Getting −105 instead of −115 is worth about 2 points of break-even win rate, which is more than most people's edge.</li>
+      <li><b>Closing line value (CLV):</b> if you regularly beat the final pregame price, you're very likely making good bets, even through losing streaks. The closing line is the sharpest number.</li>
+      <li><b>Line movement:</b> lines move on injuries, weather, lineup news and on money from respected bettors ("steam"). Public money moves lines less than people think.</li>
+      <li><b>Key numbers:</b> in football, buying a half-point onto or off 3 or 7 is worth a lot; in basketball it's worth much less.</li>
+      <li><b>Limits:</b> books limit winning players and accounts that only bet soft lines.</li>
+    </ul>
+  </section>
+  <section class="sec" id="live">
+    <h2>Live Betting Tips</h2>
+
+    <ul>
+      <li><b>Speed:</b> books update lines with a few seconds of delay protection and suspend markets after big plays. You won't beat them on news that is already on TV.</li>
+      <li><b>Regression:</b> hot shooting, a fluky turnover or a lucky bounce tends not to last; live lines sometimes overreact.</li>
+      <li><b>Game state:</b> possession, field position, power plays, foul trouble and the clock matter more than the score alone. That's what Sports Algo's inputs are for.</li>
+      <li><b>Hold is higher live,</b> so you need a bigger edge than pregame.</li>
+    </ul>
+  </section>
+  <section class="sec" id="lab">
+    <h2>Using Sports Algo</h2>
+
+    <ol>
+      <li><b>Load a game</b> from the home page or the Load Pregame box: it fills in the teams, colors and pregame lines.</li>
+      <li><b>Follow the game state.</b> A loaded game updates itself from ESPN's live feed every 20 seconds: score, period, clock, the recent run, and for football the possession, down and yards to goal, for hockey a power play. You can still type any field (the feed then leaves it alone), or use Quick Entry for everything in one line.</li>
+      <li><b>Enter the live prices</b> for the moneyline, spread and total in any odds format.</li>
+      <li><b>Read the Recommended Bet,</b> its Power score, edge, EV and stake. "No bet" is the most common and often the best answer.</li>
+      <li><b>Check Line Checks</b> for prices that disagree with each other, and use <b>Rate a Line</b> to score any line and price you can get.</li>
+      <li><b>Save</b> the entry to a .txt file to keep a log of your reads.</li>
+    </ol>
+    <p>The model is a statistical estimate. It doesn't know about injuries, weather, rest or lineup news unless the prices you enter reflect them.</p>
+  </section>
+  <section class="sec" id="mistakes">
+    <h2>Common Mistakes</h2>
+
+    <ul>
+      <li>Betting parlays for big payouts: the vig compounds with every leg.</li>
+      <li>Ignoring the price: a good team at −400 is often a bad bet.</li>
+      <li>Treating a short winning or losing streak as proof of skill or bad luck.</li>
+      <li>Betting more to win back losses, or betting while upset.</li>
+      <li>Not reading settlement rules (overtime, player-did-not-play, pushes).</li>
+    </ul>
+  </section>
+  <section class="sec" id="rules">
+    <h2>Settlement Rules Worth Knowing</h2>
+
+    <ul>
+      <li><b>Overtime</b> counts for full-game bets in all five leagues here; 1st-half and 1st-quarter or 1st-period bets ignore it.</li>
+      <li><b>NHL shootouts</b> add one goal to the winner in the final score.</li>
+      <li><b>NFL ties</b> usually refund two-way moneylines.</li>
+      <li><b>Pushes</b> on whole-number lines refund the stake; in a parlay the leg drops out and the odds shrink.</li>
+      <li><b>Postponed games</b> are usually voided if not played within a set time.</li>
+    </ul>
+  </section>
+  <section class="sec" id="safe">
+    <h2>Bet Responsibly</h2>
+
+    <ul>
+      <li>Sports betting is legal only in some states and countries; the minimum age is 21 in most US states.</li>
+      <li>Set deposit, loss and time limits in your sportsbook account, and take breaks.</li>
+      <li>Most bettors lose over time. Bet only money you can afford to lose.</li>
+      <li>If betting stops being fun, help is free and confidential: call or text <b>1-800-GAMBLER</b> (US) or visit <b>ncpgambling.org</b>.</li>
+    </ul>
+  </section>
+  <section class="sec" id="glossary">
+    <h2>Glossary</h2>
+
+    <div class="tbl"><table><tbody>
+      <tr><td><b>ATS</b></td><td>Against the spread.</td></tr>
+      <tr><td><b>Chalk</b></td><td>The favorite.</td></tr>
+      <tr><td><b>Cover</b></td><td>Win a spread bet.</td></tr>
+      <tr><td><b>Handle</b></td><td>Total money bet on a market.</td></tr>
+      <tr><td><b>Hold</b></td><td>The share of the handle the book keeps.</td></tr>
+      <tr><td><b>Hook</b></td><td>The half-point in a line (−3.5).</td></tr>
+      <tr><td><b>Juice / vig</b></td><td>The book's margin built into the price.</td></tr>
+      <tr><td><b>Key number</b></td><td>A margin that happens unusually often (3 and 7 in football).</td></tr>
+      <tr><td><b>Pick'em (PK)</b></td><td>No favorite; the spread is 0.</td></tr>
+      <tr><td><b>Push</b></td><td>A tie with the line; stake refunded.</td></tr>
+      <tr><td><b>Sharp / square</b></td><td>Skilled bettor / casual bettor.</td></tr>
+      <tr><td><b>Steam</b></td><td>A fast line move across books.</td></tr>
+      <tr><td><b>Unit</b></td><td>A standard stake size, often 1% of bankroll.</td></tr>
+    </tbody></table></div>
+  </section>
+  <p class="asof">General information for learning, not financial advice. Rules and legal status vary by sportsbook and by state.</p>
+</main>
+<footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+</body>
+</html>

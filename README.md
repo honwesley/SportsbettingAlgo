@@ -1,4 +1,4 @@
-# Live Line Lab
+# Sports Algo
 
 An in-browser tool for live betting on college basketball (CBB), college football (CFB), the NFL, the NBA and the NHL. Enter the score, the clock, the original pregame lines and the live lines (moneyline, spread, total). It projects the final score, measures momentum, prices every bet against the market and recommends one when a line is off.
 
@@ -6,8 +6,10 @@ No build step, no dependencies, no server. Everything runs in the browser. The o
 
 ## Features
 
-- **Menu.** The header keeps the scoreboard on the left; the Menu button (or the summary chip beside it) opens league, odds format (Prob % / American / Decimal), market style (Sportsbook / Yes / No), light or dark mode, and League Guides (placeholders for now).
-- **Load Pregame.** At the bottom: pick a league and a day, scroll the games (each card shows both teams with their color chips and the DraftKings moneyline, spread and total) and click one. It switches to that league and fills in the teams, colors and the pregame lines as both the original and live lines. Schedules and lines come from ESPN's public scoreboard (`site.api.espn.com`), so it works when you open `index.html` from your folder. The published preview can't go online; there it falls back to the saved Dec. 9, 2026 slate in `slate.js`.
+- **Home page.** `index.html` opens on today's games in every league (or one league), with a day picker and team search. Click a game and the lab opens with it loaded. It also links to the lab and every guide.
+- **Live game feed.** Load a game (from the home page or Load Pregame) and the lab follows it from ESPN every 20 seconds: score, period, clock, halftime, and the recent run; in football the possession, down and distance and yards to goal; in hockey a power play and its time left, worked out from the penalties. A red Live chip sits by the scoreboard. If you type in a field, the feed leaves that field alone until you press Follow the feed again. Live odds are still entered by you, and ESPN usually runs 10–30 seconds behind TV. Like Load Pregame, it needs the page to be able to go online (open it from your folder or GitHub Pages).
+- **Menu.** Both pages keep a light/dark switch and a Menu button in the header (the lab shows the scoreboard on the left). The menu sets the league, odds format (Prob % / American / Decimal) and market style (Sportsbook / Yes / No), and holds League Guides (one dropdown, a page per league) and the Sports Betting Guide.
+- **Load Pregame.** At the bottom: pick a league and a day, scroll the games (each card shows both teams with their color chips and the DraftKings moneyline, spread and total) and click one. It switches to that league and fills in the teams, colors and the pregame lines as both the original and live lines. Schedules and lines come from ESPN's public scoreboard (`site.api.espn.com`), so it works when you open the site from your folder. The published preview can't go online; there it falls back to the saved Dec. 9, 2026 slate in `slate.js`.
 - **Team colors for every team.** `teamdata.js` holds the colors for all NBA, NFL and NHL teams and every college basketball and football team ESPN lists. `teams.js` keeps a hand-picked list on top (USC, UCLA, Big Ten, SEC and more) and matches full names, schools, cities, nicknames and abbreviations within the selected league.
 - **Sportsbook or Yes / No markets.** Switch in the menu. In Yes / No mode (Kalshi-style contracts) each market is one question, such as "Knicks win by more than 6.5", with a YES and a NO price. Pick the team the contract asks about and enter that team's own line. NO wins whenever YES loses, and landing exactly on the number settles NO.
 - **Rate a line (power score 0–10).** At the top of the inputs: choose a market, a contract or pick, any line, YES or NO, and the price you can get. The score is 5 when your price equals the model's probability, plus or minus 1 for every 2 percentage points of edge (8 ≈ 6 points of edge, 10 = 10 or more). It also shows the fair price and the price needed for an 8.
@@ -30,13 +32,18 @@ npx serve .
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Page layout: dashboard on the left, inputs on the right, detail below |
+| `index.html` | Home page: pick a day and league, load any game into the lab, links to every guide |
+| `home.js` | Home page script: header menu (shares settings with the lab) and the all-league game list |
+| `lab.html` | The lab itself: dashboard on the left, inputs on the right, detail below |
+| `loader.js` | Shared game loader: reads ESPN's scoreboard, draws the game cards, hands a game from the home page to the lab |
+| `live.js` | Live game feed parser: turns ESPN's game summary into the lab's game state |
 | `styles.css` | All styles, light and dark themes |
 | `model.js` | The pricing model: pure functions, no DOM. Works in the browser and in Node |
 | `app.js` | Reads inputs, runs the model, draws the charts and tables |
 | `teams.js` | Official colors for Big Ten, SEC, ACC, Big 12, Notre Dame and often-ranked teams, filled in when you type a team name |
 | `teamdata.js` | Colors for every NBA, NFL, NHL and college team, from ESPN's team lists |
 | `slate.js` | A saved day of games and lines, used by Load Pregame when ESPN can't be reached |
+| `guides/` | A guide page per league (`cbb.html`, `cfb.html`, `nfl.html`, `nba.html`, `nhl.html`), the Sports Betting Guide (`betting.html`) and `guide.css` |
 | `test/model.test.js` | Sanity tests for the model |
 
 ## Test the model
@@ -50,9 +57,9 @@ node test/model.test.js
 ```bash
 git init
 git add .
-git commit -m "Live Line Lab"
+git commit -m "Sports Algo"
 git branch -M main
-git remote add origin https://github.com/<your-username>/live-line-lab.git
+git remote add origin https://github.com/<your-username>/sports-algo.git
 git push -u origin main
 ```
 

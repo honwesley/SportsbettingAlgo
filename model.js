@@ -1,4 +1,4 @@
-// Live Line Lab: pricing model (pure functions, no DOM).
+// Sports Algo: pricing model (pure functions, no DOM).
 // Loaded in the browser before app.js; also importable from Node for tests.
 const SPORTS={
  nba:{blow:{start:18,full:30,cut:.12},name:'NBA',per:4,len:12,ot:5,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:12.5,sdT:17.5,T:228,poss:'bb',key:null},
