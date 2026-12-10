@@ -90,10 +90,15 @@ Text to ${alerts.text_to||'(no number set: --text-to 5551234567)'}: ${r.text===n
 Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
  const how=alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
  console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\n');
- let lastLine='';
- for(;;){let s;try{s=await cycle(alerts)}catch(e){log('error: '+e.message);if(ONCE)process.exitCode=1}
-  if(s){const line=`${s.live} live game${s.live===1?'':'s'}${s.live?`, ${s.priced} with live lines`:''} · today ${s.today.n} pick${s.today.n===1?'':'s'}, ${s.today.w}-${s.today.l}, ${s.today.pnl>=0?'+':'−'}$${Math.abs(s.today.pnl).toFixed(2)}, bankroll $${s.today.bank.toFixed(2)}${s.fails?` · couldn't reach ESPN for ${s.fails} league${s.fails>1?'s':''}`:''}`;
-   if(line!==lastLine||s.added){log(line);lastLine=line}}
+ let lastLine='',lastAt=0;
+ for(;;){
+  // alert settings are read again every pass, so edits to Logs/alerts.json apply without a restart
+  if(!QUIET){try{alerts=AL.config(ALERTS).c}catch(e){}}
+  let s;try{s=await cycle(alerts)}catch(e){log('error: '+e.message);if(ONCE)process.exitCode=1}
+  if(s){const next=!s.live&&isFinite(s.soon)?` · next game ${hm(s.soon)}`:'';
+   const line=`${s.live} live game${s.live===1?'':'s'}${s.live?`, ${s.priced} with live lines`:''}${next} · today ${s.today.n} pick${s.today.n===1?'':'s'}, ${s.today.w}-${s.today.l}, ${s.today.pnl>=0?'+':'−'}$${Math.abs(s.today.pnl).toFixed(2)}, bankroll $${s.today.bank.toFixed(2)}${s.fails?` · couldn't reach ESPN for ${s.fails} league${s.fails>1?'s':''}`:''}`;
+   // a line when something changes, and at least every 30 minutes so you can see it's still running
+   if(line!==lastLine||s.added||Date.now()-lastAt>30*60e3){log(line+(line===lastLine&&!s.added?' · still running':''));lastLine=line;lastAt=Date.now()}}
   if(ONCE)break;
   // nothing on and nothing starting within 15 minutes: check every 5 minutes
   const idle=s&&!s.live&&!(s.soon-Date.now()<15*60e3);
