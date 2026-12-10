@@ -59,7 +59,14 @@ const cardOpt=(sp,g,G)=>{const lo=D.lo[sp]&&D.lo[sp][g.id];return{action:'Open i
 const abbrRk=(t,sp)=>`${t.rank?`<b>${t.rank}</b>`:''}${esc(t.abbr||GL.name(t,sp))}`;
 function gotdHead(sp,G){const r=D.res[sp];if(!G.size||!r)return '';const L=[...G].map(([id,k])=>[r.games.find(g=>String(g.id)===id),k]).filter(x=>x[0]);
  return `<span class="gotd-h"><span class="gotd-lb">${GL.GOTD_IC}Game of the Day</span>${L.map(([g,k])=>`<button type="button" class="gotd-chip${k==='both'?' both':''}" data-s="${sp}" data-id="${esc(g.id)}" title="Open ${esc(GL.name(g.a,sp))} at ${esc(GL.name(g.h,sp))} in the lab${k==='both'?' · both teams are Comp':''}">${abbrRk(g.a,sp)}<i>@</i>${abbrRk(g.h,sp)}<span class="gotd-t">${g.st==='in'?esc(GL.status(g)):g.st==='post'?'Final':esc(GL.tm(g.t))}</span></button>`).join('')}</span>`}
-async function loadStandings(){let bad=false;await Promise.all(['nba','nfl','nhl'].map(async sp=>{try{D.st[sp]=await GL.standings(sp)}catch(e){bad=true}}));D.stErr=bad;render()}
+async function loadStandings(){let bad=false;await Promise.all(['nba','nfl','nhl'].map(async sp=>{try{D.st[sp]=await GL.standings(sp)}catch(e){bad=true}}));D.stErr=bad;D.stDone=true;render();autoFollow()}
+// every Game of the Day is followed for you, once. Unfollow one and it stays unfollowed (its key is remembered).
+// Pro leagues wait for the standings, since Comp (top 4) decides the pick.
+const AK='sa-follow-auto';
+function autoFollow(){if(D.date<GL.today())return;let A;try{A=JSON.parse(localStorage.getItem(AK)||'[]')}catch(e){A=[]}if(!Array.isArray(A))A=[];let ch=false;
+ for(const sp of ORDER){const r=D.res[sp];if(!r||r.err||(GL.PROS.includes(sp)&&!D.stDone))continue;
+  for(const[id]of gotdMap(sp)){const k=sp+':'+id;if(A.includes(k))continue;A.push(k);if(!GL.isFollowed(sp,id)){GL.toggleFollow(k,r.games.find(g=>String(g.id)===id));ch=true}}}
+ try{localStorage.setItem(AK,JSON.stringify(A.slice(-400)))}catch(e){}if(ch)render()}
 const keep=(g,sp)=>D.lg==='mine'?isMine(g,sp):D.lg==='comp'?isComp(g,sp):D.lg==='live'?g.st==='in':D.lg==='follow'?GL.isFollowed(sp,g.id):D.lg==='bets'?betCount(sp,g.id)>0:true;
 function myUI(){const box=$('myTeams');box.hidden=D.lg!=='mine';if(box.hidden)return;
  box.innerHTML=`<div class="mt-h"><b>My Teams</b><span>${MY.length?`${MY.length} team${MY.length>1?'s':''}. Their games show here, with a ★ on every card.`:'Add the teams you follow and their games show up here.'}</span></div>
@@ -154,7 +161,7 @@ async function fetchAll(){$('ldDate').value=D.date;$('ldDay').textContent=GL.day
  if(D.ctl)D.ctl.abort();const ctl=new AbortController();D.ctl=ctl;D.res={};render();
  const lgs=ORDER;
  await Promise.all(lgs.map(async sp=>{try{const r=await GL.fetchDay(sp,D.date,ctl.signal);if(D.ctl!==ctl)return;D.res[sp]=r}catch(e){if(ctl.signal.aborted)return;D.res[sp]={err:true,games:[]}}if(D.ctl===ctl)render()}));
- if(D.ctl===ctl){settleFinals();oddsLive()}}
+ if(D.ctl===ctl){settleFinals();oddsLive();autoFollow()}}
 // finished games settle any open bets logged on them (bet tracker, bets.js)
 function settleFinals(){if(typeof BT==='undefined'||!BT.openCount())return;for(const sp of ORDER){const r=D.res[sp];if(!r||!r.games||r.src!=='live')continue;for(const g of r.games)if(g.st==='post'&&g.a.score!=null&&g.h.score!=null)BT.settleGame(sp,g.id,g.a.score,g.h.score)}}
 // live games: DraftKings live odds from ESPN for every game in progress (Kalshi doesn't let websites read its prices)
@@ -167,7 +174,7 @@ async function refresh(){if(document.hidden||D.date!==GL.today())return;const so
  const sps=ORDER.filter(sp=>{const r=D.res[sp];return r&&!r.err&&r.src==='live'&&r.games.some(g=>g.st==='in'||(g.st==='pre'&&Date.parse(g.t)<=soon))});
  if(!sps.length)return;const ctl=D.ctl;
  await Promise.all(sps.map(async sp=>{try{const r=await GL.fetchDay(sp,D.date,undefined,true);if(D.ctl===ctl)D.res[sp]=r}catch(e){}}));
- if(D.ctl===ctl){render();settleFinals();oddsLive()}}
+ if(D.ctl===ctl){render();settleFinals();oddsLive();autoFollow()}}
 setInterval(refresh,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 $('ldLeagues').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;D.lg=b.dataset.s;[...$('ldLeagues').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===D.lg));render();if(innerWidth<760)$('ldOut').scrollIntoView({behavior:'smooth',block:'start'})});
