@@ -125,3 +125,17 @@ These fields are optional, so older files still load.
 | `player` | For a `player_stat` bet: `{espn_id, name, stat, line, side}`, with `side` `over` or `under`. It settles from ESPN's box score when the game ends. A player who didn't play voids the bet. Stats: points, rebounds, assists, threes, steals, blocks, pra, pr, pa (basketball); goals, assists, hpoints, shots, saves, hits, blockedShots (hockey); passingYards, passingTouchdowns, completions, rushingYards, receivingYards, receptions, rushRecYards, anyTD (football). |
 | `legs` | For a `parlay`: each leg has `bet`, `league`, `game`, `market`, `side`, `line`, `player` (for player-stat legs) and `result`. Legs settle from their own games. One lost leg loses the parlay, pushed legs drop out, and it wins once every other leg has won. You mark `other` legs yourself. |
 | `source` | Adds `other`, `parlay` and `imported`. |
+
+## Paper picks — `sports-algo-paper.json`
+
+Live Picks (`picks.html`) records every line it suggests as a hypothetical bet, once, at the price when it first shows up. These live in their own file, `Logs/sports-algo-paper.json`, never in the real bet file. The format is the same as above, with two extra top-level fields:
+
+```json
+"kind": "paper",
+"paper": { "bankroll_per_day": 100, "kelly_fraction": 0.25, "resets": "every day at midnight Pacific", "note": "..." }
+```
+
+- **Stake.** ¼ Kelly of that day's paper bankroll: $100 at the start of each day (Pacific, by the game's start), plus whatever that day's settled paper bets made. A stake is never more than the cash not already riding on that day's open paper bets, so late in a busy night it can be $0. Those picks are still recorded and still count toward the win rate.
+- **Price.** The DraftKings live price at that moment. `price_with_fee` adds your fee from Model and Staking, and profit is figured at that price, as it would be on Robinhood or Kalshi.
+- **Every bet** has `model_pick: true` and `source: "recommended"`, and settles from the final score like a real bet.
+- **Saving.** Press *Save to file* once on Live Picks (or Profile → Paper picks) and pick the Logs folder. After that the site saves into it by itself whenever the browser allows; after the browser restarts it asks once with *Save to file*. Saving merges with what's already in the file, so two browsers don't overwrite each other.

@@ -8,6 +8,7 @@ No build step, no dependencies, no server. Everything runs in the browser. Netwo
 
 - **Home page.** `index.html` opens on today's games in every league (or one league), with a day picker and team search. Click a game and the lab opens with it loaded. It also links to the lab and every guide.
 - **Live Picks.** `picks.html` (home page button, or the menu) runs the lab's model on every game on right now, with its DraftKings live lines and your Model and Staking settings, and lists each suggested line with its power score, price, model probability, edge, EV and stake, by league. Switch to *Every line* to see the power score of every listed line, filter to 6+ or 8+, and click a game to open it in the lab. Updates every 20 seconds.
+- **Paper picks.** Live Picks also records every line it suggests, once, at the price when it first shows up, as a paper bet: ¼ Kelly from a $100 bankroll that starts over each day. They settle from the final score and save into their own file, `Logs/sports-algo-paper.json` (press *Save to file* once). *Profile → Paper picks* (`profile.html?paper`) shows all the profile stats for them. Recording happens while a Live Picks tab is open (it can sit in the background). Format: [docs/BETS_FORMAT.md](docs/BETS_FORMAT.md#paper-picks--sports-algo-paperjson).
 - **Game of the Day.** Each league's most competitive game (it needs a Comp team; stronger teams and a closer line rank higher) is highlighted on the home page, the calendar and the Load game picker, and followed for you. College gets up to two; a game with two Comp teams always counts.
 - **CFP bracket.** `bracket.html`: the 12-team College Football Playoff with live scores, lines and bowl sites from ESPN; winners move on by themselves. Click a game to open it in the lab, or switch to *Make your picks*.
 - **Special games.** Bowl games, CFP rounds, NBA Cup games, other playoffs and named events get a tag on their cards.
@@ -68,6 +69,7 @@ test/                                 tests (run with node)
 | `js/pages/profile.js` | The Profile page script |
 | `js/pages/picks.js` | Live Picks: loads every live game's feed and live lines and draws the suggestions |
 | `js/pages/bracket.js` | The CFP bracket: field, schedule, ESPN results and your picks |
+| `js/core/paper.js` | Paper picks: records Live Picks' suggestions as hypothetical bets, settles them, saves sports-algo-paper.json |
 | `js/core/scan.js` | Runs the lab's model on a game without the lab's page (used by Live Picks) |
 | `js/core/model.js` | The pricing model: pure functions, no DOM. Works in the browser and in Node |
 | `js/core/live.js` | Live game feed parser: turns ESPN's game summary into the lab's game state |
@@ -82,7 +84,7 @@ test/                                 tests (run with node)
 | `docs/BETS_FORMAT.md` | The bet file format: every field, how bets settle, what the summary numbers mean |
 | `docs/bets.schema.json` | JSON Schema for `sports-algo-bets.json` |
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
-| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js` |
+| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js` |
 
 ## Test the model
 
@@ -91,6 +93,7 @@ node test/model.test.js
 node test/kalshi.test.js
 node test/bets.test.js
 node test/scan.test.js
+node test/paper.test.js
 ```
 
 ## Push to GitHub

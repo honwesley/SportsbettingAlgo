@@ -1,0 +1,67 @@
+// Sports Algo: paper picks. Every line Live Picks suggests is recorded once, the first time it shows up, as a
+// hypothetical bet at that moment's price: ¼ Kelly from a $100 bankroll that starts over each day (Pacific).
+// They settle from the final score like real bets and live apart from them: this browser keeps them under
+// 'sa-paper', and they save into their own file, sports-algo-paper.json (same format as the bet file).
+// Needs bets.js (BT) and tz.js (ptKey).
+const PB=(()=>{
+const KEY='sa-paper',FILE='sports-algo-paper.json',BANK=100,KF=.25;
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+const save=list=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}tell()};
+const tell=()=>{try{window.dispatchEvent(new CustomEvent('sa-paper'))}catch(e){}};
+const dayOf=b=>BT.dayOf(b);
+const today=()=>typeof ptKey==='function'?ptKey(Date.now()):new Date().toISOString().slice(0,10);
+// the day's bankroll: $100 plus what that day's settled paper bets made; cash = bankroll minus open stakes
+function day(k,list=load()){const L=list.filter(b=>dayOf(b)===k),done=L.filter(b=>b.res),open=L.filter(b=>!b.res);
+ const pnl=done.reduce((s,b)=>s+(+b.pnl||0),0),risk=open.reduce((s,b)=>s+(+b.stake||0),0);
+ return{day:k,n:L.length,open:open.length,w:done.filter(b=>b.res==='win').length,l:done.filter(b=>b.res==='loss').length,p:done.filter(b=>b.res==='push').length,
+  pnl,risk,bank:BANK+pnl,cash:Math.max(0,BANK+pnl-risk)}}
+const idOf=(sp,gid,label)=>{let h=0;for(const c of String(label))h=(h*31+c.charCodeAt(0))>>>0;return`p-${sp}-${gid}-${h.toString(36)}`};
+// record the suggested lines of one game. o = SCAN.run result, r = live state, N = {a,h} names. Returns how many were new.
+function record(sp,g,o,r,N,mode,list=load(),now=Date.now()){if(!o||!o.picks||!o.picks.length)return 0;
+ const have=new Set(list.map(b=>b.id)),k=typeof ptKey==='function'?ptKey(g.t||now):today();let n=0;
+ for(const x of o.picks){const id=idOf(sp,g.id,x.label);if(have.has(id))continue;
+  const rule=BT.ruleFromSide(x.key,x.yes,o.I.spLine,o.I.totLine,mode==='yn');if(!rule||!(x.cost>0&&x.cost<1))continue;
+  // ¼ Kelly of the day's bankroll, never more than the cash not already riding on open paper bets
+  const D=day(k,list),stake=Math.round(Math.min(D.cash,Math.max(0,D.bank*(x.kelly||0)*KF))*100)/100;
+  const per=r.half?'Halftime':r.period?`${r.period>SPORTS[sp].per?'OT':SPORTS[sp].lab[r.period-1]||'P'+r.period}${r.clock?' '+r.clock:''}`:'';
+  const at=new Date(now).toISOString();
+  list.unshift({id,at,mod:at,sp,gid:String(g.id),gt:g.t||null,away:N.a,home:N.h,label:x.label,rule,listed:x.listed,cost:x.cost,mp:x.mp,fair:isFinite(x.fair)?x.fair:null,
+   edge:x.edge,power:isFinite(x.power)?Math.round(x.power*10)/10:null,stake,mdl:true,src:'paper',mode:mode==='yn'?'yn':'book',ct:mode==='yn'?(x.yes?'yes':'no'):null,
+   state:`${N.a} ${r.as}, ${N.h} ${r.hs}${per?' · '+per:''}`,pre:false});
+  have.add(id);n++}
+ if(n)save(list);return n}
+// a finished game settles its open paper bets
+function settleGame(sp,gid,as,hs){if(!gid||!isFinite(as)||!isFinite(hs))return 0;const L=load();let n=0;
+ for(const b of L){if(b.res||b.sp!==sp||String(b.gid)!==String(gid))continue;const r=BT.outcome(b.rule,+as,+hs);if(r){BT.settle(b,r,{as:+as,hs:+hs});b.auto=true;n++}}
+ if(n)save(L);return n}
+// games that ended while no page was watching: look them up and settle them
+let busy=false;
+async function sweep(){if(busy||typeof fetch!=='function')return 0;busy=true;let n=0;
+ try{const open=load().filter(b=>!b.res&&b.gid&&Date.now()>Date.parse(b.gt||b.at)+60*60e3);const games=[...new Map(open.map(b=>[b.sp+'|'+b.gid,b])).values()].slice(0,25);
+  for(const g of games){try{const r=await fetch(GL.SUMMARY(g.sp)+encodeURIComponent(g.gid),{cache:'no-store'});if(!r.ok)continue;const f=BT.finalFrom(await r.json());if(f)n+=settleGame(g.sp,g.gid,f.as,f.hs)}catch(e){}}}
+ finally{busy=false}return n}
+// ---------- the file: Logs/sports-algo-paper.json, picked once, then saved into whenever the browser allows ----------
+const toFile=list=>Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'}});
+function take(o){const M=BT.merge(load(),[],o.bets,[]);save(M.bets);return M.bets.length}
+const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})),
+  set:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}})();
+const F={h:null,st:'none',at:0,err:''}; // st: none (no file yet) · ask (browser needs a click) · ok · busy · err · cant
+const canFile=typeof window!=='undefined'&&typeof window.showSaveFilePicker==='function'&&!BT.FRAMED;
+async function write(){const t=await(await F.h.getFile()).text();if(t.trim()){try{take(BT.fromFile(t))}catch(e){if(!(e instanceof SyntaxError))throw e}}
+ const w=await F.h.createWritable();await w.write(JSON.stringify(toFile(load()),null,2)+'\n');await w.close();F.st='ok';F.at=Date.now();F.err=''}
+// quietly save if the file is connected and the browser still allows it
+async function autosave(){if(!canFile||F.st==='busy')return F.st;
+ try{if(!F.h){const h=await idb.get('paperFile');if(!h){F.st='none';return F.st}F.h=h}
+  const p=await F.h.queryPermission({mode:'readwrite'});if(p!=='granted'){F.st='ask';return F.st}
+  F.st='busy';await write()}catch(e){F.st='err';F.err=e&&e.message||'Couldn\'t save'}tell();return F.st}
+// the Save button: pick the file the first time (Logs folder), ask the browser again after a restart
+async function saveNow(){if(!canFile){download();return 'download'}
+ try{if(!F.h)F.h=await idb.get('paperFile').catch(()=>null);
+  if(!F.h){F.h=await showSaveFilePicker({suggestedName:FILE,startIn:'documents',types:[{description:'Sports Algo paper picks',accept:{'application/json':['.json']}}]});try{await idb.set('paperFile',F.h)}catch(e){}}
+  const p=await F.h.requestPermission({mode:'readwrite'});if(p!=='granted'){F.st='ask';tell();return F.st}
+  F.st='busy';await write()}catch(e){if(e&&e.name==='AbortError'){F.h=F.h||null}else{F.st='err';F.err=e&&e.message||'Couldn\'t save'}}tell();return F.st}
+async function forget(){F.h=null;F.st='none';try{await idb.set('paperFile',null)}catch(e){}tell()}
+function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(toFile(load()),null,2)+'\n'],{type:'application/json'}));a.download=FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+return{KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
+if(typeof module!=='undefined')module.exports={PB};

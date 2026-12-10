@@ -1468,3 +1468,25 @@ button.bk-t:focus-visible{outline:2px solid var(--ev)}
  .lp-ln>span:nth-child(6){grid-column:3}.lp-ln>span:nth-child(7){grid-column:4}
  .lp-ln>span:nth-child(5){grid-column:5}
 }
+/* profile: My bets / Paper picks */
+.pf-mode{margin-top:8px}
+.pf-mode a{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:7px;color:var(--mute);font:600 13px Inter,sans-serif;text-decoration:none}
+.pf-mode a:hover{color:var(--ink)}
+.pf-mode a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.pf-paper .pf-av{box-shadow:0 0 0 3px color-mix(in srgb,var(--ev) 55%,transparent)}
+/* Live Picks: paper picks panel */
+.lp-paper{border:1px solid color-mix(in srgb,var(--ev) 40%,var(--line));background:color-mix(in srgb,var(--ev) 6%,var(--bg));border-radius:12px;padding:12px 14px;margin:0 0 16px;display:grid;gap:10px}
+.lp-pp-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.lp-pp-h>b{font:700 20px/1 "Barlow Condensed",sans-serif;color:var(--ev)}
+.lp-pp-h>span{font:500 13px Inter,sans-serif;color:var(--mute)}
+.lp-pp-s{display:flex;flex-wrap:wrap;gap:8px 28px;font:600 14px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.lp-pp-s>span{display:grid;gap:2px}
+.lp-pp-s small{font:500 10.5px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.lp-pp-s b{font-size:16px}
+.lp-pp-f{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.lp-pp-f p{margin:0;font:500 13px/1.45 Inter,sans-serif;color:var(--mute);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.lp-pp-f>div{display:flex;gap:8px;flex-wrap:wrap}
+.lp-pp-f .btn{text-decoration:none;display:inline-flex;align-items:center}
+.lp-pp-s>span{display:block}
+.lp-pp-s small{display:block;margin-bottom:3px}
+.lp-pp-f p{display:block}

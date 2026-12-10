@@ -39,35 +39,45 @@ $('themeBtn').addEventListener('click',()=>{ST=writeS({theme:ST.theme==='light'?
 pressed();
 
 // ---------- the data: this browser's copy, combined with sports-algo-bets.json when it's connected ----------
-let ALL=BT.load(),DEL=BT.loadDel();
+// profile.html?paper shows the paper picks Live Picks records (paper.js) instead of your real bets
+const PAPER=typeof PB!=='undefined'&&/[?&]paper\b/.test(location.search);
+const loadAll=()=>PAPER?PB.load():BT.load(),saveAll=L=>PAPER?PB.save(L):BT.save(L);
+let ALL=loadAll(),DEL=PAPER?[]:BT.loadDel();
 const F={dir:null,h:null,st:'local'};
 const FS=BT.canFolder;
 const kv=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}})();
-function take(o){const M=BT.merge(ALL,DEL,o.bets,o.deleted);ALL=M.bets;DEL=M.deleted;BT.save(ALL);BT.saveDel(DEL);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name})}
+function take(o){if(PAPER){PB.take(o);ALL=PB.load();return}const M=BT.merge(ALL,DEL,o.bets,o.deleted);ALL=M.bets;DEL=M.deleted;BT.save(ALL);BT.saveDel(DEL);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name})}
 async function fileSync(){try{const t=await(await F.h.getFile()).text();if(t.trim())take(BT.fromFile(t));
   const w=await F.h.createWritable();await w.write(JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n');await w.close();F.st='file'}catch(e){F.st=e&&e.name==='NotAllowedError'?'reconnect':'local'}
  srcUI();render()}
-async function fileInit(){if(!FS){srcUI();return}try{const r=await PCHIP.remembered();if(!r){srcUI();return}F.rem=r;F.dir=r.kind==='dir'?r.h:null;
+async function fileInit(){if(PAPER){PB.autosave().then(srcUI);return}if(!FS){srcUI();return}try{const r=await PCHIP.remembered();if(!r){srcUI();return}F.rem=r;F.dir=r.kind==='dir'?r.h:null;
   const p=await r.h.queryPermission({mode:'readwrite'});if(p==='granted'){F.h=await PCHIP.fileOf(r);await fileSync()}else{F.st='reconnect';srcUI()}}catch(e){srcUI()}}
-function srcUI(){const n=ALL.length,b=`${n} bet${n===1?'':'s'}`;$('pfCon').hidden=F.st!=='reconnect';
+function srcUI(){if(PAPER){paperSrc();return}const n=ALL.length,b=`${n} bet${n===1?'':'s'}`;$('pfCon').hidden=F.st!=='reconnect';
  $('pfSrc').innerHTML=F.st==='file'?`<span class="pf-dot on"></span>Saving automatically to <b>${esc(F.h&&F.h.name||BT.FILE)}</b>${F.dir&&F.dir.name?` in <b>${esc(F.dir.name)}</b>`:''} · ${b}.`
   :F.st==='reconnect'?`<span class="pf-dot"></span>${b} from this browser. Reconnect to add the ones in <b>${BT.FILE}</b>.`
   :BT.FRAMED?`<span class="pf-dot bad"></span>This copy is running inside a preview, which can't open or save files on your computer. <a href="${BT.SITE}profile.html" target="_blank" rel="noopener">Open the site itself</a> to use <b>${BT.FILE}</b>.`
   :`<span class="pf-dot"></span>${b} from this browser.${FS?` Not saving yet: connect <b>${BT.FILE}</b> to load it and save every change into it automatically.`:` ${esc(BT.browserName)} can't save into a file by itself: <b>Load file</b> brings one in and <b>Download file</b> saves a copy.`}`;
  const on=F.st==='file';$('pfLoad').hidden=BT.FRAMED||(FS&&on)||FS;$('pfDl').hidden=BT.FRAMED||FS;$('pfCon').hidden=BT.FRAMED||!FS||on;$('pfCon').textContent=F.st==='reconnect'?'Reconnect bet file':'Connect bet file'}
-$('pfCon').addEventListener('click',async()=>{try{const r=F.rem||await PCHIP.remembered();if(!r||F.st!=='reconnect'){PCHIP.ask();return}const p=await r.h.requestPermission({mode:'readwrite'});if(p==='granted'){F.h=await PCHIP.fileOf(r);await fileSync()}}catch(e){}});
+$('pfCon').addEventListener('click',async()=>{if(PAPER){await PB.saveNow();srcUI();return}try{const r=F.rem||await PCHIP.remembered();if(!r||F.st!=='reconnect'){PCHIP.ask();return}const p=await r.h.requestPermission({mode:'readwrite'});if(p==='granted'){F.h=await PCHIP.fileOf(r);await fileSync()}}catch(e){}});
 $('pfLoad').addEventListener('click',()=>$('pfIn').click());
 $('pfIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
- try{take(BT.fromFile(await f.text()));if(F.h)await fileSync();srcUI();profileUI();render()}catch(x){$('pfSrc').innerHTML=`<span class="pf-dot bad"></span>${esc(x instanceof SyntaxError?`${f.name} isn't valid JSON, so it can't be read.`:x.message||"That isn't a Sports Algo bet file.")}`}});
-$('pfDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n'],{type:'application/json'}));a.download=BT.FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
-window.addEventListener('storage',e=>{if(e.key===BT.KEY){ALL=BT.load();DEL=BT.loadDel();srcUI();render()}});
-window.addEventListener('sa-bets',e=>{ALL=BT.load();DEL=BT.loadDel();profileUI();srcUI();render();if(e.detail&&(e.detail.dir||e.detail.file))fileInit()});
+ try{take(BT.fromFile(await f.text()));if(PAPER)PB.autosave().then(srcUI);if(F.h&&!PAPER)await fileSync();srcUI();profileUI();render()}catch(x){$('pfSrc').innerHTML=`<span class="pf-dot bad"></span>${esc(x instanceof SyntaxError?`${f.name} isn't valid JSON, so it can't be read.`:x.message||"That isn't a Sports Algo bet file.")}`}});
+$('pfDl').addEventListener('click',()=>{if(PAPER){PB.download();return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n'],{type:'application/json'}));a.download=BT.FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+window.addEventListener('storage',e=>{if(e.key===(PAPER?PB.KEY:BT.KEY)){ALL=loadAll();if(!PAPER)DEL=BT.loadDel();srcUI();render()}});
+if(PAPER)window.addEventListener('sa-paper',()=>{ALL=PB.load();srcUI();render()});
+// the paper file's status (paper.js saves it)
+function paperSrc(){const n=ALL.length,F=PB.F,f=`<b>${esc(F.h&&F.h.name||PB.FILE)}</b>`;
+ $('pfSrc').innerHTML=`${n} paper pick${n===1?'':'s'} from Live Picks: every suggested line at the price it first showed up, ¼ Kelly from $${PB.BANK} a day. `+
+  (!PB.canFile?`${esc(BT.FRAMED?'This preview can\'t save files.':BT.browserName+' can\'t save into a file by itself.')} <b>Download file</b> saves a copy.`
+  :F.st==='ok'?`<span class="pf-dot on"></span>Saving automatically to ${f}.`:F.st==='ask'?`<span class="pf-dot"></span>Press <b>Save to file</b> to update ${f}.`:F.st==='err'?`<span class="pf-dot bad"></span>Couldn't save: ${esc(F.err)}`:`<span class="pf-dot"></span>Not in a file yet: <b>Save to file</b> and pick your Logs folder.`);
+ $('pfCon').hidden=!PB.canFile||F.st==='ok';$('pfCon').textContent='Save to file';$('pfLoad').hidden=false;$('pfDl').hidden=false}
+window.addEventListener('sa-bets',e=>{if(PAPER)return;ALL=BT.load();DEL=BT.loadDel();profileUI();srcUI();render();if(e.detail&&(e.detail.dir||e.detail.file))fileInit()});
 
 // ---------- name, starting bankroll, filters ----------
 const V={r:'all',l:'all',by:'league',sort:{k:'pnl',d:-1},hx:'all',pk:null,q:'',page:0,hs:{k:'at',d:-1},mo:null};
 function profileUI(){const P=BT.profile();if(document.activeElement!==$('pfName'))$('pfName').value=P.name||'';if(document.activeElement!==$('pfBank'))$('pfBank').value=P.bank??'';PCHIP.avatar($('pfAv'),P.name);
- document.title=(P.name?P.name+' · ':'')+'Profile · Sports Algo'}
+ document.title=(PAPER?'Paper picks · ':P.name?P.name+' · ':'')+'Profile · Sports Algo'}
 $('pfName').addEventListener('input',()=>{BT.setProfile({name:$('pfName').value.trim()});PCHIP.avatar($('pfAv'),$('pfName').value);PCHIP.fill();document.title=($('pfName').value.trim()?$('pfName').value.trim()+' · ':'')+'Profile · Sports Algo'});
 $('pfBank').addEventListener('input',()=>{const v=parseFloat($('pfBank').value);BT.setProfile({bank:isFinite(v)&&v>0?v:null});kpis(sel())});
 const seg=(id,key,attr)=>$(id).addEventListener('click',e=>{const b=e.target.closest(`button[data-${attr}]`);if(!b)return;V[key]=b.dataset[attr];V.page=0;render()});
@@ -91,7 +101,7 @@ function kpis(L){const S=BT.stats(L),done=S.wins+S.losses+S.pushes,P=BT.profile(
   {k:'Reward : Risk',v:fin(S.avg_reward_to_risk)?S.avg_reward_to_risk.toFixed(2)+' : 1':'—',s:`profit factor ${fin(S.profit_factor)?S.profit_factor.toFixed(2):S.profit_factor===Infinity?'∞':'—'}`,t:'Average profit per $1 staked when a bet wins. Profit factor is money won divided by money lost; above 1 makes money.'},
   {k:'Model expected',v:fin(S.expected_profit)?smoney(S.expected_profit):'—',c:cls(S.expected_profit),s:fin(S.expected_profit)&&done?(S.profit>=S.expected_profit?`actual ${money(S.profit-S.expected_profit)} above`:`actual ${money(S.expected_profit-S.profit)} below`):'—',t:'What the model expected these bets to make at the prices you paid.'},
   {k:'Max drawdown',v:done?(S.max_drawdown>0?money(-S.max_drawdown):'$0'):'—',c:S.max_drawdown>0?'neg':'',s:done?`high point ${smoney(peak)}`:'—',t:'The biggest drop in running profit from a high point.'},
-  {k:'Bankroll',v:P.bank>0?money(P.bank+allP):'—',c:P.bank>0?cls(allP):'',s:P.bank>0?`${pts(allP/P.bank)}% from ${money(P.bank)}`:'Set a starting bankroll above',t:'Starting bankroll plus all-time profit (every league, all time).'},
+  PAPER?(()=>{const D=PB.day(PB.today(),ALL);return{k:'Today\'s bankroll',v:money(D.bank),c:cls(D.pnl),s:`$${PB.BANK} to start · ${D.n} pick${D.n===1?'':'s'} today${D.risk>0?` · ${money(D.risk)} riding`:''}`,t:'Paper bankroll starts at $100 each day (Pacific) and stakes are ¼ Kelly of it.'}})():{k:'Bankroll',v:P.bank>0?money(P.bank+allP):'—',c:P.bank>0?cls(allP):'',s:P.bank>0?`${pts(allP/P.bank)}% from ${money(P.bank)}`:'Set a starting bankroll above',t:'Starting bankroll plus all-time profit (every league, all time).'},
   {k:'Avg edge',v:fin(S.avg_edge)?pts(S.avg_edge)+' pts':'—',c:cls(S.avg_edge),s:fin(avgPow)?`avg Power ${avgPow.toFixed(1)}/10`:'—'},
   {k:'Beat the market',v:pct(S.beat_market_rate),s:fin(S.avg_market_move)?`avg move ${pts(S.avg_market_move)} pts`:'Kalshi price after you bet',t:"How often Kalshi's price for your side moved your way after you bet."},
   {k:'Open bets',v:String(S.open),s:S.open?`${money(S.at_risk)} at risk`:'All settled'}];
@@ -209,7 +219,7 @@ function numbers(L){const D=settled(L),avg=f=>{const v=D.map(f).filter(fin);retu
 // model pick or your own pick: a small switch on each bet; flipping it saves (and the bet file autosaves)
 const pickBtn=b=>`<button type="button" class="pk${BT.isModel(b)?' on':''}" data-pk="${esc(b.id)}" aria-pressed="${BT.isModel(b)}" title="${BT.isModel(b)?'Counts toward the model stats. Click if you didn\'t go by the model.':'Your own pick: left out of the model stats. Click if you went by the model.'}">${BT.isModel(b)?'Model pick':'Own pick'}</button>`;
 document.addEventListener('click',e=>{const k=e.target.closest('.pk[data-pk]');if(!k)return;const b=ALL.find(x=>x.id===k.dataset.pk);if(!b)return;
- b.mdl=!BT.isModel(b);b.mod=new Date().toISOString();BT.save(ALL);render();window.dispatchEvent(new CustomEvent('sa-bets'))});
+ b.mdl=!BT.isModel(b);b.mod=new Date().toISOString();saveAll(ALL);render();window.dispatchEvent(new CustomEvent('sa-bets'))});
 const gameTxt=b=>BT.isParlay(b)?`Parlay · ${b.rule.legs.length} legs`:`${esc(b.away)} @ ${esc(b.home)}`;
 // ---------- bets by day: pick a day, see every bet you made that day ----------
 const dKey=v=>ptKey(v);
@@ -252,7 +262,8 @@ $('hiPg').addEventListener('click',e=>{const b=e.target.closest('button[data-p]'
 $('hiCsv').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BT.csv(hlist())],{type:'text/csv'}));a.download=`sports-algo-bets_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 
 // ---------- put it together ----------
-function since(){const D=ALL.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));if(!D.length)return 'No bets logged yet.';
+function since(){const D=ALL.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));if(!D.length)return PAPER?'No paper picks yet.':'No bets logged yet.';
+ if(PAPER){const days=new Set(D.map(b=>BT.dayOf(b))).size;return `Paper picks since ${fdate(D[0].at,{month:'long',day:'numeric',year:'numeric'})} · ${D.length} over ${days} day${days>1?'s':''} · ¼ Kelly, $${PB.BANK} a day`}
  const lg=[...new Set(D.map(b=>NAME[b.sp]||b.sp))].join(', ');return `Betting since ${fdate(D[0].at,{month:'long',day:'numeric',year:'numeric'})} · ${D.length} bet${D.length>1?'s':''} · ${lg}`}
 function draw(){const L=sel();equity(L);calib(L)}
 function render(){try{byDay()}catch(e){}const L=sel();
@@ -260,9 +271,11 @@ function render(){try{byDay()}catch(e){}const L=sel();
  document.querySelectorAll('#pfLg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===V.l));
  $('pfSince').textContent=since();
  const empty=!ALL.length;$('pfEmpty').hidden=!empty;$('pfBody').hidden=empty;
+ if(empty&&PAPER){$('pfEmpty').innerHTML=`<h2>No paper picks yet</h2><p>Open <a href="picks.html">Live Picks</a> while games are on. Every line it suggests is recorded here as a paper bet at that moment's price (¼ Kelly from $${PB.BANK} a day), and they settle from the final score.</p><p>Have a <b>${PB.FILE}</b> already? Use <b>Load file</b> above.</p>`;return}
  if(empty){$('pfEmpty').innerHTML=`<h2>No bets yet</h2><p>Open the <a href="lab.html">lab</a>, then press <b>Log this bet</b> on the Recommended Bet or <b>Log this line</b> in Rate a Line. Bets settle themselves from the final score, and everything adds up here.</p><p>Already have a <b>${BT.FILE}</b>? Use <b>Load file</b> above.</p>`;return}
  kpis(L);draw();calendar(L);table(L);streaks(L);history_()}
 let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(draw)}).observe($('pfBody'));
+document.querySelectorAll('#pfMode a').forEach(x=>{if((x.dataset.m==='paper')===PAPER)x.setAttribute('aria-current','page')});{const bk=$('pfBank').closest('.pf-bank');if(bk)bk.hidden=PAPER}document.body.classList.toggle('pf-paper',PAPER);
 profileUI();srcUI();render();fileInit();
-setTimeout(()=>BT.sweep(),1500);setInterval(()=>{if(!document.hidden&&BT.openCount())BT.sweep()},120e3);
+setTimeout(()=>PAPER?PB.sweep().then(n=>{if(n)PB.autosave()}):BT.sweep(),1500);setInterval(()=>{if(document.hidden)return;if(PAPER)PB.sweep().then(n=>{if(n)PB.autosave()});else if(BT.openCount())BT.sweep()},120e3);
 }

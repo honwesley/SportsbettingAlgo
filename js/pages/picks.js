@@ -42,6 +42,8 @@ async function pool(jobs,n,fn){let i=0;await Promise.all(Array.from({length:Math
 async function load(){if(D.busy)return;D.busy=true;const day=GL.today();
  await Promise.all(ORDER.map(async sp=>{try{const r=await GL.fetchDay(sp,day,undefined,!D.first);D.games[sp]=r.games;D.err[sp]=r.src!=='live'}catch(e){D.games[sp]=D.games[sp]||[];D.err[sp]=true}}));
  D.first=false;
+ // finished games settle their paper picks
+ {const open=new Set(PB.load().filter(b=>!b.res).map(b=>b.sp+':'+b.gid));let n=0;for(const sp of ORDER)for(const g of D.games[sp]||[])if(g.st==='post'&&open.has(key(sp,g.id))&&g.a.score!=null&&g.h.score!=null)n+=PB.settleGame(sp,g.id,g.a.score,g.h.score);if(n)paperSave()}
  const live=[];for(const sp of ORDER)for(const g of D.games[sp]||[])if(g.st==='in')live.push([sp,g]);
  // games that ended or haven't started drop off
  const want=new Set(live.map(([sp,g])=>key(sp,g.id)));for(const k of[...D.g.keys()])if(!want.has(k))D.g.delete(k);
@@ -57,7 +59,10 @@ function compute(){const s=S();for(const x of D.g.values()){x.out=null;const liv
  const r=x.r||{state:'in',hs:x.g.h.score,as:x.g.a.score,period:x.g.per,clock:x.g.clock,half:x.g.half};
  if(r.final||r.state==='post'){x.done=true;continue}
  if(!live)continue;
- try{x.out=SCAN.run(x.sp,r,x.g.o||(x.lo&&x.lo.pre)||{},live,s,{h:nameOf(x.g.h,x.sp),a:nameOf(x.g.a,x.sp)})}catch(e){x.out=null;x.why='The model couldn\'t price this game.'}}}
+ const N={h:nameOf(x.g.h,x.sp),a:nameOf(x.g.a,x.sp)};
+ try{x.out=SCAN.run(x.sp,r,x.g.o||(x.lo&&x.lo.pre)||{},live,s,N)}catch(e){x.out=null;x.why='The model couldn\'t price this game.'}
+ // paper picks: every suggested line, once, at this price
+ if(x.out&&x.out.picks.length&&PB.record(x.sp,x.g,x.out,{...r,hs:x.out.I.hs,as:x.out.I.as},N,s.mode))paperSave()}}
 
 // ---------- drawing ----------
 const pct=p=>isFinite(p)?(p*100).toFixed(1)+'%':'—';
@@ -108,7 +113,7 @@ function render(){const s=S(),lgs=V.lg==='all'?ORDER:[V.lg];
   const offline=lgs.every(sp=>D.err[sp]);
   out.push(loading?'<div class="pg-empty">Loading today\'s games…</div>':offline?`<div class="pg-empty">${esc(GL.offline())}</div>`:`<div class="pg-empty">No ${V.lg==='all'?'':GL.NAME[V.lg]+' '}games are live right now.${soon.length?' Up next:':''}</div>${soon.length?`<div class="lp-soon">${soon.slice(0,8).map(([sp,g])=>`<button type="button" class="lp-gh" data-s="${sp}" data-id="${esc(g.id)}"><em class="lg">${GL.NAME[sp]}</em><span>${esc(nameOf(g.a,sp))} at ${esc(nameOf(g.h,sp))}</span><span class="lp-open">${esc(GL.tm(g.t))}</span></button>`).join('')}</div>`:''}`)}
  $('lpOut').innerHTML=out.join('');
- sum();
+ sum();paperUI();
  $('lpSet').innerHTML=`Suggested = at least <b>${(s.thresh*100).toFixed(1)} pts</b> of edge with positive EV, priced at <b>${Math.round(s.maxP*100)}%</b> or less, after your <b>${Math.round(s.fee*100)}¢</b> fee. Stakes: <b>${money(s.bank)}</b> bank × <b>${s.kelly}</b> Kelly. Momentum ${Math.round(s.mom*100)}%. Change these in the lab's <a href="lab.html">Model and Staking</a> tab.`}
 function sum(){const all=[...D.g.values()].filter(x=>!x.done),nP=all.reduce((n,x)=>n+(x.out?x.out.picks.length:0),0),ago=D.last?Math.round((Date.now()-D.last)/1000):null;
  $('lpSum').textContent=[all.length?`${all.length} live game${all.length>1?'s':''}`:'',all.length?`${nP} suggested line${nP===1?'':'s'}`:'','Live lines from DraftKings via ESPN',ago!=null?(ago<5?'updated just now':`updated ${ago<60?ago+' s':Math.round(ago/60)+' min'} ago`):''].filter(Boolean).join(' · ')}
@@ -119,8 +124,27 @@ $('lpOut').addEventListener('click',e=>{const b=e.target.closest('.lp-gh');if(!b
  const op=b.querySelector('.lp-open');if(op)op.textContent='Opening…';writeS({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
 // settings changed in the lab (another tab): re-price
 addEventListener('storage',e=>{if(e.key==='lll'){ST=Object.assign(ST,readS());pressed();compute();render()}});
+// ---------- paper picks panel ----------
+let psT=null;const paperSave=()=>{clearTimeout(psT);psT=setTimeout(()=>PB.autosave().then(paperUI),1500)};
+function paperUI(){const el=$('lpPaper');if(!el)return;const L=PB.load(),T=PB.day(PB.today(),L),done=L.filter(b=>b.res&&b.res!=='void'),w=done.filter(b=>b.res==='win').length,l=done.filter(b=>b.res==='loss').length,
+  pnl=done.reduce((t,b)=>t+(+b.pnl||0),0),days=new Set(L.map(b=>BT.dayOf(b))).size,F=PB.F;
+ const sg=v=>(v>0?'+':v<0?'−':'')+'$'+Math.abs(v).toFixed(2);
+ const file=!PB.canFile?`<span class="pf-dot"></span>${esc(BT.FRAMED?'This preview can\'t save files.':BT.browserName+' can\'t save into a file by itself.')} <b>Download</b> saves a copy of <b>${PB.FILE}</b>.`
+  :F.st==='ok'?`<span class="pf-dot on"></span>Saved to <b>${esc(F.h&&F.h.name||PB.FILE)}</b>${F.at?' at '+new Date(F.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):''}. New picks and results save into it by themselves.`
+  :F.st==='ask'?`<span class="pf-dot"></span>Recorded in this browser. Press <b>Save to file</b> to put them in <b>${esc(F.h&&F.h.name||PB.FILE)}</b> (the browser asks once each visit).`
+  :F.st==='err'?`<span class="pf-dot bad"></span>Couldn't save: ${esc(F.err)}. Try <b>Save to file</b> again.`
+  :`<span class="pf-dot"></span>Recorded in this browser. Press <b>Save to file</b> once and pick <b>Logs</b> in your SportbettingAlgo folder; after that it saves by itself.`;
+ el.innerHTML=`<div class="lp-pp-h"><b>Paper picks</b><span>Every suggested line is recorded the first time it shows up, at that price: ¼ Kelly from a <b>$${PB.BANK}</b> bankroll that starts over each day.</span></div>
+  <div class="lp-pp-s"><span><small>Today</small><b>${T.n}</b> pick${T.n===1?'':'s'} · ${T.w}-${T.l}${T.p?'-'+T.p:''}${T.open?` · ${T.open} open`:''}</span><span><small>Today P&amp;L</small><b class="${T.pnl>0?'pos':T.pnl<0?'neg':''}">${sg(T.pnl)}</b></span><span><small>Bankroll</small><b>$${T.bank.toFixed(2)}</b>${T.risk>0?` · $${T.risk.toFixed(2)} riding`:''}</span><span><small>All time</small><b>${L.length}</b> · ${w}-${l} · <b class="${pnl>0?'pos':pnl<0?'neg':''}">${sg(pnl)}</b>${days>1?` over ${days} days`:''}</span></div>
+  <div class="lp-pp-f"><p>${file}</p><div>${PB.canFile&&F.st!=='ok'?'<button type="button" class="btn sm" id="ppSave">Save to file</button>':''}<button type="button" class="btn sm" id="ppDl">Download</button><a class="btn sm" href="profile.html?paper">Paper stats ›</a></div></div>`}
+$('lpPaper').addEventListener('click',async e=>{if(e.target.closest('#ppSave')){await PB.saveNow();paperUI()}else if(e.target.closest('#ppDl'))PB.download()});
+addEventListener('sa-paper',()=>paperUI());
+addEventListener('storage',e=>{if(e.key===PB.KEY)paperUI()});
+paperUI();PB.autosave().then(paperUI);PB.sweep().then(n=>{if(n){paperSave();paperUI()}});
+setInterval(()=>PB.sweep().then(n=>{if(n)paperSave()}),10*60e3);
 load();
-setInterval(()=>{if(!document.hidden)load()},20000);
+// keeps going in a background tab (the browser slows it to about once a minute), so picks are recorded while you do other things
+setInterval(()=>{if(!document.hidden||Date.now()-D.last>55e3)load()},20000);
 setInterval(()=>{if(!document.hidden&&D.last)sum()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-D.last>15000)load()});
 }
