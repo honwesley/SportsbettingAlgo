@@ -138,7 +138,8 @@ function scoreboard(){const N=names(),c=SPORTS[st.sport],per=perNum(),ht=isHT(),
  if(c.poss==='fb'&&!pre&&!ht&&!over&&po!==0){const d=parseDD($('dd').value),y=Math.min(99,Math.max(1,num($('ytg').value)||75)),ord=['','1st','2nd','3rd','4th'],who=po>0?N.h:N.a;
   const dn=d?`${ord[d.down]} & ${!isFinite(d.dist)||d.dist>=y?'Goal':d.dist}`:'Ball';
   ddChip=`<span class="sb-dd"><b>${esc(dn)}</b><small title="${esc(who)} ball">${y} yd${y===1?'':'s'} to goal</small></span>`}
- const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${!hk&&!pre&&!ht&&!over&&po===(k==='h'?1:-1)?'<i class="sb-ball" title="Has the ball"></i>':''}<span title="${esc(name)}">${esc(name)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
+ const G=typeof LF!=='undefined'&&LF.id&&LF.sp===st.sport&&LF.game,rec=k=>G&&G[k]&&G[k].rec?`<small class="sb-rec" title="Season record">${esc(G[k].rec)}</small>`:'';
+ const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${!hk&&!pre&&!ht&&!over&&po===(k==='h'?1:-1)?'<i class="sb-ball" title="Has the ball"></i>':''}<span class="sb-nm"><span title="${esc(name)}">${esc(name)}</span>${rec(k)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
  $('sb').innerHTML=`${team('a',N.a)}<b class="sb-pts ${as>hs?'ahead':''}">${pre?'–':as}</b><span class="sb-mid"><b>${over?'Final':lab}</b>${pre||over||ht?'':`<span>${esc(clk)}</span>`}</span><b class="sb-pts ${hs>as?'ahead':''}">${pre?'–':hs}</b>${team('h',N.h)}${ddChip}`}
 // Save and Load: the whole entry as text
 const IO_KEYS=['runOn','preOn','hypOn','hypTeam','hypPts','blowOn'];
@@ -160,7 +161,7 @@ function importEntry(text){let e;try{e=JSON.parse(String(text).trim())}catch(x){
 function setMode(m){if(m===st.mode)return;if(m==='book'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}st.mode=m;pressed();update();kxRe()}
 function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k).value);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}
  // this tab's game, so a reload (or coming back to the tab) picks up where it was
- try{if(typeof LF!=='undefined')sessionStorage.setItem(TABKEY,JSON.stringify({sport:st.sport,snap:snap(),preOn:st.preOn,live:LF.id?{sp:LF.sp,id:LF.id,t:LF.t,held:[...LF.held]}:null,kson:typeof KS!=='undefined'?KS.on:true,pgSel:typeof PG!=='undefined'?PG.sel:null,at:Date.now()}))}catch(e){}}
+ try{if(typeof LF!=='undefined')sessionStorage.setItem(TABKEY,JSON.stringify({sport:st.sport,snap:snap(),preOn:st.preOn,live:LF.id?{sp:LF.sp,id:LF.id,t:LF.t,held:[...LF.held],game:LF.game||null}:null,kson:typeof KS!=='undefined'?KS.on:true,pgSel:typeof PG!=='undefined'?PG.sel:null,at:Date.now()}))}catch(e){}}
 const TABKEY='lll-tab';
 function tabState(){try{const v=JSON.parse(sessionStorage.getItem(TABKEY)||'null');return v&&v.snap&&SPORTS[v.sport]?v:null}catch(e){return null}}
 function pressed(){try{lfUI()}catch(e){}
@@ -567,9 +568,29 @@ st.runOn=false; // recent run always starts off
 const LIVEF=['as','hs','period','clock','poss','ytg','dd','runA','runH','runMin'];
 const LIVENAME={as:'Away score',hs:'Home score',period:'Period',clock:'Clock',poss:'Possession',ytg:'Yards to goal',dd:'Down',runA:'Run',runH:'Run',runMin:'Run minutes'};
 const KS={on:true,ev:null,tried:false,busy:false,timer:null,last:0,fails:0,st:'',info:'',prev:{},got:null};
+// ---------- Bet on this game: Robinhood, Polymarket and Kalshi, from a button beside the score ----------
+// All three rows are always there; a site whose game page can't be found is grayed out with a dash.
+const BLK_SITES=[['robinhood','Robinhood','robinhood.com'],['polymarket','Polymarket','polymarket.com'],['kalshi','Kalshi','kalshi.com']];
+const blk={got:false,run:0,links:null,busy:false,open:false,t:null};
+function blkReset(){blk.got=false;blk.links=null;blk.busy=false;blk.run++;blkUI()}
+async function blkFind(){if(typeof LF==='undefined'||!LF.id||!LF.game)return;const run=++blk.run,sp=LF.sp,g={t:LF.game.t||LF.t,a:LF.game.a,h:LF.game.h};
+ blk.got=true;blk.busy=true;blk.links={robinhood:null,polymarket:null,kalshi:GL.kalshiLink(sp,g)};blkUI();
+ const p=await GL.polyLink(sp,g).catch(()=>null);if(run!==blk.run)return;blk.links.polymarket=p;blk.busy=false;blkUI()}
+function blkUI(){const box=$('blk');if(!box)return;const has=typeof LF!=='undefined'&&!!LF.id;box.hidden=!has;if(!has){blkShow(false);return}
+ const L=blk.links||{},fav=d=>`<img class="blk-i" src="https://www.google.com/s2/favicons?domain=${d}&amp;sz=64" alt="" width="20" height="20" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'blk-i blk-l',textContent:'${d[0].toUpperCase()}'}))">`;
+ const why={robinhood:"Robinhood doesn't let other websites look up its game pages, so this can't link to the game.",polymarket:blk.busy?'Looking for this game on Polymarket…':"Polymarket doesn't list this game (yet).",kalshi:'Kalshi game pages are linked for NBA, NFL and NHL games.'};
+ $('blkList').innerHTML=BLK_SITES.map(([k,n,d])=>L[k]?`<a class="blk-r" href="${esc(L[k])}" target="_blank" rel="noopener noreferrer">${fav(d)}<span class="blk-n">${n}</span><span class="blk-u">Open ↗</span></a>`:`<span class="blk-r off" aria-disabled="true" title="${esc(why[k])}">${fav(d)}<span class="blk-n">${n}</span><span class="blk-u">${k==='polymarket'&&blk.busy?'…':'—'}</span></span>`).join('');
+ const n=BLK_SITES.filter(([k])=>L[k]).length;$('blkBtn').dataset.n=n;$('blkBtn').title=n?`Bet on this game: ${n} of 3 sites found`:'Bet on this game'}
+function blkShow(o){if(o===blk.open)return;blk.open=o;$('blkPop').hidden=!o;$('blkBtn').setAttribute('aria-expanded',o)}
+{const box=$('blk'),hov=matchMedia('(hover:hover)');
+ box.addEventListener('mouseenter',()=>{if(!hov.matches)return;clearTimeout(blk.t);blkShow(true)});
+ box.addEventListener('mouseleave',()=>{if(!hov.matches)return;clearTimeout(blk.t);blk.t=setTimeout(()=>blkShow(false),250)});
+ $('blkBtn').addEventListener('click',e=>{e.stopPropagation();blkShow(!blk.open)});
+ document.addEventListener('click',e=>{if(blk.open&&!box.contains(e.target))blkShow(false)});
+ box.addEventListener('keydown',e=>{if(e.key==='Escape'){blkShow(false);$('blkBtn').focus()}})}
 const LF={sp:null,id:null,t:null,on:false,timer:null,busy:false,last:0,fails:0,held:new Set(),st:'',info:'',snap:null,note:''};
 const LIVEP=['mlA','mlH','spA','spH','ov','un'],lfPrices=()=>LIVEP.map(k=>$(k).value).join('|');
-function lfSet(sp,id,t,on){clearTimeout(LF.timer);LF.timer=null;kxReset();Object.assign(LF,{sp,id:id||null,t:t||null,on:!!(id&&on),last:0,fails:0,st:id?'wait':'',info:'',snap:id?lfPrices():null,note:'',fin:null,settled:0});LF.held.clear();lfUI();if(LF.on)lfPoll()}
+function lfSet(sp,id,t,on){clearTimeout(LF.timer);LF.timer=null;kxReset();Object.assign(LF,{sp,id:id||null,t:t||null,on:!!(id&&on),last:0,fails:0,st:id?'wait':'',info:'',snap:id?lfPrices():null,note:'',fin:null,settled:0,game:null});blkReset();LF.held.clear();lfUI();if(LF.on)lfPoll()}
 function lfLater(ms){clearTimeout(LF.timer);LF.timer=LF.on?setTimeout(lfPoll,ms):null}
 async function lfPoll(){if(!LF.on||!LF.id)return;if(document.hidden){lfLater(5000);return}if(LF.busy)return;
  LF.busy=true;let r=null;
@@ -578,6 +599,7 @@ async function lfPoll(){if(!LF.on||!LF.id)return;if(document.hidden){lfLater(500
  LF.busy=false;if(!LF.on)return;
  if(!r){if(LF.fails>=3){LF.on=false;LF.st='off';LF.info="Can't reach ESPN's game feed. The published preview can't go online; open the site from your folder or GitHub Pages."}else LF.st='err';lfUI();lfLater(20000);return}
  LF.last=Date.now();LF.st=r.final?'final':r.state==='pre'?'pre':'live';
+ if(r.teams){const G=LF.game||(LF.game={t:LF.t,a:{},h:{}});for(const k of['a','h'])Object.assign(G[k],{abbr:r.teams[k].abbr||G[k].abbr,loc:r.teams[k].loc||G[k].loc,name:r.teams[k].name||G[k].name,rec:r.teams[k].rec||G[k].rec||''});if(!blk.got)blkFind()}
  if(r.state!=='pre')lfApply(r);
  if(r.teams&&!KS.tried&&KS.on&&!r.final)kxStart(r);
  if(r.final){LF.on=false;clearTimeout(KS.timer);LF.held.clear();LF.fin={as:r.as,hs:r.hs};lfApply(r);btSettleGame(LF.sp,LF.id,r.as,r.hs);LF.settled=BETS.filter(b=>b.gid===LF.id&&b.sp===LF.sp&&b.res).length;
@@ -660,12 +682,10 @@ function kxUI(){const box=$('kx');if(!box)return;box.hidden=!LF.id;if(!LF.id)ret
  else if(KS.st==='find'||!KS.st)t='Looking for live prices…';
  else if(KS.st==='err')t=`${dk?'ESPN':'Kalshi'} didn’t answer. Retrying…`;
  else if(KS.st==='shut')t=dk?'No DraftKings odds for this game right now, so type the prices in.':'Kalshi has stopped trading this game.';
- else if(KS.st==='live'&&b){const x=[];if(b.ml)x.push('moneyline');if(b.sp)x.push(`${b.sp.side==='h'?N.h:N.a} ${fmtLine(-b.sp.s).replace('-','−')}`);if(b.tot)x.push(`over ${b.tot.s}`);
-  const s=Math.round((Date.now()-KS.last)/1000),ago=s<5?'just now':s<60?s+'s ago':Math.round(s/60)+' min ago';
-  t=dk?`DraftKings ${b.live?'live':'pregame'} odds for ${x.join(', ')}, updated ${ago}. ${KS.why==='blocked'?'Kalshi blocks websites from reading its prices, so these come from ESPN. ':''}Gold adds the fee.`:`Kalshi buy prices for ${x.join(', ')}, updated ${ago}. Gold shows the price with the fee.`}
+ else if(KS.st==='live'&&b)t=''; // working: no description, just the prices in Live Lines
  else t='Connecting…';
  if(LF.sp!==st.sport)t='Paused while another league is showing.';
- $('kxTxt').textContent=t}
+ $('kxTxt').textContent=t;$('kxTxt').hidden=!t}
 $('kxTog').addEventListener('click',()=>{KS.on=!KS.on;if(KS.on){KS.fails=0;if(KS.st==='off')KS.st=KS.ev?'wait':'';if(!KS.ev){KS.tried=false;lfPoll()}else kxPoll()}else clearTimeout(KS.timer);kxUI()});
 $('mlTeam').addEventListener('change',()=>setTimeout(kxRe,0));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KS.ev&&KS.on&&LF.on&&Date.now()-KS.last>12000)kxPoll()});
@@ -675,18 +695,43 @@ let BETS=BT.load(),BTD=BT.loadDel();const BTV={f:'all',sure:null,swept:0,flash:n
 const btSave=()=>{BT.save(BETS);BT.saveDel(BTD);btRender();bfQueue()};
 function btBtn(id,txt,label){const f=BTV.flash,on=f&&f.label===label&&Date.now()-f.t<5000;return `<button type="button" class="btn sm${on?' done':''}" id="${id}">${on?(f.dup?'Already logged':'Logged ✓ · see Bets'):txt}</button>`}
 function btState(){const N=R.N,v=id=>$(id).value.trim()||'0';const per=$('period').selectedOptions[0];return `${N.a} ${v('as')}, ${N.h} ${v('hs')} · ${per?per.text:''}${isHT()?'':' '+($('clock').value||'')}`.trim()}
-function btAdd(x,rule,label,ct,src){const I=R.I,N=R.N,now=Date.now(),gid=LF.id&&LF.sp===st.sport?LF.id:null;
+function btAdd(x,rule,label,ct,src,tk){const I=R.I,N=R.N,now=Date.now(),gid=LF.id&&LF.sp===st.sport?LF.id:null;
  if(!rule||!x||!isFinite(x.cost))return;
  const dup=BETS.some(b=>b.label===label&&b.gid===gid&&Math.abs(b.listed-x.listed)<1e-9&&now-Date.parse(b.at)<120e3);
  if(!dup){const stake=Math.round(Math.max(0,(I.bank||0)*(x.kelly||0)*(I.kelly||0))*100)/100;
   BETS.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,6),at:new Date(now).toISOString(),sp:st.sport,gid,gt:gid?LF.t:null,away:N.a,home:N.h,label,rule,
-   listed:x.listed,cost:x.cost,mp:x.mp,fair:isFinite(x.fair)?x.fair:null,edge:x.edge,power:isFinite(x.power)?x.power:x.score,stake,state:btState(),pre:!!gid&&LF.st==='pre',mode:st.mode,ct:ct||null,src:src||'rec',mod:new Date(now).toISOString()});
+   listed:x.listed,cost:x.cost,mp:x.mp,fair:isFinite(x.fair)?x.fair:null,edge:x.edge,power:isFinite(x.power)?x.power:x.score,stake:tk?tk.stake:stake,qty:tk?tk.qty:undefined,state:btState(),pre:!!gid&&LF.st==='pre',mode:st.mode,ct:ct||null,src:src||'rec',mod:new Date(now).toISOString()});
   BT.save(BETS);bfQueue();if(KS.raw&&gid)btMarket(KS.raw)}
  BTV.flash={label,t:now,dup};btRender();update();setTimeout(()=>{if(BTV.flash&&BTV.flash.t===now){BTV.flash=null;update()}},5100)}
 $('slip').addEventListener('click',e=>{if(!e.target.closest('#logBet'))return;const b=R.cur,I=R.I;if(!b)return;
- btAdd({...b},BT.ruleFromSide(b.key,b.yes,I.spLine,I.totLine,st.mode==='yn'),b.label,st.mode==='yn'?(b.yes?'yes':'no'):null,'rec')});
+ btTicket({...b},BT.ruleFromSide(b.key,b.yes,I.spLine,I.totLine,st.mode==='yn'),b.label,st.mode==='yn'?(b.yes?'yes':'no'):null,'rec')});
 $('rOut').addEventListener('click',e=>{if(!e.target.closest('#logRate')||!R.rate)return;const{x,desc,m,pk,line,side,yn}=R.rate;
- btAdd({...x,listed:R.I.rPrice,power:x.score},BT.ruleFromRate(m,pk,line,side,yn),desc,yn?side:null,'rate')});
+ btTicket({...x,listed:R.I.rPrice,power:x.score},BT.ruleFromRate(m,pk,line,side,yn),desc,yn?side:null,'rate')});
+// ---------- the bet ticket: price, stake and contracts before a bet is logged ----------
+// A contract pays $1 if it wins. Any two of price, stake and contracts set the third: the field you
+// touched longest ago is the one worked out (it's marked "auto").
+const TK={a:null,order:['s','p'],p0:NaN};
+const TKF={p:'tkP',s:'tkS',c:'tkC'};
+function btTicket(x,rule,label,ct,src){if(!rule||!x||!isFinite(x.cost))return;const I=R.I,N=R.N;
+ const stake=Math.round(Math.max(0,(I.bank||0)*(x.kelly||0)*(I.kelly||0))*100)/100;
+ TK.a={x,rule,label,ct,src};TK.order=['s','p'];TK.p0=Math.round(x.cost*1000)/10;
+ $('tktB').textContent=label;$('tktG').textContent=`${N.a} @ ${N.h} · ${btState().split(' · ').slice(1).join(' · ')||GL.NAME[st.sport]}`;
+ $('tkP').value=TK.p0;$('tkS').value=stake>0?stake.toFixed(2):'';$('tkC').value='';
+ $('tkHint').textContent=I.fee>0?`Listed ${pct(x.listed)} + ${(I.fee*100).toFixed(1)}¢ fee. Change it to what you actually paid.`:'Change it to what you actually paid.';
+ tkCalc();const d=$('tkt');if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');setTimeout(()=>{$('tkS').focus();$('tkS').select()},0)}
+function tkCalc(){const auto=['p','s','c'].find(k=>!TK.order.includes(k)),v=k=>num($(TKF[k]).value);let p=v('p')/100,s=v('s'),c=v('c');
+ if(auto==='c')$('tkC').value=p>0&&s>=0&&isFinite(s)?+(s/p).toFixed(2):'';
+ else if(auto==='s')$('tkS').value=p>0&&isFinite(c)?(c*p).toFixed(2):'';
+ else $('tkP').value=c>0&&isFinite(s)?+(s/c*100).toFixed(2):'';
+ for(const k of['p','s','c'])$(TKF[k]).closest('label').classList.toggle('auto',k===auto);
+ p=v('p')/100;s=v('s');c=v('c');const ok=p>0&&p<1&&s>0&&c>0;$('tkGo').disabled=!ok;
+ $('tkO').innerHTML=ok?`<span>If it wins <b class="pos">+${money(c-s)}</b><small>pays ${money(c)}</small></span><span>If it loses <b class="neg">${money(-s)}</b><small>${pct(s/c)} · ${toAm(s/c)} per contract</small></span>`:'<span class="cap">Enter a price from 0 to 100¢ and a stake or number of contracts.</span>'}
+$('tktF').addEventListener('input',e=>{const k=Object.keys(TKF).find(k=>TKF[k]===e.target.id);if(!k)return;TK.order=[k,...TK.order.filter(x=>x!==k)].slice(0,2);tkCalc()});
+$('tkX').addEventListener('click',()=>$('tkt').close());
+$('tktF').addEventListener('submit',e=>{e.preventDefault();const A=TK.a;if(!A)return;const p=num($('tkP').value)/100,s=num($('tkS').value),c=num($('tkC').value);if(!(p>0&&p<1&&s>0&&c>0))return;
+ const I=R.I,cost=Math.round(s/c*1e4)/1e4,x={...A.x,cost};
+ if(Math.abs(cost*100-TK.p0)>.05){x.listed=Math.max(.001,cost-(I.fee||0));if(isFinite(x.mp))x.edge=x.mp-cost}
+ $('tkt').close();btAdd(x,A.rule,A.label,A.ct,A.src,{stake:Math.round(s*100)/100,qty:Math.round(c*1e4)/1e4})});
 function btSettleGame(sp,gid,as,hs){const n=BT.settleGame(sp,gid,as,hs);if(n){BETS=BT.load();BTD=BT.loadDel();btRender();bfQueue()}return n}
 // where the market went after the bet: the last price before the start for pregame bets, the price 5 minutes later for live bets
 function btMarket(d){if(!KS.ev||(!d&&!KS.dk))return;let n=0;const now=Date.now();
@@ -715,15 +760,21 @@ function btRender(){const box=$('btList');if(!box)return;const open=BETS.filter(
  const more=list.length-BTV.lim;
  box.innerHTML=list.slice(0,BTV.lim).map(b=>{const res=b.res,tag=!res?'<span class="bt-r">Open</span>':res==='void'?'<span class="bt-r">Void</span>':`<span class="bt-r ${res}">${res==='win'?'Won':res==='loss'?'Lost':'Push'} ${(b.pnl||0)>0?'+'+money(b.pnl):money(b.pnl||0)}</span>`;
   const mv=b.mk&&isFinite(b.mk.p)?b.mk.p-b.listed:NaN;
-  const k=[`<span>Paid ${pct(b.listed)} <em class="feep">${pct(b.cost)} · ${toAm(b.cost)}</em></span>`,`<span>Model ${pct(b.mp)}</span>`,isFinite(b.edge)?`<span>Edge ${pp(b.edge)}</span>`:'',res?`<span>Stake ${money(+b.stake||0)}</span>`:'',
+  const q=BT.qtyOf(b);
+  const k=[`<span>Price ${pct(b.cost)} · ${toAm(b.cost)}</span>`,res?`<span>${+q.toFixed(2)} contracts · stake ${money(+b.stake||0)}</span>`:`<span>To win ${money(q-(+b.stake||0))}</span>`,`<span>Model ${pct(b.mp)}</span>`,isFinite(b.edge)?`<span>Edge ${pp(b.edge)}</span>`:'',
    isFinite(mv)?`<span class="${mv>0?'up':mv<0?'dn':''}" title="${b.mk.k==='start'?'Last Kalshi price before the start':'Kalshi price 5 minutes after the bet'}">${b.mk.k==='start'?'At start':'5 min later'} ${pct(b.mk.p)} (${pp(mv)})</span>`:''].join('');
-  const act=!res?`<label>Stake $<input class="bt-stake" inputmode="decimal" value="${+b.stake||0}"></label><button data-act="win">Won</button><button data-act="loss">Lost</button><button data-act="push">Push</button>`
+  const act=!res?`<span class="bt-q"><label>Price ¢<input class="bt-in" data-k="p" inputmode="decimal" value="${+(b.cost*100).toFixed(2)}"></label><label>Stake $<input class="bt-in" data-k="s" inputmode="decimal" value="${+b.stake||0}"></label><label>Contracts<input class="bt-in" data-k="c" inputmode="decimal" value="${+q.toFixed(2)}"></label></span><button data-act="win">Won</button><button data-act="loss">Lost</button><button data-act="push">Push</button>`
    :`<span class="cap">${b.fin?`Final ${esc(b.away)} ${b.fin.as}, ${esc(b.home)} ${b.fin.hs}`:'Settled by hand'}</span><button data-act="reopen">Reopen</button>`;
   return `<div class="bt" data-id="${b.id}"><div class="bt-h"><b>${esc(b.label)}</b>${tag}</div><div class="bt-m">${(GL.NAME[b.sp]||b.sp).toUpperCase()} · ${esc(b.away)} @ ${esc(b.home)} · ${when(b.at)}${b.state?` · ${esc(b.state.split(' · ').slice(1).join(' · '))}`:''}</div><div class="bt-k">${k}</div><div class="bt-a">${act}<button class="del${BTV.sure===b.id?' sure':''}" data-act="del">${BTV.sure===b.id?'Remove?':'Remove'}</button></div></div>`}).join('')+(more>0?`<button type="button" class="btn sm bt-more" id="btMore">Show ${Math.min(20,more)} more (${more} left)</button>`:'')}
 $('btList').addEventListener('click',e=>{if(e.target.closest('#btMore')){BTV.lim+=20;btRender();return}const a=e.target.closest('[data-act]');if(!a)return;const id=a.closest('.bt').dataset.id,b=BETS.find(x=>x.id===id);if(!b)return;const act=a.dataset.act;
  if(act==='del'){if(BTV.sure===id){BETS=BETS.filter(x=>x.id!==id);BTD.push({id,deleted_at:new Date().toISOString()});BTV.sure=null}else{BTV.sure=id;setTimeout(()=>{if(BTV.sure===id){BTV.sure=null;btRender()}},4000)}btSave();return}
  BTV.sure=null;if(act==='reopen')BT.reopen(b);else BT.settle(b,act,null);btSave()});
-$('btList').addEventListener('change',e=>{if(!e.target.classList.contains('bt-stake'))return;const b=BETS.find(x=>x.id===e.target.closest('.bt').dataset.id),v=num(e.target.value);if(b&&isFinite(v)&&v>=0){b.stake=v;b.mod=new Date().toISOString();btSave()}});
+// an open bet's price, stake or contracts: price or stake keeps the price and works out contracts; contracts works out the stake
+$('btList').addEventListener('change',e=>{if(!e.target.classList.contains('bt-in'))return;const b=BETS.find(x=>x.id===e.target.closest('.bt').dataset.id),v=num(e.target.value),k=e.target.dataset.k;if(!b||!isFinite(v)||v<0)return;
+ if(k==='p'){if(!(v>0&&v<100))return;const c=v/100;b.cost=c;b.listed=Math.max(.001,c-(R.I.fee||0));if(isFinite(b.mp))b.edge=b.mp-c;b.qty=(+b.stake||0)/c}
+ else if(k==='s'){b.stake=v;b.qty=b.cost>0?v/b.cost:undefined}
+ else if(k==='c'){b.qty=v;b.stake=Math.round(v*b.cost*100)/100}
+ b.mod=new Date().toISOString();btSave()});
 $('btF').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){BTV.f=b.dataset.f;BTV.lim=20;btRender()}});
 $('btCsv').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BT.csv(BETS)],{type:'text/csv'}));a.download=`sports-algo-bets_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 window.addEventListener('storage',e=>{if(e.key===BT.KEY){BETS=BT.load();BTD=BT.loadDel();btRender()}});
@@ -759,7 +810,14 @@ function bfUI(){const t=$('bfTxt');if(!t)return;const ago=s=>s<5?'just now':s<60
  if(BF.st==='err'){t.className='bf-t err';t.textContent=BF.err;$('bfCon').textContent='Connect bet file';return}
  t.innerHTML=`Keep every bet and result in <b>${BT.FILE}</b>. Pick your Sportsbetting Log folder; the file is made there if it isn't there yet, and saves after every change.`;$('bfCon').textContent='Connect bet file'}
 $('bfCon').addEventListener('click',()=>bfConnect(BF.st==='ok'));
-$('bfDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BT.toFile(BETS,BTD),null,2)+'\n'],{type:'application/json'}));a.download=BT.FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+// Save: write every bet into sports-algo-bets.json right now. Connects the file first if it isn't (Chrome, Edge);
+// other browsers download the file instead.
+const bfDownload=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BT.toFile(BETS,BTD),null,2)+'\n'],{type:'application/json'}));a.download=BT.FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('bfSave').addEventListener('click',async()=>{const b=$('bfSave'),t=$('bfSaveTxt');if(b.disabled)return;b.disabled=true;t.textContent='Saving…';let ok=false;
+ try{if(!BFS){bfDownload();ok=true}else{if(!BF.h||BF.st!=='ok')await bfConnect(false);else{clearTimeout(BF.timer);await bfSync()}ok=BF.st==='ok'}}catch(e){}
+ b.disabled=false;t.textContent=ok?(BFS?`Saved ${BETS.length} bet${BETS.length===1?'':'s'} ✓`:'Downloaded ✓'):'Save to file';b.classList.toggle('done',ok);
+ if(ok)setTimeout(()=>{t.textContent='Save to file';b.classList.remove('done')},4000)});
+$('bfDl').addEventListener('click',()=>bfDownload());
 $('bfLoad').addEventListener('click',()=>$('bfIn').click());
 $('bfIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  try{const o=BT.fromFile(await f.text()),n0=BETS.length;bfTake(o);btRender();bfQueue();const t=$('bfTxt');t.className='bf-t';t.textContent=`Loaded ${o.bets.length} bet${o.bets.length===1?'':'s'} from ${f.name}; ${BETS.length-n0>0?BETS.length-n0+' new':'no new ones'}.`}
@@ -791,7 +849,7 @@ function pgLoad(g,sp=PG.sport){const o=g.o||{};
   preTot:isFinite(tot)?String(tot):'',totLine:isFinite(tot)?String(tot):'',ov:P(o.ov),un:P(o.un)};
  st.preOn=true;st.runOn=false;load(N);update();$('quick').value=quickNow();
  PG.sel=g.id;if(PG.sport===sp)pgRender();
- lfSet(sp,g.id,g.t,true);
+ lfSet(sp,g.id,g.t,true);LF.game={t:g.t,a:{abbr:g.a.abbr,loc:g.a.loc,name:g.a.name,rec:g.a.rec||''},h:{abbr:g.h.abbr,loc:g.h.loc,name:g.h.name,rec:g.h.rec||''}};blkFind();scoreboard();
  const lines=[];if(isFinite(GL.amP(o.mlH))&&isFinite(GL.amP(o.mlA))){const hf=GL.amP(o.mlH)>=GL.amP(o.mlA);lines.push(`${hf?H:A} ${GL.amTxt(hf?o.mlH:o.mlA)}`)}
  if(isFinite(sh))lines.push(sh===0?'spread pick':`${sh<0?H:A} −${Math.abs(sh)}`);if(isFinite(tot))lines.push(`total ${tot}`);
  const m=$('pgMsg');m.hidden=false;m.className='pg-done';
@@ -805,6 +863,7 @@ $('pgNext').addEventListener('click',()=>{PG.date=GL.shiftDay(PG.date,1);pgFetch
 $('pgToday').addEventListener('click',()=>{PG.date=GL.today();pgFetch()});
 $('pgDate').addEventListener('change',()=>{if($('pgDate').value){PG.date=$('pgDate').value;pgFetch()}});
 $('pgFind').addEventListener('input',pgRender);
+GL.wireFollow($('pgList'),(sp,id)=>PG.games.find(g=>String(g.id)===String(id)),()=>pgRender());
 $('pgList').addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)return;const g=PG.games.find(x=>x.id===b.dataset.id);if(g)pgLoad(g)});
 // fetch the first time the box comes into view, in the league you're on
 {$('pgDate').value=PG.date;[...$('pgSports').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===PG.sport));
@@ -814,7 +873,7 @@ const g=st.g||GDEF;GLOBAL.forEach(k=>$(k).value=g[k]??GDEF[k]);
 const TS=tabState();if(TS){st.sport=TS.sport;if(TS.preOn!=null)st.preOn=TS.preOn}
 load(TS?TS.snap:BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();btRender();bfInit();setTimeout(btSweep,3000);setInterval(()=>{if(!document.hidden&&BT.openCount())btSweep()},120e3);
 // after a reload: follow the same game again; the feed fetches the newest score straight away
-if(TS&&TS.live&&TS.live.id){if(TS.kson===false)KS.on=false;if(TS.pgSel)PG.sel=TS.pgSel;lfSet(TS.live.sp,TS.live.id,TS.live.t,true);(TS.live.held||[]).forEach(k=>LF.held.add(k));lfUI()}
+if(TS&&TS.live&&TS.live.id){if(TS.kson===false)KS.on=false;if(TS.pgSel)PG.sel=TS.pgSel;lfSet(TS.live.sp,TS.live.id,TS.live.t,true);(TS.live.held||[]).forEach(k=>LF.held.add(k));if(TS.live.game){LF.game=TS.live.game;blkFind()}lfUI();scoreboard()}
 $('qMsg').textContent='Edit the numbers that changed and press Enter. Esc resets.';
 // ---------- Load game from the header: hover (or tap) for a small game picker with a search bar ----------
 {const HG={sp:'all',date:GL.today(),res:{},open:false,t:null,run:0,st:{}};const ORD=['nfl','nba','nhl','cfb','cbb'];
@@ -843,7 +902,7 @@ $('qMsg').textContent='Edit the numbers that changed and press Enter. Esc resets
   const nm=(t,sp)=>esc(GL.PROS.includes(sp)?(t.name||t.loc):(t.loc||t.name));
   const row=([sp,g])=>{const ph=phCls(g,sp),sc=(g.st!=='pre')&&g.a.score!=null,cur=LF.id===g.id;
    const when=g.st==='in'?`<span class="hg-st st-${ph}"><i></i>${esc(GL.status(g))}</span>`:g.st==='post'?`<span class="hg-st st-final">Final</span>`:`<span class="hg-st">${esc(new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span>`;
-   const tm=t=>{const c=isComp(t,sp),s=seedOf(t,sp);return `<span class="${c?'is-comp':''}">${isMyTeam(t,sp)?'<i class="star" title="One of your teams">★</i>':''}${c?'<i class="cup" title="Comp: ranked or top 4 in its conference"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i>':''}${t.rank?`<b>${t.rank}</b>`:''}${nm(t,sp)}${s?`<small>${esc(s.conf)} #${s.seed}</small>`:''}${sc?`<em>${t.score}</em>`:''}</span>`};
+   const tm=t=>{const c=isComp(t,sp),s=seedOf(t,sp);return `<span class="${c?'is-comp':''}">${isMyTeam(t,sp)?'<i class="star" title="One of your teams">★</i>':''}${c?'<i class="cup" title="Comp: ranked or top 4 in its conference"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i>':''}${t.rank?`<b>${t.rank}</b>`:''}${nm(t,sp)}${t.rec?`<span class="hg-rec">${esc(t.rec)}</span>`:''}${s?`<small>${esc(s.conf)} #${s.seed}</small>`:''}${sc?`<em>${t.score}</em>`:''}</span>`};
    return `<button type="button" class="hg-row ph-${ph}${cur?' on':''}" data-s="${sp}" data-id="${esc(g.id)}"><span class="hg-lgt">${GL.NAME[sp]}</span><span class="hg-tm">${tm(g.a)}${tm(g.h)}</span>${when}</button>`};
   L.innerHTML=rows.length?rows.slice(0,80).map(row).join('')+(rows.length>80?`<p class="hg-more">${rows.length-80} more. Search to narrow it down.</p>`:''):`<p class="hg-none">${busy?'Loading games…':err===lgs.length?esc(GL.offline()):q?'No team matches that search.':HG.sp==='mine'?(MYT.length?'None of your teams play on this day.':'No teams yet. Add them under My Teams on the home page.'):HG.sp==='comp'?'No ranked or top-4 teams play on this day.':'No games on this day.'}</p>`;
   if(busy&&rows.length)L.insertAdjacentHTML('beforeend','<p class="hg-none">Loading more…</p>')}

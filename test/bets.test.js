@@ -61,3 +61,14 @@ console.log('All bet tracker tests passed');
  assert.strictEqual(BT.finalFrom(S('post',true,0,0,'STATUS_POSTPONED')),null);
  assert.strictEqual(BT.settleGame('nba','1',NaN,3),0);
  console.log('Final score tests passed')}
+// contracts: a win pays $1 each, so profit is contracts − stake (fees and whole-contract rounding included)
+{const b={id:'c1',at:'2026-12-10T01:00:00Z',sp:'nba',gid:'9',away:'A',home:'H',label:'H ML',rule:{m:'ml',p:'h',ex:'push'},listed:.41,cost:.43,mp:.5,stake:10.75,qty:25};
+ BT.settle(b,'win',null);near(b.pnl,14.25,1e-9);BT.reopen(b);BT.settle(b,'loss',null);near(b.pnl,-10.75,1e-9);BT.reopen(b);BT.settle(b,'push',null);near(b.pnl,0,1e-9);
+ // without contracts: stake ÷ price
+ const o={...b,qty:undefined};delete o.res;BT.settle(o,'win',null);near(o.pnl,Math.round(10.75*(1-.43)/.43*100)/100,1e-9);
+ // file round trip keeps contracts; to_win is contracts − stake
+ const p=BT.toPublic({...b,res:undefined,pnl:undefined});assert.strictEqual(p.contracts,25);assert.strictEqual(p.to_win,14.25);
+ const back=BT.fromPublic(p);assert.strictEqual(back.qty,25);assert.strictEqual(BT.qtyOf(back),25);
+ const old=BT.fromPublic({...p,contracts:undefined});near(BT.qtyOf(old),10.75/.43,1e-9);
+ assert.ok(/,contracts,/.test(BT.csv([b]).split('\n')[0]));
+ console.log('Contract tests passed')}

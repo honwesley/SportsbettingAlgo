@@ -7,7 +7,9 @@ const KEY='sa-bets';
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
 const save=list=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}};
 const PKEY='sa-profile';
-const profile=()=>{try{const v=JSON.parse(localStorage.getItem(PKEY)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
+// the site's owner is the default name until one is typed on the Profile page
+const OWNER='Wesley Hon';
+const profile=()=>{let v={};try{const x=JSON.parse(localStorage.getItem(PKEY)||'{}');if(x&&typeof x==='object')v=x}catch(e){}if(v.name==null||!String(v.name).trim())v.name=OWNER;return v};
 const setProfile=patch=>{const v=Object.assign(profile(),patch);try{localStorage.setItem(PKEY,JSON.stringify(v))}catch(e){}return v};
 const loadDel=()=>{try{const v=JSON.parse(localStorage.getItem(KEY+'-deleted')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
 const saveDel=d=>{try{localStorage.setItem(KEY+'-deleted',JSON.stringify(d.slice(-500)))}catch(e){}};
@@ -35,9 +37,11 @@ function outcome(r,as,hs){if(!r||!isFinite(as)||!isFinite(hs))return null;let v;
  else{const m=r.p==='h'?hs-as:as-hs;v=r.m==='sp'?m+r.L:m}
  if(Math.abs(v)<1e-9)return r.m==='ml'?'push':r.ex==='push'?'push':r.ex==='win'?'win':'loss';
  return v>0?'win':'loss'}
-// profit on a stake bought at cost (a probability, fee included): a win pays 1 per contract
-const pnl=(res,stake,cost)=>res==='win'?stake*(1-cost)/cost:res==='loss'?-stake:0;
-function settle(b,res,fin){b.mod=new Date().toISOString();b.res=res;b.fin=fin||null;b.setAt=new Date().toISOString();b.pnl=+pnl(res,+b.stake||0,b.cost).toFixed(2);return b}
+// a win pays $1 per contract. With the number of contracts logged, profit is contracts − stake (exact, fees and
+// rounding included); without it, the stake is assumed to buy stake ÷ price contracts
+const qtyOf=b=>+b.qty>0?+b.qty:b.cost>0?(+b.stake||0)/b.cost:0;
+const pnl=(res,stake,cost,qty)=>res==='win'?(+qty>0?qty-stake:stake*(1-cost)/cost):res==='loss'?-stake:0;
+function settle(b,res,fin){b.mod=new Date().toISOString();b.res=res;b.fin=fin||null;b.setAt=new Date().toISOString();b.pnl=+pnl(res,+b.stake||0,b.cost,+b.qty).toFixed(2);return b}
 function reopen(b){b.mod=new Date().toISOString();delete b.res;delete b.fin;delete b.setAt;delete b.pnl;return b}
 // totals for a list of bets
 function summary(list){const S={n:list.length,open:0,w:0,l:0,p:0,v:0,staked:0,profit:0,risk:0,edge:0,ne:0,mv:0,mvSum:0,mvN:0};
@@ -53,10 +57,10 @@ function summary(list){const S={n:list.length,open:0,w:0,l:0,p:0,v:0,staked:0,pr
 const BANDS=[[0,.5,'Under 50%'],[.5,.6,'50–60%'],[.6,.7,'60–70%'],[.7,.8,'70–80%'],[.8,1.01,'80%+']];
 function calibration(list){return BANDS.map(([lo,hi,name])=>{const g=list.filter(b=>(b.res==='win'||b.res==='loss')&&b.mp>=lo&&b.mp<hi);
  const n=g.length,won=g.filter(b=>b.res==='win').length;return{name,n,model:n?g.reduce((s,b)=>s+b.mp,0)/n:NaN,actual:n?won/n:NaN}}).filter(x=>x.n)}
-function csv(list){const cols=['logged','league','away','home','bet','game_state','price','price_with_fee','model','no_vig','edge','power','stake','market_later','result','final','profit'];
+function csv(list){const cols=['logged','league','away','home','bet','game_state','price','price_with_fee','model','no_vig','edge','power','stake','contracts','market_later','result','final','profit'];
  const q=v=>{const s=v==null?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const f=v=>isFinite(v)?(+v).toFixed(4):'';
- return[cols.join(','),...list.map(b=>[b.at,b.sp,b.away,b.home,b.label,b.state,f(b.listed),f(b.cost),f(b.mp),f(b.fair),f(b.edge),isFinite(b.power)?b.power.toFixed(1):'',b.stake,b.mk?f(b.mk.p):'',b.res||'open',b.fin?`${b.fin.as}-${b.fin.hs}`:'',b.pnl??''].map(q).join(','))].join('\n')}
+ return[cols.join(','),...list.map(b=>[b.at,b.sp,b.away,b.home,b.label,b.state,f(b.listed),f(b.cost),f(b.mp),f(b.fair),f(b.edge),isFinite(b.power)?b.power.toFixed(1):'',b.stake,Math.round(qtyOf(b)*100)/100,b.mk?f(b.mk.p):'',b.res||'open',b.fin?`${b.fin.as}-${b.fin.hs}`:'',b.pnl??''].map(q).join(','))].join('\n')}
 // ---------- the bet file: sports-algo-bets.json (format described in docs/BETS_FORMAT.md) ----------
 const FILE='sports-algo-bets.json',FORMAT='sports-algo-bets',VERSION=1;
 const MK={ml:'moneyline',sp:'spread',tot:'total'},SD={h:'home',a:'away',o:'over',u:'under'},EX={push:'push',win:'win',lose:'lose'};
@@ -69,7 +73,7 @@ function toPublic(b){const r=b.rule||{};return{
  game:{espn_id:b.gid||null,start:b.gt||null,away:b.away,home:b.home},
  bet:b.label,market:MK[r.m]||null,side:SD[r.p]||null,line:r.m==='ml'?null:r4(r.L),on_exact_line:EX[r.ex]||'push',
  contract:b.ct||null,mode:b.mode==='yn'?'yes_no':'sportsbook',
- price:r4(b.listed),price_with_fee:r4(b.cost),american_with_fee:amer(b.cost),stake:r2(+b.stake||0),to_win:r2((+b.stake||0)*rr(b.cost)),reward_to_risk:r4(rr(b.cost)),
+ price:r4(b.listed),price_with_fee:r4(b.cost),american_with_fee:amer(b.cost),stake:r2(+b.stake||0),contracts:r4(qtyOf(b)),to_win:r2(qtyOf(b)-(+b.stake||0)),reward_to_risk:r4(rr(b.cost)),
  model:{prob:r4(b.mp),no_vig:r4(b.fair),edge:r4(b.edge),power:isFinite(b.power)&&b.power!==null?Math.round(b.power*10)/10:null},
  game_state:b.state||'',timing:b.pre?'pregame':'live',source:b.src==='rate'?'rate_a_line':'recommended',
  market_after:b.mk&&isFinite(b.mk.p)?{price:r4(b.mk.p),at:b.mk.at,when:b.mk.k==='start'?'last_before_start':'5_min_after'}:null,
@@ -78,10 +82,10 @@ function toPublic(b){const r=b.rule||{};return{
 function fromPublic(p){if(!p||!p.id)return null;const g=p.game||{},m=p.model||{},R=p.result||null,ma=p.market_after||null;
  const b={id:String(p.id),at:p.placed_at,mod:p.updated_at||p.placed_at,sp:p.league,gid:g.espn_id||null,gt:g.start||null,away:g.away||'Away',home:g.home||'Home',label:p.bet||'',
   rule:{m:MKi[p.market],p:SDi[p.side],L:p.line==null?undefined:+p.line,ex:p.on_exact_line==='lose'?'lose':p.on_exact_line==='win'?'win':'push'},
-  ct:p.contract||null,mode:p.mode==='yes_no'?'yn':'book',listed:+p.price,cost:+(p.price_with_fee??p.price),stake:+p.stake||0,
+  ct:p.contract||null,mode:p.mode==='yes_no'?'yn':'book',listed:+p.price,cost:+(p.price_with_fee??p.price),stake:+p.stake||0,qty:+p.contracts>0?+p.contracts:undefined,
   mp:m.prob==null?NaN:+m.prob,fair:m.no_vig??null,edge:m.edge==null?NaN:+m.edge,power:m.power??null,state:p.game_state||'',pre:p.timing==='pregame',src:p.source==='rate_a_line'?'rate':'rec',notes:p.notes||''};
  if(ma&&isFinite(ma.price))b.mk={p:+ma.price,at:ma.at,k:ma.when==='last_before_start'?'start':'5m'};
- if(R&&R.outcome){b.res=R.outcome;b.fin=R.final?{as:+R.final.away,hs:+R.final.home}:null;b.setAt=R.settled_at||null;b.auto=R.settled_by==='auto';b.pnl=isFinite(R.profit)?+R.profit:+pnl(R.outcome,b.stake,b.cost).toFixed(2)}
+ if(R&&R.outcome){b.res=R.outcome;b.fin=R.final?{as:+R.final.away,hs:+R.final.home}:null;b.setAt=R.settled_at||null;b.auto=R.settled_by==='auto';b.pnl=isFinite(R.profit)?+R.profit:+pnl(R.outcome,b.stake,b.cost,b.qty).toFixed(2)}
  return b}
 // everything worth knowing about a record of bets
 function stats(list){const S=summary(list),done=list.filter(b=>b.res&&b.res!=='void'),wl=done.filter(b=>b.res!=='push');
@@ -126,5 +130,5 @@ async function sweep(){if(sweeping||typeof fetch!=='function')return 0;sweeping=
    const f=finalFrom(await r.json());if(f)n+=settleGame(g.sp,g.gid,f.as,f.hs)}catch(e){}}}
  finally{sweeping=false}return n}
 const openCount=()=>load().filter(b=>!b.res&&b.gid).length;
-return{settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
+return{qtyOf,settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
 if(typeof module!=='undefined')module.exports={BT};

@@ -8,7 +8,7 @@ function fill(){const a=document.getElementById('mprof');if(!a||typeof BT==='und
  const P=BT.profile(),name=(P.name||'').trim(),S=BT.stats(BT.load()),done=S.wins+S.losses+S.pushes;
  avatar(document.getElementById('mpAv'),name);
  const has=loaded();a.classList.toggle('empty',!has);if(!has)a.setAttribute('aria-haspopup','dialog');else a.removeAttribute('aria-haspopup');
- document.getElementById('mpName').textContent=!has?'Load profile':name?name.split(/\s+/)[0]:'Profile';
+ document.getElementById('mpName').textContent=!has?'Load profile':name||'Profile';
  const pl=document.getElementById('mpPl');pl.textContent=done?(S.profit>0?'+':'')+money(S.profit):'';pl.hidden=!done;pl.className='mp-pl'+(S.profit>0?' pos':S.profit<0?' neg':'');
  const rec=!S.bets?'No bets loaded. Click to load your profile file':`${S.wins}–${S.losses}${S.pushes?'–'+S.pushes:''}${S.open?`, ${S.open} open`:''}${done?`, ${(S.profit>0?'+':'')+money(S.profit)}`:''}`;
  a.title=`${name||'Your profile'} · ${rec}`;a.setAttribute('aria-label',`${name||'Your profile'}: ${rec}`)}

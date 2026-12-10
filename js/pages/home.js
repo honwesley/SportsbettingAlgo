@@ -30,7 +30,9 @@ pressed();
 // ---- game loader: every league (or one) for a day ----
 const ORDER=['nfl','nba','nhl','cfb','cbb'];
 const D={lg:'all',date:GL.today(),res:{},run:0,ctl:null,lo:{},loOk:false,st:{},stErr:false};
-const VIEWS=['all','mine','comp'];
+const VIEWS=['all','live','follow','bets','mine','comp'];
+// games you have a bet on (open or settled), from the bet tracker
+const betCount=(sp,id)=>typeof BT==='undefined'?0:BT.load().filter(b=>b.sp===sp&&String(b.gid)===String(id)).length;
 // ---- My Teams: teams you follow (college picks count for both basketball and football) ----
 const MK='sa-myteams';
 let MY=(()=>{try{const v=JSON.parse(localStorage.getItem(MK)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}})();
@@ -49,11 +51,11 @@ const isCompTeam=(t,sp)=>grp(sp)==='college'?!!t.rank:!!seedOf(t,sp);
 const isComp=(g,sp)=>isCompTeam(g.a,sp)||isCompTeam(g.h,sp);
 const tagOf=(t,sp)=>{const x=seedOf(t,sp);return x?`${x.conf} #${x.seed}`:''};
 async function loadStandings(){let bad=false;await Promise.all(['nba','nfl','nhl'].map(async sp=>{try{D.st[sp]=await GL.standings(sp)}catch(e){bad=true}}));D.stErr=bad;render()}
-const keep=(g,sp)=>D.lg==='mine'?isMine(g,sp):D.lg==='comp'?isComp(g,sp):true;
+const keep=(g,sp)=>D.lg==='mine'?isMine(g,sp):D.lg==='comp'?isComp(g,sp):D.lg==='live'?g.st==='in':D.lg==='follow'?GL.isFollowed(sp,g.id):D.lg==='bets'?betCount(sp,g.id)>0:true;
 function myUI(){const box=$('myTeams');box.hidden=D.lg!=='mine';if(box.hidden)return;
  box.innerHTML=`<div class="mt-h"><b>My Teams</b><span>${MY.length?`${MY.length} team${MY.length>1?'s':''}. Their games show here, with a ★ on every card.`:'Add the teams you follow and their games show up here.'}</span></div>
- <div class="mt-chips">${MY.map((m,i)=>`<span class="mt-chip"><em>${esc(m.lg)}</em>${esc(m.g==='college'?m.loc:`${m.loc} ${m.name}`)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(m.loc)}">×</button></span>`).join('')}
- <span class="mt-add"><label class="vh" for="mtFind">Add a team</label><input id="mtFind" type="search" placeholder="+ Add a team" autocomplete="off"><span class="mt-sug" id="mtSug" hidden></span></span></div>`}
+ ${['nfl','nba','nhl','college'].filter(g=>MY.some(m=>m.g===g)).map(g=>`<div class="mt-grp"><b class="mt-lg">${{nfl:'NFL',nba:'NBA',nhl:'NHL',college:'College'}[g]}</b><div class="mt-chips">${MY.map((m,i)=>[m,i]).filter(([m])=>m.g===g).map(([m,i])=>`<span class="mt-chip">${esc(m.g==='college'?m.loc:`${m.loc} ${m.name}`)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(m.loc)}">×</button></span>`).join('')}</div></div>`).join('')}
+ <div class="mt-chips"><span class="mt-add"><label class="vh" for="mtFind">Add a team</label><input id="mtFind" type="search" placeholder="+ Add a team" autocomplete="off"><span class="mt-sug" id="mtSug" hidden></span></span></div>`}
 function mySuggest(){const q=nrm($('mtFind').value),box=$('mtSug');if(!q){box.hidden=true;return}
  const hit=ALLTEAMS.filter(t=>!MY.some(m=>m.g===t.g&&nrm(m.loc)===nrm(t.loc)&&nrm(m.name)===nrm(t.name))&&(nrm(t.loc+' '+t.name).includes(q)||nrm(t.abbr)===q)).sort((a,b)=>(nrm(a.loc).startsWith(q)?0:1)-(nrm(b.loc).startsWith(q)?0:1)).slice(0,8);
  box.innerHTML=hit.length?hit.map((t,i)=>`<button type="button" data-add="${ALLTEAMS.indexOf(t)}"><em>${esc(t.lg)}</em>${esc(t.g==='college'?t.loc:`${t.loc} ${t.name}`)}${t.g==='college'?`<small>${esc(t.name)}</small>`:''}</button>`).join(''):'<span class="mt-none">No team by that name.</span>';box.hidden=false}
@@ -62,10 +64,10 @@ $('myTeams').addEventListener('keydown',e=>{if(e.target.id==='mtFind'&&e.key==='
 $('myTeams').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),r=e.target.closest('[data-rm]');
  if(a){const t=ALLTEAMS[+a.dataset.add];MY.push({g:t.g,loc:t.loc,name:t.name,abbr:t.abbr,lg:t.lg});saveMy();render();setTimeout(()=>$('mtFind')&&$('mtFind').focus(),0)}
  if(r){MY.splice(+r.dataset.rm,1);saveMy();render()}});
-function counts(){let all=0,busy=false,mine=0,comp=0;for(const sp of ORDER){const r=D.res[sp],el=document.querySelector(`.sl-c[data-c="${sp}"]`);
-  if(!r){busy=true;el.textContent='…';el.className='sl-c busy'}else if(r.err){el.textContent='—';el.className='sl-c off';el.title="Couldn't reach ESPN"}else{all+=r.games.length;mine+=r.games.filter(g=>isMine(g,sp)).length;comp+=r.games.filter(g=>isComp(g,sp)).length;el.textContent=r.games.length;el.className='sl-c'+(r.games.length?'':' zero');el.title=''}}
+function counts(){let all=0,busy=false,mine=0,comp=0,live=0,fol=0,bets=0;for(const sp of ORDER){const r=D.res[sp],el=document.querySelector(`.sl-c[data-c="${sp}"]`);
+  if(!r){busy=true;el.textContent='…';el.className='sl-c busy'}else if(r.err){el.textContent='—';el.className='sl-c off';el.title="Couldn't reach ESPN"}else{all+=r.games.length;mine+=r.games.filter(g=>isMine(g,sp)).length;comp+=r.games.filter(g=>isComp(g,sp)).length;live+=r.games.filter(g=>g.st==='in').length;fol+=r.games.filter(g=>GL.isFollowed(sp,g.id)).length;bets+=r.games.filter(g=>betCount(sp,g.id)>0).length;el.textContent=r.games.length;el.className='sl-c'+(r.games.length?'':' zero');el.title=''}}
  const a=document.querySelector('.sl-c[data-c="all"]');a.textContent=busy&&!all?'…':all;a.className='sl-c'+(busy&&!all?' busy':'');
- for(const[k,v]of[['mine',mine],['comp',comp]]){const el=document.querySelector(`.sl-c[data-c="${k}"]`);el.textContent=busy&&!v?'…':v;el.className='sl-c'+(busy&&!v?' busy':v?'':' zero')}}
+ for(const[k,v]of[['mine',mine],['comp',comp],['live',live],['follow',fol],['bets',bets]]){const el=document.querySelector(`.sl-c[data-c="${k}"]`);el.textContent=busy&&!v?'…':v;el.className='sl-c'+(busy&&!v?' busy':v?'':' zero')}}
 function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase(),out=[],sum=[];let total=0,shown=0,anyLive=false,anySaved=false,fails=0;
  const multi=VIEWS.includes(D.lg),lgs=multi?ORDER:[D.lg];
  for(const sp of lgs){const r=D.res[sp];
@@ -76,9 +78,9 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
   if(!pool.length){if(!multi)out.push(`<div class="pg-empty">No ${GL.NAME[sp]} games on this day.</div>`);continue}
   if(!list.length)continue;
   const wl=pool.filter(g=>g.o).length;
-  out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} game${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small></h3><div class="pg-list ld-list">${list.map(g=>{const lo=D.lo[sp]&&D.lo[sp][g.id];return GL.card(g,sp,{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf,comp:isCompTeam})}).join('')}</div></section>`)}
+  out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} game${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small></h3><div class="pg-list ld-list">${list.map(g=>{const lo=D.lo[sp]&&D.lo[sp][g.id];return GL.card(g,sp,{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf,comp:isCompTeam,bet:betCount})}).join('')}</div></section>`)}
  const done=lgs.every(sp=>D.res[sp]);
- if(done&&multi){if(fails===lgs.length)out.push(`<div class="pg-empty">${esc(GL.offline())}</div>`);else if(!total)out.push(`<div class="pg-empty">${D.lg==='mine'?(MY.length?'None of your teams play on this day.':'Add a team above to follow it.'):D.lg==='comp'?'No games with a ranked or top-4 team on this day.':'No games in any league on this day.'}</div>`);}
+ if(done&&multi){if(fails===lgs.length)out.push(`<div class="pg-empty">${esc(GL.offline())}</div>`);else if(!total)out.push(`<div class="pg-empty">${D.lg==='mine'?(MY.length?'None of your teams play on this day.':'Add a team above to follow it.'):D.lg==='comp'?'No games with a ranked or top-4 team on this day.':D.lg==='live'?'No games are on right now.':D.lg==='follow'?'You aren\'t following any games on this day. Tap the ☆ next to a game\'s time to follow it.':D.lg==='bets'?'You haven\'t logged a bet on any game on this day.':'No games in any league on this day.'}</div>`);}
  if(D.lg==='comp')sum.push(D.stErr?"Pro standings couldn't be loaded, so only ranked college teams count":'Ranked college teams and the top 4 in each NBA, NFL and NHL conference');
  if(done&&total&&q&&!shown)out.push('<div class="pg-empty">No team matches that search.</div>');
  if(total)sum.push(`${total} game${total>1?'s':''}${q?` · ${shown} shown`:''}`);
@@ -113,7 +115,23 @@ $('ldNext').addEventListener('click',()=>{D.date=GL.shiftDay(D.date,1);fetchAll(
 $('ldToday').addEventListener('click',()=>{D.date=GL.today();fetchAll()});
 $('ldDate').addEventListener('change',()=>{if($('ldDate').value){D.date=$('ldDate').value;fetchAll()}});
 $('ldFind').addEventListener('input',render);
+GL.wireFollow($('ldOut'),(sp,id)=>D.res[sp]&&D.res[sp].games.find(g=>String(g.id)===String(id)),render);
 $('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
  b.classList.add('on');b.querySelector('.gm-top span:last-child').textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
 fetchAll();loadStandings();if(typeof BT!=='undefined')setTimeout(()=>BT.sweep(),4000);
+
+// ---- League standings at the bottom: every team by conference with its record ----
+const SD={sp:'nfl',run:0};
+const sdHead=sp=>sp==='nhl'?['W-L-OT','PTS']:sp==='nba'||sp==='nfl'?['W-L','Conf']:['W-L','Streak'];
+async function sdLoad(){const sp=SD.sp,run=++SD.run;$('sdMsg').textContent='Loading standings…';$('sdOut').innerHTML='';
+ let confs;try{confs=await GL.standingsFull(sp)}catch(e){if(run===SD.run){$('sdMsg').textContent="Couldn't reach ESPN for standings. Try again in a minute.";}return}
+ if(run!==SD.run)return;
+ if(!confs.length){$('sdMsg').textContent='No standings yet for this league.';return}
+ const teams=confs.reduce((n,c)=>n+c.rows.length,0),h=sdHead(sp);
+ $('sdMsg').textContent=`${teams} teams in ${confs.length} conference${confs.length>1?'s':''}. Records from ESPN; ★ marks your teams.`;
+ const mine=r=>isMyTeam({abbr:r.abbr,loc:r.loc,name:r.name},sp);
+ $('sdOut').innerHTML=confs.map(c=>`<div class="sd-c"><h3>${esc(c.name)}</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">${h[0]}</th><th scope="col">${h[1]}</th></tr></thead><tbody>${c.rows.map((r,i)=>`<tr${mine(r)?' class="me"':''}><td>${i+1}</td><td><i class="sd-sw" style="background:${r.c?'#'+esc(r.c):'var(--line)'}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${esc(sp==='cbb'||sp==='cfb'?r.loc||r.disp:r.disp)}</td><td>${esc(r.rec)}</td><td>${esc(sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+$('sdLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;SD.sp=b.dataset.s;[...$('sdLg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));sdLoad()});
+// load the standings when they scroll near (they sit at the bottom of the page)
+(()=>{const el=$('standings');if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();sdLoad()}},{rootMargin:'400px'});io.observe(el)}else sdLoad()})();
 }

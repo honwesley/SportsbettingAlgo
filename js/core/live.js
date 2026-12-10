@@ -21,7 +21,8 @@ function parse(j,sp,o={}){const f=FMT[sp];if(!f||!j)return null;
  const out={state:ty.state||'pre',final:!!ty.completed||ty.state==='post',half:/HALFTIME/.test(name),endPer:/END_PERIOD/.test(name),
   detail:ty.shortDetail||ty.detail||'',period:+stt.period||0,hs:num(H.score),as:num(A.score),clock:'',poss:null,ytg:null,dd:null,run:null,pp:null};
  // who is playing and when, so other feeds (Kalshi prices) can find the same game
- const tm=c=>{const t=c.team||{};return{abbr:t.abbreviation||'',loc:t.location||'',short:t.shortDisplayName||'',disp:t.displayName||'',name:t.name||''}};
+ const rec=c=>{const L=c.record||c.records||[];const r=(Array.isArray(L)?L:[]).find(r=>r.type==='total'||r.name==='overall'||r.name==='All Splits')||L[0];return r?String(r.summary||r.displayValue||''):''};
+ const tm=c=>{const t=c.team||{};return{abbr:t.abbreviation||'',loc:t.location||'',short:t.shortDisplayName||'',disp:t.displayName||'',name:t.name||'',rec:rec(c)}};
  out.teams={h:tm(H),a:tm(A)};out.date=hc.date||'';
  // every play with a time, oldest first
  let plays=Array.isArray(j.plays)?j.plays.slice():[];

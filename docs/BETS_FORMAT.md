@@ -48,6 +48,7 @@ Loading a file combines it with what's already there and never replaces it. For 
   "price_with_fee": 0.48,
   "american_with_fee": "+108",
   "stake": 30.75,
+  "contracts": 64.06,
   "to_win": 33.31,
   "reward_to_risk": 1.0833,
   "model": { "prob": 0.544, "no_vig": 0.455, "edge": 0.064, "power": 8.2 },
@@ -74,7 +75,8 @@ Loading a file combines it with what's already there and never replaces it. For 
 | `contract` | `yes` or `no` for prediction-market contracts, null for a sportsbook bet. `mode` is `yes_no` or `sportsbook`. |
 | `price` | What the contract cost before fees. |
 | `price_with_fee` | What you really paid per $1 of payout, fee included. Profit, ROI, edge and reward to risk all use this. |
-| `stake` | Dollars risked. `to_win` is profit if it wins: `stake × (1 − price_with_fee) / price_with_fee`. |
+| `stake` | Dollars risked (what you spent, fees included). |
+| `contracts` | How many contracts the stake bought. Each pays $1 if the bet wins, so `to_win` (profit if it wins) is `contracts − stake`. Logged from the bet ticket; files written before contracts were added have none, and then `contracts` is `stake / price_with_fee`. |
 | `reward_to_risk` | Profit per $1 staked if it wins: `(1 − price_with_fee) / price_with_fee`. |
 | `model` | The model's win chance (`prob`, pushes left out), the market's no-vig chance, the edge (`prob − price_with_fee`) and the Power score (0–10) when it was logged. |
 | `game_state` | Score, period and clock when it was logged. |

@@ -882,7 +882,7 @@ body.home{min-height:100svh;display:flex;flex-direction:column}
 @media(max-width:760px){
  .ld-side{grid-template-columns:repeat(6,minmax(0,1fr))!important}
  .ld-side button{grid-column:span 2}
- .ld-side .sl-x{grid-column:span 3;order:-1}
+ .ld-side .sl-x{grid-column:span 2;order:-1}
  .ld-side .sl-a.sm{font-size:17px;gap:6px}
 }
 /* game phases: one color each for the card outline, the status text and the key */
@@ -965,3 +965,110 @@ body.home{min-height:100svh;display:flex;flex-direction:column}
 .hg-tm .star{color:#ffd60a;font-size:12px}
 .hg-tm .cup svg{width:11px;height:11px}
 .hg-tm small{font-size:10.5px;color:#9aa3af;font-weight:600}
+
+/* sidebar: Live games, Following, My Bets */
+.ld-side .sl-top{margin-top:2px}
+.sl-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ph-live);margin:0 3px 0 2px;flex:none;animation:lfp 1.6s infinite}
+/* follow star next to a game's time; the card is a button, so the star sits on top of it */
+.gm-w{position:relative;display:grid;min-width:0}
+.gm-w>.gm .gm-top>:first-child{padding-left:24px}
+.gm-fol{position:absolute;top:6px;left:8px;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:var(--mute);font-size:17px;line-height:1;cursor:pointer;z-index:1}
+.gm-fol:hover{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--mark)}
+.gm-fol:focus-visible{outline:3px solid var(--mark);outline-offset:1px}
+.gm-fol[aria-pressed=true]{color:var(--mark)}
+:root[data-mode=light] .gm-fol[aria-pressed=true]{color:#8a6400}
+.gm-betn{font-style:normal;font:700 11px Inter,sans-serif;color:var(--good);border:1px solid color-mix(in srgb,var(--good) 55%,transparent);border-radius:99px;padding:0 7px;margin-left:8px;white-space:nowrap}
+/* a team's record on cards and in the pickers */
+.gm-rec,.hg-rec,.sb-rec{font:600 12px Inter,sans-serif;color:var(--mute);margin-left:6px;font-variant-numeric:tabular-nums;letter-spacing:0}
+/* My Teams, grouped by league */
+.mt-grp{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:start;gap:8px;margin-top:8px}
+.mt-grp .mt-chips{margin-top:0}
+.mt-lg{font:700 12px Inter,sans-serif;letter-spacing:.06em;color:var(--mute);padding-top:7px;text-transform:uppercase}
+@media(max-width:560px){.mt-grp{grid-template-columns:minmax(0,1fr);gap:4px}.mt-lg{padding-top:0}}
+/* League standings */
+.sd{margin-top:40px}
+.sd-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sd-h h2{font:700 30px/1.05 "Barlow Condensed",sans-serif}
+.sd-lg{display:flex;gap:6px;flex-wrap:wrap}
+.sd-lg button{height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 14px Inter,sans-serif;cursor:pointer}
+.sd-lg button[aria-pressed=true]{background:var(--mark);border-color:var(--mark);color:#111318}
+.sd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:10px;align-items:start}
+.sd-c{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 12px 6px;min-width:0}
+.sd-c h3{font:700 19px/1.1 "Barlow Condensed",sans-serif;margin-bottom:6px}
+.sd-c table{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+.sd-c th{font:600 11px Inter,sans-serif;color:var(--mute);text-align:left;padding:4px 4px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em}
+.sd-c th:first-child,.sd-c td:first-child{width:26px;color:var(--mute);text-align:right;padding-right:8px}
+.sd-c th:nth-child(3),.sd-c th:nth-child(4),.sd-c td:nth-child(3),.sd-c td:nth-child(4){width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.sd-c td{padding:5px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd-c tr:last-child td{border-bottom:0}
+.sd-c tr.me td{background:color-mix(in srgb,var(--mark) 10%,transparent)}
+.sd-sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:1px}
+/* lab header: Home, the record under each team, and the Bet button beside the score */
+.hhome{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid #3a404a;border-radius:99px;background:#1d2128;color:#eceef2;font:600 14px Inter,sans-serif;text-decoration:none;white-space:nowrap;flex:none}
+.hhome:hover{border-color:#5a616d;background:#252a32}
+.hhome:focus-visible,.blk-btn:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.sb-team .sb-nm{display:inline-grid;gap:3px;max-width:none;overflow:visible}
+.sb-team .sb-nm>span{overflow:hidden;text-overflow:ellipsis}
+.sb-rec{font:600 11.5px/1 Inter,sans-serif;color:#9aa3af;font-variant-numeric:tabular-nums;margin:0}
+.sb-team:last-child .sb-nm,.sb-team:has(+.sb-dd) .sb-nm{text-align:right}
+.blk{position:relative;flex:none}
+.blk-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid color-mix(in srgb,var(--mark) 55%,#3a404a);border-radius:99px;background:#1d2128;color:#ffd60a;font:700 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.blk-btn:hover,.blk-btn[aria-expanded=true]{background:#2a2510}
+.blk-pop{position:absolute;left:0;top:calc(100% + 8px);z-index:41;width:250px;padding:8px;border:1px solid #2c323b;border-radius:14px;background:#14171c;color:#eceef2;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.blk-pop::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.blk-h{font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9aa3af;padding:2px 6px 6px}
+.blk-list{display:grid;gap:4px}
+.blk-r{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;min-height:42px;padding:6px 10px;border-radius:10px;background:#1b1f25;color:#eceef2;text-decoration:none;font:600 14.5px Inter,sans-serif}
+a.blk-r:hover{background:#252a32}
+a.blk-r:focus-visible{outline:3px solid var(--mark);outline-offset:1px}
+.blk-i{width:20px;height:20px;border-radius:5px;object-fit:contain;justify-self:center}
+.blk-l{display:grid;place-items:center;background:#3a404a;font:700 12px Inter,sans-serif;color:#eceef2}
+.blk-u{font:600 12.5px Inter,sans-serif;color:#ffd60a}
+.blk-r.off{color:#6b7280;cursor:not-allowed}
+.blk-r.off .blk-i{filter:grayscale(1);opacity:.45}
+.blk-r.off .blk-u{color:#6b7280;font-size:16px}
+@media(max-width:700px){.hhome span,.blk-btn span{display:none}.hhome,.blk-btn{padding:0 9px}.blk-pop{position:fixed;left:8px;right:8px;top:58px;width:auto}}
+/* the bet ticket: price, stake and contracts */
+.tkt{width:min(440px,calc(100vw - 24px));padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.tkt::backdrop{background:rgba(8,10,14,.55)}
+.tkt form{display:grid;gap:10px;padding:18px 18px 16px}
+.tkt-k{font:600 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.tkt h3{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin-top:-4px}
+.tkt-g{font-size:13px;color:var(--mute);margin-top:-6px}
+.tkt-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tkt-f label{display:grid;gap:4px;font:600 13px Inter,sans-serif;margin:0;position:relative}
+.tkt-f label span{font:500 11px Inter,sans-serif;color:var(--mute)}
+.tkt-f input{width:100%;min-height:40px;font:600 16px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.tkt-f label.auto input{background:var(--panel);border-style:dashed}
+.tkt-f label.auto::after{content:"auto";position:absolute;right:8px;bottom:12px;font:600 10px Inter,sans-serif;color:var(--mute);letter-spacing:.04em;pointer-events:none}
+.tkt-h{margin-top:-2px}
+.tkt-o{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-radius:10px;background:var(--panel);min-height:58px;align-items:center}
+.tkt-o>span{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+.tkt-o b{font:700 20px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tkt-o b.pos{color:var(--good)}.tkt-o b.neg{color:var(--bad)}
+.tkt-o small{font-size:11.5px}
+.tkt-o .cap{grid-column:1/-1}
+.tkt-a{display:flex;justify-content:flex-end;gap:8px}
+.tkt-go{background:var(--mark);border-color:var(--mark);color:#111318}
+.tkt-go:hover{background:#ffe34d}
+@media(max-width:420px){.tkt-f{grid-template-columns:1fr}.tkt-f label.auto::after{bottom:12px}}
+/* tracker: price, stake and contracts on an open bet */
+.bt-q{display:flex;flex-wrap:wrap;gap:5px 8px;margin-right:4px}
+.bt-a .bt-q input{width:64px}
+.bf-save{display:inline-flex;align-items:center;gap:6px;background:var(--mark);border-color:var(--mark);color:#111318}
+.bf-save:hover{background:#ffe34d}
+.bf-save.done{background:var(--good);border-color:var(--good);color:#fff}
+/* make room for the team names in the lab header: drop the league/format summary (it's in the Menu), then labels */
+@media(max-width:1560px){.top .hsum{display:none}}
+@media(max-width:1380px){.hhome span,.blk-btn span{display:none}.hhome,.blk-btn{padding:0 9px}}
+@media(max-width:1200px){.lfchip span{display:none}.lfchip{padding:0 9px}.hg-btn span{display:none}.hg-btn{padding:0 9px}}
+.top .sb{margin-right:0}
+@media(max-width:1000px){.top .mp-t{display:none}.top .hprof{padding:0 3px}}
+/* phones: the scoreboard gets its own row, the buttons sit under it */
+@media(max-width:600px){
+ .top{flex-wrap:wrap;row-gap:6px;column-gap:6px}
+ .top .sb{order:-1;flex:1 1 100%;justify-content:center}
+ .top .hnav{gap:6px}
+}
+.sd-c th:nth-child(2),.sd-c td:nth-child(2){text-align:left}
+@media(max-width:760px){.ld-side .sl-x,.ld-side button[data-s=all]{grid-column:span 3}.ld-side .sl-a.sm{font-size:16px;white-space:nowrap}}

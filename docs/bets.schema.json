@@ -56,6 +56,7 @@
         "price_with_fee": { "$ref": "#/$defs/prob" },
         "american_with_fee": { "type": ["string", "null"] },
         "stake": { "type": "number", "minimum": 0 },
+        "contracts": { "type": ["number", "null"], "minimum": 0 },
         "to_win": { "type": ["number", "null"] },
         "reward_to_risk": { "type": ["number", "null"] },
         "model": {

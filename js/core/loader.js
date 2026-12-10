@@ -18,8 +18,10 @@ const dayLabel=s=>{const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,
 // American odds text ("-218", "+180", "EVEN") to a probability; anything else (OFF, blank) is no line
 const amP=v=>{const x=String(v??'').trim().toUpperCase();if(x==='EVEN'||x==='EV')return .5;const n=Number(x.replace('−','-'));if(!isFinite(n)||Math.abs(n)<100)return NaN;return n<0?-n/(100-n):100/(n+100)};
 const amTxt=v=>{const p=amP(v);if(!isFinite(p))return '';const n=Number(String(v).replace('−','-'));return isFinite(n)?(n>0?'+'+n:'−'+Math.abs(n)):'EVEN'};
+// a team's overall record ("10-2", "23-4-3") from a scoreboard or summary competitor
+const recOf=x=>{const L=(x&&(x.records||x.record))||[];const r=(Array.isArray(L)?L:[]).find(r=>r.type==='total'||r.name==='overall'||r.name==='All Splits')||L[0];return r?String(r.summary||r.displayValue||''):''};
 function parse(j){return(j.events||[]).map(e=>{const c=(e.competitions&&e.competitions[0])||{};
- const side=w=>{const x=(c.competitors||[]).find(t=>t.homeAway===w)||{},t=x.team||{},rk=x.curatedRank&&x.curatedRank.current;return{loc:t.location||'',name:t.name||t.shortDisplayName||'',abbr:t.abbreviation||'',c:t.color||'',alt:t.alternateColor||'',rank:rk&&rk<26?rk:null,score:x.score!=null&&x.score!==''?Number(x.score):null,win:!!x.winner}};
+ const side=w=>{const x=(c.competitors||[]).find(t=>t.homeAway===w)||{},t=x.team||{},rk=x.curatedRank&&x.curatedRank.current;return{loc:t.location||'',name:t.name||t.shortDisplayName||'',abbr:t.abbreviation||'',c:t.color||'',alt:t.alternateColor||'',rank:rk&&rk<26?rk:null,score:x.score!=null&&x.score!==''?Number(x.score):null,win:!!x.winner,rec:recOf(x)}};
  const o=(c.odds||[])[0]||null;let L=null;
  if(o){const pick=(p,k,f)=>{const s=p&&p[k];if(!s)return null;const v=(s.close&&s.close[f])??(s.open&&s.open[f]);return v==null?null:String(v)};
   const ml=o.moneyline,ps=o.pointSpread,to=o.total,ho=o.homeTeamOdds||{},ao=o.awayTeamOdds||{},str=v=>v==null?null:String(v);
@@ -63,7 +65,7 @@ function card(g,sp,opt={}){const lv=opt.live||null,base=g.o||(opt.pre||null),o=b
  const when=live?`<span class="st st-${ph}"><i class="ldot" aria-hidden="true"></i>${ph==='live'||ph==='ot'?'Live · ':ph==='delay'?'Delayed · ':''}${esc(status(g))}</span>`:post?`<span class="st st-${ph}">${esc(/final/i.test(g.sd)?g.sd:'Final')}</span>`:`<span>${esc(tm(g.t))}</span>`;
  const row=(t,ml,fav,other,kp)=>{const[c1,c2]=colors(t,sp),lead=scored&&t.score>other.score,lose=post&&scored&&t.score<other.score;
   const price=live?(ml?`<span class="gm-ml gm-lv ${fav?'fav':'dog'}" title="Live moneyline">${esc(ml)}</span>`:kp?`<span class="gm-ml gm-lv ${kp>=.5?'fav':'dog'}" title="Kalshi price to buy now">${esc(fmtP(kp,opt.fmt))}</span>`:'<span class="gm-ml"></span>'):`<span class="gm-ml ${fav?'fav':'dog'}">${esc(ml||'')}</span>`;
-  return `<div class="gm-t${scored?' sc':''}${lose?' lose':''}"><span class="chip"><i style="background:${esc(c1)}"></i><i style="background:${esc(c2)}"></i></span><span class="gm-n${opt.comp&&opt.comp(t,sp)?' gm-comp':''}">${t.rank?`<b>${t.rank}</b>`:''}${opt.mine&&opt.mine(t,sp)?'<i class="gm-star" title="One of your teams">★</i>':''}${opt.comp&&opt.comp(t,sp)?`<i class="gm-cup" title="Comp: ranked or top 4 in its conference"><svg class="cup" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i>`:''}${esc(name(t,sp))}${opt.tag&&opt.tag(t,sp)?`<em class="gm-seed">${esc(opt.tag(t,sp))}</em>`:''}<small>${esc(sub(t,sp)||'')}</small></span>${post?'':price}${scored?`<span class="gm-sc${lead?' lead':''}">${t.score}</span>`:''}</div>`};
+  return `<div class="gm-t${scored?' sc':''}${lose?' lose':''}"><span class="chip"><i style="background:${esc(c1)}"></i><i style="background:${esc(c2)}"></i></span><span class="gm-n${opt.comp&&opt.comp(t,sp)?' gm-comp':''}">${t.rank?`<b>${t.rank}</b>`:''}${opt.mine&&opt.mine(t,sp)?'<i class="gm-star" title="One of your teams">★</i>':''}${opt.comp&&opt.comp(t,sp)?`<i class="gm-cup" title="Comp: ranked or top 4 in its conference"><svg class="cup" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i>`:''}${esc(name(t,sp))}${t.rec?`<span class="gm-rec">${esc(t.rec)}</span>`:''}${opt.tag&&opt.tag(t,sp)?`<em class="gm-seed">${esc(opt.tag(t,sp))}</em>`:''}<small>${esc(sub(t,sp)||'')}</small></span>${post?'':price}${scored?`<span class="gm-sc${lead?' lead':''}">${t.score}</span>`:''}</div>`};
  // spread and total text for a set of odds
  const lines=(x,full)=>{const b=[],sh=num(x.spH);
   if(isFinite(sh)){const fav=sh<0?g.h:sh>0?g.a:null,ln=Math.abs(sh),pr=amTxt(sh<0?x.spHo:x.spAo);b.push(fav?`<span>Spread <b>${esc(fav.abbr||name(fav,sp))} −${ln}</b>${pr&&full?` (${esc(pr)})`:''}</span>`:`<span>Spread <b>pick</b></span>`)}
@@ -78,7 +80,16 @@ function card(g,sp,opt={}){const lv=opt.live||null,base=g.o||(opt.pre||null),o=b
  if(g.neutral)pb.push('<span>Neutral site</span>');
  rows.push(`<div class="gm-l">${J(pb)}</div>`);
  const act=opt.action||(sel?'Loaded':'Load');
- return `<button type="button" class="gm ph-${ph}${sel?' on':''}${live?' is-live':''}" data-id="${esc(g.id)}" data-s="${sp}" aria-label="Load ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}${scored?`, ${g.a.score} to ${g.h.score}`:''}${lab?`, ${lab}`:''}"><div class="gm-top">${when}<span>${opt.league?`<em class="lg">${NAME[sp]}</em> `:''}${esc(act)} ›</span></div>${row(g.a,mlA,pA>pH,g.h,kx&&kx.a)}${row(g.h,mlH,pH>pA,g.a,kx&&kx.h)}${rows.join('')}</button>`}
+ const fol=isFollowed(sp,g.id),bet=opt.bet&&opt.bet(sp,g.id);
+ return `<div class="gm-w"><button type="button" class="gm ph-${ph}${sel?' on':''}${live?' is-live':''}${fol?' fol':''}" data-id="${esc(g.id)}" data-s="${sp}" aria-label="Load ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}${scored?`, ${g.a.score} to ${g.h.score}`:''}${lab?`, ${lab}`:''}"><div class="gm-top">${when}${bet?`<em class="gm-betn" title="You have ${bet} bet${bet>1?'s':''} on this game">${bet} bet${bet>1?'s':''}</em>`:''}<span>${opt.league?`<em class="lg">${NAME[sp]}</em> `:''}${esc(act)} ›</span></div>${row(g.a,mlA,pA>pH,g.h,kx&&kx.a)}${row(g.h,mlH,pH>pA,g.a,kx&&kx.h)}${rows.join('')}</button><button type="button" class="gm-fol" data-fol="${sp}:${esc(g.id)}" aria-pressed="${fol}" aria-label="${fol?'Unfollow':'Follow'} ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}" title="${fol?'Following: click to unfollow':'Follow this game'}">${fol?'★':'☆'}</button></div>`}
+// ---------- following games: a star next to the time, kept in this browser ----------
+const FKEY='sa-follow';
+const followed=()=>{try{const v=JSON.parse(localStorage.getItem(FKEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+const isFollowed=(sp,id)=>followed().some(f=>f.k===sp+':'+id);
+function toggleFollow(k,g){let L=followed();const on=L.some(f=>f.k===k);L=on?L.filter(f=>f.k!==k):[...L,{k,t:g&&g.t||null,at:Date.now(),a:g&&g.a&&g.a.loc||'',h:g&&g.h&&g.h.loc||''}];
+ L=L.filter(f=>!f.t||Date.now()-Date.parse(f.t)<10*864e5);try{localStorage.setItem(FKEY,JSON.stringify(L))}catch(e){}return!on}
+// one click handler for every follow star on a page; onChange redraws
+function wireFollow(root,find,onChange){root.addEventListener('click',e=>{const b=e.target.closest('.gm-fol');if(!b)return;e.preventDefault();e.stopPropagation();const[sp,id]=b.dataset.fol.split(':');toggleFollow(b.dataset.fol,find&&find(sp,id));onChange&&onChange()})}
 const matches=(g,q)=>!q||[g.a.loc,g.a.name,g.a.abbr,g.h.loc,g.h.name,g.h.abbr].some(x=>String(x).toLowerCase().includes(q));
 // hand-off from the home page to the lab: the chosen game waits in localStorage for a few minutes
 const PENDING='lll-pending';
@@ -94,6 +105,41 @@ function parseStandings(j){const out=new Map();
   const es=c.standings.entries.slice().sort((a,b)=>{const sa=stat(a,'playoffSeed'),sb=stat(b,'playoffSeed');if(sa>0&&sb>0)return sa-sb;return(stat(b,'winPercent')||0)-(stat(a,'winPercent')||0)||(stat(b,'points')||0)-(stat(a,'points')||0)});
   es.forEach((e,i)=>{const t=e.team||{};if(t.abbreviation)out.set(t.abbreviation,{conf,seed:i+1,name:t.displayName||''})})}
  return out}
+// every team by conference with its record, for the standings section (all five leagues)
+const STF={nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl',cbb:'basketball/mens-college-basketball',cfb:'football/college-football'};
+function parseStandingsFull(j,sp){const confs=[];const walk=n=>{if(!n)return;if(n.standings&&Array.isArray(n.standings.entries)&&n.standings.entries.length){confs.push(n);return}(n.children||[]).forEach(walk)};walk(j);
+ return confs.map(c=>{const rows=c.standings.entries.map(e=>{const t=e.team||{},st=e.stats||[],v=k=>{const s=st.find(x=>x.name===k&&!/_/.test(x.type||''));return s?s:null},num=k=>{const s=v(k);return s&&isFinite(+s.value)?+s.value:NaN};
+   const tot=st.find(x=>x.type==='total'),rec=tot?String(tot.displayValue||'').replace(/,.*$/,''):`${num('wins')||0}-${num('losses')||0}`;
+   return{abbr:t.abbreviation||'',loc:t.location||'',name:t.name||'',disp:t.displayName||'',c:t.color||'',rec,seed:num('playoffSeed'),pct:num('winPercent'),pts:num('points'),gb:(v('gamesBehind')||{}).displayValue||'',conf:(()=>{const s=v('vs. Conf.')||st.find(x=>x.type==='vsconf');return s?s.displayValue:''})(),strk:(v('streak')||{}).displayValue||''}});
+  rows.sort((a,b)=>(a.seed>0&&b.seed>0?a.seed-b.seed:0)||(b.pct||0)-(a.pct||0));
+  const nm=String(c.name||'');return{name:/Football Conference$/.test(nm)&&c.abbreviation?c.abbreviation:nm.replace(/ Conference$/,''),abbr:c.abbreviation||'',rows}})}
+async function standingsFull(sp){if(!STF[sp])return[];const K='sa-standings-full-'+sp;
+ try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<3*36e5&&c.confs.length)return c.confs}catch(e){}
+ const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${STF[sp]}/standings`);if(!r.ok)throw new Error('HTTP '+r.status);const confs=parseStandingsFull(await r.json(),sp);
+ try{localStorage.setItem(K,JSON.stringify({at:Date.now(),confs}))}catch(e){}return confs}
+// ---------- where to bet on a game: Robinhood, Polymarket and Kalshi ----------
+// Polymarket's game pages are found through its public search (it allows websites to read it).
+// Kalshi doesn't, so its game page is built from the schedule the way Kalshi names games
+// (KXNBAGAME-26DEC09GSWLAC). Robinhood's game pages have random ids, so they can't be linked to directly.
+const POLY={nba:'nba',nfl:'nfl',nhl:'nhl',cbb:'cbb',cfb:'cfb'};
+const etDay=iso=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(iso)).map(x=>[x.type,x.value]));return`${p.year}-${p.month}-${p.day}`};
+const nrmT=s=>String(s||'').toLowerCase().replace(/\bst\b\.?/g,'state').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+async function polyLink(sp,g){if(!POLY[sp]||!g||!g.t)return null;const d=etDay(g.t),days=[d,etDay(Date.parse(g.t)-864e5),etDay(Date.parse(g.t)+864e5)];
+ const want=t=>[t.name,t.loc].map(nrmT).filter(Boolean);const hit=(title,t)=>{const T=nrmT(title);return want(t).some(w=>T.includes(w))};
+ for(const q of[`${g.a.name||g.a.loc} ${g.h.name||g.h.loc}`,`${g.a.loc} ${g.h.loc}`]){
+  try{const r=await fetch(`https://gamma-api.polymarket.com/public-search?q=${encodeURIComponent(q)}&limit_per_type=20&events_status=active`);if(!r.ok)continue;const j=await r.json();
+   const ev=(j.events||[]).filter(e=>{const m=String(e.slug||'').match(new RegExp(`^${POLY[sp]}-[a-z0-9]+-[a-z0-9]+-(\\d{4}-\\d{2}-\\d{2})$`));return m&&days.includes(m[1])&&hit(e.title,g.a)&&hit(e.title,g.h)});
+   if(ev.length){ev.sort((a,b)=>(a.slug.endsWith(d)?0:1)-(b.slug.endsWith(d)?0:1));return`https://polymarket.com/event/${ev[0].slug}`}}catch(e){}}
+ return null}
+const KX_SER={nba:'KXNBAGAME',nhl:'KXNHLGAME',nfl:'KXNFLGAME'};
+// ESPN code → Kalshi code where they differ (checked against Kalshi's own game lists, Dec 2026). A wrong code
+// sends Kalshi to a different game, so these matter.
+const KX_FIX={nba:{GS:'GSW',NY:'NYK',SA:'SAS',NO:'NOP',UTAH:'UTA',WSH:'WAS'},nhl:{UTAH:'UTA'},nfl:{WSH:'WAS',JAX:'JAC'}};
+function kalshiLink(sp,g){if(!KX_SER[sp]||!g||!g.t||!g.a.abbr||!g.h.abbr)return null;const f=KX_FIX[sp]||{},c=a=>(f[a]||a).toUpperCase();
+ const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'2-digit',month:'short',day:'2-digit'}).formatToParts(new Date(g.t)).map(x=>[x.type,x.value]));
+ const ev=`${KX_SER[sp]}-${p.year}${String(p.month).toUpperCase()}${p.day}${c(g.a.abbr)}${c(g.h.abbr)}`;
+ return`https://kalshi.com/markets/${KX_SER[sp].toLowerCase()}/${sp}-game/${ev.toLowerCase()}`}
+async function betLinks(sp,g){const poly=await polyLink(sp,g).catch(()=>null);return{robinhood:null,polymarket:poly,kalshi:kalshiLink(sp,g)}}
 async function standings(sp){if(!ST_PATH[sp])return null;const K='sa-standings-'+sp;
  try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<6*36e5&&c.rows.length)return new Map(c.rows)}catch(e){}
  const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${ST_PATH[sp]}/standings`);if(!r.ok)throw new Error('HTTP '+r.status);const m=parseStandings(await r.json());
@@ -106,5 +152,5 @@ function parseOdds(j){const out={live:null,pre:null};const s=v=>v==null||v===''?
   if(/live/i.test(name)){if(!out.live)out.live=o}else if(!out.pre)out.pre=o}
  return out}
 async function odds(sp,id,signal){if(!CORE[sp])return null;const r=await fetch(`https://sports.core.api.espn.com/v2/sports/${CORE[sp]}/events/${id}/competitions/${id}/odds`,{cache:'no-store',signal});if(!r.ok)throw new Error('HTTP '+r.status);return parseOdds(await r.json())}
-return{phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
+return{recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
 if(typeof module!=='undefined')module.exports={GL};

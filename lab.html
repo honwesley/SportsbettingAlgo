@@ -14,7 +14,12 @@
 <body>
 <header class="top" id="top">
   <h1 class="vh">Sports Algo lab</h1>
+  <a class="hhome" href="index.html" title="Home"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M3 9.2 10 3l7 6.2M5 8v8.5h3.6v-5h2.8v5H15V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Home</span></a>
   <div class="sb" id="sb" aria-live="polite"></div>
+  <div class="blk" id="blk" hidden>
+    <button type="button" class="blk-btn" id="blkBtn" aria-expanded="false" aria-controls="blkPop" aria-label="Bet on this game"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M11 3h6v6M17 3l-8 8M14.5 12v4a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 16V7.5A1.5 1.5 0 0 1 4.5 6h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bet</span></button>
+    <div class="blk-pop" id="blkPop" role="dialog" aria-label="Bet on this game" hidden><p class="blk-h">Bet on this game</p><div class="blk-list" id="blkList"></div></div>
+  </div>
   <button type="button" class="lfchip" id="lfChip" hidden title="Live game feed: click to pause or resume"><i></i><span id="lfChipTxt">Live</span></button>
   <div class="hnav">
     <div class="hgame" id="hgame">
@@ -188,7 +193,7 @@
     <div class="card bt-card">
       <div class="rate-h"><h3>Bet Tracker</h3><button class="btn sm" id="btCsv" type="button">Export CSV</button></div>
       <p class="cap first-sub">Log a bet from the Recommended Bet or Rate a Line. It settles itself from the final score.</p>
-      <div class="bf" id="bf"><p class="bf-t" id="bfTxt"></p><div class="bf-a"><button class="btn sm" id="bfCon" type="button">Connect bet file</button><button class="btn sm" id="bfDl" type="button">Download file</button><button class="btn sm" id="bfLoad" type="button">Load file</button><input type="file" id="bfIn" accept=".json,application/json" hidden></div></div>
+      <div class="bf" id="bf"><p class="bf-t" id="bfTxt"></p><div class="bf-a"><button class="btn sm bf-save" id="bfSave" type="button"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M4 3h9.5L16.5 6v10.5a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5v-13A.5.5 0 0 1 4 3zM6.5 3v4.5h6V3M6 17v-5.5h8V17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span id="bfSaveTxt">Save to file</span></button><button class="btn sm" id="bfCon" type="button">Connect bet file</button><button class="btn sm" id="bfDl" type="button">Download file</button><button class="btn sm" id="bfLoad" type="button">Load file</button><input type="file" id="bfIn" accept=".json,application/json" hidden></div></div>
       <div class="bt-sum" id="btSum"></div>
       <div id="btCal"></div>
       <div class="bt-f" id="btF" role="group" aria-label="Show bets"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="open" aria-pressed="false">Open</button><button type="button" data-f="done" aria-pressed="false">Settled</button></div>
@@ -289,6 +294,21 @@
 <button type="button" class="totop" id="toTop" aria-label="Back to the top" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Top</span></button>
 <div class="mini" id="mini"><span id="miniTxt"></span><span class="mini-b"><button id="miniIn" class="ghost" type="button">Inputs</button><button id="miniBtn" type="button">View slip</button></span></div>
 
+<dialog class="tkt" id="tkt" aria-labelledby="tktB">
+  <form id="tktF" method="dialog">
+    <p class="tkt-k">Log a bet</p>
+    <h3 id="tktB"></h3>
+    <p class="tkt-g" id="tktG"></p>
+    <div class="tkt-f">
+      <label>Price <span>¢ per contract</span><input id="tkP" inputmode="decimal" autocomplete="off"></label>
+      <label>Stake <span>$ you spent</span><input id="tkS" inputmode="decimal" autocomplete="off"></label>
+      <label>Contracts <span>pay $1 each on a win</span><input id="tkC" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <p class="cap tkt-h" id="tkHint"></p>
+    <div class="tkt-o" id="tkO" aria-live="polite"></div>
+    <div class="tkt-a"><button type="button" class="btn sm" id="tkX">Cancel</button><button type="submit" class="btn sm tkt-go" id="tkGo">Log bet</button></div>
+  </form>
+</dialog>
 <script src="js/core/model.js"></script>
 <script src="js/data/teamdata.js"></script>
 <script src="js/data/teams.js"></script>
