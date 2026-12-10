@@ -11,7 +11,7 @@ const HG={sp:'all',date:GL.today(),res:{},open:false,t:null,run:0,st:{}};const O
  const grp=sp=>sp==='cbb'||sp==='cfb'?'college':sp,nrm=s=>String(s||'').toLowerCase().replace(/\bst\b\.?/g,'state').replace(/[^a-z0-9]+/g,' ').trim();
  const myList=()=>{try{const v=JSON.parse(localStorage.getItem('sa-myteams')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};let MYT=myList();
  const isMyTeam=(t,sp)=>MYT.some(m=>m.g===grp(sp)&&((m.abbr&&t.abbr&&m.abbr===t.abbr)||(nrm(m.loc)===nrm(t.loc)&&(grp(sp)==='college'||nrm(m.name)===nrm(t.name)))));
- const seedOf=(t,sp)=>{const m=HG.st[sp],x=m&&t.abbr?m.get(t.abbr):null;return x&&x.seed<=4?x:null};
+ const seedOf=(t,sp)=>{const m=HG.st[sp],x=m&&t.abbr?m.get(t.abbr):null;return x&&x.comp?x:null};
  const isComp=(t,sp)=>grp(sp)==='college'?!!t.rank:!!seedOf(t,sp);
  const keep=(g,sp)=>HG.sp==='mine'?isMyTeam(g.a,sp)||isMyTeam(g.h,sp):HG.sp==='comp'?isComp(g.a,sp)||isComp(g.h,sp):HG.sp==='all'||HG.sp===sp;
  const loadSt=()=>Promise.all(['nba','nfl','nhl'].map(async sp=>{if(HG.st[sp])return;try{HG.st[sp]=await GL.standings(sp)}catch(e){}})).then(()=>{if(HG.open)hgRender()});

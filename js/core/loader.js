@@ -98,20 +98,27 @@ const takePending=()=>{try{const v=JSON.parse(localStorage.getItem(PENDING)||'nu
 const SUMMARY=sp=>ESPN+PATH[sp].split('/scoreboard')[0]+'/summary?event=';
 // conference standings for the pro leagues: abbreviation -> {conf, seed}, from ESPN, kept for 6 hours
 const ST_PATH={nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl'};
-function parseStandings(j){const out=new Map();
+// rank a conference by record: win % (a tie counts as half a win) in the NBA, NFL and college; points in the NHL.
+// Comp = the top 4, plus anyone tied with the 4th team.
+const stOf=(e,k)=>{const s=(e.stats||[]).find(x=>x.name===k&&!/_/.test(x.type||''))||(e.stats||[]).find(x=>x.type===k.toLowerCase());return s&&isFinite(+s.value)?+s.value:NaN};
+function byRecord(entries,sp){const hk=sp==='nhl';
+ const m=entries.map(e=>{const tot=(e.stats||[]).find(x=>x.type==='total'),rx=tot?String(tot.displayValue||'').split(',')[0].split('-').map(Number):[],num=(k,i)=>{const v=stOf(e,k);return isFinite(v)?v:isFinite(rx[i])?rx[i]:0};
+  const w=num('wins',0),l=num('losses',1),t=hk?(isFinite(stOf(e,'otLosses'))?stOf(e,'otLosses'):num('overtimeLosses',2)):num('ties',2),gp=w+l+t,pts=hk?(isFinite(stOf(e,'points'))?stOf(e,'points'):2*w+t):NaN;
+  return{e,w,l,t,gp,v:hk?pts:gp?(w+t/2)/gp:0}});
+ m.sort((a,b)=>b.v-a.v||b.w-a.w||a.gp-b.gp);
+ const cut=m.length>=4?m[3].v:-Infinity;m.forEach((x,i)=>{x.rank=i+1;x.comp=x.v>=cut-1e-9});return m}
+function parseStandings(j,sp){const out=new Map();
  const confs=[];const walk=n=>{if(!n)return;if(n.standings&&Array.isArray(n.standings.entries)&&n.standings.entries.length){confs.push(n);return}(n.children||[]).forEach(walk)};walk(j);
  for(const c of confs){const stat=(e,k)=>{const s=(e.stats||[]).find(x=>x.name===k||x.type===k.toLowerCase());return s&&isFinite(+s.value)?+s.value:NaN};
   const conf=String(c.abbreviation||c.shortName||c.name||'').replace(/ Conference$/,'');
-  const es=c.standings.entries.slice().sort((a,b)=>{const sa=stat(a,'playoffSeed'),sb=stat(b,'playoffSeed');if(sa>0&&sb>0)return sa-sb;return(stat(b,'winPercent')||0)-(stat(a,'winPercent')||0)||(stat(b,'points')||0)-(stat(a,'points')||0)});
-  es.forEach((e,i)=>{const t=e.team||{};if(t.abbreviation)out.set(t.abbreviation,{conf,seed:i+1,name:t.displayName||''})})}
+  byRecord(c.standings.entries,sp).forEach(x=>{const t=x.e.team||{};if(t.abbreviation)out.set(t.abbreviation,{conf,seed:x.rank,comp:x.comp,name:t.displayName||''})})}
  return out}
 // every team by conference with its record, for the standings section (all five leagues)
 const STF={nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl',cbb:'basketball/mens-college-basketball',cfb:'football/college-football'};
 function parseStandingsFull(j,sp){const confs=[];const walk=n=>{if(!n)return;if(n.standings&&Array.isArray(n.standings.entries)&&n.standings.entries.length){confs.push(n);return}(n.children||[]).forEach(walk)};walk(j);
- return confs.map(c=>{const rows=c.standings.entries.map(e=>{const t=e.team||{},st=e.stats||[],v=k=>{const s=st.find(x=>x.name===k&&!/_/.test(x.type||''));return s?s:null},num=k=>{const s=v(k);return s&&isFinite(+s.value)?+s.value:NaN};
+ return confs.map(c=>{const rows=byRecord(c.standings.entries,sp).map(x=>{const e=x.e,t=e.team||{},st=e.stats||[],v=k=>{const s=st.find(x=>x.name===k&&!/_/.test(x.type||''));return s?s:null},num=k=>{const s=v(k);return s&&isFinite(+s.value)?+s.value:NaN};
    const tot=st.find(x=>x.type==='total'),rec=tot?String(tot.displayValue||'').replace(/,.*$/,''):`${num('wins')||0}-${num('losses')||0}`;
-   return{id:String(t.id||''),abbr:t.abbreviation||'',loc:t.location||'',name:t.name||'',disp:t.displayName||'',c:t.color||'',rec,seed:num('playoffSeed'),pct:num('winPercent'),pts:num('points'),gb:(v('gamesBehind')||{}).displayValue||'',conf:(()=>{const s=v('vs. Conf.')||st.find(x=>x.type==='vsconf');return s?s.displayValue:''})(),strk:(v('streak')||{}).displayValue||''}});
-  rows.sort((a,b)=>(a.seed>0&&b.seed>0?a.seed-b.seed:0)||(b.pct||0)-(a.pct||0));
+   return{id:String(t.id||''),abbr:t.abbreviation||'',loc:t.location||'',name:t.name||'',disp:t.displayName||'',c:t.color||'',rec,seed:num('playoffSeed'),pct:num('winPercent'),pts:num('points'),gb:(v('gamesBehind')||{}).displayValue||'',conf:(()=>{const s=v('vs. Conf.')||st.find(x=>x.type==='vsconf');return s?s.displayValue:''})(),strk:(v('streak')||{}).displayValue||'',rank:x.rank,comp:x.comp}});
   const nm=String(c.name||'');return{name:/Football Conference$/.test(nm)&&c.abbreviation?c.abbreviation:nm.replace(/ Conference$/,''),abbr:c.abbreviation||'',rows}})}
 // AP Top 25 for college: team id → rank (cached 6 hours)
 async function apRanks(sp){if(sp!=='cbb'&&sp!=='cfb')return new Map();const K='sa-ap-'+sp;
@@ -119,7 +126,7 @@ async function apRanks(sp){if(sp!=='cbb'&&sp!=='cfb')return new Map();const K='s
  const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${STF[sp]}/rankings`);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
  const k=(j.rankings||[]).find(x=>x.type==='ap')||(j.rankings||[])[0]||{},rows=(k.ranks||[]).filter(x=>x.team&&x.current<=25).map(x=>[String(x.team.id),x.current]);
  try{localStorage.setItem(K,JSON.stringify({at:Date.now(),rows}))}catch(e){}return new Map(rows)}
-async function standingsFull(sp){if(!STF[sp])return[];const K='sa-standings-full2-'+sp;
+async function standingsFull(sp){if(!STF[sp])return[];const K='sa-standings-full3-'+sp;
  try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<3*36e5&&c.confs.length)return c.confs}catch(e){}
  const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${STF[sp]}/standings`);if(!r.ok)throw new Error('HTTP '+r.status);const confs=parseStandingsFull(await r.json(),sp);
  try{localStorage.setItem(K,JSON.stringify({at:Date.now(),confs}))}catch(e){}return confs}
@@ -146,9 +153,9 @@ function kalshiLink(sp,g){if(!KX_SER[sp]||!g||!g.t||!g.a.abbr||!g.h.abbr)return 
  const ev=`${KX_SER[sp]}-${p.year}${String(p.month).toUpperCase()}${p.day}${c(g.a.abbr)}${c(g.h.abbr)}`;
  return`https://kalshi.com/markets/${KX_SER[sp].toLowerCase()}/${sp}-game/${ev.toLowerCase()}`}
 async function betLinks(sp,g){const poly=await polyLink(sp,g).catch(()=>null);return{robinhood:null,polymarket:poly,kalshi:kalshiLink(sp,g)}}
-async function standings(sp){if(!ST_PATH[sp])return null;const K='sa-standings-'+sp;
+async function standings(sp){if(!ST_PATH[sp])return null;const K='sa-standings3-'+sp;
  try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<6*36e5&&c.rows.length)return new Map(c.rows)}catch(e){}
- const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${ST_PATH[sp]}/standings`);if(!r.ok)throw new Error('HTTP '+r.status);const m=parseStandings(await r.json());
+ const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${ST_PATH[sp]}/standings`);if(!r.ok)throw new Error('HTTP '+r.status);const m=parseStandings(await r.json(),sp);
  try{localStorage.setItem(K,JSON.stringify({at:Date.now(),rows:[...m]}))}catch(e){}return m}
 // ESPN's detailed odds for one game: DraftKings pregame and, once it starts, DraftKings live odds
 const CORE={nba:'basketball/leagues/nba',nfl:'football/leagues/nfl',nhl:'hockey/leagues/nhl',cbb:'basketball/leagues/mens-college-basketball',cfb:'football/leagues/college-football'};

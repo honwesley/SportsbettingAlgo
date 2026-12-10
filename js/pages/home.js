@@ -46,7 +46,7 @@ const ALLTEAMS=(()=>{const out=[],seen=new Set(),L={nba:'NBA',nfl:'NFL',nhl:'NHL
  if(typeof TEAMDATA!=='undefined')for(const[sp,str]of Object.entries(TEAMDATA)){const g=grp(sp);for(const row of String(str).split(';')){const[loc,name,abbr]=row.split('|');if(!loc)continue;const k=g+'|'+nrm(loc)+'|'+(g==='college'?'':nrm(name));if(seen.has(k))continue;seen.add(k);out.push({g,loc,name,abbr,lg:L[g]})}}
  return out})();
 // ---- Comp: ranked college teams (AP Top 25) and the top 4 in each pro conference ----
-const seedOf=(t,sp)=>{const m=D.st[sp];const x=m&&t.abbr?m.get(t.abbr):null;return x&&x.seed<=4?x:null};
+const seedOf=(t,sp)=>{const m=D.st[sp];const x=m&&t.abbr?m.get(t.abbr):null;return x&&x.comp?x:null};
 const isCompTeam=(t,sp)=>grp(sp)==='college'?!!t.rank:!!seedOf(t,sp);
 const isComp=(g,sp)=>isCompTeam(g.a,sp)||isCompTeam(g.h,sp);
 const tagOf=(t,sp)=>{const x=seedOf(t,sp);return x?`${x.conf} #${x.seed}`:''};
@@ -89,8 +89,8 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
  if(anyLive)sum.push('Live from ESPN · lines from DraftKings');
  if(D.date===GL.today()&&lgs.some(sp=>D.res[sp]&&D.res[sp].games.some(g=>g.st==='in')))sum.push(`Scores and live lines update every 30 s${D.loOk?' · live lines: DraftKings':''}`);if(anySaved)sum.push(GL.srcText('saved'));
  $('ldSum').textContent=sum.join(' · ');$('ldCal').setAttribute('aria-pressed',D.cal);$('ldOut').classList.toggle('as-cal',D.cal);
- if(D.cal&&done&&cal.length){$('ldOut').innerHTML=calGrid(cal);return}
- $('ldOut').innerHTML=out.join('')}
+ if(D.cal&&done&&cal.length){$('ldOut').innerHTML=calGrid(cal);tick();return}
+ $('ldOut').innerHTML=out.join('');tick()}
 // ---- calendar view: leagues across, start times (Pacific) down, for whatever is picked on the left ----
 // ---- calendar view: a timeline. Leagues across, the day down in 30-minute rows (Pacific), each game a block that
 // runs as long as a game usually lasts. Games at the same time sit side by side.
@@ -111,12 +111,17 @@ function calGrid(list){const RH=26,L=ORDER.filter(sp=>list.some(x=>x[0]===sp));
   const badge=nc===2?'<em class="c2c both" title="Both teams are Comp">C</em>':nc===1?'<em class="c2c" title="One Comp team">C</em>':'';
   return `<button type="button" class="c2b ph-${ph}${live?' is-live':''}${nc===2?' comp2':''}" data-id="${esc(g.id)}" data-s="${sp}" style="top:${(x.s-t0)/30*RH}px;height:${(x.e-x.s)/30*RH-3}px;left:calc(${x.lane}/${x.n}*100% + 3px);width:calc(100%/${x.n} - 6px)" title="${esc(GL.name(g.a,sp))} at ${esc(GL.name(g.h,sp))} · ${hm(x.s)}–${hm(x.e)} (about ${Math.round((x.e-x.s)/30)/2} h)">
    <span class="c2t">${tm(g.a)}<i>@</i>${tm(g.h)}${my?'<em class="gm-star">★</em>':''}${badge}</span><span class="c2s">${sc?`<b>${g.a.score}–${g.h.score}</b> `:''}${live?esc(GL.status(g)):post?'Final':`${hm(x.s).replace(/ (AM|PM)$/,'')}–${hm(x.e)}`}</span></button>`};
- const today=D.date===GL.today(),now=ptMin(Date.now()),nowOk=today&&now>=t0&&now<=t1;
+ const today=D.date===GL.today();
  const times=Array.from({length:rows},(_,i)=>{const m=t0+i*30;return`<div class="c2l${m%60?' half':''}" style="height:${RH}px">${m%60?hm(m).replace(/ (AM|PM)$/,''):hm(m)}</div>`}).join('');
  return `<div class="cal-wrap"><div class="cal2" style="--rh:${RH}px">
   <div class="c2h" style="grid-template-columns:${tmpl}"><div>Pacific</div>${L.map(sp=>`<div><b>${GL.NAME[sp]}</b><small>${cols[sp].E.length} · ~${Math.round((DUR[sp]||150)/30)/2} h each</small></div>`).join('')}</div>
-  <div class="c2g" style="grid-template-columns:${tmpl};height:${rows*RH}px"><div class="c2times">${times}</div>${L.map(sp=>`<div class="c2col" style="background-size:100% ${RH*2}px">${cols[sp].E.map(block).join('')}</div>`).join('')}
-  ${nowOk?`<div class="c2now" style="top:${(now-t0)/30*RH}px"><span>Now ${hm(now)}</span></div>`:''}</div></div></div>`}
+  <div class="c2g" data-t0="${t0}" data-t1="${t1}" data-rh="${RH}" data-day="${D.date}" style="grid-template-columns:${tmpl};height:${rows*RH}px"><div class="c2times">${times}</div>${L.map(sp=>`<div class="c2col" style="background-size:100% ${RH*2}px">${cols[sp].E.map(block).join('')}</div>`).join('')}
+  ${today?'<div class="c2now" hidden><i></i><span></span></div>':''}</div></div></div>`}
+// the clock next to the Calendar switch, and the red "now" line on today's calendar (like Apple and Google Calendar)
+function tick(){const now=Date.now(),c=$('ldClock');if(c)c.textContent=new Date(now).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' PT';
+ const g=document.querySelector('.c2g'),l=g&&g.querySelector('.c2now');if(!l)return;const t0=+g.dataset.t0,t1=+g.dataset.t1,rh=+g.dataset.rh,m=ptMin(now);
+ const on=g.dataset.day===GL.today()&&m>=t0&&m<=t1;l.hidden=!on;if(on){l.style.top=`${(m-t0)/30*rh}px`;l.querySelector('span').textContent=hm(m)}}
+setInterval(tick,15000);
 async function fetchAll(){$('ldDate').value=D.date;$('ldDay').textContent=GL.dayLabel(D.date);
  [...$('ldLeagues').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===D.lg));
  if(D.ctl)D.ctl.abort();const ctl=new AbortController();D.ctl=ctl;D.res={};render();
@@ -158,11 +163,11 @@ async function sdLoad(){const sp=SD.sp,run=++SD.run;$('sdMsg').textContent='Load
  if(run!==SD.run)return;
  if(!confs.length){$('sdMsg').textContent='No standings yet for this league.';return}
  const col=sp==='cbb'||sp==='cfb',teams=confs.reduce((n,c)=>n+c.rows.length,0),h=sdHead(sp);
- const nComp=col?confs.reduce((n,c)=>n+c.rows.filter(r=>ap.has(r.id)).length,0):confs.reduce((n,c)=>n+Math.min(4,c.rows.length),0);
- $('sdMsg').innerHTML=`${teams} teams in ${confs.length} conference${confs.length>1?'s':''}. Records from ESPN. <em class="c2c">C</em> Comp: ${col?`ranked in the AP Top 25${ap.size?'':' (rankings unavailable right now)'}`:'top 4 in its conference'} (${nComp}). ★ your teams.`;
+ const nComp=col?confs.reduce((n,c)=>n+c.rows.filter(r=>ap.has(r.id)).length,0):confs.reduce((n,c)=>n+c.rows.filter(r=>r.comp).length,0);
+ $('sdMsg').innerHTML=`${teams} teams in ${confs.length} conference${confs.length>1?'s':''}. Records from ESPN. <em class="c2c">C</em> Comp: ${col?`ranked in the AP Top 25${ap.size?'':' (rankings unavailable right now)'}`:`top 4 by record in its conference, plus ties with 4th`} (${nComp}). ★ your teams.`;
  const mine=r=>isMyTeam({abbr:r.abbr,loc:r.loc,name:r.name},sp);
- $('sdOut').innerHTML=confs.map(c=>`<div class="sd-c"><h3>${esc(c.name)}</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">${h[0]}</th><th scope="col">${h[1]}</th></tr></thead><tbody>${c.rows.map((r,i)=>{const rk=col?ap.get(r.id):null,cmp=col?!!rk:i<4,hex=GL.teamHex({loc:r.loc,name:r.name,abbr:r.abbr},sp,null);
-  return `<tr class="${mine(r)?'me ':''}${cmp?'cmp':''}"><td>${i+1}</td><td><span class="sd-tn"><i class="sd-sw" style="background:${esc(hex||'var(--line)')}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${rk?`<b class="cg-rk">${rk}</b>`:''}<span class="sd-nm" title="${esc(r.disp)}">${esc(col?r.loc||r.disp:r.disp)}</span>${cmp?`<em class="c2c" title="${col?`Comp: AP #${rk}`:`Comp: #${i+1} in the ${esc(c.name)}`}">C</em>`:''}</span></td><td>${esc(r.rec)}</td><td>${esc(sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
+ $('sdOut').innerHTML=confs.map(c=>`<div class="sd-c"><h3>${esc(c.name)}</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">${h[0]}</th><th scope="col">${h[1]}</th></tr></thead><tbody>${c.rows.map((r,i)=>{const rk=col?ap.get(r.id):null,cmp=col?!!rk:!!r.comp,hex=GL.teamHex({loc:r.loc,name:r.name,abbr:r.abbr},sp,null);
+  return `<tr class="${mine(r)?'me ':''}${cmp?'cmp':''}"><td>${i+1}</td><td><span class="sd-tn"><i class="sd-sw" style="background:${esc(hex||'var(--line)')}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${rk?`<b class="cg-rk">${rk}</b>`:''}<span class="sd-nm" title="${esc(r.disp)}">${esc(col?r.loc||r.disp:r.disp)}</span>${cmp?`<em class="c2c" title="${col?`Comp: AP #${rk}`:`Comp: top 4 by record in the ${esc(c.name)}${i>=4?' (tied with 4th)':''}`}">C</em>`:''}</span></td><td>${esc(r.rec)}</td><td>${esc(sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
 $('sdLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;SD.sp=b.dataset.s;[...$('sdLg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));sdLoad()});
 // load the standings when they scroll near (they sit at the bottom of the page)
 (()=>{const el=$('standings');if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();sdLoad()}},{rootMargin:'400px'});io.observe(el)}else sdLoad()})();
