@@ -7,6 +7,10 @@ No build step, no dependencies, no server. Everything runs in the browser. Netwo
 ## Features
 
 - **Home page.** `index.html` opens on today's games in every league (or one league), with a day picker and team search. Click a game and the lab opens with it loaded. It also links to the lab and every guide.
+- **Live Picks.** `picks.html` (home page button, or the menu) runs the lab's model on every game on right now, with its DraftKings live lines and your Model and Staking settings, and lists each suggested line with its power score, price, model probability, edge, EV and stake, by league. Switch to *Every line* to see the power score of every listed line, filter to 6+ or 8+, and click a game to open it in the lab. Updates every 20 seconds.
+- **Game of the Day.** Each league's most competitive game (it needs a Comp team; stronger teams and a closer line rank higher) is highlighted on the home page, the calendar and the Load game picker, and followed for you. College gets up to two; a game with two Comp teams always counts.
+- **CFP bracket.** `bracket.html`: the 12-team College Football Playoff with live scores, lines and bowl sites from ESPN; winners move on by themselves. Click a game to open it in the lab, or switch to *Make your picks*.
+- **Special games.** Bowl games, CFP rounds, NBA Cup games, other playoffs and named events get a tag on their cards.
 - **Live game feed.** Load a game (from the home page or the lab's Load a Game box) and the lab follows it from ESPN every 20 seconds: score, period, clock, halftime, and the recent run; in football the possession, down and distance and yards to goal; in hockey a power play and its time left, worked out from the penalties. A red Live chip sits by the scoreboard. If you type in a field, the feed leaves that field alone until you press Follow the feed again. ESPN usually runs 10–30 seconds behind TV. Like Load Pregame, it needs the page to be able to go online (open it from your folder or GitHub Pages).
 - **Max price rule.** Lines priced above your limit (75% by default, *Max price you take* in Model and Staking) are never recommended, however big the edge. They're tagged "Over 75%" in the bets table, the Pass message says when one was skipped, and Rate a Line warns you.
 - **Bet tracker.** The Bets tab on the right keeps every bet you log with *Log this bet* (Recommended Bet) or *Log this line* (Rate a Line): the price, the price with the fee, the model's chance, edge, stake and game state. A bet on a loaded game settles itself from ESPN's final score (bets on other games settle the next time the lab opens); you can also mark Won, Lost or Push by hand. It shows P&L and ROI, win rate against the break-even rate for your prices, reward to risk and profit factor, what the model expected you to make, max drawdown, how often Kalshi's price moved your way after you bet (the last price before the start for pregame bets, the price 5 minutes later for live bets), and a Model vs results table.
@@ -39,7 +43,7 @@ npx serve .
 ## Files
 
 ```
-index.html  lab.html  profile.html    the three pages (kept at the top so their web addresses don't change)
+index.html  lab.html  profile.html  picks.html  bracket.html   the pages (kept at the top so their web addresses don't change)
 css/styles.css                        every style, light and dark
 js/pages/                             one script per page
 js/core/                              the logic, shared by the pages and the tests
@@ -56,10 +60,15 @@ test/                                 tests (run with node)
 | `index.html` | Home page: pick a day and league, load any game into the lab, My Teams and Comp, links to every guide |
 | `lab.html` | The lab itself: dashboard on the left, inputs on the right, detail below |
 | `profile.html` | The Profile page: P&L, charts and every bet you logged |
+| `picks.html` | Live Picks: every live game priced by the model, suggested lines and power scores by league |
+| `bracket.html` | The College Football Playoff bracket |
 | `css/styles.css` | All styles, light and dark themes |
 | `js/pages/home.js` | Home page script: header menu, the all-league game list, live scores and lines, My Teams and Comp |
 | `js/pages/lab.js` | The lab: reads inputs, runs the model, draws the charts and tables, live feed, live prices, bet tracker |
 | `js/pages/profile.js` | The Profile page script |
+| `js/pages/picks.js` | Live Picks: loads every live game's feed and live lines and draws the suggestions |
+| `js/pages/bracket.js` | The CFP bracket: field, schedule, ESPN results and your picks |
+| `js/core/scan.js` | Runs the lab's model on a game without the lab's page (used by Live Picks) |
 | `js/core/model.js` | The pricing model: pure functions, no DOM. Works in the browser and in Node |
 | `js/core/live.js` | Live game feed parser: turns ESPN's game summary into the lab's game state |
 | `js/core/loader.js` | ESPN scoreboard, odds and standings; draws the game cards; hands a game from the home page to the lab |
@@ -73,7 +82,7 @@ test/                                 tests (run with node)
 | `docs/BETS_FORMAT.md` | The bet file format: every field, how bets settle, what the summary numbers mean |
 | `docs/bets.schema.json` | JSON Schema for `sports-algo-bets.json` |
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
-| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js` |
+| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js` |
 
 ## Test the model
 
@@ -81,6 +90,7 @@ test/                                 tests (run with node)
 node test/model.test.js
 node test/kalshi.test.js
 node test/bets.test.js
+node test/scan.test.js
 ```
 
 ## Push to GitHub
