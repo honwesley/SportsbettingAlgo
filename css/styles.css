@@ -1392,3 +1392,16 @@ button.bk-t:focus-visible{outline:2px solid var(--ev)}
 /* crowded top row: Game of the Day shrinks to its flame when the game also has an event tag */
 .gm-tl .gm-gotd:has(+.gm-ev){padding:3px 5px}
 .gm-tl .gm-gotd:has(+.gm-ev) span{display:none}
+/* Load game picker: Following and Game of the Day */
+.hg-x .hg-vf svg{color:#9aa3af}
+.hg-x .hg-vg svg{color:#ff9f0a}
+.hg-x button[aria-pressed=true].hg-vf svg{color:#111318}
+.hg-x button[aria-pressed=true].hg-vg svg{color:#c2410c}
+.hg-lgt{display:grid;gap:4px;align-content:center}
+.hg-mk{display:flex;gap:3px;align-items:center}
+.hg-mk i{font-style:normal;display:inline-flex}
+.hg-gd{color:#ff9f0a}
+.hg-fl{color:#9aa3af;font-size:11px;line-height:1}
+.hg-row.gotd{background:color-mix(in srgb,#ff9f0a 11%,#191c22);border-color:color-mix(in srgb,#ff9f0a 40%,transparent)}
+.hg-x{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.hg-x button{white-space:nowrap}
