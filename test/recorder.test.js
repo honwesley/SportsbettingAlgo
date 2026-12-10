@@ -13,19 +13,31 @@ const summary=()=>({header:{competitions:[{date:`${day}T20:00Z`,status:{period:2
  competitors:[{homeAway:'home',id:'164',score:String(score[1]),team:{id:'164',abbreviation:'RUTG',location:'Rutgers',name:'Scarlet Knights'}},{homeAway:'away',id:'130',score:String(score[0]),team:{id:'130',abbreviation:'MICH',location:'Michigan',name:'Wolverines'}}]}]},plays:[]});
 const odds={items:[{provider:{name:'Draft Kings'},spread:6.5,overUnder:147.5,homeTeamOdds:{moneyLine:261,spreadOdds:-107},awayTeamOdds:{moneyLine:-330,spreadOdds:-113},overOdds:-110,underOdds:-110},
  {provider:{name:'Draft Kings - Live Odds'},spread:2.5,overUnder:138.5,homeTeamOdds:{moneyLine:153,spreadOdds:100},awayTeamOdds:{moneyLine:-201,spreadOdds:-130},overOdds:-118,underOdds:-110}]};
-global.fetch=async u=>{u=String(u);const body=/mens-college-basketball\/scoreboard/.test(u)?board():/summary\?event=3/.test(u)?summary():/events\/3\/competitions\/3\/odds/.test(u)?odds:/scoreboard/.test(u)?{events:[]}:{};
+const sent=[];global.fetch=async(u,o)=>{u=String(u);if(/ntfy/.test(u)){sent.push(JSON.parse(o.body));return{ok:true,status:200,json:async()=>({})}}const body=/mens-college-basketball\/scoreboard/.test(u)?board():/summary\?event=3/.test(u)?summary():/events\/3\/competitions\/3\/odds/.test(u)?odds:/scoreboard/.test(u)?{events:[]}:{};
  return{ok:true,status:200,json:async()=>body}};
 const R=require('../tools/record-picks.js');
 console.log=()=>{}; // quiet
+const AL=require('../tools/alerts.js');
 (async()=>{R.boot();
- let s=await R.cycle();assert.strictEqual(s.live,1);assert.strictEqual(s.priced,1);assert.ok(s.added>0,'should record the suggested lines');
+ // alert settings: made on the first run with a private random topic
+ const{c,fresh}=AL.config(path.join(dir,'Logs','alerts.json'));assert.ok(fresh&&/^sports-algo-[0-9a-f]{16}$/.test(c.ntfy_topic)&&c.min_power===8);
+ assert.strictEqual(AL.config(path.join(dir,'Logs','alerts.json')).c.ntfy_topic,c.ntfy_topic);
+ let s=await R.cycle(c);
+ // the test game's picks are strong (power 10): one phone push each (or one for several), none on a non-Mac
+ assert.ok(s.alerted>0&&sent.length>0);assert.strictEqual(sent[0].topic,c.ntfy_topic);assert.ok(/^10\.0 · .+ \(CBB\)$/.test(sent[0].title),sent[0].title);
+ assert.ok(/Michigan 40, Rutgers 38/.test(sent[0].message)&&/model/.test(sent[0].message)&&sent[0].priority===4&&/picks\.html$/.test(sent[0].click));
+ // which picks get an alert
+ const B=p=>({b:{power:p}});assert.strictEqual(AL.pick([B(9),B(7.5),{...B(6.1),gotd:true},{...B(6.5),followed:true}],c).length,3);
+ assert.strictEqual(AL.pick([B(7.9)],{...c,min_power:8}).length,0);assert.strictEqual(AL.pick([{...B(6),gotd:true}],{...c,games_of_the_day:false}).length,0);
+ const before=sent.length;assert.strictEqual(s.live,1);assert.strictEqual(s.priced,1);assert.ok(s.added>0,'should record the suggested lines');
  let f=JSON.parse(fs.readFileSync(file,'utf8'));assert.strictEqual(f.kind,'paper');assert.strictEqual(f.bets.length,s.added);
  assert.ok(f.bets.every(b=>b.game.espn_id==='3'&&b.stake>=0&&b.model_pick===true&&b.result===null));
  const first=f.bets.map(b=>b.price).join();
  // the lines move: nothing is recorded twice, the first price stays
  odds.items[1].homeTeamOdds.moneyLine=170;s=await R.cycle();f=JSON.parse(fs.readFileSync(file,'utf8'));
  assert.ok(f.bets.length>=1);assert.strictEqual(f.bets.filter(b=>first.includes(String(b.price))).length>=1,true);
- const n=f.bets.length;s=await R.cycle();assert.strictEqual(JSON.parse(fs.readFileSync(file,'utf8')).bets.length,n);
+ const n=f.bets.length;s=await R.cycle(c);assert.strictEqual(sent.length,before+(s.alerted?1:0)); // nothing new, no new alert
+ assert.strictEqual(JSON.parse(fs.readFileSync(file,'utf8')).bets.length,n);
  // the browser saved settings into the file: the recorder uses them (a 50-point edge minimum leaves nothing new)
  f.settings={thresh:.5,fee:.02,maxP:.75,mom:.4,mode:'book'};fs.writeFileSync(file,JSON.stringify(f));
  odds.items[1].overUnder=140.5;s=await R.cycle();assert.strictEqual(s.added,0);

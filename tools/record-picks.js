@@ -8,13 +8,16 @@
 // Run it in Terminal from the SportbettingAlgo folder, and leave the window open:
 //   caffeinate -i node tools/record-picks.js
 // (caffeinate keeps the Mac from going to sleep while it runs; the screen can still turn off.)
-// Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)
+// Alerts: a Mac notification and a phone push (the free ntfy app) for each new pick with power 8+, or on a Game of the
+// Day or a game you follow. Settings in Logs/alerts.json (made on the first run). Test them: --test-alert
+// Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)   --no-alerts
 // Needs Node 18 or newer. Ctrl+C stops it.
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..');
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0&&process.argv[i+1]&&!process.argv[i+1].startsWith('--')?process.argv[i+1]:d};
 const FILE=path.resolve(arg('file',path.join(ROOT,'Logs','sports-algo-paper.json')));
-const EVERY=Math.max(15,+arg('every',30)||30)*1000,ONCE=process.argv.includes('--once');
+const EVERY=Math.max(15,+arg('every',30)||30)*1000,ONCE=process.argv.includes('--once'),QUIET=process.argv.includes('--no-alerts');
+const AL=require('./alerts.js'),ALERTS=path.join(path.dirname(FILE),'alerts.json');
 
 // ---------- the site's code, loaded the way the browser loads it (one shared set of globals) ----------
 function boot(){if(global.__saBooted)return;
@@ -26,10 +29,10 @@ function boot(){if(global.__saBooted)return;
 const G=n=>vm.runInThisContext(n); // the site's globals (GL, LV, BT, SCAN, PB, ptKey…)
 
 // ---------- the file ----------
-function readFile(){try{const t=fs.readFileSync(FILE,'utf8');if(!t.trim())return{bets:[],settings:null};const o=JSON.parse(t);return{bets:G('BT').fromFile(o).bets,settings:o.settings||null}}
- catch(e){if(e.code==='ENOENT')return{bets:[],settings:null};throw new Error(`Can't read ${FILE}: ${e.message}`)}}
-function writeFile(list,settings){fs.mkdirSync(path.dirname(FILE),{recursive:true});const tmp=FILE+'.tmp';
- fs.writeFileSync(tmp,JSON.stringify(G('PB').toFile(list,settings),null,2)+'\n');fs.renameSync(tmp,FILE)}
+function readFile(){try{const t=fs.readFileSync(FILE,'utf8');if(!t.trim())return{bets:[],settings:null,follow:null};const o=JSON.parse(t);return{bets:G('BT').fromFile(o).bets,settings:o.settings||null,follow:Array.isArray(o.follow)?o.follow:null}}
+ catch(e){if(e.code==='ENOENT')return{bets:[],settings:null,follow:null};throw new Error(`Can't read ${FILE}: ${e.message}`)}}
+function writeFile(list,settings,follow){fs.mkdirSync(path.dirname(FILE),{recursive:true});const tmp=FILE+'.tmp';
+ fs.writeFileSync(tmp,JSON.stringify(G('PB').toFile(list,settings,follow),null,2)+'\n');fs.renameSync(tmp,FILE)}
 // settings: the ones the site saved into the file (your Model and Staking boxes), else the defaults
 function settingsOf(fileSettings){const S=G('SCAN').settings(null);if(fileSettings)for(const k of['thresh','fee','maxP','mom','mode'])if(fileSettings[k]!=null)S[k]=fileSettings[k];return S}
 
@@ -38,10 +41,15 @@ const ORDER=['nfl','nba','nhl','cfb','cbb'];
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const log=(...a)=>console.log(`${hm(Date.now()).padStart(8)}  `+a.join(''));
 let lastSweep=0,quietUntil=0;
-async function cycle(){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB'),BT=G('BT');
+// Game of the Day, as the home page picks it: needs a Comp team (ranked in college, top 4 in the pros' conferences)
+const ST={};async function standings(GL){for(const sp of['nba','nfl','nhl'])if(!ST[sp]||Date.now()-ST[sp].at>3*36e5){try{ST[sp]={m:await GL.standings(sp),at:Date.now()}}catch(e){}}}
+function gotdIds(GL,sp,games){const comp=(t,s)=>s==='cbb'||s==='cfb'?!!t.rank:!!(ST[s]&&ST[s].m&&t.abbr&&(ST[s].m.get(t.abbr)||{}).comp);
+ const place=(t,s)=>{const x=ST[s]&&ST[s].m&&t.abbr?ST[s].m.get(t.abbr):null;return x&&x.comp?x.seed:null};
+ return new Set(GL.gotd(games||[],sp,{comp,place}).map(x=>String(x.g.id)))}
+async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB'),BT=G('BT');
  // start from the file, so picks the browser added (or settled) aren't lost
  const F=readFile(),S=settingsOf(F.settings);PB.save(PB.mergePaper([],F.bets));const before=JSON.stringify(PB.load());
- const day=GL.today(),games={};let live=[],soon=Infinity,fails=0;
+ const day=GL.today(),games={},fresh=[];let live=[],soon=Infinity,fails=0;await standings(GL);
  await Promise.all(ORDER.map(async sp=>{try{const r=await GL.fetchDay(sp,day,undefined,true);games[sp]=r.games}catch(e){games[sp]=[];fails++}}));
  // finished games settle their picks
  const open=new Set(PB.load().filter(b=>!b.res).map(b=>b.sp+':'+b.gid));
@@ -58,19 +66,26 @@ async function cycle(){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB'),BT=
   const r=sum&&LV.parse(sum,sp);if(!r||r.final||r.state==='post'||!od||!od.live)continue;
   const N={h:GL.name(g.h,sp),a:GL.name(g.a,sp)};let o;try{o=SCAN.run(sp,r,g.o||od.pre||{},od.live,S,N)}catch(e){continue}priced++;
   const have=new Set(PB.load().map(b=>b.id)),n=PB.record(sp,g,o,{...r,hs:o.I.hs,as:o.I.as},N,S.mode);added+=n;
-  if(n)for(const x of o.picks)if(!have.has(PB.idOf(sp,g.id,x.label))){const b=PB.load().find(b=>b.id===PB.idOf(sp,g.id,x.label));if(b)log(`new pick ${GL.NAME[sp].padEnd(4)} ${N.a} at ${N.h} (${b.state.split(' · ')[1]||''}): ${b.label} at ${(b.listed*100).toFixed(1)}%, power ${b.power}, stake $${b.stake.toFixed(2)}`)}}};
+  if(n)for(const x of o.picks)if(!have.has(PB.idOf(sp,g.id,x.label))){const b=PB.load().find(b=>b.id===PB.idOf(sp,g.id,x.label));if(!b)continue;
+   log(`new pick ${GL.NAME[sp].padEnd(4)} ${N.a} at ${N.h} (${b.state.split(' · ')[1]||''}): ${b.label} at ${(b.listed*100).toFixed(1)}%, power ${b.power}, stake $${b.stake.toFixed(2)}`);
+   fresh.push({sp,lg:GL.NAME[sp],b,am:G('toAm')(b.listed),gotd:gotdIds(GL,sp,games[sp]).has(String(g.id)),followed:!!(F.follow&&F.follow.includes(sp+':'+g.id))})}}};
  await Promise.all(Array.from({length:Math.min(6,live.length)},work));
  if(JSON.stringify(PB.load())!==before){
   // the browser may have saved in the meantime: merge once more just before writing
-  const again=readFile();writeFile(PB.mergePaper(again.bets,PB.load()),F.settings||again.settings||null)}
+  const again=readFile();writeFile(PB.mergePaper(again.bets,PB.load()),again.settings||F.settings||null,again.follow||F.follow||null)}
+ let alerted=0;if(alerts&&fresh.length){try{alerted=await AL.send(alerts,fresh);if(alerted)log(`alert sent for ${alerted} pick${alerted>1?'s':''}`)}catch(e){log('alert failed: '+e.message)}}
  const T=PB.day(PB.today());
- return{live:live.length,priced,added,fails,soon,today:T}}
+ return{live:live.length,priced,added,fails,soon,today:T,alerted}}
 
 // ---------- the loop ----------
 async function main(){boot();const PB=G('PB');
- console.log(`Sports Algo paper-pick recorder\nFile: ${FILE}\nEvery ${EVERY/1000} s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\n`);
+ let alerts=null;if(!QUIET){try{const{c,fresh}=AL.config(ALERTS);alerts=c;if(fresh)console.log(AL.setup(c)+`\nAlert settings: ${ALERTS}\n`)}catch(e){console.log('Alerts off: '+e.message)}}
+ if(process.argv.includes('--test-alert')){if(!alerts){console.log('Alerts are off (--no-alerts).');return}const r=await AL.test(alerts);
+  console.log(`Mac notification: ${r.mac===null?'off':r.mac?'sent':process.platform==='darwin'?'failed (check System Settings → Notifications → Script Editor)':'only on a Mac'}\nPhone (ntfy topic ${alerts.ntfy_topic}): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
+ const how=alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.phone?'phone':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
+ console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\n');
  let lastLine='';
- for(;;){let s;try{s=await cycle()}catch(e){log('error: '+e.message);if(ONCE)process.exitCode=1}
+ for(;;){let s;try{s=await cycle(alerts)}catch(e){log('error: '+e.message);if(ONCE)process.exitCode=1}
   if(s){const line=`${s.live} live game${s.live===1?'':'s'}${s.live?`, ${s.priced} with live lines`:''} · today ${s.today.n} pick${s.today.n===1?'':'s'}, ${s.today.w}-${s.today.l}, ${s.today.pnl>=0?'+':'−'}$${Math.abs(s.today.pnl).toFixed(2)}, bankroll $${s.today.bank.toFixed(2)}${s.fails?` · couldn't reach ESPN for ${s.fails} league${s.fails>1?'s':''}`:''}`;
    if(line!==lastLine||s.added){log(line);lastLine=line}}
   if(ONCE)break;

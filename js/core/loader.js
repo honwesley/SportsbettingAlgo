@@ -122,7 +122,7 @@ const FKEY='sa-follow';
 const followed=()=>{try{const v=JSON.parse(localStorage.getItem(FKEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
 const isFollowed=(sp,id)=>followed().some(f=>f.k===sp+':'+id);
 function toggleFollow(k,g){let L=followed();const on=L.some(f=>f.k===k);L=on?L.filter(f=>f.k!==k):[...L,{k,t:g&&g.t||null,at:Date.now(),a:g&&g.a&&g.a.loc||'',h:g&&g.h&&g.h.loc||''}];
- L=L.filter(f=>!f.t||Date.now()-Date.parse(f.t)<10*864e5);try{localStorage.setItem(FKEY,JSON.stringify(L))}catch(e){}return!on}
+ L=L.filter(f=>!f.t||Date.now()-Date.parse(f.t)<10*864e5);try{localStorage.setItem(FKEY,JSON.stringify(L))}catch(e){}try{window.dispatchEvent(new CustomEvent('sa-follow'))}catch(e){}return!on}
 // one click handler for every follow star on a page; onChange redraws
 function wireFollow(root,find,onChange){root.addEventListener('click',e=>{const b=e.target.closest('.gm-fol');if(!b)return;e.preventDefault();e.stopPropagation();const[sp,id]=b.dataset.fol.split(':');toggleFollow(b.dataset.fol,find&&find(sp,id));onChange&&onChange()})}
 const matches=(g,q)=>!q||[g.a.loc,g.a.name,g.a.abbr,g.h.loc,g.h.name,g.h.abbr].some(x=>String(x).toLowerCase().includes(q));

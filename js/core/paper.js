@@ -43,7 +43,9 @@ async function sweep(){if(busy||typeof fetch!=='function')return 0;busy=true;let
 // ---------- the file: Logs/sports-algo-paper.json, picked once, then saved into whenever the browser allows ----------
 // your Model and Staking settings go in the file too, so the Terminal recorder (tools/record-picks.js) prices the same way
 const mySettings=()=>{try{if(typeof SCAN==='undefined'||typeof localStorage==='undefined')return null;const raw=JSON.parse(localStorage.getItem('lll')||'null');if(!raw)return null;const S=SCAN.settings(raw);return{thresh:S.thresh,fee:S.fee,maxP:S.maxP,mom:S.mom,mode:S.mode}}catch(e){return null}};
-const toFile=(list,settings)=>{const st=settings||mySettings();return Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'},settings:st||undefined})};
+// the games you follow (the stars), so the recorder can alert on them
+const myFollows=()=>{try{if(typeof GL==='undefined'||typeof window==='undefined')return null;return GL.followed().map(f=>f.k)}catch(e){return null}};
+const toFile=(list,settings,follow)=>{const st=settings||mySettings(),fo=myFollows()||follow||null;return Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'},settings:st||undefined,follow:fo||undefined})};
 // two copies of the same pick (this browser, the file, the recorder): keep the one recorded first, at its price,
 // and take a result from whichever copy has one
 function mergePaper(a,b){const by=new Map();
@@ -60,9 +62,9 @@ const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexed
   set:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}})();
 const F={h:null,st:'none',at:0,err:''}; // st: none (no file yet) · ask (browser needs a click) · ok · busy · err · cant
 const canFile=typeof window!=='undefined'&&typeof window.showSaveFilePicker==='function'&&!BT.FRAMED;
-async function write(){const t=await(await F.h.getFile()).text();let old=null;
- if(t.trim()){try{const o=JSON.parse(t);old=o.settings||null;take(BT.fromFile(o))}catch(e){if(!(e instanceof SyntaxError))throw e}}
- const w=await F.h.createWritable();await w.write(JSON.stringify(toFile(load(),mySettings()||old),null,2)+'\n');await w.close();F.st='ok';F.at=Date.now();F.err=''}
+async function write(){const t=await(await F.h.getFile()).text();let old=null,oldF=null;
+ if(t.trim()){try{const o=JSON.parse(t);old=o.settings||null;oldF=o.follow||null;take(BT.fromFile(o))}catch(e){if(!(e instanceof SyntaxError))throw e}}
+ const w=await F.h.createWritable();await w.write(JSON.stringify(toFile(load(),mySettings()||old,oldF),null,2)+'\n');await w.close();F.st='ok';F.at=Date.now();F.err=''}
 // quietly save if the file is connected and the browser still allows it
 async function autosave(){if(!canFile||F.st==='busy')return F.st;
  try{if(!F.h){const h=await idb.get('paperFile');if(!h){F.st='none';return F.st}F.h=h}
@@ -76,5 +78,7 @@ async function saveNow(){if(!canFile){download();return 'download'}
   F.st='busy';await write()}catch(e){if(e&&e.name==='AbortError'){F.h=F.h||null}else{F.st='err';F.err=e&&e.message||'Couldn\'t save'}}tell();return F.st}
 async function forget(){F.h=null;F.st='none';try{await idb.set('paperFile',null)}catch(e){}tell()}
 function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(toFile(load()),null,2)+'\n'],{type:'application/json'}));a.download=FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+// follow or unfollow a game on any page: save, so the recorder knows (only if the file is connected and allowed)
+if(typeof window!=='undefined'){let t=null;window.addEventListener('sa-follow',()=>{clearTimeout(t);t=setTimeout(()=>autosave(),2000)})}
 return{mergePaper,mySettings,KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
 if(typeof module!=='undefined')module.exports={PB};

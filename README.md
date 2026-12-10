@@ -84,6 +84,7 @@ test/                                 tests (run with node)
 | `docs/BETS_FORMAT.md` | The bet file format: every field, how bets settle, what the summary numbers mean |
 | `docs/bets.schema.json` | JSON Schema for `sports-algo-bets.json` |
 | `tools/record-picks.js` | The paper-pick recorder: Live Picks without a browser, every 30 seconds, into `Logs/sports-algo-paper.json` |
+| `tools/alerts.js` | The recorder's Mac notifications and phone pushes (ntfy) |
 | `tools/record-picks.command` | Double-click in Finder to start the recorder (keeps the Mac awake while it runs) |
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
 | `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js` |
@@ -107,6 +108,8 @@ caffeinate -i node tools/record-picks.js
 ```
 
 Or double-click `tools/record-picks.command` in Finder. It checks ESPN every 30 seconds while games are on (every 5 minutes when nothing is close), runs the same model and settings as Live Picks, and records each suggested line once into `Logs/sports-algo-paper.json`, the same file the site saves (they merge, so running both is fine). Finished games settle by themselves. It prints each new pick and result. Leave the window open; `caffeinate` keeps the Mac from sleeping, but it stops if the Mac is shut down or the lid is closed. Needs Node 18 or newer (`node -v`). Your Model and Staking settings reach it through the file: press *Save to file* on Live Picks once after changing them.
+
+**Alerts.** The recorder also sends a Mac notification (with a sound) and a phone push for each new pick with power 8+, and for any pick on a Game of the Day or a game you follow (the stars on the site). Several at once arrive as one message. Phone pushes go through [ntfy](https://ntfy.sh), a free app: on the first run the recorder makes a private topic name, prints it, and saves its settings in `Logs/alerts.json`; install ntfy on your phone and subscribe to that topic. Check both with `node tools/record-picks.js --test-alert`. In `Logs/alerts.json` you can turn the Mac or the phone off, change `min_power`, or stop the Game of the Day and followed-game alerts. Run with `--no-alerts` to record without alerts. If no Mac notification shows up, allow notifications for *Script Editor* in System Settings → Notifications (that's how Terminal programs show them).
 
 ## Push to GitHub
 
