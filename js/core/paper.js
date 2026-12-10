@@ -41,15 +41,28 @@ async function sweep(){if(busy||typeof fetch!=='function')return 0;busy=true;let
   for(const g of games){try{const r=await fetch(GL.SUMMARY(g.sp)+encodeURIComponent(g.gid),{cache:'no-store'});if(!r.ok)continue;const f=BT.finalFrom(await r.json());if(f)n+=settleGame(g.sp,g.gid,f.as,f.hs)}catch(e){}}}
  finally{busy=false}return n}
 // ---------- the file: Logs/sports-algo-paper.json, picked once, then saved into whenever the browser allows ----------
-const toFile=list=>Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'}});
-function take(o){const M=BT.merge(load(),[],o.bets,[]);save(M.bets);return M.bets.length}
+// your Model and Staking settings go in the file too, so the Terminal recorder (tools/record-picks.js) prices the same way
+const mySettings=()=>{try{if(typeof SCAN==='undefined'||typeof localStorage==='undefined')return null;const raw=JSON.parse(localStorage.getItem('lll')||'null');if(!raw)return null;const S=SCAN.settings(raw);return{thresh:S.thresh,fee:S.fee,maxP:S.maxP,mom:S.mom,mode:S.mode}}catch(e){return null}};
+const toFile=(list,settings)=>{const st=settings||mySettings();return Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'},settings:st||undefined})};
+// two copies of the same pick (this browser, the file, the recorder): keep the one recorded first, at its price,
+// and take a result from whichever copy has one
+function mergePaper(a,b){const by=new Map();
+ for(const x of[...a,...b]){const y=by.get(x.id);if(!y){by.set(x.id,x);continue}
+  const[first,later]=String(x.at)<String(y.at)?[x,y]:[y,x],keep=Object.assign({},first);
+  const done=[first,later].filter(z=>z.res).sort((p,q)=>String(q.mod||q.setAt||'').localeCompare(String(p.mod||p.setAt||'')))[0];
+  if(done){if(done!==first||!first.res){BT.settle(keep,done.res,done.fin);keep.auto=done.auto;keep.setAt=done.setAt||keep.setAt;keep.mod=done.mod||keep.mod}}
+  else if(first.res==null)delete keep.res;
+  by.set(x.id,keep)}
+ return[...by.values()].sort((x,y)=>String(y.at).localeCompare(String(x.at)))}
+function take(o){const L=mergePaper(load(),o.bets);save(L);return L.length}
 const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})),
   set:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}})();
 const F={h:null,st:'none',at:0,err:''}; // st: none (no file yet) · ask (browser needs a click) · ok · busy · err · cant
 const canFile=typeof window!=='undefined'&&typeof window.showSaveFilePicker==='function'&&!BT.FRAMED;
-async function write(){const t=await(await F.h.getFile()).text();if(t.trim()){try{take(BT.fromFile(t))}catch(e){if(!(e instanceof SyntaxError))throw e}}
- const w=await F.h.createWritable();await w.write(JSON.stringify(toFile(load()),null,2)+'\n');await w.close();F.st='ok';F.at=Date.now();F.err=''}
+async function write(){const t=await(await F.h.getFile()).text();let old=null;
+ if(t.trim()){try{const o=JSON.parse(t);old=o.settings||null;take(BT.fromFile(o))}catch(e){if(!(e instanceof SyntaxError))throw e}}
+ const w=await F.h.createWritable();await w.write(JSON.stringify(toFile(load(),mySettings()||old),null,2)+'\n');await w.close();F.st='ok';F.at=Date.now();F.err=''}
 // quietly save if the file is connected and the browser still allows it
 async function autosave(){if(!canFile||F.st==='busy')return F.st;
  try{if(!F.h){const h=await idb.get('paperFile');if(!h){F.st='none';return F.st}F.h=h}
@@ -63,5 +76,5 @@ async function saveNow(){if(!canFile){download();return 'download'}
   F.st='busy';await write()}catch(e){if(e&&e.name==='AbortError'){F.h=F.h||null}else{F.st='err';F.err=e&&e.message||'Couldn\'t save'}}tell();return F.st}
 async function forget(){F.h=null;F.st='none';try{await idb.set('paperFile',null)}catch(e){}tell()}
 function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(toFile(load()),null,2)+'\n'],{type:'application/json'}));a.download=FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-return{KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
+return{mergePaper,mySettings,KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
 if(typeof module!=='undefined')module.exports={PB};

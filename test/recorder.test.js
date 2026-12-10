@@ -1,0 +1,41 @@
+// The Terminal recorder (tools/record-picks.js) against sample ESPN data, no network. Run: node test/recorder.test.js
+const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path');
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sa-rec-')),file=path.join(dir,'Logs','sports-algo-paper.json');
+process.argv.push('--file',file);
+const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+// one live college basketball game: Michigan 40, Rutgers 38, 2:11 left in the 2nd half
+let state='in',score=[40,38];
+const team=(side,loc,name,abbr,id,sc)=>({homeAway:side,id,score:String(sc),records:[{type:'total',summary:'9-1'}],team:{id,location:loc,name,abbreviation:abbr}});
+const board=()=>({events:[{id:'3',date:`${day}T20:00Z`,status:{type:{state,shortDetail:state==='in'?'2:11 - 2nd':'Final',name:state==='in'?'STATUS_IN_PROGRESS':'STATUS_FINAL',completed:state==='post'}},
+ competitions:[{status:{period:2,displayClock:'2:11',type:{state}},competitors:[team('home','Rutgers','Scarlet Knights','RUTG','164',score[1]),team('away','Michigan','Wolverines','MICH','130',score[0])],
+  odds:[{provider:{name:'Draft Kings'},moneyline:{home:{close:{odds:'+261'}},away:{close:{odds:'-330'}}},pointSpread:{home:{close:{line:'+6.5',odds:'-107'}},away:{close:{line:'-6.5',odds:'-113'}}},total:{over:{close:{line:'o147.5',odds:'-110'}},under:{close:{line:'u147.5',odds:'-110'}}}}]}]}]});
+const summary=()=>({header:{competitions:[{date:`${day}T20:00Z`,status:{period:2,displayClock:'2:11',type:{state,name:state==='in'?'STATUS_IN_PROGRESS':'STATUS_FINAL',shortDetail:'2:11 - 2nd',completed:state==='post'}},
+ competitors:[{homeAway:'home',id:'164',score:String(score[1]),team:{id:'164',abbreviation:'RUTG',location:'Rutgers',name:'Scarlet Knights'}},{homeAway:'away',id:'130',score:String(score[0]),team:{id:'130',abbreviation:'MICH',location:'Michigan',name:'Wolverines'}}]}]},plays:[]});
+const odds={items:[{provider:{name:'Draft Kings'},spread:6.5,overUnder:147.5,homeTeamOdds:{moneyLine:261,spreadOdds:-107},awayTeamOdds:{moneyLine:-330,spreadOdds:-113},overOdds:-110,underOdds:-110},
+ {provider:{name:'Draft Kings - Live Odds'},spread:2.5,overUnder:138.5,homeTeamOdds:{moneyLine:153,spreadOdds:100},awayTeamOdds:{moneyLine:-201,spreadOdds:-130},overOdds:-118,underOdds:-110}]};
+global.fetch=async u=>{u=String(u);const body=/mens-college-basketball\/scoreboard/.test(u)?board():/summary\?event=3/.test(u)?summary():/events\/3\/competitions\/3\/odds/.test(u)?odds:/scoreboard/.test(u)?{events:[]}:{};
+ return{ok:true,status:200,json:async()=>body}};
+const R=require('../tools/record-picks.js');
+console.log=()=>{}; // quiet
+(async()=>{R.boot();
+ let s=await R.cycle();assert.strictEqual(s.live,1);assert.strictEqual(s.priced,1);assert.ok(s.added>0,'should record the suggested lines');
+ let f=JSON.parse(fs.readFileSync(file,'utf8'));assert.strictEqual(f.kind,'paper');assert.strictEqual(f.bets.length,s.added);
+ assert.ok(f.bets.every(b=>b.game.espn_id==='3'&&b.stake>=0&&b.model_pick===true&&b.result===null));
+ const first=f.bets.map(b=>b.price).join();
+ // the lines move: nothing is recorded twice, the first price stays
+ odds.items[1].homeTeamOdds.moneyLine=170;s=await R.cycle();f=JSON.parse(fs.readFileSync(file,'utf8'));
+ assert.ok(f.bets.length>=1);assert.strictEqual(f.bets.filter(b=>first.includes(String(b.price))).length>=1,true);
+ const n=f.bets.length;s=await R.cycle();assert.strictEqual(JSON.parse(fs.readFileSync(file,'utf8')).bets.length,n);
+ // the browser saved settings into the file: the recorder uses them (a 50-point edge minimum leaves nothing new)
+ f.settings={thresh:.5,fee:.02,maxP:.75,mom:.4,mode:'book'};fs.writeFileSync(file,JSON.stringify(f));
+ odds.items[1].overUnder=140.5;s=await R.cycle();assert.strictEqual(s.added,0);
+ assert.deepStrictEqual(JSON.parse(fs.readFileSync(file,'utf8')).settings,f.settings);
+ // a pick the browser recorded earlier at another price wins over the recorder's copy
+ f=JSON.parse(fs.readFileSync(file,'utf8'));const b0=f.bets[0];b0.price=.4242;b0.placed_at='2000-01-01T00:00:00.000Z';fs.writeFileSync(file,JSON.stringify(f));
+ await R.cycle();f=JSON.parse(fs.readFileSync(file,'utf8'));assert.strictEqual(f.bets.find(b=>b.id===b0.id).price,.4242);
+ // the game ends 71-66: every pick settles
+ state='post';score=[71,66];s=await R.cycle();f=JSON.parse(fs.readFileSync(file,'utf8'));
+ assert.ok(f.bets.length&&f.bets.every(b=>b.result&&b.result.final.away===71&&b.result.final.home===66));
+ assert.strictEqual(s.live,0);
+ fs.rmSync(dir,{recursive:true,force:true});
+ process.stdout.write('Recorder tests passed\n')})().catch(e=>{process.stdout.write(String(e&&e.stack||e)+'\n');process.exit(1)});
