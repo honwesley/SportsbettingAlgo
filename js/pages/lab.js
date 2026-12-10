@@ -25,7 +25,7 @@ const SELS=['mlTeam','spTeam','rPick'];
 const PREOFF=['clock','poss','ytg','dd','runA','runH','runMin','hs','as'];
 const fmtLine=v=>v>0?'+'+v:String(v);
 const GLOBAL=['mom','thresh','bank','kelly','fee','maxp'];
-const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25',fee:'2',maxp:'80'};
+const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25',fee:'2',maxp:'75'};
 let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',runOn:false,preOn:false,theme:'dark',blowOn:true,hypOn:false,hypTeam:'h',hypPts:7,saved:{}};
 try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport])st=Object.assign(st,s)}catch(e){}
 
@@ -165,7 +165,7 @@ function save(){st.saved[st.sport]=snap();st.g={};GLOBAL.forEach(k=>st.g[k]=$(k)
 const TABKEY='lll-tab';
 function tabState(){try{const v=JSON.parse(sessionStorage.getItem(TABKEY)||'null');return v&&v.snap&&SPORTS[v.sport]?v:null}catch(e){return null}}
 function pressed(){try{lfUI()}catch(e){}
-{const F={prob:'Prob %',am:'American',dec:'Decimal'}[st.fmt],M=st.mode==='yn'?'Yes / No':'Sportsbook';$('hsum').textContent=`${SPORTS[st.sport].name} · ${F} · ${M}`;$('hsum').title='Change league, odds format or market style'}
+{const F={prob:'Prob %',am:'American',dec:'Decimal'}[st.fmt],M=st.mode==='yn'?'Yes / No':'Sportsbook';$('hsum').textContent=`${F} · ${M}`;$('hsum').title='Change the odds format or market style'}
 document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sport));
  document.querySelectorAll('#fmts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.fmt));
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
@@ -181,7 +181,7 @@ function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k)
  const pre=$('period').value==='0',ht=isHT(),run=!!st.runOn&&!pre;PREOFF.forEach(k=>{$(k).disabled=pre});if(ht)$('clock').disabled=$('poss').disabled=true;$('runTog').disabled=pre;$('runTog').setAttribute('aria-pressed',!!st.runOn);$('runTxt').textContent=st.runOn?'On':'Off';$('runBox').hidden=!st.runOn;$('preTog').setAttribute('aria-pressed',!!st.preOn);$('preTxt').textContent=st.preOn?'Shown':'Hidden';$('preBox').hidden=!st.preOn;$('preNote').textContent=st.preOn?'':preSummary();const gr=k=>run?z(k):0;$('ytg').disabled=$('dd').disabled=pre||ht||$('poss').value==='0';const dd=parseDD($('dd').value);$('dd').classList.toggle('bad',$('dd').value.trim()!==''&&!dd);const g=k=>pre?0:z(k);
  const I={hs:g('hs'),as:g('as'),period:perNum(),clock:pre||ht?0:parseClock($('clock').value),poss:pre||ht?0:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),pp:ppMin($('ytg').value),down:dd?dd.down:NaN,dist:dd?dd.dist:NaN,
   runH:gr('runH'),runA:gr('runA'),runMin:gr('runMin'),preSp:n('preSp'),preTot:n('preTot'),spLine:(st.mode==='yn'&&$('spTeam').value==='a'?-1:1)*n('spLine'),totLine:n('totLine'),
-  mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,fee:Math.max(0,isFinite(n('fee'))?n('fee'):2)/100,maxP:(n('maxp')>0&&n('maxp')<100?n('maxp'):80)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
+  mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,fee:Math.max(0,isFinite(n('fee'))?n('fee'):2)/100,maxP:(n('maxp')>0&&n('maxp')<100?n('maxp'):75)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
  ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
   const h=$('h_'+k);if(h)h.textContent=isFinite(I[k])?`${(I[k]*100).toFixed(1)}% · ${toAm(I[k])} · ${(1/I[k]).toFixed(2)}`:$(k).value.trim()?'Not a valid price':''});
  I.blow=st.blowOn!==false;$('blowTog').setAttribute('aria-pressed',I.blow);$('blowTxt').textContent=I.blow?'On':'Off';
@@ -876,7 +876,8 @@ function pgLoad(g,sp=PG.sport){const o=g.o||{};
   preTot:isFinite(tot)?String(tot):'',totLine:isFinite(tot)?String(tot):'',ov:P(o.ov),un:P(o.un)};
  st.preOn=true;st.runOn=false;load(N);update();$('quick').value=quickNow();
  PG.sel=g.id;if(PG.sport===sp)pgRender();
- lfSet(sp,g.id,g.t,true);LF.game={t:g.t,a:{abbr:g.a.abbr,loc:g.a.loc,name:g.a.name,rec:g.a.rec||''},h:{abbr:g.h.abbr,loc:g.h.loc,name:g.h.name,rec:g.h.rec||''}};blkFind();scoreboard();
+ // a bracket game ESPN hasn't listed yet (id x-…) has no live feed to follow
+ if(/^x-/.test(String(g.id))){if(LF.id)lfSet(null,null,null,false)}else lfSet(sp,g.id,g.t,true);LF.game={t:g.t,a:{abbr:g.a.abbr,loc:g.a.loc,name:g.a.name,rec:g.a.rec||''},h:{abbr:g.h.abbr,loc:g.h.loc,name:g.h.name,rec:g.h.rec||''}};blkFind();scoreboard();
  const lines=[];if(isFinite(GL.amP(o.mlH))&&isFinite(GL.amP(o.mlA))){const hf=GL.amP(o.mlH)>=GL.amP(o.mlA);lines.push(`${hf?H:A} ${GL.amTxt(hf?o.mlH:o.mlA)}`)}
  if(isFinite(sh))lines.push(sh===0?'spread pick':`${sh<0?H:A} −${Math.abs(sh)}`);if(isFinite(tot))lines.push(`total ${tot}`);
  const m=$('pgMsg');m.hidden=false;m.className='pg-done';
@@ -897,6 +898,8 @@ $('pgList').addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)r
  const pgIO=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&!PG.seen){PG.seen=true;if(!PG.games.length){PG.sport=st.sport;pgFetch()}pgIO.disconnect()}},{rootMargin:'300px'});pgIO.observe($('pgSec'))}
 st.saved={};st.preOn=true; // every launch starts with an empty game and the pregame lines open
 const g=st.g||GDEF;GLOBAL.forEach(k=>$(k).value=g[k]??GDEF[k]);
+// the max price you take went from 80% to 75% (Dec 2026): move a setting still on the old default
+if(!st.mx75){if(String($('maxp').value).trim()==='80')$('maxp').value='75';st.mx75=true}
 const TS=tabState();if(TS){st.sport=TS.sport;if(TS.preOn!=null)st.preOn=TS.preOn}
 load(TS?TS.snap:BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();btRender();bfInit();setTimeout(btSweep,3000);setInterval(()=>{if(!document.hidden&&BT.openCount())btSweep()},120e3);
 // after a reload: follow the same game again; the feed fetches the newest score straight away

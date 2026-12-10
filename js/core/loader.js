@@ -21,7 +21,7 @@ const amTxt=v=>{const p=amP(v);if(!isFinite(p))return '';const n=Number(String(v
 // a team's overall record ("10-2", "23-4-3") from a scoreboard or summary competitor
 const recOf=x=>{const L=(x&&(x.records||x.record))||[];const r=(Array.isArray(L)?L:[]).find(r=>r.type==='total'||r.name==='overall'||r.name==='All Splits')||L[0];return r?String(r.summary||r.displayValue||''):''};
 function parse(j){return(j.events||[]).map(e=>{const c=(e.competitions&&e.competitions[0])||{};
- const side=w=>{const x=(c.competitors||[]).find(t=>t.homeAway===w)||{},t=x.team||{},rk=x.curatedRank&&x.curatedRank.current;return{loc:t.location||'',name:t.name||t.shortDisplayName||'',abbr:t.abbreviation||'',c:t.color||'',alt:t.alternateColor||'',rank:rk&&rk<26?rk:null,score:x.score!=null&&x.score!==''?Number(x.score):null,win:!!x.winner,rec:recOf(x)}};
+ const side=w=>{const x=(c.competitors||[]).find(t=>t.homeAway===w)||{},t=x.team||{},rk=x.curatedRank&&x.curatedRank.current;return{id:t.id!=null?String(t.id):'',loc:t.location||'',name:t.name||t.shortDisplayName||'',abbr:t.abbreviation||'',c:t.color||'',alt:t.alternateColor||'',rank:rk&&rk<26?rk:null,score:x.score!=null&&x.score!==''?Number(x.score):null,win:!!x.winner,rec:recOf(x)}};
  const o=(c.odds||[])[0]||null;let L=null;
  if(o){const pick=(p,k,f)=>{const s=p&&p[k];if(!s)return null;const v=(s.close&&s.close[f])??(s.open&&s.open[f]);return v==null?null:String(v)};
   const ml=o.moneyline,ps=o.pointSpread,to=o.total,ho=o.homeTeamOdds||{},ao=o.awayTeamOdds||{},str=v=>v==null?null:String(v);
@@ -29,7 +29,40 @@ function parse(j){return(j.events||[]).map(e=>{const c=(e.competitions&&e.compet
    spH:pick(ps,'home','line')??str(o.spread),spHo:pick(ps,'home','odds')??str(ho.spreadOdds),spAo:pick(ps,'away','odds')??str(ao.spreadOdds),
    tot:(pick(to,'over','line')||'').replace(/^[ou]/i,'')||str(o.overUnder),ov:pick(to,'over','odds')??str(o.overOdds),un:pick(to,'under','odds')??str(o.underOdds)}}
  const s=(e.status&&e.status.type)||{},stt=c.status||e.status||{};
- return{id:e.id,t:e.date,st:s.state||'pre',sd:s.shortDetail||'',clock:stt.displayClock||'',per:+stt.period||0,half:/HALFTIME/.test(String(s.name||'')),a:side('away'),h:side('home'),o:L,neutral:!!c.neutralSite}})}
+ // ESPN's note on the game ("CFP Quarterfinal - Rose Bowl Game", "Emirates NBA Cup - West Group B") and the season type (3 = postseason)
+ const nt=[...(c.notes||[]),...(e.notes||[])].find(n=>n&&n.headline&&(!n.type||n.type==='event'))||[...(c.notes||[])].find(n=>n&&n.headline);
+ return{id:e.id,t:e.date,st:s.state||'pre',sd:s.shortDetail||'',clock:stt.displayClock||'',per:+stt.period||0,half:/HALFTIME/.test(String(s.name||'')),a:side('away'),h:side('home'),o:L,neutral:!!c.neutralSite,note:nt?String(nt.headline):'',ssn:+((e.season&&e.season.type)||(c.season&&c.season.type)||0)||0,venue:(c.venue&&c.venue.fullName)||''}})}
+// special games: the playoff, bowls, the NBA Cup, other playoffs and named events (tournaments, outdoor games)
+// returns {k: cfp | bowl | cup | post | ev, full, short} or null for an ordinary game
+function special(g,sp){const n=String(g&&g.note||'').trim(),post=g&&g.ssn===3;if(!n&&!post)return null;
+ let k='ev';
+ if(/college football playoff|\bCFP\b|national championship/i.test(n))k='cfp';
+ else if(/\bbowl\b/i.test(n)&&(sp==='cfb'||sp==='nfl'&&/super bowl/i.test(n)))k=sp==='nfl'?'post':'bowl';
+ else if(/\bNBA Cup\b|in-season tournament/i.test(n))k='cup';
+ else if(post)k=sp==='cfb'?'bowl':'post';
+ const full=n||{bowl:'Bowl game',post:sp==='cbb'?'Postseason':'Playoffs'}[k]||'Special game';
+ const short=full.replace(/\s+(presented|powered|sponsored)\s+by\s+.*$/i,'').replace(/^.*?\b(NBA Cup)\b/i,'$1').replace(/College Football Playoff/i,'CFP').replace(/\s+-\s+/g,' · ').trim();
+ return{k,full,short}}
+const EV_IC={cfp:'<path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ bowl:'<ellipse cx="10" cy="10" rx="8" ry="5" transform="rotate(-35 10 10)" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.6 12.4l4.8-4.8M8.6 9.2l1.6 1.6M10 7.8l1.6 1.6M7.2 10.6l1.6 1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+ cup:'<path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ post:'<path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ ev:'<path d="M4 18V2.5M4 3h11l-2.5 4L15 11H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>'};
+const evIcon=k=>`<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true">${EV_IC[k]||EV_IC.ev}</svg>`;
+const evTag=(g,sp,cls='')=>{const x=special(g,sp);return x?`<em class="gm-ev ev-${x.k}${cls?' '+cls:''}" title="${esc(x.full)}">${evIcon(x.k)}<span>${esc(x.short)}</span></em>`:''};
+// ---------- Game of the Day: the most competitive game in each league ----------
+// A game counts only if at least one team is Comp (ranked in college, top 4 in its conference in the pros).
+// Score: how strong the two teams are (rank or conference place; record otherwise) plus how close the line is.
+// Each league gets 1 (college: up to 2). A game with two Comp teams is always one, past that limit.
+const GOTD_MAX={cbb:2,cfb:2};
+function wpct(rec){const p=String(rec||'').split('-').map(Number);if(p.length<2||p.some(x=>!isFinite(x)))return NaN;const g=p.reduce((a,b)=>a+b,0);return g?p[0]/g:NaN}
+function gotd(games,sp,o={}){const comp=o.comp||(()=>false),place=o.place||(()=>null);
+ const str=t=>{if(comp(t,sp)){if(t.rank)return 1+(26-t.rank)/25;const s=place(t,sp);return 1+(isFinite(s)?Math.max(0,1-(s-1)/8):.5)}const w=wpct(t.rec);return isFinite(w)?w*.8:.3};
+ const close=g=>{const L=g.o||{},a=amP(L.mlA),h=amP(L.mlH);if(isFinite(a)&&isFinite(h)&&a+h>0)return 1-Math.abs(a-h)/(a+h);const s=Math.abs(num(L.spH));return isFinite(s)?Math.max(0,1-s/20):.5};
+ const rows=(games||[]).filter(g=>g&&g.a&&g.h&&!/postpon|cancel/i.test(String(g.sd||''))).map(g=>{const n=(comp(g.a,sp)?1:0)+(comp(g.h,sp)?1:0);return{g,n,v:str(g.a)+str(g.h)+.8*close(g)}}).filter(x=>x.n>0);
+ rows.sort((x,y)=>y.n-x.n||y.v-x.v||String(x.g.t).localeCompare(String(y.g.t)));
+ const lim=GOTD_MAX[sp]||1,out=rows.filter(x=>x.n===2);for(const x of rows){if(out.length>=lim)break;if(!out.includes(x))out.push(x)}
+ return out.map(x=>({g:x.g,both:x.n===2,v:x.v}))}
 const name=(t,sp)=>PROS.includes(sp)?(t.name||t.loc):(t.loc||t.name);
 const sub=(t,sp)=>PROS.includes(sp)?t.loc:t.name;
 // both colors for the chip: the stored team colors first, ESPN's colors from the schedule otherwise
@@ -57,6 +90,8 @@ function phase(g,sp){const sd=String(g.sd||'');if(g.st==='post')return /postpon|
 function status(g){const sd=String(g.sd||'');if(g.half)return 'Halftime';if(/^end/i.test(sd))return sd;const m=sd.match(/^(.+?) - (.+)$/);return m?`${m[1]} · ${m[2]}`:sd}
 // a price in the chosen odds format (prob / am / dec)
 function fmtP(p,f){if(!(p>0&&p<1))return '';if(f==='am')return p>=.5?'−'+Math.round(100*p/(1-p)):'+'+Math.round(100*(1-p)/p);if(f==='dec')return(1/p).toFixed(2);return Math.round(p*100)+'¢'}
+// a flame: Game of the Day
+const GOTD_IC='<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M10 18c3.6 0 6-2.4 6-5.6 0-3.3-2.4-5.2-3.4-8.4-.3 2-1.3 3.2-2.3 3.8C10 5.5 8.6 3.3 6.6 2c.4 3-1 4.6-2 6.3A6 6 0 0 0 4 12.4C4 15.6 6.4 18 10 18z" fill="currentColor"/></svg>';
 function card(g,sp,opt={}){const lv=opt.live||null,base=g.o||(opt.pre||null),o=base||{},sel=opt.sel===g.id,ph=phase(g,sp);
  const live=g.st==='in',post=g.st==='post',scored=(live||post)&&g.a.score!=null&&g.h.score!=null;
  // the line shown on each team's row: live moneyline while the game is on (DraftKings live, or Kalshi if it was read), the pregame one before
@@ -81,7 +116,7 @@ function card(g,sp,opt={}){const lv=opt.live||null,base=g.o||(opt.pre||null),o=b
  rows.push(`<div class="gm-l">${J(pb)}</div>`);
  const act=opt.action||(sel?'Loaded':'Load');
  const fol=isFollowed(sp,g.id),bet=opt.bet&&opt.bet(sp,g.id);
- return `<div class="gm-w"><button type="button" class="gm ph-${ph}${sel?' on':''}${live?' is-live':''}${fol?' fol':''}" data-id="${esc(g.id)}" data-s="${sp}" aria-label="Load ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}${scored?`, ${g.a.score} to ${g.h.score}`:''}${lab?`, ${lab}`:''}"><div class="gm-top">${when}${bet?`<em class="gm-betn" title="You have ${bet} bet${bet>1?'s':''} on this game">${bet} bet${bet>1?'s':''}</em>`:''}<span>${opt.league?`<em class="lg">${NAME[sp]}</em> `:''}${esc(act)} ›</span></div>${row(g.a,mlA,pA>pH,g.h,kx&&kx.a)}${row(g.h,mlH,pH>pA,g.a,kx&&kx.h)}${rows.join('')}</button><button type="button" class="gm-fol" data-fol="${sp}:${esc(g.id)}" aria-pressed="${fol}" aria-label="${fol?'Unfollow':'Follow'} ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}" title="${fol?'Following: click to unfollow':'Follow this game'}">${fol?'★':'☆'}</button></div>`}
+ return `<div class="gm-w"><button type="button" class="gm ph-${ph}${opt.gotd?' gotd':''}${sel?' on':''}${live?' is-live':''}${fol?' fol':''}" data-id="${esc(g.id)}" data-s="${sp}" aria-label="Load ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}${scored?`, ${g.a.score} to ${g.h.score}`:''}${lab?`, ${lab}`:''}"><div class="gm-top"><span class="gm-tl">${when}${opt.gotd?`<em class="gm-gotd" title="Game of the Day: the most competitive ${NAME[sp]} game${opt.gotd==='both'?' (both teams are Comp)':''}">${GOTD_IC}<span>Game of the Day</span></em>`:''}${evTag(g,sp)}${bet?`<em class="gm-betn" title="You have ${bet} bet${bet>1?'s':''} on this game">${bet} bet${bet>1?'s':''}</em>`:''}</span><span class="gm-act">${opt.league?`<em class="lg">${NAME[sp]}</em> `:''}${esc(act)} ›</span></div>${row(g.a,mlA,pA>pH,g.h,kx&&kx.a)}${row(g.h,mlH,pH>pA,g.a,kx&&kx.h)}${rows.join('')}</button><button type="button" class="gm-fol" data-fol="${sp}:${esc(g.id)}" aria-pressed="${fol}" aria-label="${fol?'Unfollow':'Follow'} ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}" title="${fol?'Following: click to unfollow':'Follow this game'}">${fol?'★':'☆'}</button></div>`}
 // ---------- following games: a star next to the time, kept in this browser ----------
 const FKEY='sa-follow';
 const followed=()=>{try{const v=JSON.parse(localStorage.getItem(FKEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
@@ -165,5 +200,5 @@ function parseOdds(j){const out={live:null,pre:null};const s=v=>v==null||v===''?
   if(/live/i.test(name)){if(!out.live)out.live=o}else if(!out.pre)out.pre=o}
  return out}
 async function odds(sp,id,signal){if(!CORE[sp])return null;const r=await fetch(`https://sports.core.api.espn.com/v2/sports/${CORE[sp]}/events/${id}/competitions/${id}/odds`,{cache:'no-store',signal});if(!r.ok)throw new Error('HTTP '+r.status);return parseOdds(await r.json())}
-return{apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
+return{special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
 if(typeof module!=='undefined')module.exports={GL};

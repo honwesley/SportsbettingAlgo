@@ -9,14 +9,12 @@ let S=Object.assign({sport:'nba',fmt:'prob',mode:'book',theme:'dark'},read());
 const SUN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>';
 const MOON='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
 function pressed(){
- document.querySelectorAll('#sports button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.sport));
- document.querySelectorAll('#fmts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.fmt));
+  document.querySelectorAll('#fmts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.fmt));
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
  const L=S.theme==='light',b=$('themeBtn');b.innerHTML=L?MOON:SUN;b.setAttribute('aria-label',L?'Switch to dark mode':'Switch to light mode');b.title=b.getAttribute('aria-label');
  if(L)document.documentElement.dataset.mode='light';else delete document.documentElement.dataset.mode;
- $('hsum').textContent=`${GL.NAME[S.sport]||'NBA'} · ${{prob:'Prob %',am:'American',dec:'Decimal'}[S.fmt]||'Prob %'} · ${S.mode==='yn'?'Yes / No':'Sportsbook'}`;
- $('hsum').title='Change league, odds format or market style (used when you open the lab)'}
-$('sports').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){S=write({sport:b.dataset.s});pressed()}});
+ $('hsum').textContent=`${{prob:'Prob %',am:'American',dec:'Decimal'}[S.fmt]||'Prob %'} · ${S.mode==='yn'?'Yes / No':'Sportsbook'}`;
+ $('hsum').title='Change the odds format or market style (used when you open the lab)'}
 $('fmts').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){S=write({fmt:b.dataset.f});pressed()}});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){S=write({mode:b.dataset.m});pressed()}});
 $('themeBtn').addEventListener('click',()=>{S=write({theme:S.theme==='light'?'dark':'light'});pressed()});
@@ -26,11 +24,15 @@ $('themeBtn').addEventListener('click',()=>{S=write({theme:S.theme==='light'?'da
  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))setOpen(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setOpen(false);$('menuBtn').focus()}})}
 pressed();
+// the header's height, for the frozen toolbar and league list
+if('ResizeObserver'in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px')).observe($('top'));
 
 // ---- game loader: every league (or one) for a day ----
 const ORDER=['nfl','nba','nhl','cfb','cbb'];
 const D={cal:(()=>{try{return localStorage.getItem('sa-cal')==='1'}catch(e){return false}})(),lg:'all',date:GL.today(),res:{},run:0,ctl:null,lo:{},loOk:false,st:{},stErr:false};
 const VIEWS=['all','live','follow','bets','mine','comp'];
+// the CFP bracket link shows next to CFB from December through January
+const cfpSeason=()=>{const m=+D.date.slice(5,7);return m===12||m===1};
 // games you have a bet on (open or settled), from the bet tracker
 const betCount=(sp,id)=>typeof BT==='undefined'?0:BT.load().filter(b=>b.sp===sp&&String(b.gid)===String(id)).length;
 // ---- My Teams: teams you follow (college picks count for both basketball and football) ----
@@ -50,6 +52,13 @@ const seedOf=(t,sp)=>{const m=D.st[sp];const x=m&&t.abbr?m.get(t.abbr):null;retu
 const isCompTeam=(t,sp)=>grp(sp)==='college'?!!t.rank:!!seedOf(t,sp);
 const isComp=(g,sp)=>isCompTeam(g.a,sp)||isCompTeam(g.h,sp);
 const tagOf=(t,sp)=>{const x=seedOf(t,sp);return x?`${x.conf} #${x.seed}`:''};
+// Game of the Day for a league: id → 'both' (two Comp teams) or 'one'
+const placeOf=(t,sp)=>{const x=seedOf(t,sp);return x?x.seed:null};
+function gotdMap(sp){const r=D.res[sp];if(!r||r.err)return new Map();return new Map(GL.gotd(r.games,sp,{comp:isCompTeam,place:placeOf}).map(x=>[String(x.g.id),x.both?'both':'one']))}
+const cardOpt=(sp,g,G)=>{const lo=D.lo[sp]&&D.lo[sp][g.id];return{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf,comp:isCompTeam,bet:betCount,gotd:(G||gotdMap(sp)).get(String(g.id))||null}};
+const abbrRk=(t,sp)=>`${t.rank?`<b>${t.rank}</b>`:''}${esc(t.abbr||GL.name(t,sp))}`;
+function gotdHead(sp,G){const r=D.res[sp];if(!G.size||!r)return '';const L=[...G].map(([id,k])=>[r.games.find(g=>String(g.id)===id),k]).filter(x=>x[0]);
+ return `<span class="gotd-h"><span class="gotd-lb">${GL.GOTD_IC}Game of the Day</span>${L.map(([g,k])=>`<button type="button" class="gotd-chip${k==='both'?' both':''}" data-s="${sp}" data-id="${esc(g.id)}" title="Open ${esc(GL.name(g.a,sp))} at ${esc(GL.name(g.h,sp))} in the lab${k==='both'?' · both teams are Comp':''}">${abbrRk(g.a,sp)}<i>@</i>${abbrRk(g.h,sp)}<span class="gotd-t">${g.st==='in'?esc(GL.status(g)):g.st==='post'?'Final':esc(GL.tm(g.t))}</span></button>`).join('')}</span>`}
 async function loadStandings(){let bad=false;await Promise.all(['nba','nfl','nhl'].map(async sp=>{try{D.st[sp]=await GL.standings(sp)}catch(e){bad=true}}));D.stErr=bad;render()}
 const keep=(g,sp)=>D.lg==='mine'?isMine(g,sp):D.lg==='comp'?isComp(g,sp):D.lg==='live'?g.st==='in':D.lg==='follow'?GL.isFollowed(sp,g.id):D.lg==='bets'?betCount(sp,g.id)>0:true;
 function myUI(){const box=$('myTeams');box.hidden=D.lg!=='mine';if(box.hidden)return;
@@ -78,8 +87,8 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
   if(!pool.length){if(!multi)out.push(`<div class="pg-empty">No ${GL.NAME[sp]} games on this day.</div>`);continue}
   if(!list.length)continue;
   list.forEach(g=>cal.push([sp,g]));
-  const wl=pool.filter(g=>g.o).length;
-  out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} game${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small></h3><div class="pg-list ld-list">${list.map(g=>{const lo=D.lo[sp]&&D.lo[sp][g.id];return GL.card(g,sp,{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf,comp:isCompTeam,bet:betCount})}).join('')}</div></section>`)}
+  const wl=pool.filter(g=>g.o).length,G=gotdMap(sp);
+  out.push(`<section class="ld-grp" data-lg="${sp}"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} game${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small>${sp==='cfb'&&cfpSeason()?'<a class="cfp-link" href="bracket.html">CFP bracket ›</a>':''}${gotdHead(sp,G)}</h3><div class="pg-list ld-list">${list.map(g=>GL.card(g,sp,cardOpt(sp,g,G))).join('')}</div></section>`)}
  const done=lgs.every(sp=>D.res[sp]);
  if(done&&multi){if(fails===lgs.length)out.push(`<div class="pg-empty">${esc(GL.offline())}</div>`);else if(!total)out.push(`<div class="pg-empty">${D.lg==='mine'?(MY.length?'None of your teams play on this day.':'Add a team above to follow it.'):D.lg==='comp'?'No games with a ranked or top-4 team on this day.':D.lg==='live'?'No games are on right now.':D.lg==='follow'?'You aren\'t following any games on this day. Tap the ☆ next to a game\'s time to follow it.':D.lg==='bets'?'You haven\'t logged a bet on any game on this day.':'No games in any league on this day.'}</div>`);}
  if(D.lg==='comp')sum.push(D.stErr?"Pro standings couldn't be loaded, so only ranked college teams count":'Ranked college teams and the top 4 in each NBA, NFL and NHL conference');
@@ -97,7 +106,7 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
 const DUR={nba:150,nhl:150,cbb:120,nfl:195,cfb:210}; // minutes
 const ptMin=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return(+p.hour)*60+(+p.minute)};
 const hm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return`${h%12||12}:${String(mm).padStart(2,'0')}${h<12?' AM':' PM'}`};
-function calGrid(list){const RH=26,L=ORDER.filter(sp=>list.some(x=>x[0]===sp));
+function calGrid(list){const RH=26,L=ORDER.filter(sp=>list.some(x=>x[0]===sp)),GM=Object.fromEntries(L.map(sp=>[sp,gotdMap(sp)]));
  const ev=list.map(([sp,g])=>{const s=ptMin(g.t);return{sp,g,s,e:s+(DUR[sp]||150)}});
  const t0=Math.floor(Math.min(...ev.map(x=>x.s))/30)*30,t1=Math.ceil(Math.max(...ev.map(x=>x.e))/30)*30,rows=(t1-t0)/30;
  // lanes: greedy, and each overlapping group shares its width
@@ -106,11 +115,11 @@ function calGrid(list){const RH=26,L=ORDER.filter(sp=>list.some(x=>x[0]===sp));
   for(const x of E){if(x.s>=gEnd&&grp.length)close();let l=lanes.findIndex(end=>end<=x.s);if(l<0){l=lanes.length;lanes.push(x.e)}else lanes[l]=x.e;x.lane=l;grp.push(x);gEnd=Math.max(gEnd,x.e)}
   if(grp.length)close();cols[sp]={E,max}}
  const tmpl=`76px ${L.map(sp=>`minmax(${Math.max(170,cols[sp].max*104)}px,1fr)`).join(' ')}`;
- const block=x=>{const{sp,g}=x,ph=GL.phase(g,sp),live=g.st==='in',post=g.st==='post',sc=(live||post)&&g.a.score!=null,ca=isCompTeam(g.a,sp),ch=isCompTeam(g.h,sp),nc=(ca?1:0)+(ch?1:0),my=isMine(g,sp);
+ const block=x=>{const{sp,g}=x,gd=GM[sp].get(String(g.id)),ev=GL.special(g,sp),ph=GL.phase(g,sp),live=g.st==='in',post=g.st==='post',sc=(live||post)&&g.a.score!=null,ca=isCompTeam(g.a,sp),ch=isCompTeam(g.h,sp),nc=(ca?1:0)+(ch?1:0),my=isMine(g,sp);
   const tm=t=>`${t.rank?`<b class="cg-rk">${t.rank}</b>`:''}${esc(t.abbr||GL.name(t,sp))}`;
   const badge=nc===2?'<em class="c2c both" title="Both teams are Comp">C</em>':nc===1?'<em class="c2c" title="One Comp team">C</em>':'';
-  return `<button type="button" class="c2b ph-${ph}${live?' is-live':''}${nc===2?' comp2':''}" data-id="${esc(g.id)}" data-s="${sp}" style="top:${(x.s-t0)/30*RH}px;height:${(x.e-x.s)/30*RH-3}px;left:calc(${x.lane}/${x.n}*100% + 3px);width:calc(100%/${x.n} - 6px)" title="${esc(GL.name(g.a,sp))} at ${esc(GL.name(g.h,sp))} · ${hm(x.s)}–${hm(x.e)} (about ${Math.round((x.e-x.s)/30)/2} h)">
-   <span class="c2t">${tm(g.a)}<i>@</i>${tm(g.h)}${my?'<em class="gm-star">★</em>':''}${badge}</span><span class="c2s">${sc?`<b>${g.a.score}–${g.h.score}</b> `:''}${live?esc(GL.status(g)):post?'Final':`${hm(x.s).replace(/ (AM|PM)$/,'')}–${hm(x.e)}`}</span></button>`};
+  return `<button type="button" class="c2b ph-${ph}${live?' is-live':''}${nc===2?' comp2':''}${gd?' gotd':''}" data-id="${esc(g.id)}" data-s="${sp}" style="top:${(x.s-t0)/30*RH}px;height:${(x.e-x.s)/30*RH-3}px;left:calc(${x.lane}/${x.n}*100% + 3px);width:calc(100%/${x.n} - 6px)" title="${esc(GL.name(g.a,sp))} at ${esc(GL.name(g.h,sp))} · ${hm(x.s)}–${hm(x.e)} (about ${Math.round((x.e-x.s)/30)/2} h)${gd?' · Game of the Day':''}${ev?` · ${esc(ev.full)}`:''}">
+   <span class="c2t">${tm(g.a)}<i>@</i>${tm(g.h)}${my?'<em class="gm-star">★</em>':''}${badge}${gd?`<em class="c2f" title="Game of the Day">${GL.GOTD_IC}</em>`:''}${ev?`<em class="c2e ev-${ev.k}" title="${esc(ev.full)}">${GL.evIcon(ev.k)}</em>`:''}</span><span class="c2s">${sc?`<b>${g.a.score}–${g.h.score}</b> `:''}${live?esc(GL.status(g)):post?'Final':`${hm(x.s).replace(/ (AM|PM)$/,'')}–${hm(x.e)}`}</span></button>`};
  const today=D.date===GL.today();
  const times=Array.from({length:rows},(_,i)=>{const m=t0+i*30;return`<div class="c2l${m%60?' half':''}" style="height:${RH}px">${m%60?hm(m).replace(/ (AM|PM)$/,''):hm(m)}</div>`}).join('');
  return `<div class="cal-wrap"><div class="cal2" style="--rh:${RH}px">
@@ -126,7 +135,7 @@ setInterval(tick,15000);
 const CP={t:null,hide:null,key:''};
 const cpEl=(()=>{const d=document.createElement('div');d.className='cal-pop';d.id='calPop';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Game');document.body.appendChild(d);return d})();
 function cpShow(b){const sp=b.dataset.s,r=D.res[sp],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;const lo=D.lo[sp]&&D.lo[sp][g.id];CP.key=sp+':'+g.id;
- cpEl.innerHTML=GL.card(g,sp,{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf,comp:isCompTeam,bet:betCount});cpEl.hidden=false;
+ cpEl.innerHTML=GL.card(g,sp,cardOpt(sp,g));cpEl.hidden=false;
  const R=b.getBoundingClientRect(),W=Math.min(360,innerWidth-16),H=cpEl.offsetHeight;cpEl.style.width=W+'px';
  let x=R.right+8;if(x+W>innerWidth-8)x=R.left-W-8;if(x<8)x=Math.max(8,Math.min(innerWidth-W-8,R.left));
  let y=R.top;if(y+H>innerHeight-8)y=innerHeight-H-8;if(y<8)y=8;cpEl.style.left=x+'px';cpEl.style.top=y+'px'}
@@ -136,7 +145,7 @@ $('ldOut').addEventListener('mouseout',e=>{const b=e.target.closest('.c2b');if(!
 cpEl.addEventListener('mouseenter',()=>clearTimeout(CP.hide));
 cpEl.addEventListener('mouseleave',()=>{CP.hide=setTimeout(cpHide,250)});
 GL.wireFollow(cpEl,(sp,id)=>D.res[sp]&&D.res[sp].games.find(g=>String(g.id)===String(id)),()=>{const k=CP.key;render();if(k){const[sp,id]=k.split(':'),b=document.querySelector(`.c2b[data-s="${sp}"][data-id="${id}"]`);if(b)cpShow(b)}});
-cpEl.addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;b.classList.add('on');const op=b.querySelector('.gm-top span:last-child');if(op)op.textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
+cpEl.addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;b.classList.add('on');const op=b.querySelector('.gm-act');if(op)op.textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cpHide()});
 addEventListener('scroll',()=>{if(!cpEl.hidden)cpHide()},{passive:true});
 $('ldOut').addEventListener('scroll',()=>cpHide(),true);
@@ -169,8 +178,8 @@ $('ldDate').addEventListener('change',()=>{if($('ldDate').value){D.date=$('ldDat
 $('ldFind').addEventListener('input',render);
 GL.wireFollow($('ldOut'),(sp,id)=>D.res[sp]&&D.res[sp].games.find(g=>String(g.id)===String(id)),render);
 $('ldCal').addEventListener('click',()=>{D.cal=!D.cal;try{localStorage.setItem('sa-cal',D.cal?'1':'0')}catch(e){}render()});
-$('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm,.cg,.c2b');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
- b.classList.add('on');const op=b.querySelector('.gm-top span:last-child')||b.querySelector('.cg-s,.c2s');if(op)op.textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
+$('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm,.cg,.c2b,.gotd-chip');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
+ b.classList.add('on');const op=b.querySelector('.gm-act')||b.querySelector('.cg-s,.c2s,.gotd-t');if(op)op.textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
 fetchAll();loadStandings();if(typeof BT!=='undefined')setTimeout(()=>BT.sweep(),4000);
 
 // ---- League standings at the bottom: every team by conference with its record ----

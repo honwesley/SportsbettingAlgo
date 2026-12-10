@@ -1270,3 +1270,125 @@ input[type=date].is-today{border-color:#ffd60a!important;box-shadow:0 0 0 1px #f
 .cal-pop .gm{background:var(--panel);border-color:var(--mute)}
 @keyframes cpIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.cal-pop{animation:none}}
+
+/* ---------- Game of the Day, special-game tags, league dividers (Dec 2026) ---------- */
+:root{--gotd:light-dark(#c2410c,#ff9f0a);--ev:light-dark(#0e7490,#2dd4bf)}
+.gm-top{align-items:center}
+.gm-tl{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden}
+.gm-tl>span{white-space:nowrap}
+.gm-act{flex:none;white-space:nowrap}
+.gm-tl .gm-betn{margin-left:2px}
+.gm-gotd,.gm-ev{display:inline-flex;align-items:center;gap:4px;min-width:0;font:700 11px/1 Inter,sans-serif;font-style:normal;border-radius:99px;padding:3px 7px;white-space:nowrap}
+.gm-gotd{color:var(--gotd);background:color-mix(in srgb,var(--gotd) 14%,transparent)}
+.gm-ev{color:var(--ev);border:1px solid color-mix(in srgb,var(--ev) 50%,transparent);max-width:190px}
+.gm-ev span{overflow:hidden;text-overflow:ellipsis}
+.gm-gotd svg,.gm-ev svg{flex:none}
+.gm.gotd,.ld .gm.gotd{background:linear-gradient(180deg,color-mix(in srgb,var(--gotd) 13%,var(--bg)),color-mix(in srgb,var(--gotd) 5%,var(--bg)));border-color:color-mix(in srgb,var(--gotd) 55%,var(--line))}
+.gm.gotd:hover{border-color:var(--gotd)}
+.gm.gotd.ph-live{border-color:color-mix(in srgb,var(--ph-live) 70%,var(--gotd))}
+/* league headers: bigger names, a thin line between leagues */
+.ld-out>.ld-grp+.ld-grp{border-top:1px solid var(--line);padding-top:16px}
+.ld-grp h3{flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 2px 12px}
+.ld-grp h3 .lgt{font-size:30px;letter-spacing:.01em}
+.gotd-h{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:4px}
+.gotd-lb{display:inline-flex;align-items:center;gap:5px;font:700 12px/1 Inter,sans-serif;color:var(--gotd);text-transform:uppercase;letter-spacing:.05em}
+.gotd-chip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--gotd) 55%,var(--line));background:color-mix(in srgb,var(--gotd) 12%,var(--bg));color:var(--ink);font:700 13px/1 Inter,sans-serif;cursor:pointer;transition:border-color .15s,background-color .15s}
+.gotd-chip:hover{border-color:var(--gotd);background:color-mix(in srgb,var(--gotd) 22%,var(--bg))}
+.gotd-chip:focus-visible{outline:3px solid var(--gotd);outline-offset:2px}
+.gotd-chip b{font-size:11px;color:var(--mute);font-weight:600}
+.gotd-chip i{font-style:normal;color:var(--mute);font-weight:500}
+.gotd-chip .gotd-t{font-weight:500;color:var(--mute);margin-left:3px}
+.gotd-chip.both{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mark) 45%,transparent)}
+.cfp-link{font:600 13px Inter,sans-serif;color:var(--ev);text-decoration:none;border:1px solid color-mix(in srgb,var(--ev) 45%,transparent);border-radius:99px;padding:5px 10px}
+.cfp-link:hover{background:color-mix(in srgb,var(--ev) 12%,transparent)}
+/* calendar blocks */
+.c2b.gotd{border-left-color:var(--gotd);background:color-mix(in srgb,var(--gotd) 11%,var(--bg))}
+.c2b.gotd.ph-live,.c2b.gotd.ph-break,.c2b.gotd.ph-ot{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gotd) 50%,transparent)}
+.c2f,.c2e{display:inline-flex;font-style:normal;margin-left:3px;vertical-align:-1px}
+.c2f{color:var(--gotd)}.c2e{color:var(--ev)}
+/* frozen toolbar: search, calendar switch, clock and the day stay put with the league list */
+.ld-bar{position:sticky;top:var(--hh,62px);z-index:5;background:var(--panel);padding:8px 0 10px;margin-top:-8px!important;border-bottom:1px solid var(--line)}
+.ld-side{top:calc(var(--hh,62px) + 8px)}
+.ld-date{margin-left:auto}
+.ld-head{margin-bottom:6px}
+@media(max-width:760px){.ld-bar{position:static;margin-top:0!important;border-bottom:0}.ld-date{margin-left:0}}
+/* lab: the league picker sits with Game State now */
+.gs-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.gs-h h3{margin:0}
+.gs-lg button{min-height:28px;padding:0 9px;font-size:13px}
+/* home: CFP bracket button */
+.hm-cta{display:flex;gap:10px;flex-wrap:wrap}
+.hm-cfp{gap:8px;border-color:color-mix(in srgb,var(--ev) 55%,var(--line))!important;color:var(--ink)}
+.hm-cfp svg{color:var(--ev)}
+
+/* ---------- CFP bracket page ---------- */
+.bk{width:100%;padding:clamp(16px,2.4vw,32px) clamp(12px,1.6vw,28px) 40px;flex:1;box-sizing:border-box}
+.bk-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2vw,22px)}
+.bk-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 20px;flex-wrap:wrap}
+.bk-head h1{display:flex;align-items:center;gap:10px;font:700 clamp(30px,4vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+.bk-head h1 svg{color:var(--ev)}
+.bk-head .cap{margin:6px 0 0}
+.bk-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bk-scroll{overflow-x:auto;padding:6px 2px 12px;margin-top:8px}
+.bk-out{position:relative;width:max-content;margin:0 auto}
+.bk-rds{position:relative;height:46px}
+.bk-rds>div{position:absolute;top:0;text-align:center;display:grid;gap:2px}
+.bk-rds b{font:700 20px/1 "Barlow Condensed",sans-serif}
+.bk-rds small{font:500 12.5px Inter,sans-serif;color:var(--mute)}
+.bk-field{position:relative}
+.bk-ln{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.bk-ln path{fill:none;stroke:var(--line);stroke-width:2}
+.bk-ln path.on{stroke:color-mix(in srgb,var(--ink) 55%,var(--line))}
+.bk-ln path.on.pk{stroke:color-mix(in srgb,var(--ev) 70%,var(--line));stroke-dasharray:5 4}
+.bk-g{position:absolute}
+.bk-b{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;width:100%;height:100%;padding:8px 11px;border-radius:12px;background:var(--bg);border:1px solid var(--line);transition:border-color .15s,box-shadow .15s,transform .15s}
+.bk-b.go{cursor:pointer}
+.bk-b.go:hover{border-color:var(--mute);box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translateY(-1px)}
+.bk-b.go:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.bk-b.on{border-color:var(--mark)}
+.bk-b.ph-live{border-color:color-mix(in srgb,var(--ph-live) 60%,var(--line))}
+.bk-b.ph-break{border-color:color-mix(in srgb,var(--ph-break) 60%,var(--line))}
+.bk-b.ph-ot{border-color:var(--ph-ot)}
+.bk-g.rd3 .bk-b{border-color:color-mix(in srgb,var(--mark) 45%,var(--line))}
+.bk-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 12.5px Inter,sans-serif;color:var(--mute);min-width:0}
+.bk-top>span{white-space:nowrap}
+.bk-top .st-live{color:var(--ph-live)}.bk-top .st-break{color:var(--ph-break)}.bk-top .st-ot{color:var(--ph-ot)}.bk-top .st-final{color:var(--ph-final)}
+.bk-top .ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px;animation:lfp 1.6s infinite}
+.bk-top .gm-ev{max-width:140px}
+.bk-w{font-weight:500}
+.bk-t{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 20px minmax(0,1fr) auto auto auto;align-items:center;gap:7px;height:28px;padding:0 4px;margin:0 -4px;border-radius:7px;font:600 16px/1 Inter,sans-serif;color:var(--ink);transition:background-color .12s,opacity .12s}
+.bk-t .chip{display:inline-flex;width:14px;height:18px;border-radius:4px;overflow:hidden}
+.bk-t .chip i{flex:1}
+.bk-sd{font:600 13px Inter,sans-serif;color:var(--mute);text-align:right}
+.bk-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-t small{font:500 12px Inter,sans-serif;color:var(--mute)}
+.bk-t.tbd{grid-template-columns:auto minmax(0,1fr) auto;color:var(--mute)}
+.bk-t.tbd small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-sh{width:14px;height:18px;border-radius:4px 4px 7px 7px;background:var(--line)}
+.bk-t.lose{opacity:.5}
+.bk-t.won .bk-nm{font-weight:700}
+.bk-sc{font:700 18px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--mute)}
+.bk-sc.w{color:var(--ink)}
+.bk-ml{font:600 13px Inter,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.bk-pk{font:700 10px/1 Inter,sans-serif;font-style:normal;color:var(--ev);border:1px solid color-mix(in srgb,var(--ev) 55%,transparent);border-radius:99px;padding:2px 5px;text-transform:uppercase}
+button.bk-t{cursor:pointer}
+button.bk-t:hover{background:var(--panel)}
+button.bk-t[aria-pressed=true]{background:color-mix(in srgb,var(--ev) 14%,transparent)}
+button.bk-t:focus-visible{outline:2px solid var(--ev)}
+.bk-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font:500 12.5px Inter,sans-serif;color:var(--mute);min-height:16px}
+.bk-go{margin-left:auto;font-weight:600;color:var(--ink);opacity:.75}
+.bk-b.go:hover .bk-go{opacity:1}
+.bk-wait{margin-left:auto;font-style:italic}
+.bk-out.hl-on .bk-t[data-tm]:not(.hl){opacity:.35}
+.bk-t.hl{background:color-mix(in srgb,var(--mark) 14%,transparent)}
+.bk-champ{position:absolute;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--mark) 60%,var(--line));background:color-mix(in srgb,var(--mark) 10%,var(--bg));color:var(--mute);font:600 13px Inter,sans-serif;box-sizing:border-box}
+.bk-champ svg{color:var(--mark)}
+.bk-champ b{flex-basis:100%;font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.bk-champ.pk{border-style:dashed;border-color:color-mix(in srgb,var(--ev) 60%,var(--line));background:color-mix(in srgb,var(--ev) 8%,var(--bg))}
+.bk-champ.pk svg{color:var(--ev)}
+.bk-note{margin:6px 0 0}
+.gm-tl>span:first-child,.gm-gotd{flex:none}
+.gm-ev{flex:0 1 auto}
+/* crowded top row: Game of the Day shrinks to its flame when the game also has an event tag */
+.gm-tl .gm-gotd:has(+.gm-ev){padding:3px 5px}
+.gm-tl .gm-gotd:has(+.gm-ev) span{display:none}
