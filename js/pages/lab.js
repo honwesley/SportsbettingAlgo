@@ -755,10 +755,10 @@ function btMarket(d){if(!KS.ev||(!d&&!KS.dk))return;let n=0;const now=Date.now()
 async function btSweep(){if(Date.now()-BTV.swept<60e3)return;BTV.swept=Date.now();await BT.sweep()}
 function btRender(){const box=$('btList');if(!box)return;const open=BETS.filter(b=>!b.res).length;$('btCount').textContent=open;$('btCount').hidden=!open;
  if($('p_bets').hidden)return;
- if(!BTV.day)BTV.day=btToday();const today=BTV.day===btToday(),DAY=BETS.filter(b=>dayKey(b.at)===BTV.day);
+ if(!BTV.day)BTV.day=btToday();const today=BTV.day===btToday(),DAY=BETS.filter(b=>BT.dayOf(b)===BTV.day);
  if(document.activeElement!==$('btDate'))$('btDate').value=BTV.day;$('btNext').disabled=today;$('btToday').hidden=today;
  const dl=new Date(BTV.day+'T20:00Z').toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
- const otherOpen=BETS.filter(b=>!b.res&&dayKey(b.at)!==BTV.day),od=[...new Set(otherOpen.map(b=>dayKey(b.at)))].sort().reverse();
+ const otherOpen=BETS.filter(b=>!b.res&&BT.dayOf(b)!==BTV.day),od=[...new Set(otherOpen.map(b=>BT.dayOf(b)))].sort().reverse();
  $('btDayH').innerHTML=`<b>${today?'Today':esc(dl)}</b> · ${DAY.length} bet${DAY.length===1?'':'s'}${otherOpen.length?` · <span class="bt-oth">${otherOpen.length} open from ${od.slice(0,3).map(k=>`<button type="button" data-day="${k}">${esc(new Date(k+'T20:00Z').toLocaleDateString([],{month:'short',day:'numeric'}))}</button>`).join(', ')}</span>`:''} · <a href="profile.html">Every day on your profile →</a>`;
  const S=BT.summary(DAY),done=S.w+S.l+S.p,cls=v=>v>0?'pos':v<0?'neg':'';
  const T=BT.stats(DAY),sg=v=>v>0?'+'+money(v):money(v),rrTxt=v=>isFinite(v)?v.toFixed(2)+' : 1':'—';

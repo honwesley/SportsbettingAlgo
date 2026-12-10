@@ -46,6 +46,9 @@ function reopen(b){b.mod=new Date().toISOString();delete b.res;delete b.fin;dele
 // a model pick: you went by the model when you logged it. Your own picks count for money (P&L, record, ROI)
 // but are left out of everything that grades the model (edge, Power, model expected, Model vs Results).
 const isModel=b=>b.mdl!==false;
+// the day a bet belongs to: the day its game was played (Pacific), so a bet logged after midnight on a late game
+// still counts for that game's day. Parlays and bets without a game use the time they were placed.
+const dayOf=b=>{const t=b&&(b.gt||b.at);if(!t)return'';return typeof ptKey==='function'?ptKey(t):String(t).slice(0,10)};
 // totals for a list of bets
 function summary(list){const S={n:list.length,open:0,w:0,l:0,p:0,v:0,staked:0,profit:0,risk:0,edge:0,ne:0,mv:0,mvSum:0,mvN:0};
  for(const b of list){const st=+b.stake||0;
@@ -155,5 +158,5 @@ const SITE='https://honwesley.github.io/SportsbettingAlgo/';
 const FRAMED=(()=>{if(typeof window==='undefined')return false;try{return window.top!==window.self}catch(e){return true}})();
 const canFolder=typeof window!=='undefined'&&typeof window.showDirectoryPicker==='function'&&!FRAMED;
 const browserName=(()=>{const u=typeof navigator!=='undefined'?navigator.userAgent:'';const n=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'This browser';return(n==='Chrome'||n==='Edge')&&!canFolder?'This browser':n})();
-return{isParlay,setLeg,parlayCheck,isModel,SITE,FRAMED,canFolder,browserName,qtyOf,settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
+return{dayOf,isParlay,setLeg,parlayCheck,isModel,SITE,FRAMED,canFolder,browserName,qtyOf,settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
 if(typeof module!=='undefined')module.exports={BT};

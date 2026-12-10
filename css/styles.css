@@ -1252,3 +1252,7 @@ input[type=date].is-today{border-color:#ffd60a!important;box-shadow:0 0 0 1px #f
 .sd-c tr.cmp td:first-child{color:var(--markText);font-weight:700}
 #sdMsg .c2c{vertical-align:1px}
 .sd-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}
+/* Bet History: Model picks / Own picks */
+.pk-seg button[data-pk=model][aria-pressed=true]{background:var(--mark);color:#111318}
+.pk-seg button[data-pk=own][aria-pressed=true]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--mute);border:1px dashed var(--mute)}
+.pf-hf{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

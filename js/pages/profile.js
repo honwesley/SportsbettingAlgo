@@ -67,13 +67,15 @@ window.addEventListener('storage',e=>{if(e.key===BT.KEY){ALL=BT.load();DEL=BT.lo
 window.addEventListener('sa-bets',e=>{ALL=BT.load();DEL=BT.loadDel();profileUI();srcUI();render();if(e.detail&&(e.detail.dir||e.detail.file))fileInit()});
 
 // ---------- name, starting bankroll, filters ----------
-const V={r:'all',l:'all',by:'league',sort:{k:'pnl',d:-1},hx:'all',q:'',page:0,hs:{k:'at',d:-1},mo:null};
+const V={r:'all',l:'all',by:'league',sort:{k:'pnl',d:-1},hx:'all',pk:null,q:'',page:0,hs:{k:'at',d:-1},mo:null};
 function profileUI(){const P=BT.profile();if(document.activeElement!==$('pfName'))$('pfName').value=P.name||'';if(document.activeElement!==$('pfBank'))$('pfBank').value=P.bank??'';PCHIP.avatar($('pfAv'),P.name);
  document.title=(P.name?P.name+' · ':'')+'Profile · Sports Algo'}
 $('pfName').addEventListener('input',()=>{BT.setProfile({name:$('pfName').value.trim()});PCHIP.avatar($('pfAv'),$('pfName').value);PCHIP.fill();document.title=($('pfName').value.trim()?$('pfName').value.trim()+' · ':'')+'Profile · Sports Algo'});
 $('pfBank').addEventListener('input',()=>{const v=parseFloat($('pfBank').value);BT.setProfile({bank:isFinite(v)&&v>0?v:null});kpis(sel())});
 const seg=(id,key,attr)=>$(id).addEventListener('click',e=>{const b=e.target.closest(`button[data-${attr}]`);if(!b)return;V[key]=b.dataset[attr];V.page=0;render()});
 seg('pfRange','r','r');seg('pfLg','l','l');seg('brBy','by','b');seg('hiRes','hx','x');
+// Model picks / Own picks: at most one on; press the lit one again to show both
+$('hiPk').addEventListener('click',e=>{const b=e.target.closest('button[data-pk]');if(!b)return;V.pk=V.pk===b.dataset.pk?null:b.dataset.pk;V.page=0;history_()});
 $('hiFind').addEventListener('input',()=>{V.q=$('hiFind').value.trim().toLowerCase();V.page=0;history_()});
 function sel(){const cut=V.r==='all'?0:Date.now()-(+V.r)*864e5;return ALL.filter(b=>(V.l==='all'||b.sp===V.l)&&Date.parse(when(b))>=cut)}
 const settled=L=>L.filter(b=>b.res&&b.res!=='void').sort((a,b)=>String(when(a)).localeCompare(String(when(b))));
@@ -144,7 +146,7 @@ function calib(L){const svg=$('calib'),wrap=svg.parentNode,tip=$('calibTip'),C=B
  svg.querySelectorAll('.cdot').forEach(el=>{const c=C[+el.dataset.i];el.addEventListener('mouseenter',()=>tipAt(tip,wrap,+el.getAttribute('cx'),+el.getAttribute('cy'),`<b>Model said ${c.name}</b><span>${c.n} bet${c.n===1?'':'s'} · model avg ${pct(c.model)}</span><span class="${c.actual>=c.model?'pos':'neg'}">Won ${pct(c.actual)}</span>`));el.addEventListener('mouseleave',()=>tip.hidden=true)})}
 
 // ---------- P&L calendar ----------
-function calendar(L){const D=settled(L),by=new Map();for(const b of D){const k=day(when(b));const x=by.get(k)||{p:0,n:0,w:0,l:0};x.p+=+b.pnl||0;x.n++;if(b.res==='win')x.w++;if(b.res==='loss')x.l++;by.set(k,x)}
+function calendar(L){const D=settled(L),by=new Map();for(const b of D){const k=BT.dayOf(b);const x=by.get(k)||{p:0,n:0,w:0,l:0};x.p+=+b.pnl||0;x.n++;if(b.res==='win')x.w++;if(b.res==='loss')x.l++;by.set(k,x)}
  if(!V.mo){const t=ptKey(Date.now()).split('-').map(Number);V.mo=[t[0],t[1]-1]} // opens on this month, with today picked
  const[y,mo]=V.mo,first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate(),lead=first.getDay(),today=day(new Date().toISOString());
  $('calMo').textContent=first.toLocaleDateString([],{month:'long',year:'numeric'});
@@ -198,7 +200,7 @@ function streaks(L){const D=settled(L).filter(b=>b.res==='win'||b.res==='loss');
 
 // the everyday numbers: what a typical bet looks like, best and worst days, pregame against live
 function numbers(L){const D=settled(L),avg=f=>{const v=D.map(f).filter(fin);return v.length?v.reduce((s,x)=>s+x,0)/v.length:NaN};
- const by=new Map();for(const b of D){const k=day(when(b));by.set(k,(by.get(k)||0)+(+b.pnl||0))}const days=[...by].sort((a,b)=>b[1]-a[1]);
+ const by=new Map();for(const b of D){const k=BT.dayOf(b);by.set(k,(by.get(k)||0)+(+b.pnl||0))}const days=[...by].sort((a,b)=>b[1]-a[1]);
  const part=f=>{const S=BT.stats(D.filter(f));return S.wins+S.losses+S.pushes?`${smoney(S.profit)} · ${S.wins}–${S.losses}`:'—'};
  const span=D.length?Math.max(1,(Date.parse(when(D[D.length-1]))-Date.parse(when(D[0])))/864e5):0;
  const R=[['Avg stake',money(avg(b=>+b.stake))],['Avg price paid',`${pct(avg(b=>b.cost))} · ${toAm(avg(b=>b.cost))}`],['Avg model chance',pct(avg(b=>BT.isModel(b)?b.mp:NaN))],['Model picks',`${D.filter(BT.isModel).length} of ${D.length}`],
@@ -215,7 +217,7 @@ const gameTxt=b=>BT.isParlay(b)?`Parlay · ${b.rule.legs.length} legs`:`${esc(b.
 const dKey=v=>ptKey(v);
 const DY={day:dKey(Date.now())};
 const dShift=(k,n)=>ptShift(k,n);
-function byDay(){const today=dKey(Date.now()),k=DY.day,L=ALL.filter(b=>dKey(b.at)===k).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+function byDay(){const today=dKey(Date.now()),k=DY.day,L=ALL.filter(b=>BT.dayOf(b)===k).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
  if(document.activeElement!==$('dyDate'))$('dyDate').value=k;$('dyNext').disabled=k>=today;$('dyToday').hidden=k===today;
  const lab=new Date(k+'T20:00Z').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});$('dyDay').textContent=(k===today?'Today, ':'')+lab;
  const S=BT.stats(L),done=S.wins+S.losses+S.pushes,st=L.reduce((t,b)=>t+(+b.stake||0),0);
@@ -234,12 +236,13 @@ $('dyDate').addEventListener('change',()=>{const v=$('dyDate').value;if(/^\d{4}-
 // ---------- bet history ----------
 const HCOLS=[['at','Date'],['sp','League'],['game','Game'],['label','Bet'],['cost','Paid'],['mp','Model'],['edge','Edge'],['power','Power'],['stake','Stake'],['res','Result'],['pnl','P&L']];
 const PER=25;
-function hlist(){const L=sel().filter(b=>V.hx==='all'?true:V.hx==='open'?!b.res:b.res===V.hx).filter(b=>!V.q||`${b.label} ${b.away} ${b.home} ${NAME[b.sp]||''}`.toLowerCase().includes(V.q));
+function hlist(){const L=sel().filter(b=>V.hx==='all'?true:V.hx==='open'?!b.res:b.res===V.hx).filter(b=>!V.pk||(V.pk==='model')===BT.isModel(b)).filter(b=>!V.q||`${b.label} ${b.away} ${b.home} ${NAME[b.sp]||''}`.toLowerCase().includes(V.q));
  const{k,d}=V.hs,val=b=>k==='game'?`${b.away} ${b.home}`:k==='res'?(b.res||'open'):k==='at'?String(b.at):b[k];
  return L.sort((a,b)=>{const x=val(a),y=val(b);return(typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??'')))*d})}
 function history_(){const L=hlist(),pages=Math.max(1,Math.ceil(L.length/PER));V.page=Math.min(V.page,pages-1);const P=L.slice(V.page*PER,V.page*PER+PER);
  document.querySelectorAll('#hiRes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===V.hx));
- $('hiCap').textContent=`${L.length} bet${L.length===1?'':'s'}${V.q?` matching “${V.q}”`:''}.`;
+ document.querySelectorAll('#hiPk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pk===V.pk));
+ $('hiCap').textContent=`${L.length} ${V.pk==='model'?'model pick':V.pk==='own'?'own pick':'bet'}${L.length===1?'':'s'}${V.q?` matching “${V.q}”`:''}.`;
  const res=b=>!b.res?'<span class="bt-r">Open</span>':b.res==='void'?'<span class="bt-r">Void</span>':`<span class="bt-r ${b.res}">${b.res==='win'?'Won':b.res==='loss'?'Lost':'Push'}</span>`;
  $('hiT').innerHTML=`<thead><tr>${HCOLS.map(([c,t])=>`<th scope="col" data-k="${c}" class="${['cost','mp','edge','power','stake','pnl'].includes(c)?'num':''}${V.hs.k===c?' on':''}" aria-sort="${V.hs.k===c?(V.hs.d<0?'descending':'ascending'):'none'}"><button type="button">${t}${V.hs.k===c?(V.hs.d<0?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead><tbody>${P.length?P.map(b=>`<tr>
   <td class="nw c-at">${esc(fdate(b.at))}<small>${esc(new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</small></td><td class="c-sp">${esc(NAME[b.sp]||b.sp)}</td><td class="nw c-game"><span class="mob">${esc(NAME[b.sp]||b.sp)} · ${esc(fdate(b.at))} · </span>${gameTxt(b)}${b.state?`<small>${esc(b.state.split(' · ').slice(1).join(' · '))}</small>`:''}</td>
