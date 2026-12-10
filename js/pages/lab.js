@@ -691,7 +691,11 @@ $('mlTeam').addEventListener('change',()=>setTimeout(kxRe,0));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KS.ev&&KS.on&&LF.on&&Date.now()-KS.last>12000)kxPoll()});
 
 // ---------- Bet tracker (bets.js): log bets, settle them from the final score, see how the model is really doing ----------
-let BETS=BT.load(),BTD=BT.loadDel();const BTV={f:'all',sure:null,swept:0,flash:null,lim:20};
+let BETS=BT.load(),BTD=BT.loadDel();const BTV={f:'all',sure:null,swept:0,flash:null,lim:20,day:null};
+// the tracker shows one day at a time (today to start); every day and the all-time numbers are on the Profile page
+const dayKey=v=>{const d=new Date(v);return isNaN(d)?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const btToday=()=>dayKey(Date.now());
+const btShift=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dayKey(d)};
 const btSave=()=>{BT.save(BETS);BT.saveDel(BTD);btRender();bfQueue()};
 function btBtn(id,txt,label){const f=BTV.flash,on=f&&f.label===label&&Date.now()-f.t<5000;return `<button type="button" class="btn sm${on?' done':''}" id="${id}">${on?(f.dup?'Already logged':'Logged ✓ · see Bets'):txt}</button>`}
 function btState(){const N=R.N,v=id=>$(id).value.trim()||'0';const per=$('period').selectedOptions[0];return `${N.a} ${v('as')}, ${N.h} ${v('hs')} · ${per?per.text:''}${isHT()?'':' '+($('clock').value||'')}`.trim()}
@@ -714,10 +718,10 @@ const TK={a:null,order:['s','p'],p0:NaN};
 const TKF={p:'tkP',s:'tkS',c:'tkC'};
 function btTicket(x,rule,label,ct,src){if(!rule||!x||!isFinite(x.cost))return;const I=R.I,N=R.N;
  const stake=Math.round(Math.max(0,(I.bank||0)*(x.kelly||0)*(I.kelly||0))*100)/100;
- TK.a={x,rule,label,ct,src};TK.order=['s','p'];TK.p0=Math.round(x.cost*1000)/10;
+ TK.a={x,rule,label,ct,src};TK.order=['s','p'];TK.p0=Math.round(x.listed*1000)/10;
  $('tktB').textContent=label;$('tktG').textContent=`${N.a} @ ${N.h} · ${btState().split(' · ').slice(1).join(' · ')||GL.NAME[st.sport]}`;
  $('tkP').value=TK.p0;$('tkS').value=stake>0?stake.toFixed(2):'';$('tkC').value='';
- $('tkHint').textContent=I.fee>0?`Listed ${pct(x.listed)} + ${(I.fee*100).toFixed(1)}¢ fee. Change it to what you actually paid.`:'Change it to what you actually paid.';
+ $('tkHint').textContent=`The listed price. Change it to what you actually paid.${I.fee>0?` The ${(I.fee*100).toFixed(1)}¢ fee only counts toward the edge, not what you paid.`:''}`;
  tkCalc();const d=$('tkt');if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');setTimeout(()=>{$('tkS').focus();$('tkS').select()},0)}
 function tkCalc(){const auto=['p','s','c'].find(k=>!TK.order.includes(k)),v=k=>num($(TKF[k]).value);let p=v('p')/100,s=v('s'),c=v('c');
  if(auto==='c')$('tkC').value=p>0&&s>=0&&isFinite(s)?+(s/p).toFixed(2):'';
@@ -729,8 +733,8 @@ function tkCalc(){const auto=['p','s','c'].find(k=>!TK.order.includes(k)),v=k=>n
 $('tktF').addEventListener('input',e=>{const k=Object.keys(TKF).find(k=>TKF[k]===e.target.id);if(!k)return;TK.order=[k,...TK.order.filter(x=>x!==k)].slice(0,2);tkCalc()});
 $('tkX').addEventListener('click',()=>$('tkt').close());
 $('tktF').addEventListener('submit',e=>{e.preventDefault();const A=TK.a;if(!A)return;const p=num($('tkP').value)/100,s=num($('tkS').value),c=num($('tkC').value);if(!(p>0&&p<1&&s>0&&c>0))return;
- const I=R.I,cost=Math.round(s/c*1e4)/1e4,x={...A.x,cost};
- if(Math.abs(cost*100-TK.p0)>.05){x.listed=Math.max(.001,cost-(I.fee||0));if(isFinite(x.mp))x.edge=x.mp-cost}
+ const I=R.I,paid=Math.round(s/c*1e4)/1e4,x={...A.x,listed:paid,cost:paid};
+ if(isFinite(x.mp))x.edge=x.mp-paid-(I.fee||0); // the fee is only a margin for the edge; P&L uses what you paid
  $('tkt').close();btAdd(x,A.rule,A.label,A.ct,A.src,{stake:Math.round(s*100)/100,qty:Math.round(c*1e4)/1e4})});
 function btSettleGame(sp,gid,as,hs){const n=BT.settleGame(sp,gid,as,hs);if(n){BETS=BT.load();BTD=BT.loadDel();btRender();bfQueue()}return n}
 // where the market went after the bet: the last price before the start for pregame bets, the price 5 minutes later for live bets
@@ -743,19 +747,24 @@ function btMarket(d){if(!KS.ev||(!d&&!KS.dk))return;let n=0;const now=Date.now()
 async function btSweep(){if(Date.now()-BTV.swept<60e3)return;BTV.swept=Date.now();await BT.sweep()}
 function btRender(){const box=$('btList');if(!box)return;const open=BETS.filter(b=>!b.res).length;$('btCount').textContent=open;$('btCount').hidden=!open;
  if($('p_bets').hidden)return;
- const S=BT.summary(BETS),done=S.w+S.l+S.p,cls=v=>v>0?'pos':v<0?'neg':'';
- const T=BT.stats(BETS),sg=v=>v>0?'+'+money(v):money(v),rrTxt=v=>isFinite(v)?v.toFixed(2)+' : 1':'—';
+ if(!BTV.day)BTV.day=btToday();const today=BTV.day===btToday(),DAY=BETS.filter(b=>dayKey(b.at)===BTV.day);
+ if(document.activeElement!==$('btDate'))$('btDate').value=BTV.day;$('btNext').disabled=today;$('btToday').hidden=today;
+ const dl=new Date(BTV.day+'T12:00').toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
+ const otherOpen=BETS.filter(b=>!b.res&&dayKey(b.at)!==BTV.day),od=[...new Set(otherOpen.map(b=>dayKey(b.at)))].sort().reverse();
+ $('btDayH').innerHTML=`<b>${today?'Today':esc(dl)}</b> · ${DAY.length} bet${DAY.length===1?'':'s'}${otherOpen.length?` · <span class="bt-oth">${otherOpen.length} open from ${od.slice(0,3).map(k=>`<button type="button" data-day="${k}">${esc(new Date(k+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'}))}</button>`).join(', ')}</span>`:''} · <a href="profile.html">Every day on your profile →</a>`;
+ const S=BT.summary(DAY),done=S.w+S.l+S.p,cls=v=>v>0?'pos':v<0?'neg':'';
+ const T=BT.stats(DAY),sg=v=>v>0?'+'+money(v):money(v),rrTxt=v=>isFinite(v)?v.toFixed(2)+' : 1':'—';
  $('btSum').innerHTML=BETS.length?`<div><small>P&amp;L</small><strong class="${cls(T.profit)}">${done?sg(T.profit):'—'}</strong><span>${done?`ROI ${isFinite(T.roi)?pp(T.roi)+'%':'—'} on ${money(T.staked)}`:'Nothing settled yet'}</span></div>
   <div><small>Win rate</small><strong class="${isFinite(T.win_rate)&&isFinite(T.break_even_win_rate)?cls(T.win_rate-T.break_even_win_rate):''}">${pct(T.win_rate)}</strong><span>${T.wins}–${T.losses}${T.pushes?'–'+T.pushes:''}${isFinite(T.break_even_win_rate)?` · break-even ${pct(T.break_even_win_rate)}`:''}</span></div>
   <div title="Average profit per $1 staked when a bet wins. Profit factor is money won divided by money lost."><small>Reward : Risk</small><strong>${rrTxt(T.avg_reward_to_risk)}</strong><span>profit factor ${isFinite(T.profit_factor)?T.profit_factor.toFixed(2):T.profit_factor===Infinity?'∞':'—'}</span></div>
   <div title="What the model expected these bets to make, given their prices. Actual minus expected is luck (or a model that's off)."><small>Model expected</small><strong class="${cls(T.expected_profit)}">${isFinite(T.expected_profit)?sg(T.expected_profit):'—'}</strong><span>${isFinite(T.expected_profit)&&done?(T.profit>=T.expected_profit?`actual ${money(T.profit-T.expected_profit)} above`:`actual ${money(T.expected_profit-T.profit)} below`):'avg edge '+(isFinite(T.avg_edge)?pp(T.avg_edge)+' pts':'—')}</span></div>
   <div title="The biggest drop from a high point in running profit."><small>Max drawdown</small><strong class="${T.max_drawdown>0?'neg':''}">${done?money(-T.max_drawdown).replace('$0.00','$0'):'—'}</strong><span>${S.open} open${S.risk?` · ${money(S.risk)} at risk`:''}</span></div>
   <div title="Kalshi's price for your side after you bet: the last price before the start for pregame bets, the price 5 minutes later for live bets."><small>Beat the market</small><strong>${isFinite(S.beat)?pct(S.beat):'—'}</strong><span>${S.mvN?`avg ${pp(S.avgMove)} pts · ${S.mvN} bet${S.mvN>1?'s':''}`:'Kalshi price after you bet'}</span></div>`:'';
- const C=BT.calibration(BETS);
+ const C=[];
  $('btCal').innerHTML=C.length?`<p class="bt-calh">Model vs results</p><table class="bt-cal"><thead><tr><th>Model said</th><th>Bets</th><th>Model avg</th><th>Won</th></tr></thead><tbody>${C.map(c=>`<tr><td>${c.name}</td><td>${c.n}</td><td>${pct(c.model)}</td><td class="${c.actual>=c.model?'pos':'neg'}">${pct(c.actual)}</td></tr>`).join('')}</tbody></table><p class="cap">${done<50?`Only ${done} settled. This starts to mean something after about 50 to 100 bets.`:'If Won keeps landing under Model avg, the model is too confident.'}</p>`:'';
  document.querySelectorAll('#btF button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===BTV.f));
- const list=BETS.filter(b=>BTV.f==='open'?!b.res:BTV.f==='done'?!!b.res:true);
- if(!list.length){box.innerHTML=`<p class="bt-empty">${BETS.length?'Nothing here.':'No bets yet. Press <b>Log this bet</b> on the Recommended Bet, or <b>Log this line</b> in Rate a Line.'}</p>`;return}
+ const list=DAY.filter(b=>BTV.f==='open'?!b.res:BTV.f==='done'?!!b.res:true);
+ if(!list.length){box.innerHTML=`<p class="bt-empty">${DAY.length?'Nothing here.':today?'No bets yet today. Press <b>Log this bet</b> on the Recommended Bet, or <b>Log this line</b> in Rate a Line.':`No bets on ${esc(dl)}.`}</p>`;return}
  const when=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
  const more=list.length-BTV.lim;
  box.innerHTML=list.slice(0,BTV.lim).map(b=>{const res=b.res,tag=!res?'<span class="bt-r">Open</span>':res==='void'?'<span class="bt-r">Void</span>':`<span class="bt-r ${res}">${res==='win'?'Won':res==='loss'?'Lost':'Push'} ${(b.pnl||0)>0?'+'+money(b.pnl):money(b.pnl||0)}</span>`;
@@ -771,20 +780,25 @@ $('btList').addEventListener('click',e=>{if(e.target.closest('#btMore')){BTV.lim
  BTV.sure=null;if(act==='reopen')BT.reopen(b);else BT.settle(b,act,null);btSave()});
 // an open bet's price, stake or contracts: price or stake keeps the price and works out contracts; contracts works out the stake
 $('btList').addEventListener('change',e=>{if(!e.target.classList.contains('bt-in'))return;const b=BETS.find(x=>x.id===e.target.closest('.bt').dataset.id),v=num(e.target.value),k=e.target.dataset.k;if(!b||!isFinite(v)||v<0)return;
- if(k==='p'){if(!(v>0&&v<100))return;const c=v/100;b.cost=c;b.listed=Math.max(.001,c-(R.I.fee||0));if(isFinite(b.mp))b.edge=b.mp-c;b.qty=(+b.stake||0)/c}
+ if(k==='p'){if(!(v>0&&v<100))return;const c=v/100;b.cost=c;b.listed=c;if(isFinite(b.mp))b.edge=b.mp-c-(R.I.fee||0);b.qty=(+b.stake||0)/c}
  else if(k==='s'){b.stake=v;b.qty=b.cost>0?v/b.cost:undefined}
  else if(k==='c'){b.qty=v;b.stake=Math.round(v*b.cost*100)/100}
  b.mod=new Date().toISOString();btSave()});
+$('btPrev').addEventListener('click',()=>{BTV.day=btShift(BTV.day||btToday(),-1);BTV.lim=20;btRender()});
+$('btNext').addEventListener('click',()=>{const n=btShift(BTV.day||btToday(),1);if(n<=btToday()){BTV.day=n;BTV.lim=20;btRender()}});
+$('btToday').addEventListener('click',()=>{BTV.day=btToday();BTV.lim=20;btRender()});
+$('btDate').addEventListener('change',()=>{const v=$('btDate').value;if(/^\d{4}-\d{2}-\d{2}$/.test(v)){BTV.day=v>btToday()?btToday():v;BTV.lim=20;btRender()}});
+$('btDayH').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(b){BTV.day=b.dataset.day;BTV.lim=20;btRender()}});
 $('btF').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){BTV.f=b.dataset.f;BTV.lim=20;btRender()}});
 $('btCsv').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BT.csv(BETS)],{type:'text/csv'}));a.download=`sports-algo-bets_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 window.addEventListener('storage',e=>{if(e.key===BT.KEY){BETS=BT.load();BTD=BT.loadDel();btRender()}});
-window.addEventListener('sa-bets',e=>{BETS=BT.load();BTD=BT.loadDel();btRender();if(e.detail&&e.detail.dir&&!BF.h)bfInit();else bfQueue()});
+window.addEventListener('sa-bets',e=>{BETS=BT.load();BTD=BT.loadDel();btRender();const d=e.detail||{};if(d.file&&BFS){BF.dir=null;BF.h=d.file;BF.rem=null;bfSync()}else if(d.dir&&BFS&&!BF.h)bfInit();else bfQueue()});
 
 // ---------- The bet file: every bet and result in sports-algo-bets.json (BETS_FORMAT.md) ----------
 // In Chrome and Edge the file lives in your Sportsbetting Log folder and saves itself after every change;
 // it's made there if it doesn't exist yet. Other browsers use Download and Load.
 const BF={dir:null,h:null,st:'',err:'',last:0,timer:null,busy:false,again:false};
-const BFS=typeof window.showDirectoryPicker==='function';
+const BFS=BT.canFolder;
 const bfKV=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})),
   set:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}})();
@@ -797,31 +811,35 @@ async function bfSync(){if(!BF.h)return;if(BF.busy){BF.again=true;return}BF.busy
  BF.busy=false;btRender();bfUI();if(BF.again){BF.again=false;bfSync()}}
 function bfQueue(){if(!BF.h)return;clearTimeout(BF.timer);BF.timer=setTimeout(bfSync,400)}
 async function bfUse(dir){BF.dir=dir;BF.h=await dir.getFileHandle(BT.FILE,{create:true});await bfSync()}
-async function bfConnect(fresh){try{let dir=fresh?null:BF.dir||await bfKV.get('logDir').catch(()=>null);
-  if(dir){let p=await dir.queryPermission({mode:'readwrite'});if(p!=='granted')p=await dir.requestPermission({mode:'readwrite'});if(p!=='granted')dir=null}
-  if(!dir){dir=await window.showDirectoryPicker({id:'sportsbetting-log',mode:'readwrite',startIn:'documents'});await bfKV.set('logDir',dir).catch(()=>{})}
-  await bfUse(dir)}catch(e){if(!(e&&e.name==='AbortError')){BF.st='err';BF.err='Could not use that folder.'}bfUI()}}
-async function bfInit(){if(!BFS){bfUI();return}try{const dir=await bfKV.get('logDir');if(dir){BF.dir=dir;const p=await dir.queryPermission({mode:'readwrite'});if(p==='granted')await bfUse(dir);else BF.st='reconnect'}}catch(e){}bfUI()}
+// connect: reconnect the remembered file (one click), or pick it (Chrome asks once whether the site may save to it)
+async function bfConnect(fresh){try{const r=fresh?null:await PCHIP.remembered();
+  if(r){let p=await r.h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await r.h.requestPermission({mode:'readwrite'});
+   if(p==='granted'){if(r.kind==='file'){BF.dir=null;BF.h=r.h;await bfSync()}else await bfUse(r.h);return}}
+  const f=await PCHIP.pickFile();BF.dir=null;BF.h=f.h;if(f.write)await bfSync();else{BF.st='reconnect';bfUI()}}catch(e){if(!(e&&e.name==='AbortError')){BF.st='err';BF.err=e&&e.name==='SecurityError'?"The browser blocked folder access here. Open the site in its own Chrome tab and try again.":e&&e.name==='NotAllowedError'?"Folder access wasn't allowed. Press Connect bet file and choose Allow.":`Could not use that folder (${e&&e.message||'unknown error'}).`}bfUI()}}
+async function bfInit(){if(!BFS){bfUI();return}try{const r=await PCHIP.remembered();if(r){if(r.kind==='dir')BF.dir=r.h;const p=await r.h.queryPermission({mode:'readwrite'});if(p==='granted'){if(r.kind==='file'){BF.dir=null;BF.h=r.h;await bfSync()}else await bfUse(r.h)}else{BF.st='reconnect';BF.rem=r}}}catch(e){}bfUI()}
+// the bet-file row: one clear state at a time, with only the buttons that state needs
 function bfUI(){const t=$('bfTxt');if(!t)return;const ago=s=>s<5?'just now':s<60?s+'s ago':Math.round(s/60)+' min ago';t.className='bf-t';
- $('bfCon').hidden=!BFS;
- if(!BFS){t.innerHTML=`This browser can't keep a file up to date by itself. <b>Download file</b> saves <b>${BT.FILE}</b>; <b>Load file</b> brings one back in (bets are combined, not replaced). Chrome or Edge can save to it automatically.`;return}
- if(BF.st==='ok'){t.innerHTML=`Saving every bet to <b>${BT.FILE}</b>${BF.dir&&BF.dir.name?` in <b>${esc(BF.dir.name)}</b>`:''} · saved ${ago(Math.round((Date.now()-BF.last)/1000))}.`;$('bfCon').textContent='Change folder';return}
- if(BF.st==='reconnect'){t.innerHTML=`Press <b>Reconnect</b> to keep saving to <b>${BT.FILE}</b>${BF.dir?` in <b>${esc(BF.dir.name)}</b>`:''}. The browser asks again after a restart.`;$('bfCon').textContent='Reconnect';return}
- if(BF.st==='err'){t.className='bf-t err';t.textContent=BF.err;$('bfCon').textContent='Connect bet file';return}
- t.innerHTML=`Keep every bet and result in <b>${BT.FILE}</b>. Pick your Sportsbetting Log folder; the file is made there if it isn't there yet, and saves after every change.`;$('bfCon').textContent='Connect bet file'}
-$('bfCon').addEventListener('click',()=>bfConnect(BF.st==='ok'));
+ const show=(save,con,load,dl)=>{$('bfSave').hidden=!save;$('bfCon').hidden=!con;$('bfLoad').hidden=!load;$('bfDl').hidden=!dl;$('bfCon').classList.toggle('bf-save',!save&&con)};
+ if(!$('bfSave').classList.contains('done'))$('bfSaveTxt').textContent='Save now';
+ if(BT.FRAMED){t.className='bf-t err';t.innerHTML=`This copy is running inside a preview, which can't open or save files on your computer, and its bets are kept apart from the real site's. Use the site itself for your bet file: <a href="${BT.SITE}lab.html" target="_blank" rel="noopener">honwesley.github.io/SportsbettingAlgo</a>.`;$('bfSaveTxt').textContent='Open the site ↗';show(true,false,false,false);return}
+ if(!BFS){t.innerHTML=`${esc(BT.browserName)} can't save into a file by itself. <b>Save now</b> downloads <b>${BT.FILE}</b> (move it into Sportsbetting Log to replace the old one) and <b>Load file</b> brings one in. Open the site in Chrome to save automatically.`;show(true,false,true,false);return}
+ if(BF.st==='ok'){t.innerHTML=`<span class="bf-on"></span>Saving automatically to <b>${esc(BF.h&&BF.h.name||BT.FILE)}</b>${BF.dir&&BF.dir.name?` in <b>${esc(BF.dir.name)}</b>`:''} · last saved ${ago(Math.round((Date.now()-BF.last)/1000))}.`;$('bfCon').textContent='Use another file';show(true,true,false,false);return}
+ if(BF.st==='reconnect'){const r=BF.rem;t.innerHTML=`Not saving yet. Press <b>Reconnect</b> to load <b>${esc(r?PCHIP.fileLabel(r):BF.h&&BF.h.name||BT.FILE)}</b> and save every bet into it. Chrome asks once each time you open the site.`;$('bfCon').textContent='Reconnect';show(false,true,false,false);return}
+ if(BF.st==='err'){t.className='bf-t err';t.textContent=BF.err;$('bfCon').textContent='Connect bet file';show(false,true,false,true);return}
+ t.innerHTML=`Not saving yet. Connect <b>${BT.FILE}</b> (in your Sportsbetting Log folder): your bets load from it and every bet saves into it automatically.`;$('bfCon').textContent='Connect bet file';show(false,true,false,false)}
+$('bfCon').addEventListener('click',()=>bfConnect(BF.st==='ok'||BF.st==='err'));
 // Save: write every bet into sports-algo-bets.json right now. Connects the file first if it isn't (Chrome, Edge);
 // other browsers download the file instead.
 const bfDownload=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BT.toFile(BETS,BTD),null,2)+'\n'],{type:'application/json'}));a.download=BT.FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
-$('bfSave').addEventListener('click',async()=>{const b=$('bfSave'),t=$('bfSaveTxt');if(b.disabled)return;b.disabled=true;t.textContent='Saving…';let ok=false;
+$('bfSave').addEventListener('click',async()=>{const b=$('bfSave'),t=$('bfSaveTxt');if(BT.FRAMED){window.open(BT.SITE+'lab.html','_blank','noopener');return}if(b.disabled)return;b.disabled=true;t.textContent='Saving…';let ok=false;
  try{if(!BFS){bfDownload();ok=true}else{if(!BF.h||BF.st!=='ok')await bfConnect(false);else{clearTimeout(BF.timer);await bfSync()}ok=BF.st==='ok'}}catch(e){}
- b.disabled=false;t.textContent=ok?(BFS?`Saved ${BETS.length} bet${BETS.length===1?'':'s'} ✓`:'Downloaded ✓'):'Save to file';b.classList.toggle('done',ok);
- if(ok)setTimeout(()=>{t.textContent='Save to file';b.classList.remove('done')},4000)});
+ b.disabled=false;t.textContent=ok?(BFS?`Saved ${BETS.length} bet${BETS.length===1?'':'s'} ✓`:'Downloaded ✓'):'Save now';b.classList.toggle('done',ok);
+ if(ok)setTimeout(()=>{t.textContent='Save now';b.classList.remove('done')},4000)});
 $('bfDl').addEventListener('click',()=>bfDownload());
 $('bfLoad').addEventListener('click',()=>$('bfIn').click());
 $('bfIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
- try{const o=BT.fromFile(await f.text()),n0=BETS.length;bfTake(o);btRender();bfQueue();const t=$('bfTxt');t.className='bf-t';t.textContent=`Loaded ${o.bets.length} bet${o.bets.length===1?'':'s'} from ${f.name}; ${BETS.length-n0>0?BETS.length-n0+' new':'no new ones'}.`}
- catch(x){const t=$('bfTxt');t.className='bf-t err';t.textContent=x.message||"That isn't a Sports Algo bet file."}});
+ try{const o=BT.fromFile(await f.text()),n0=BETS.length;bfTake(o);btRender();bfQueue();const t=$('bfTxt');t.className='bf-t';t.textContent=`Read ${o.bets.length} bet${o.bets.length===1?'':'s'} from ${f.name}: ${BETS.length-n0>0?BETS.length-n0+' added':'all were already here'}. ${BETS.length} in the tracker now.`}
+ catch(x){const t=$('bfTxt');t.className='bf-t err';t.textContent=x instanceof SyntaxError?`${f.name} isn't valid JSON, so it can't be read.`:x.message||"That isn't a Sports Algo bet file."}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BF.h&&BF.st==='ok')bfSync()});
 setInterval(()=>{if(BF.st==='ok'&&!$('p_bets').hidden)bfUI()},5000);
 

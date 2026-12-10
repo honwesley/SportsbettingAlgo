@@ -74,11 +74,11 @@ Loading a file combines it with what's already there and never replaces it. For 
 | `on_exact_line` | What happens if the result lands exactly on a whole-number line: `push` (a sportsbook refund), `lose` (a YES contract on "wins by over 3" loses at exactly 3), or `win` (the matching NO). |
 | `contract` | `yes` or `no` for prediction-market contracts, null for a sportsbook bet. `mode` is `yes_no` or `sportsbook`. |
 | `price` | What the contract cost before fees. |
-| `price_with_fee` | What you really paid per $1 of payout, fee included. Profit, ROI, edge and reward to risk all use this. |
+| `price_with_fee` | What you really paid per $1 of payout. Profit, ROI and reward to risk use this. Since December 10, 2026 a logged bet is the price you actually paid, with no fee added, so this equals `price`; older bets have the 2¢ fee in it. |
 | `stake` | Dollars risked (what you spent, fees included). |
 | `contracts` | How many contracts the stake bought. Each pays $1 if the bet wins, so `to_win` (profit if it wins) is `contracts − stake`. Logged from the bet ticket; files written before contracts were added have none, and then `contracts` is `stake / price_with_fee`. |
 | `reward_to_risk` | Profit per $1 staked if it wins: `(1 − price_with_fee) / price_with_fee`. |
-| `model` | The model's win chance (`prob`, pushes left out), the market's no-vig chance, the edge (`prob − price_with_fee`) and the Power score (0–10) when it was logged. |
+| `model` | The model's win chance (`prob`, pushes left out), the market's no-vig chance, the edge (`prob − price − fee`: the fee setting, 2¢ by default, is only a safety margin for the edge) and the Power score (0–10) when it was logged. |
 | `game_state` | Score, period and clock when it was logged. |
 | `timing` | `pregame` if it was logged before the start of a game the lab was following, otherwise `live`. |
 | `source` | `recommended` (the Recommended Bet) or `rate_a_line`. |

@@ -77,9 +77,11 @@
       <div class="pf-cal" id="cal"></div>
       <p class="cap pf-calsum" id="calSum"></p>
     </section>
-    <section class="pf-card">
-      <div class="pf-ch"><div><h2>Model vs Results</h2><p class="cap" id="calibCap"></p></div></div>
-      <div class="pf-plot sq"><svg id="calib" role="img" aria-label="How often bets won against the model's chance, by band"></svg><div class="pf-tip" id="calibTip" hidden></div></div>
+    <section class="pf-card" id="byDay" aria-labelledby="dyT">
+      <div class="pf-ch ld-head"><div><h2 id="dyT">Bets by Day</h2><p class="ld-day" id="dyDay"></p></div>
+        <div class="pg-date"><button type="button" id="dyPrev" aria-label="Previous day"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><label class="vh" for="dyDate">Day</label><input type="date" id="dyDate"><button type="button" id="dyNext" aria-label="Next day"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="btn sm" id="dyToday">Today</button></div></div>
+      <p class="dy-sum" id="dySum"></p>
+      <div class="dy-list" id="dyList"></div>
     </section>
   </div>
 
@@ -90,9 +92,14 @@
   </section>
 
   <div class="pf-two">
-    <section class="pf-card"><div class="pf-ch"><div><h2>Streaks</h2></div></div><div class="pf-streak" id="streak"></div></section>
     <section class="pf-card"><div class="pf-ch"><div><h2>Best and Worst</h2></div></div><div class="pf-bw" id="bw"></div></section>
+    <section class="pf-card">
+      <div class="pf-ch"><div><h2>Model vs Results</h2><p class="cap" id="calibCap"></p></div></div>
+      <div class="pf-plot sq"><svg id="calib" role="img" aria-label="How often bets won against the model's chance, by band"></svg><div class="pf-tip" id="calibTip" hidden></div></div>
+    </section>
   </div>
+
+  <section class="pf-card pf-wide"><div class="pf-ch"><div><h2>Streaks</h2></div></div><div class="pf-streak" id="streak"></div></section>
 
   <section class="pf-card pf-wide">
     <div class="pf-ch"><div><h2>Bet History</h2><p class="cap" id="hiCap"></p></div>

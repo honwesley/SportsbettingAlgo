@@ -12,32 +12,59 @@ function fill(){const a=document.getElementById('mprof');if(!a||typeof BT==='und
  const pl=document.getElementById('mpPl');pl.textContent=done?(S.profit>0?'+':'')+money(S.profit):'';pl.hidden=!done;pl.className='mp-pl'+(S.profit>0?' pos':S.profit<0?' neg':'');
  const rec=!S.bets?'No bets loaded. Click to load your profile file':`${S.wins}–${S.losses}${S.pushes?'–'+S.pushes:''}${S.open?`, ${S.open} open`:''}${done?`, ${(S.profit>0?'+':'')+money(S.profit)}`:''}`;
  a.title=`${name||'Your profile'} · ${rec}`;a.setAttribute('aria-label',`${name||'Your profile'}: ${rec}`)}
-// not loaded yet (no bets in this browser): the button offers to load a profile from sports-algo-bets.json
+// ---------- your bet file (sports-algo-bets.json): pick it once, then it loads and saves by itself ----------
 const loaded=()=>BT.load().length>0;
-const kvSet=(k,v)=>new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);r.onsuccess=()=>{const t=r.result.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}});
-function take(o,dir){const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});
- fill();window.dispatchEvent(new CustomEvent('sa-bets',{detail:{dir:dir||null}}));return o.bets.length}
-let pop=null;
-function popup(){if(pop)return pop;const a=document.getElementById('mprof');pop=document.createElement('div');pop.className='hpop';pop.id='hpop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Load your profile');
- const FS=typeof window.showDirectoryPicker==='function';
- pop.innerHTML=`<b>Load your profile</b><p>Bring in your bets and results from <b>${BT.FILE}</b>.</p>
-  ${FS?'<button type="button" class="btn sm" id="hpDir">Use my Sportsbetting Log folder</button>':''}<button type="button" class="btn sm" id="hpFile">Choose a profile file</button><input type="file" id="hpIn" accept=".json,application/json" hidden>
-  <p class="hp-msg" id="hpMsg" aria-live="polite"></p><a href="profile.html">Open the Profile page →</a>`;
- a.parentNode.appendChild(pop);const msg=(t,bad)=>{const m=pop.querySelector('#hpMsg');m.textContent=t;m.classList.toggle('bad',!!bad)};
- const done=n=>{msg(n?`Loaded ${n} bet${n===1?'':'s'}.`:'That file has no bets yet.');setTimeout(()=>show(false),1400)};
- pop.querySelector('#hpFile').addEventListener('click',()=>pop.querySelector('#hpIn').click());
- pop.querySelector('#hpIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{done(take(BT.fromFile(await f.text())))}catch(x){msg(x.message||"That isn't a Sports Algo profile file.",true)}});
- if(FS)pop.querySelector('#hpDir').addEventListener('click',async()=>{try{const dir=await window.showDirectoryPicker({id:'sportsbetting-log',mode:'readwrite',startIn:'documents'});await kvSet('logDir',dir).catch(()=>{});
-   let t='';try{t=await(await(await dir.getFileHandle(BT.FILE)).getFile()).text()}catch(x){}
-   if(!t.trim()){window.dispatchEvent(new CustomEvent('sa-bets',{detail:{dir}}));msg(`No ${BT.FILE} in ${dir.name} yet, so it starts there with your next bet.`);return}
-   done(take(BT.fromFile(t),dir))}catch(x){if(!(x&&x.name==='AbortError'))msg(x.message||'Could not use that folder.',true)}});
- document.addEventListener('click',e=>{if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('#mprof'))show(false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){show(false);a.focus()}});
- return pop}
-function show(o){const p=popup();p.hidden=!o;document.getElementById('mprof').setAttribute('aria-expanded',o)}
-document.addEventListener('click',e=>{const a=e.target.closest('#mprof');if(!a||loaded())return;e.preventDefault();show(popup().hidden)});
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>rej(r.error);r.onsuccess=()=>res(r.result)});
+const kvSet=(k,v)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}));
+const kvGet=k=>idb().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+const PICK=typeof window.showOpenFilePicker==='function'&&!BT.FRAMED;
+// the file this browser remembers: the file itself (picked), or the Sportsbetting Log folder (older way)
+async function remembered(){try{const h=await kvGet('betFile');if(h)return{kind:'file',h}}catch(e){}try{const d=await kvGet('logDir');if(d)return{kind:'dir',h:d}}catch(e){}return null}
+const fileOf=r=>r.kind==='file'?r.h:r.h.getFileHandle(BT.FILE,{create:true});
+const fileLabel=r=>r.kind==='file'?r.h.name:`${BT.FILE} in ${r.h.name}`;
+function take(o,detail){const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});
+ fill();window.dispatchEvent(new CustomEvent('sa-bets',{detail:detail||{}}));return o.bets.length}
+// read the file into this browser and write the combined record back
+async function syncFile(fh){const t=await(await fh.getFile()).text();const o=t.trim()?BT.fromFile(t):null;if(o){const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name})}
+ try{const w=await fh.createWritable();await w.write(JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n');await w.close();return{n:o?o.bets.length:0,saved:true}}catch(e){return{n:o?o.bets.length:0,saved:false}}}
+const ready=r=>{fill();window.dispatchEvent(new CustomEvent('sa-bets',{detail:{[r.kind]:r.h}}))};
+// pick the file (Chrome, Edge): remembered, read, and allowed to save
+async function pickFile(){const[h]=await window.showOpenFilePicker({id:'sportsbetting-log',startIn:'documents',types:[{description:'Sports Algo bet file',accept:{'application/json':['.json']}}]});
+ let p='prompt';try{p=await h.requestPermission({mode:'readwrite'})}catch(e){}await kvSet('betFile',h).catch(()=>{});return{h,write:p==='granted'}}
+// the welcome card: once per tab, unless the file is already connected
+let dlg=null;
+function ask(){if(BT.FRAMED)return;try{sessionStorage.setItem('sa-asked','1')}catch(e){}
+ if(!dlg){dlg=document.createElement('dialog');dlg.className='tkt sa-ask';dlg.setAttribute('aria-labelledby','saAskT');document.body.appendChild(dlg)}
+ remembered().then(r=>{const name=(BT.profile().name||'').split(/\s+/)[0];
+  dlg.innerHTML=`<form method="dialog"><p class="tkt-k">${name?`Welcome back, ${esc(name)}`:'Welcome back'}</p><h3 id="saAskT">Load your profile</h3>
+  <p class="sa-ask-p">${r?`Pick up where you left off: reconnect <b>${esc(fileLabel(r))}</b>. Your bets load from it, and every bet you log saves back into it by itself.`:`Choose <b>${BT.FILE}</b> (in your Sportsbetting Log folder). Your bets load from it, and every bet you log saves back into it by itself.`}${PICK?'':` ${esc(BT.browserName)} can only read the file; saves download a new copy. Chrome saves straight into it.`}</p>
+  <div class="sa-ask-a">${r&&PICK?`<button type="button" class="btn tkt-go" data-a="re">Reconnect</button><button type="button" class="btn" data-a="pick">Choose a different file</button>`:`<button type="button" class="btn tkt-go" data-a="pick">Choose my bet file</button>`}<button type="button" class="btn" data-a="no">Not now</button></div>
+  <p class="sa-ask-m" aria-live="polite"></p><input type="file" accept=".json,application/json" hidden></form>`;
+  const msg=(t,bad)=>{const m=dlg.querySelector('.sa-ask-m');m.textContent=t;m.classList.toggle('bad',!!bad)};
+  const done=(n,saved)=>{msg(`Loaded ${n} bet${n===1?'':'s'}.${saved?' New bets save into the file automatically.':''}`);setTimeout(()=>{if(dlg.open)dlg.close()},1300)};
+  const fail=x=>msg(x instanceof SyntaxError?"That file isn't valid JSON.":x&&x.name==='AbortError'?'':x&&x.message||"Couldn't open that file.",true);
+  dlg.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',async()=>{const a=b.dataset.a;
+   if(a==='no'){dlg.close();return}
+   try{if(a==='re'){const p=await r.h.requestPermission({mode:'readwrite'});if(p!=='granted'){msg('Saving to the file needs your OK. Press Reconnect and choose Allow.',true);return}
+     const x=await syncFile(await fileOf(r));ready(r);done(x.n,x.saved);return}
+    if(!PICK){dlg.querySelector('input[type=file]').click();return}
+    const f=await pickFile(),x=await syncFile(f.h);ready({kind:'file',h:f.h});done(x.n,x.saved&&f.write);
+    if(!f.write)msg(`Loaded ${x.n} bet${x.n===1?'':'s'}. Chrome didn't allow saving yet: press Reconnect in the Bets tab and choose Allow.`,true)}catch(x){fail(x)}}));
+  dlg.querySelector('input[type=file]').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{done(take(BT.fromFile(await f.text())),false)}catch(x){fail(x)}});
+  if(!dlg.open)dlg.showModal()})}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// on load: already connected → just sync; otherwise ask once per tab
+async function boot(){if(BT.FRAMED)return;const r=await remembered();
+ if(r){try{if(await r.h.queryPermission({mode:'readwrite'})==='granted'){await syncFile(await fileOf(r));ready(r);return}}catch(e){}}
+ let asked=false;try{asked=!!sessionStorage.getItem('sa-asked')}catch(e){}if(!asked)ask()}
+// pages without their own file sync (home) save settled games into the file too
+async function autosave(){if(document.getElementById('bfSave'))return;const r=await remembered();if(!r)return;
+ try{if(await r.h.queryPermission({mode:'readwrite'})!=='granted')return;const w=await(await fileOf(r)).createWritable();await w.write(JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n');await w.close()}catch(e){}}
+let asT=null;window.addEventListener('sa-bets',e=>{if(e.detail&&(e.detail.file||e.detail.dir))return;clearTimeout(asT);asT=setTimeout(autosave,600)});
+document.addEventListener('click',e=>{const a=e.target.closest('#mprof');if(!a||loaded())return;e.preventDefault();ask()});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 fill();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fill()});
 window.addEventListener('storage',e=>{if(e.key===BT.KEY||e.key===BT.PKEY)fill()});
 window.addEventListener('sa-bets',fill);
-return{fill,avatar,initials,show}})();
+return{fill,avatar,initials,ask,remembered,fileOf,fileLabel,pickFile,syncFile}})();

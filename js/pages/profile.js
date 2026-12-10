@@ -43,26 +43,28 @@ pressed();
 // ---------- the data: this browser's copy, combined with sports-algo-bets.json when it's connected ----------
 let ALL=BT.load(),DEL=BT.loadDel();
 const F={dir:null,h:null,st:'local'};
-const FS=typeof window.showDirectoryPicker==='function';
+const FS=BT.canFolder;
 const kv=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}})();
 function take(o){const M=BT.merge(ALL,DEL,o.bets,o.deleted);ALL=M.bets;DEL=M.deleted;BT.save(ALL);BT.saveDel(DEL);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name})}
 async function fileSync(){try{const t=await(await F.h.getFile()).text();if(t.trim())take(BT.fromFile(t));
   const w=await F.h.createWritable();await w.write(JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n');await w.close();F.st='file'}catch(e){F.st=e&&e.name==='NotAllowedError'?'reconnect':'local'}
  srcUI();render()}
-async function fileInit(){if(!FS){srcUI();return}try{const dir=await kv.get('logDir');if(!dir){srcUI();return}F.dir=dir;
-  const p=await dir.queryPermission({mode:'readwrite'});if(p==='granted'){F.h=await dir.getFileHandle(BT.FILE,{create:true});await fileSync()}else{F.st='reconnect';srcUI()}}catch(e){srcUI()}}
+async function fileInit(){if(!FS){srcUI();return}try{const r=await PCHIP.remembered();if(!r){srcUI();return}F.rem=r;F.dir=r.kind==='dir'?r.h:null;
+  const p=await r.h.queryPermission({mode:'readwrite'});if(p==='granted'){F.h=await PCHIP.fileOf(r);await fileSync()}else{F.st='reconnect';srcUI()}}catch(e){srcUI()}}
 function srcUI(){const n=ALL.length,b=`${n} bet${n===1?'':'s'}`;$('pfCon').hidden=F.st!=='reconnect';
- $('pfSrc').innerHTML=F.st==='file'?`<span class="pf-dot on"></span>${b} from <b>${BT.FILE}</b>${F.dir&&F.dir.name?` in <b>${esc(F.dir.name)}</b>`:''}, combined with this browser.`
+ $('pfSrc').innerHTML=F.st==='file'?`<span class="pf-dot on"></span>Saving automatically to <b>${esc(F.h&&F.h.name||BT.FILE)}</b>${F.dir&&F.dir.name?` in <b>${esc(F.dir.name)}</b>`:''} · ${b}.`
   :F.st==='reconnect'?`<span class="pf-dot"></span>${b} from this browser. Reconnect to add the ones in <b>${BT.FILE}</b>.`
-  :`<span class="pf-dot"></span>${b} from this browser.${FS?` Connect <b>${BT.FILE}</b> in the lab's Bets tab to keep them in a file.`:` Use Load file to add a <b>${BT.FILE}</b>.`}`}
-$('pfCon').addEventListener('click',async()=>{try{if(!F.dir)return;const p=await F.dir.requestPermission({mode:'readwrite'});if(p==='granted'){F.h=await F.dir.getFileHandle(BT.FILE,{create:true});await fileSync()}}catch(e){}});
+  :BT.FRAMED?`<span class="pf-dot bad"></span>This copy is running inside a preview, which can't open or save files on your computer. <a href="${BT.SITE}profile.html" target="_blank" rel="noopener">Open the site itself</a> to use <b>${BT.FILE}</b>.`
+  :`<span class="pf-dot"></span>${b} from this browser.${FS?` Not saving yet: connect <b>${BT.FILE}</b> to load it and save every change into it automatically.`:` ${esc(BT.browserName)} can't save into a file by itself: <b>Load file</b> brings one in and <b>Download file</b> saves a copy.`}`;
+ const on=F.st==='file';$('pfLoad').hidden=BT.FRAMED||(FS&&on)||FS;$('pfDl').hidden=BT.FRAMED||FS;$('pfCon').hidden=BT.FRAMED||!FS||on;$('pfCon').textContent=F.st==='reconnect'?'Reconnect bet file':'Connect bet file'}
+$('pfCon').addEventListener('click',async()=>{try{const r=F.rem||await PCHIP.remembered();if(!r||F.st!=='reconnect'){PCHIP.ask();return}const p=await r.h.requestPermission({mode:'readwrite'});if(p==='granted'){F.h=await PCHIP.fileOf(r);await fileSync()}}catch(e){}});
 $('pfLoad').addEventListener('click',()=>$('pfIn').click());
 $('pfIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
- try{take(BT.fromFile(await f.text()));if(F.h)await fileSync();srcUI();profileUI();render()}catch(x){$('pfSrc').innerHTML=`<span class="pf-dot bad"></span>${esc(x.message||"That isn't a Sports Algo bet file.")}`}});
+ try{take(BT.fromFile(await f.text()));if(F.h)await fileSync();srcUI();profileUI();render()}catch(x){$('pfSrc').innerHTML=`<span class="pf-dot bad"></span>${esc(x instanceof SyntaxError?`${f.name} isn't valid JSON, so it can't be read.`:x.message||"That isn't a Sports Algo bet file.")}`}});
 $('pfDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n'],{type:'application/json'}));a.download=BT.FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 window.addEventListener('storage',e=>{if(e.key===BT.KEY){ALL=BT.load();DEL=BT.loadDel();srcUI();render()}});
-window.addEventListener('sa-bets',e=>{ALL=BT.load();DEL=BT.loadDel();profileUI();srcUI();render();if(e.detail&&e.detail.dir)fileInit()});
+window.addEventListener('sa-bets',e=>{ALL=BT.load();DEL=BT.loadDel();profileUI();srcUI();render();if(e.detail&&(e.detail.dir||e.detail.file))fileInit()});
 
 // ---------- name, starting bankroll, filters ----------
 const V={r:'all',l:'all',by:'league',sort:{k:'pnl',d:-1},hx:'all',q:'',page:0,hs:{k:'at',d:-1},mo:null};
@@ -143,14 +145,14 @@ function calib(L){const svg=$('calib'),wrap=svg.parentNode,tip=$('calibTip'),C=B
 
 // ---------- P&L calendar ----------
 function calendar(L){const D=settled(L),by=new Map();for(const b of D){const k=day(when(b));const x=by.get(k)||{p:0,n:0,w:0,l:0};x.p+=+b.pnl||0;x.n++;if(b.res==='win')x.w++;if(b.res==='loss')x.l++;by.set(k,x)}
- if(!V.mo){const last=D.length?new Date(when(D[D.length-1])):new Date();V.mo=[last.getFullYear(),last.getMonth()]}
+ if(!V.mo){const t=new Date();V.mo=[t.getFullYear(),t.getMonth()]} // opens on this month, with today picked
  const[y,mo]=V.mo,first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate(),lead=first.getDay(),today=day(new Date().toISOString());
  $('calMo').textContent=first.toLocaleDateString([],{month:'long',year:'numeric'});
  const inMo=[...by].filter(([k])=>k.startsWith(`${y}-${String(mo+1).padStart(2,'0')}`)),mx=Math.max(1,...inMo.map(([,x])=>Math.abs(x.p)));
  let h=['S','M','T','W','T','F','S'].map(d=>`<b class="dw">${d}</b>`).join('')+'<i></i>'.repeat(lead);
  for(let d=1;d<=days;d++){const k=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=by.get(k);
   const t=x?Math.min(1,Math.abs(x.p)/mx):0,col=x&&x.p>0?'var(--win)':x&&x.p<0?'var(--loss)':null;
-  h+=`<div class="cd${x?' has':''}${k===today?' today':''}"${col?` style="background:color-mix(in srgb,${col} ${Math.round(18+t*62)}%,var(--panel))"`:''}${x?` title="${fdate(k+'T12:00:00')}: ${x.n} bet${x.n>1?'s':''}, ${x.w}–${x.l}, ${smoney(x.p)}"`:''}><span>${d}</span>${x?`<b>${short(x.p)||'$0'}</b>`:''}</div>`}
+  h+=`<div class="cd${x?' has':''}${k===today?' today':''}${k===DY.day?' sel':''}" data-k="${k}" role="button" tabindex="0" aria-pressed="${k===DY.day}" aria-label="${fdate(k+'T12:00:00',{weekday:'long',month:'long',day:'numeric'})}${x?`: ${x.n} settled, ${smoney(x.p)}`:''}"${col?` style="background:color-mix(in srgb,${col} ${Math.round(18+t*62)}%,var(--panel))"`:''}${x?` title="${fdate(k+'T12:00:00')}: ${x.n} bet${x.n>1?'s':''}, ${x.w}–${x.l}, ${smoney(x.p)}"`:''}><span>${d}</span>${x?`<b>${short(x.p)||'$0'}</b>`:''}</div>`}
  $('cal').innerHTML=h;
  const tot=inMo.reduce((s,[,x])=>s+x.p,0),nb=inMo.reduce((s,[,x])=>s+x.n,0),up=inMo.filter(([,x])=>x.p>0).length,dn=inMo.filter(([,x])=>x.p<0).length,best=inMo.slice().sort((a,b)=>b[1].p-a[1].p)[0];
  $('calSum').innerHTML=nb?`${first.toLocaleDateString([],{month:'long'})}: <b class="${cls(tot)}">${smoney(tot)}</b> on ${nb} bet${nb>1?'s':''} · ${up} up day${up===1?'':'s'}, ${dn} down${best&&best[1].p>0?` · best ${fdate(best[0]+'T12:00:00')} ${smoney(best[1].p)}`:''}`:'No settled bets this month.'}
@@ -203,6 +205,26 @@ function numbers(L){const D=settled(L),avg=f=>{const v=D.map(f).filter(fin);retu
   ['Pregame bets',part(b=>b.pre)],['Live bets',part(b=>!b.pre)],['Bets per day',span?(D.length/span).toFixed(1):'—']];
  return `<p class="pf-lh">By the numbers</p><dl class="pf-num">${R.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`}
 
+// ---------- bets by day: pick a day, see every bet you made that day ----------
+const dKey=v=>{const d=new Date(v);return isNaN(d)?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const DY={day:dKey(Date.now())};
+const dShift=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dKey(d)};
+function byDay(){const today=dKey(Date.now()),k=DY.day,L=ALL.filter(b=>dKey(b.at)===k).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+ if(document.activeElement!==$('dyDate'))$('dyDate').value=k;$('dyNext').disabled=k>=today;$('dyToday').hidden=k===today;
+ const lab=new Date(k+'T12:00').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});$('dyDay').textContent=(k===today?'Today, ':'')+lab;
+ const S=BT.stats(L),done=S.wins+S.losses+S.pushes,st=L.reduce((t,b)=>t+(+b.stake||0),0);
+ $('dySum').innerHTML=L.length?`<b>${L.length} bet${L.length===1?'':'s'}</b> · ${money(st)} staked${done?` · ${S.wins}–${S.losses}${S.pushes?'–'+S.pushes:''} · <b class="${cls(S.profit)}">${smoney(S.profit)}</b>`:''}${S.open?` · ${S.open} open`:''}`:'';
+ $('dyList').innerHTML=L.length?L.map(b=>{const q=BT.qtyOf(b),res=!b.res?'<span class="bt-r">Open</span>':b.res==='void'?'<span class="bt-r">Void</span>':`<span class="bt-r ${b.res}">${b.res==='win'?'Won':b.res==='loss'?'Lost':'Push'} ${smoney(+b.pnl||0)}</span>`;
+  return `<div class="dy-r"><span class="dy-t">${esc(new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span><div class="dy-m"><b>${esc(b.label)}</b><small>${esc(NAME[b.sp]||b.sp)} · ${esc(b.away)} @ ${esc(b.home)}${b.state?` · ${esc(b.state.split(' · ').slice(1).join(' · '))}`:''}</small></div><div class="dy-k"><span>Price <b>${pct(b.cost)}</b></span><span>Stake <b>${money(+b.stake||0)}</b></span><span>Contracts <b>${+q.toFixed(2)}</b></span><span>Edge <b class="${cls(b.edge)}">${pts(b.edge)}</b></span></div><div class="dy-res">${res}${b.fin?`<small>Final ${b.fin.as}–${b.fin.hs}</small>`:''}</div></div>`}).join('')
+  :`<p class="pf-none">No bets on ${esc(lab)}.</p>`}
+function dySet(k){DY.day=k;const d=new Date(k+'T12:00');if(V.mo&&(V.mo[0]!==d.getFullYear()||V.mo[1]!==d.getMonth())){V.mo=[d.getFullYear(),d.getMonth()];render()}else{byDay();$('cal').querySelectorAll('.cd').forEach(c=>{const on=c.dataset.k===k;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on)})}}
+$('cal').addEventListener('click',e=>{const c=e.target.closest('.cd[data-k]');if(c&&c.dataset.k<=dKey(Date.now()))dySet(c.dataset.k)});
+$('cal').addEventListener('keydown',e=>{const c=e.target.closest('.cd[data-k]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(c.dataset.k<=dKey(Date.now()))dySet(c.dataset.k)}});
+$('dyPrev').addEventListener('click',()=>dySet(dShift(DY.day,-1)));
+$('dyNext').addEventListener('click',()=>{const n=dShift(DY.day,1);if(n<=dKey(Date.now()))dySet(n)});
+$('dyToday').addEventListener('click',()=>dySet(dKey(Date.now())));
+$('dyDate').addEventListener('change',()=>{const v=$('dyDate').value;if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const t=dKey(Date.now());dySet(v>t?t:v)}});
+
 // ---------- bet history ----------
 const HCOLS=[['at','Date'],['sp','League'],['game','Game'],['label','Bet'],['cost','Paid'],['mp','Model'],['edge','Edge'],['power','Power'],['stake','Stake'],['res','Result'],['pnl','P&L']];
 const PER=25;
@@ -226,7 +248,7 @@ $('hiCsv').addEventListener('click',()=>{const a=document.createElement('a');a.h
 function since(){const D=ALL.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));if(!D.length)return 'No bets logged yet.';
  const lg=[...new Set(D.map(b=>NAME[b.sp]||b.sp))].join(', ');return `Betting since ${fdate(D[0].at,{month:'long',day:'numeric',year:'numeric'})} · ${D.length} bet${D.length>1?'s':''} · ${lg}`}
 function draw(){const L=sel();equity(L);calib(L)}
-function render(){const L=sel();
+function render(){try{byDay()}catch(e){}const L=sel();
  document.querySelectorAll('#pfRange button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===V.r));
  document.querySelectorAll('#pfLg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===V.l));
  $('pfSince').textContent=since();

@@ -130,5 +130,11 @@ async function sweep(){if(sweeping||typeof fetch!=='function')return 0;sweeping=
    const f=finalFrom(await r.json());if(f)n+=settleGame(g.sp,g.gid,f.as,f.hs)}catch(e){}}}
  finally{sweeping=false}return n}
 const openCount=()=>load().filter(b=>!b.res&&b.gid).length;
-return{qtyOf,settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
+// where the page is running. Inside a preview (a Claude artifact, any iframe) the browser blocks folders, file
+// pickers and downloads, and storage is separate from the real site's, so the bet file only works on the site itself.
+const SITE='https://honwesley.github.io/SportsbettingAlgo/';
+const FRAMED=(()=>{if(typeof window==='undefined')return false;try{return window.top!==window.self}catch(e){return true}})();
+const canFolder=typeof window!=='undefined'&&typeof window.showDirectoryPicker==='function'&&!FRAMED;
+const browserName=(()=>{const u=typeof navigator!=='undefined'?navigator.userAgent:'';return /Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'This browser'})();
+return{SITE,FRAMED,canFolder,browserName,qtyOf,settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
 if(typeof module!=='undefined')module.exports={BT};
