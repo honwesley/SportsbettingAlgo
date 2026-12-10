@@ -4,7 +4,7 @@ One JSON file holds every bet you log and how it turned out. Sports Algo writes 
 
 ## Where it lives
 
-In Chrome or Edge, open the **Bets** tab in the lab and press **Connect bet file**. Then pick your `Sportsbetting Log` folder. If `sports-algo-bets.json` isn't there yet, it's created. After that the file saves itself after every change: logging, settling, a stake edit or removing a bet. Other browsers use **Download file** and **Load file** instead.
+In Chrome or Edge, open the **Bets** tab in the lab and press **Connect bet file**. Then pick `sports-algo-bets.json` in `Documents/SportbettingAlgo/Logs` (that folder is in `.gitignore`, so your bets never go to GitHub). If `sports-algo-bets.json` isn't there yet, it's created. After that the file saves itself after every change: logging, settling, a stake edit or removing a bet. Other browsers use **Download file** and **Load file** instead.
 
 Loading a file combines it with what's already there and never replaces it. For each bet, the newest edit wins, and a bet removed in either copy stays removed.
 

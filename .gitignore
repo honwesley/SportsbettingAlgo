@@ -2,3 +2,6 @@
 .DS_Store
 # old downloads kept locally, not part of the site
 Claude outputs/
+
+# your bet file stays on this computer (GitHub Pages would publish it)
+Logs/

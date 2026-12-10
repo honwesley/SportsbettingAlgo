@@ -502,15 +502,15 @@ $('qUndo').addEventListener('click',undoQuick);
 {const msg=(t,err)=>{const m=$('ioMsg');m.textContent=t;m.className='cap'+(err?' err':'')};
  const stamp=()=>new Date().toISOString().slice(0,16).replace('T','_').replace(':','');
  $('ioCopy').addEventListener('click',async()=>{const t=exportEntry();$('ioOut').value=t;try{await navigator.clipboard.writeText(t);msg('Entry copied. Paste it into a note or a .txt file to keep it.')}catch(x){$('ioOut').select();msg('Copy was blocked by the browser. The text is selected: press Cmd+C to copy it.',true)}});
- // Saving into a chosen folder (Documents/Sportsbetting Log). Chrome and Edge let a page write into a folder
+ // Saving into a chosen folder (Documents/SportbettingAlgo/Logs). Chrome and Edge let a page write into a folder
  // the user picks; the choice is remembered in IndexedDB. Other browsers fall back to a normal download.
  const FS=typeof window.showDirectoryPicker==='function';
  const kv=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})),
    set:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}})();
- const where=async()=>{if(!FS){$('ioWhere').textContent='This browser saves to your Downloads folder. In Chrome or Edge you can save straight into Documents/Sportsbetting Log.';return}
+ const where=async()=>{if(!FS){$('ioWhere').textContent='This browser saves to your Downloads folder. In Chrome or Edge you can save straight into Documents/SportbettingAlgo/Logs.';return}
   const h=await kv.get('logDir').catch(()=>null);$('ioDir').hidden=!h;
-  $('ioWhere').textContent=h?`Saves to: ${h.name}`:'First save: pick Documents, then your Sportsbetting Log folder (use New Folder if it does not exist yet).'};
+  $('ioWhere').textContent=h?`Saves to: ${h.name}`:'First save: pick Documents, then SportbettingAlgo, then Logs.'};
  const pickDir=async()=>{const h=await window.showDirectoryPicker({id:'sportsbetting-log',mode:'readwrite',startIn:'documents'});await kv.set('logDir',h).catch(()=>{});where();return h};
  const logDir=async()=>{let h=await kv.get('logDir').catch(()=>null);
   if(h){let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await h.requestPermission({mode:'readwrite'});if(p==='granted')return h}
@@ -804,7 +804,7 @@ window.addEventListener('storage',e=>{if(e.key===BT.KEY){BETS=BT.load();BTD=BT.l
 window.addEventListener('sa-bets',e=>{BETS=BT.load();BTD=BT.loadDel();btRender();const d=e.detail||{};if(d.file&&BFS){BF.dir=null;BF.h=d.file;BF.rem=null;bfSync()}else if(d.dir&&BFS&&!BF.h)bfInit();else bfQueue()});
 
 // ---------- The bet file: every bet and result in sports-algo-bets.json (BETS_FORMAT.md) ----------
-// In Chrome and Edge the file lives in your Sportsbetting Log folder and saves itself after every change;
+// In Chrome and Edge the file lives in Documents/SportbettingAlgo/Logs (kept out of git) and saves itself after every change;
 // it's made there if it doesn't exist yet. Other browsers use Download and Load.
 const BF={dir:null,h:null,st:'',err:'',last:0,timer:null,busy:false,again:false};
 const BFS=BT.canFolder;
@@ -816,7 +816,7 @@ function bfTake(o){const M=BT.merge(BETS,BTD,o.bets,o.deleted);BETS=M.bets;BTD=M
 async function bfSync(){if(!BF.h)return;if(BF.busy){BF.again=true;return}BF.busy=true;
  try{const t=await(await BF.h.getFile()).text();if(t.trim())bfTake(BT.fromFile(t));
   const w=await BF.h.createWritable();await w.write(JSON.stringify(BT.toFile(BETS,BTD),null,2)+'\n');await w.close();BF.last=Date.now();BF.st='ok';BF.err=''}
- catch(e){BF.st='err';BF.err=e&&e.name==='NotAllowedError'?'reconnect':e&&e.message||'Could not save the bet file.';if(BF.err==='reconnect')BF.st='reconnect'}
+ catch(e){BF.st='err';BF.err=e&&e.name==='NotAllowedError'?'reconnect':e&&e.name==='NotFoundError'?'Your bet file isn’t where it was (moved or renamed). Press Connect bet file and choose it again (Documents/SportbettingAlgo/Logs).':e&&e.message||'Could not save the bet file.';if(BF.err==='reconnect')BF.st='reconnect'}
  BF.busy=false;btRender();bfUI();if(BF.again){BF.again=false;bfSync()}}
 function bfQueue(){if(!BF.h)return;clearTimeout(BF.timer);BF.timer=setTimeout(bfSync,400)}
 async function bfUse(dir){BF.dir=dir;BF.h=await dir.getFileHandle(BT.FILE,{create:true});await bfSync()}
@@ -824,18 +824,18 @@ async function bfUse(dir){BF.dir=dir;BF.h=await dir.getFileHandle(BT.FILE,{creat
 async function bfConnect(fresh){try{const r=fresh?null:await PCHIP.remembered();
   if(r){let p=await r.h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await r.h.requestPermission({mode:'readwrite'});
    if(p==='granted'){if(r.kind==='file'){BF.dir=null;BF.h=r.h;await bfSync()}else await bfUse(r.h);return}}
-  const f=await PCHIP.pickFile();BF.dir=null;BF.h=f.h;if(f.write)await bfSync();else{BF.st='reconnect';bfUI()}}catch(e){if(!(e&&e.name==='AbortError')){BF.st='err';BF.err=e&&e.name==='SecurityError'?"The browser blocked folder access here. Open the site in its own Chrome tab and try again.":e&&e.name==='NotAllowedError'?"Folder access wasn't allowed. Press Connect bet file and choose Allow.":`Could not use that folder (${e&&e.message||'unknown error'}).`}bfUI()}}
+  const f=await PCHIP.pickFile();BF.dir=null;BF.h=f.h;if(f.write)await bfSync();else{BF.st='reconnect';bfUI()}}catch(e){if(!(e&&e.name==='AbortError')){BF.st='err';BF.err=e&&e.name==='NotFoundError'?'Your bet file isn’t where it was (moved or renamed). Choose it again: Documents/SportbettingAlgo/Logs.':e&&e.name==='SecurityError'?"The browser blocked folder access here. Open the site in its own Chrome tab and try again.":e&&e.name==='NotAllowedError'?"Folder access wasn't allowed. Press Connect bet file and choose Allow.":`Could not use that folder (${e&&e.message||'unknown error'}).`}bfUI()}}
 async function bfInit(){if(!BFS){bfUI();return}try{const r=await PCHIP.remembered();if(r){if(r.kind==='dir')BF.dir=r.h;const p=await r.h.queryPermission({mode:'readwrite'});if(p==='granted'){if(r.kind==='file'){BF.dir=null;BF.h=r.h;await bfSync()}else await bfUse(r.h)}else{BF.st='reconnect';BF.rem=r}}}catch(e){}bfUI()}
 // the bet-file row: one clear state at a time, with only the buttons that state needs
 function bfUI(){const t=$('bfTxt');if(!t)return;const ago=s=>s<5?'just now':s<60?s+'s ago':Math.round(s/60)+' min ago';t.className='bf-t';
  const show=(save,con,load,dl)=>{$('bfSave').hidden=!save;$('bfCon').hidden=!con;$('bfLoad').hidden=!load;$('bfDl').hidden=!dl;$('bfCon').classList.toggle('bf-save',!save&&con)};
  if(!$('bfSave').classList.contains('done'))$('bfSaveTxt').textContent='Save now';
  if(BT.FRAMED){t.className='bf-t err';t.innerHTML=`This copy is running inside a preview, which can't open or save files on your computer, and its bets are kept apart from the real site's. Use the site itself for your bet file: <a href="${BT.SITE}lab.html" target="_blank" rel="noopener">honwesley.github.io/SportsbettingAlgo</a>.`;$('bfSaveTxt').textContent='Open the site ↗';show(true,false,false,false);return}
- if(!BFS){t.innerHTML=`${esc(BT.browserName)} can't save into a file by itself. <b>Save now</b> downloads <b>${BT.FILE}</b> (move it into Sportsbetting Log to replace the old one) and <b>Load file</b> brings one in. Open the site in Chrome to save automatically.`;show(true,false,true,false);return}
+ if(!BFS){t.innerHTML=`${esc(BT.browserName)} can't save into a file by itself. <b>Save now</b> downloads <b>${BT.FILE}</b> (move it into SportbettingAlgo/Logs to replace the old one) and <b>Load file</b> brings one in. Open the site in Chrome to save automatically.`;show(true,false,true,false);return}
  if(BF.st==='ok'){t.innerHTML=`<span class="bf-on"></span>Saving automatically to <b>${esc(BF.h&&BF.h.name||BT.FILE)}</b>${BF.dir&&BF.dir.name?` in <b>${esc(BF.dir.name)}</b>`:''} · last saved ${ago(Math.round((Date.now()-BF.last)/1000))}.`;$('bfCon').textContent='Use another file';show(true,true,false,false);return}
  if(BF.st==='reconnect'){const r=BF.rem;t.innerHTML=`Not saving yet. Press <b>Reconnect</b> to load <b>${esc(r?PCHIP.fileLabel(r):BF.h&&BF.h.name||BT.FILE)}</b> and save every bet into it. Chrome asks once each time you open the site.`;$('bfCon').textContent='Reconnect';show(false,true,false,false);return}
  if(BF.st==='err'){t.className='bf-t err';t.textContent=BF.err;$('bfCon').textContent='Connect bet file';show(false,true,false,true);return}
- t.innerHTML=`Not saving yet. Connect <b>${BT.FILE}</b> (in your Sportsbetting Log folder): your bets load from it and every bet saves into it automatically.`;$('bfCon').textContent='Connect bet file';show(false,true,false,false)}
+ t.innerHTML=`Not saving yet. Connect <b>${BT.FILE}</b> (in Documents/SportbettingAlgo/Logs): your bets load from it and every bet saves into it automatically.`;$('bfCon').textContent='Connect bet file';show(false,true,false,false)}
 $('bfCon').addEventListener('click',()=>bfConnect(BF.st==='ok'||BF.st==='err'));
 // Save: write every bet into sports-algo-bets.json right now. Connects the file first if it isn't (Chrome, Edge);
 // other browsers download the file instead.

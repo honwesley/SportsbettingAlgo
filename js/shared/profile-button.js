@@ -18,7 +18,7 @@ const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgrad
 const kvSet=(k,v)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}));
 const kvGet=k=>idb().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
 const PICK=typeof window.showOpenFilePicker==='function'&&!BT.FRAMED;
-// the file this browser remembers: the file itself (picked), or the Sportsbetting Log folder (older way)
+// the file this browser remembers: the file itself (picked), or a folder holding it (older way)
 async function remembered(){try{const h=await kvGet('betFile');if(h)return{kind:'file',h}}catch(e){}try{const d=await kvGet('logDir');if(d)return{kind:'dir',h:d}}catch(e){}return null}
 const fileOf=r=>r.kind==='file'?r.h:r.h.getFileHandle(BT.FILE,{create:true});
 const fileLabel=r=>r.kind==='file'?r.h.name:`${BT.FILE} in ${r.h.name}`;
@@ -37,12 +37,12 @@ function ask(){if(BT.FRAMED)return;try{sessionStorage.setItem('sa-asked','1')}ca
  if(!dlg){dlg=document.createElement('dialog');dlg.className='tkt sa-ask';dlg.setAttribute('aria-labelledby','saAskT');document.body.appendChild(dlg)}
  remembered().then(r=>{const name=(BT.profile().name||'').split(/\s+/)[0];
   dlg.innerHTML=`<form method="dialog"><p class="tkt-k">${name?`Welcome back, ${esc(name)}`:'Welcome back'}</p><h3 id="saAskT">Load your profile</h3>
-  <p class="sa-ask-p">${r?`Pick up where you left off: reconnect <b>${esc(fileLabel(r))}</b>. Your bets load from it, and every bet you log saves back into it by itself.`:`Choose <b>${BT.FILE}</b> (in your Sportsbetting Log folder). Your bets load from it, and every bet you log saves back into it by itself.`}${PICK?'':` ${esc(BT.browserName)} can only read the file; saves download a new copy. Chrome saves straight into it.`}</p>
+  <p class="sa-ask-p">${r?`Pick up where you left off: reconnect <b>${esc(fileLabel(r))}</b>. Your bets load from it, and every bet you log saves back into it by itself.`:`Choose <b>${BT.FILE}</b> (in Documents/SportbettingAlgo/Logs). Your bets load from it, and every bet you log saves back into it by itself.`}${PICK?'':` ${esc(BT.browserName)} can only read the file; saves download a new copy. Chrome saves straight into it.`}</p>
   <div class="sa-ask-a">${r&&PICK?`<button type="button" class="btn tkt-go" data-a="re">Reconnect</button><button type="button" class="btn" data-a="pick">Choose a different file</button>`:`<button type="button" class="btn tkt-go" data-a="pick">Choose my bet file</button>`}<button type="button" class="btn" data-a="no">Not now</button></div>
   <p class="sa-ask-m" aria-live="polite"></p><input type="file" accept=".json,application/json" hidden></form>`;
   const msg=(t,bad)=>{const m=dlg.querySelector('.sa-ask-m');m.textContent=t;m.classList.toggle('bad',!!bad)};
   const done=(n,saved)=>{msg(`Loaded ${n} bet${n===1?'':'s'}.${saved?' New bets save into the file automatically.':''}`);setTimeout(()=>{if(dlg.open)dlg.close()},1300)};
-  const fail=x=>msg(x instanceof SyntaxError?"That file isn't valid JSON.":x&&x.name==='AbortError'?'':x&&x.message||"Couldn't open that file.",true);
+  const fail=x=>msg(x&&x.name==='NotFoundError'?"That file isn't where it was (moved or renamed). Press Choose a different file and pick it in Documents/SportbettingAlgo/Logs.":x instanceof SyntaxError?"That file isn't valid JSON.":x&&x.name==='AbortError'?'':x&&x.message||"Couldn't open that file.",true);
   dlg.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',async()=>{const a=b.dataset.a;
    if(a==='no'){dlg.close();return}
    try{if(a==='re'){const p=await r.h.requestPermission({mode:'readwrite'});if(p!=='granted'){msg('Saving to the file needs your OK. Press Reconnect and choose Allow.',true);return}
