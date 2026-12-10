@@ -110,10 +110,16 @@ const STF={nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl',cbb:'basketb
 function parseStandingsFull(j,sp){const confs=[];const walk=n=>{if(!n)return;if(n.standings&&Array.isArray(n.standings.entries)&&n.standings.entries.length){confs.push(n);return}(n.children||[]).forEach(walk)};walk(j);
  return confs.map(c=>{const rows=c.standings.entries.map(e=>{const t=e.team||{},st=e.stats||[],v=k=>{const s=st.find(x=>x.name===k&&!/_/.test(x.type||''));return s?s:null},num=k=>{const s=v(k);return s&&isFinite(+s.value)?+s.value:NaN};
    const tot=st.find(x=>x.type==='total'),rec=tot?String(tot.displayValue||'').replace(/,.*$/,''):`${num('wins')||0}-${num('losses')||0}`;
-   return{abbr:t.abbreviation||'',loc:t.location||'',name:t.name||'',disp:t.displayName||'',c:t.color||'',rec,seed:num('playoffSeed'),pct:num('winPercent'),pts:num('points'),gb:(v('gamesBehind')||{}).displayValue||'',conf:(()=>{const s=v('vs. Conf.')||st.find(x=>x.type==='vsconf');return s?s.displayValue:''})(),strk:(v('streak')||{}).displayValue||''}});
+   return{id:String(t.id||''),abbr:t.abbreviation||'',loc:t.location||'',name:t.name||'',disp:t.displayName||'',c:t.color||'',rec,seed:num('playoffSeed'),pct:num('winPercent'),pts:num('points'),gb:(v('gamesBehind')||{}).displayValue||'',conf:(()=>{const s=v('vs. Conf.')||st.find(x=>x.type==='vsconf');return s?s.displayValue:''})(),strk:(v('streak')||{}).displayValue||''}});
   rows.sort((a,b)=>(a.seed>0&&b.seed>0?a.seed-b.seed:0)||(b.pct||0)-(a.pct||0));
   const nm=String(c.name||'');return{name:/Football Conference$/.test(nm)&&c.abbreviation?c.abbreviation:nm.replace(/ Conference$/,''),abbr:c.abbreviation||'',rows}})}
-async function standingsFull(sp){if(!STF[sp])return[];const K='sa-standings-full-'+sp;
+// AP Top 25 for college: team id → rank (cached 6 hours)
+async function apRanks(sp){if(sp!=='cbb'&&sp!=='cfb')return new Map();const K='sa-ap-'+sp;
+ try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<6*36e5)return new Map(c.rows)}catch(e){}
+ const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${STF[sp]}/rankings`);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
+ const k=(j.rankings||[]).find(x=>x.type==='ap')||(j.rankings||[])[0]||{},rows=(k.ranks||[]).filter(x=>x.team&&x.current<=25).map(x=>[String(x.team.id),x.current]);
+ try{localStorage.setItem(K,JSON.stringify({at:Date.now(),rows}))}catch(e){}return new Map(rows)}
+async function standingsFull(sp){if(!STF[sp])return[];const K='sa-standings-full2-'+sp;
  try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<3*36e5&&c.confs.length)return c.confs}catch(e){}
  const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${STF[sp]}/standings`);if(!r.ok)throw new Error('HTTP '+r.status);const confs=parseStandingsFull(await r.json(),sp);
  try{localStorage.setItem(K,JSON.stringify({at:Date.now(),confs}))}catch(e){}return confs}
@@ -152,5 +158,5 @@ function parseOdds(j){const out={live:null,pre:null};const s=v=>v==null||v===''?
   if(/live/i.test(name)){if(!out.live)out.live=o}else if(!out.pre)out.pre=o}
  return out}
 async function odds(sp,id,signal){if(!CORE[sp])return null;const r=await fetch(`https://sports.core.api.espn.com/v2/sports/${CORE[sp]}/events/${id}/competitions/${id}/odds`,{cache:'no-store',signal});if(!r.ok)throw new Error('HTTP '+r.status);return parseOdds(await r.json())}
-return{recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
+return{apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
 if(typeof module!=='undefined')module.exports={GL};

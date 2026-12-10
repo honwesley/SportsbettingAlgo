@@ -92,12 +92,31 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
  if(D.cal&&done&&cal.length){$('ldOut').innerHTML=calGrid(cal);return}
  $('ldOut').innerHTML=out.join('')}
 // ---- calendar view: leagues across, start times (Pacific) down, for whatever is picked on the left ----
-function calGrid(list){const L=ORDER.filter(sp=>list.some(x=>x[0]===sp)),hours=[...new Set(list.map(([,g])=>ptHour(g.t)))].sort((a,b)=>a-b);
- const hl=h=>`${h%12||12} ${h<12?'AM':'PM'}`,mine=(g,sp)=>isMine(g,sp),comp=(g,sp)=>isComp(g,sp);
- const chip=(sp,g)=>{const ph=GL.phase(g,sp),live=g.st==='in',post=g.st==='post',sc=(live||post)&&g.a.score!=null;
+// ---- calendar view: a timeline. Leagues across, the day down in 30-minute rows (Pacific), each game a block that
+// runs as long as a game usually lasts. Games at the same time sit side by side.
+const DUR={nba:150,nhl:150,cbb:120,nfl:195,cfb:210}; // minutes
+const ptMin=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return(+p.hour)*60+(+p.minute)};
+const hm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return`${h%12||12}:${String(mm).padStart(2,'0')}${h<12?' AM':' PM'}`};
+function calGrid(list){const RH=26,L=ORDER.filter(sp=>list.some(x=>x[0]===sp));
+ const ev=list.map(([sp,g])=>{const s=ptMin(g.t);return{sp,g,s,e:s+(DUR[sp]||150)}});
+ const t0=Math.floor(Math.min(...ev.map(x=>x.s))/30)*30,t1=Math.ceil(Math.max(...ev.map(x=>x.e))/30)*30,rows=(t1-t0)/30;
+ // lanes: greedy, and each overlapping group shares its width
+ const cols={};for(const sp of L){const E=ev.filter(x=>x.sp===sp).sort((a,b)=>a.s-b.s||String(a.g.id).localeCompare(String(b.g.id)));let grp=[],gEnd=-1,lanes=[],max=1;
+  const close=()=>{const n=Math.max(1,...grp.map(x=>x.lane+1));grp.forEach(x=>x.n=n);max=Math.max(max,n);grp=[];lanes=[]};
+  for(const x of E){if(x.s>=gEnd&&grp.length)close();let l=lanes.findIndex(end=>end<=x.s);if(l<0){l=lanes.length;lanes.push(x.e)}else lanes[l]=x.e;x.lane=l;grp.push(x);gEnd=Math.max(gEnd,x.e)}
+  if(grp.length)close();cols[sp]={E,max}}
+ const tmpl=`76px ${L.map(sp=>`minmax(${Math.max(170,cols[sp].max*104)}px,1fr)`).join(' ')}`;
+ const block=x=>{const{sp,g}=x,ph=GL.phase(g,sp),live=g.st==='in',post=g.st==='post',sc=(live||post)&&g.a.score!=null,ca=isCompTeam(g.a,sp),ch=isCompTeam(g.h,sp),nc=(ca?1:0)+(ch?1:0),my=isMine(g,sp);
   const tm=t=>`${t.rank?`<b class="cg-rk">${t.rank}</b>`:''}${esc(t.abbr||GL.name(t,sp))}`;
-  return `<button type="button" class="cg ph-${ph}${live?' is-live':''}" data-id="${esc(g.id)}" data-s="${sp}" title="${esc(GL.name(g.a,sp))} at ${esc(GL.name(g.h,sp))}"><span class="cg-t">${tm(g.a)} <i>@</i> ${tm(g.h)}${mine(g,sp)?' <em class="gm-star">★</em>':''}${comp(g,sp)?' <em class="cg-cup">C</em>':''}</span><span class="cg-s">${sc?`${g.a.score}–${g.h.score} · `:''}${live?esc(GL.status(g)):post?'Final':esc(new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span></button>`};
- return `<div class="cal-wrap"><table class="cal-g" style="--cols:${L.length}"><thead><tr><th scope="col">Pacific</th>${L.map(sp=>`<th scope="col">${GL.NAME[sp]}<small>${list.filter(x=>x[0]===sp).length}</small></th>`).join('')}</tr></thead><tbody>${hours.map(h=>`<tr><th scope="row">${hl(h)}</th>${L.map(sp=>{const gs=list.filter(([s,g])=>s===sp&&ptHour(g.t)===h).sort((a,b)=>String(a[1].t).localeCompare(String(b[1].t)));return `<td>${gs.map(([s,g])=>chip(s,g)).join('')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+  const badge=nc===2?'<em class="c2c both" title="Both teams are Comp">C</em>':nc===1?'<em class="c2c" title="One Comp team">C</em>':'';
+  return `<button type="button" class="c2b ph-${ph}${live?' is-live':''}${nc===2?' comp2':''}" data-id="${esc(g.id)}" data-s="${sp}" style="top:${(x.s-t0)/30*RH}px;height:${(x.e-x.s)/30*RH-3}px;left:calc(${x.lane}/${x.n}*100% + 3px);width:calc(100%/${x.n} - 6px)" title="${esc(GL.name(g.a,sp))} at ${esc(GL.name(g.h,sp))} · ${hm(x.s)}–${hm(x.e)} (about ${Math.round((x.e-x.s)/30)/2} h)">
+   <span class="c2t">${tm(g.a)}<i>@</i>${tm(g.h)}${my?'<em class="gm-star">★</em>':''}${badge}</span><span class="c2s">${sc?`<b>${g.a.score}–${g.h.score}</b> `:''}${live?esc(GL.status(g)):post?'Final':`${hm(x.s).replace(/ (AM|PM)$/,'')}–${hm(x.e)}`}</span></button>`};
+ const today=D.date===GL.today(),now=ptMin(Date.now()),nowOk=today&&now>=t0&&now<=t1;
+ const times=Array.from({length:rows},(_,i)=>{const m=t0+i*30;return`<div class="c2l${m%60?' half':''}" style="height:${RH}px">${m%60?hm(m).replace(/ (AM|PM)$/,''):hm(m)}</div>`}).join('');
+ return `<div class="cal-wrap"><div class="cal2" style="--rh:${RH}px">
+  <div class="c2h" style="grid-template-columns:${tmpl}"><div>Pacific</div>${L.map(sp=>`<div><b>${GL.NAME[sp]}</b><small>${cols[sp].E.length} · ~${Math.round((DUR[sp]||150)/30)/2} h each</small></div>`).join('')}</div>
+  <div class="c2g" style="grid-template-columns:${tmpl};height:${rows*RH}px"><div class="c2times">${times}</div>${L.map(sp=>`<div class="c2col" style="background-size:100% ${RH*2}px">${cols[sp].E.map(block).join('')}</div>`).join('')}
+  ${nowOk?`<div class="c2now" style="top:${(now-t0)/30*RH}px"><span>Now ${hm(now)}</span></div>`:''}</div></div></div>`}
 async function fetchAll(){$('ldDate').value=D.date;$('ldDay').textContent=GL.dayLabel(D.date);
  [...$('ldLeagues').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===D.lg));
  if(D.ctl)D.ctl.abort();const ctl=new AbortController();D.ctl=ctl;D.res={};render();
@@ -127,21 +146,23 @@ $('ldDate').addEventListener('change',()=>{if($('ldDate').value){D.date=$('ldDat
 $('ldFind').addEventListener('input',render);
 GL.wireFollow($('ldOut'),(sp,id)=>D.res[sp]&&D.res[sp].games.find(g=>String(g.id)===String(id)),render);
 $('ldCal').addEventListener('click',()=>{D.cal=!D.cal;try{localStorage.setItem('sa-cal',D.cal?'1':'0')}catch(e){}render()});
-$('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm,.cg');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
- b.classList.add('on');const op=b.querySelector('.gm-top span:last-child')||b.querySelector('.cg-s');if(op)op.textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
+$('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm,.cg,.c2b');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
+ b.classList.add('on');const op=b.querySelector('.gm-top span:last-child')||b.querySelector('.cg-s,.c2s');if(op)op.textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
 fetchAll();loadStandings();if(typeof BT!=='undefined')setTimeout(()=>BT.sweep(),4000);
 
 // ---- League standings at the bottom: every team by conference with its record ----
 const SD={sp:'nfl',run:0};
 const sdHead=sp=>sp==='nhl'?['W-L-OT','PTS']:sp==='nba'||sp==='nfl'?['W-L','Conf']:['W-L','Streak'];
 async function sdLoad(){const sp=SD.sp,run=++SD.run;$('sdMsg').textContent='Loading standings…';$('sdOut').innerHTML='';
- let confs;try{confs=await GL.standingsFull(sp)}catch(e){if(run===SD.run){$('sdMsg').textContent="Couldn't reach ESPN for standings. Try again in a minute.";}return}
+ let confs,ap=new Map();try{[confs,ap]=await Promise.all([GL.standingsFull(sp),GL.apRanks(sp).catch(()=>new Map())])}catch(e){if(run===SD.run){$('sdMsg').textContent="Couldn't reach ESPN for standings. Try again in a minute.";}return}
  if(run!==SD.run)return;
  if(!confs.length){$('sdMsg').textContent='No standings yet for this league.';return}
- const teams=confs.reduce((n,c)=>n+c.rows.length,0),h=sdHead(sp);
- $('sdMsg').textContent=`${teams} teams in ${confs.length} conference${confs.length>1?'s':''}. Records from ESPN; ★ marks your teams.`;
+ const col=sp==='cbb'||sp==='cfb',teams=confs.reduce((n,c)=>n+c.rows.length,0),h=sdHead(sp);
+ const nComp=col?confs.reduce((n,c)=>n+c.rows.filter(r=>ap.has(r.id)).length,0):confs.reduce((n,c)=>n+Math.min(4,c.rows.length),0);
+ $('sdMsg').innerHTML=`${teams} teams in ${confs.length} conference${confs.length>1?'s':''}. Records from ESPN. <em class="c2c">C</em> Comp: ${col?`ranked in the AP Top 25${ap.size?'':' (rankings unavailable right now)'}`:'top 4 in its conference'} (${nComp}). ★ your teams.`;
  const mine=r=>isMyTeam({abbr:r.abbr,loc:r.loc,name:r.name},sp);
- $('sdOut').innerHTML=confs.map(c=>`<div class="sd-c"><h3>${esc(c.name)}</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">${h[0]}</th><th scope="col">${h[1]}</th></tr></thead><tbody>${c.rows.map((r,i)=>`<tr${mine(r)?' class="me"':''}><td>${i+1}</td><td><i class="sd-sw" style="background:${r.c?'#'+esc(r.c):'var(--line)'}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${esc(sp==='cbb'||sp==='cfb'?r.loc||r.disp:r.disp)}</td><td>${esc(r.rec)}</td><td>${esc(sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+ $('sdOut').innerHTML=confs.map(c=>`<div class="sd-c"><h3>${esc(c.name)}</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">${h[0]}</th><th scope="col">${h[1]}</th></tr></thead><tbody>${c.rows.map((r,i)=>{const rk=col?ap.get(r.id):null,cmp=col?!!rk:i<4,hex=GL.teamHex({loc:r.loc,name:r.name,abbr:r.abbr},sp,null);
+  return `<tr class="${mine(r)?'me ':''}${cmp?'cmp':''}"><td>${i+1}</td><td><span class="sd-tn"><i class="sd-sw" style="background:${esc(hex||'var(--line)')}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${rk?`<b class="cg-rk">${rk}</b>`:''}<span class="sd-nm" title="${esc(r.disp)}">${esc(col?r.loc||r.disp:r.disp)}</span>${cmp?`<em class="c2c" title="${col?`Comp: AP #${rk}`:`Comp: #${i+1} in the ${esc(c.name)}`}">C</em>`:''}</span></td><td>${esc(r.rec)}</td><td>${esc(sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
 $('sdLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;SD.sp=b.dataset.s;[...$('sdLg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));sdLoad()});
 // load the standings when they scroll near (they sit at the bottom of the page)
 (()=>{const el=$('standings');if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();sdLoad()}},{rootMargin:'400px'});io.observe(el)}else sdLoad()})();

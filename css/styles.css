@@ -1207,3 +1207,48 @@ input[type=date].is-today{border-color:#ffd60a!important;box-shadow:0 0 0 1px #f
 .cg.ph-final{border-color:color-mix(in srgb,var(--ph-final) 45%,var(--line))}.cg.ph-final .cg-s{color:var(--ph-final)}
 .cg.on{border-color:var(--mark)}
 .cal-g td,.cal-g .cg{text-align:left}
+/* calendar timeline */
+.cal2{min-width:max-content;width:100%}
+.c2h{display:grid;position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--line)}
+.c2h>div{padding:8px 10px;border-right:1px solid var(--line)}
+.c2h>div:first-child{font:600 12px Inter,sans-serif;color:var(--mute);padding-top:12px}
+.c2h>div:last-child{border-right:0}
+.c2h b{font:700 19px/1 "Barlow Condensed",sans-serif;display:block}
+.c2h small{font:500 11.5px Inter,sans-serif;color:var(--mute)}
+.c2g{display:grid;position:relative}
+.c2times{border-right:1px solid var(--line)}
+.c2l{font:600 12px Inter,sans-serif;color:var(--ink);padding:0 8px;transform:translateY(-7px);white-space:nowrap}
+.c2l.half{color:var(--mute);font-weight:500;font-size:11px}
+.c2l:first-child{transform:none;padding-top:2px}
+.c2col{position:relative;border-right:1px solid var(--line);background-image:linear-gradient(to bottom,var(--line) 1px,transparent 1px,transparent calc(var(--rh) - 1px),color-mix(in srgb,var(--line) 45%,transparent) var(--rh),transparent calc(var(--rh) + 1px))}
+.c2col:last-child{border-right:0}
+.c2b{all:unset;box-sizing:border-box;position:absolute;display:flex;flex-direction:column;gap:2px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);border-left:3px solid var(--mute);background:var(--bg);overflow:hidden;cursor:pointer;min-height:22px;transition:border-color .15s,box-shadow .15s}
+.c2b:hover{z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.35);border-color:var(--mute)}
+.c2b:focus-visible{outline:3px solid var(--mark);outline-offset:1px;z-index:2}
+.c2t{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font:600 15px/1.05 "Barlow Condensed",sans-serif}
+.c2t i{font-style:normal;color:var(--mute);font-size:12px}
+.c2s{font-size:11.5px;color:var(--mute);line-height:1.2}
+.c2s b{color:var(--ink);font-weight:700}
+.c2c{font:700 10px/1 Inter,sans-serif;font-style:normal;color:var(--markText);border:1px solid color-mix(in srgb,var(--mark) 60%,transparent);border-radius:4px;padding:2px 4px}
+.c2c.both{background:var(--mark);color:#111318;border-color:var(--mark);box-shadow:0 0 0 2px color-mix(in srgb,var(--mark) 25%,transparent)}
+.c2b.comp2{border-left-color:var(--mark);background:color-mix(in srgb,var(--mark) 7%,var(--bg))}
+.c2b.ph-live{border-left-color:var(--ph-live)}.c2b.ph-live .c2s{color:var(--ph-live)}
+.c2b.ph-break{border-left-color:var(--ph-break)}.c2b.ph-break .c2s{color:var(--ph-break)}
+.c2b.ph-ot{border-left-color:var(--ph-ot)}.c2b.ph-ot .c2s{color:var(--ph-ot)}
+.c2b.ph-final{border-left-color:var(--ph-final);opacity:.8}.c2b.ph-final .c2s{color:var(--ph-final)}
+.c2b.comp2.ph-live,.c2b.comp2.ph-break,.c2b.comp2.ph-ot{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mark) 45%,transparent)}
+.c2b.on{border-color:var(--mark)}
+.c2now{position:absolute;left:76px;right:0;height:0;border-top:2px solid var(--ph-live);z-index:4;pointer-events:none}
+.c2now span{position:absolute;left:4px;top:-18px;font:700 11px Inter,sans-serif;color:var(--ph-live);background:var(--panel);padding:0 4px;border-radius:4px}
+.cal-wrap{max-height:78vh;overflow:auto}
+/* standings: Comp marks, team colors, room for names */
+.sd-c th:first-child,.sd-c td:first-child{width:34px;padding-right:6px}
+.sd-c th:nth-child(3),.sd-c th:nth-child(4),.sd-c td:nth-child(3),.sd-c td:nth-child(4){width:62px}
+.sd-tn{display:flex;align-items:center;gap:5px;min-width:0}
+.sd-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sd-tn .sd-sw{flex:none;margin-right:2px;width:9px;height:9px}
+.sd-tn .c2c{flex:none;margin-left:2px}
+.sd-tn .cg-rk{flex:none;margin:0}
+.sd-c tr.cmp td:first-child{color:var(--markText);font-weight:700}
+#sdMsg .c2c{vertical-align:1px}
+.sd-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr))}

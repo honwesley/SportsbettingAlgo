@@ -154,6 +154,6 @@ const openCount=()=>load().filter(b=>!b.res&&(b.gid||isParlay(b))).length;
 const SITE='https://honwesley.github.io/SportsbettingAlgo/';
 const FRAMED=(()=>{if(typeof window==='undefined')return false;try{return window.top!==window.self}catch(e){return true}})();
 const canFolder=typeof window!=='undefined'&&typeof window.showDirectoryPicker==='function'&&!FRAMED;
-const browserName=(()=>{const u=typeof navigator!=='undefined'?navigator.userAgent:'';return /Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'This browser'})();
+const browserName=(()=>{const u=typeof navigator!=='undefined'?navigator.userAgent:'';const n=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'This browser';return(n==='Chrome'||n==='Edge')&&!canFolder?'This browser':n})();
 return{isParlay,setLeg,parlayCheck,isModel,SITE,FRAMED,canFolder,browserName,qtyOf,settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
 if(typeof module!=='undefined')module.exports={BT};
