@@ -72,3 +72,38 @@ console.log('All bet tracker tests passed');
  const old=BT.fromPublic({...p,contracts:undefined});near(BT.qtyOf(old),10.75/.43,1e-9);
  assert.ok(/,contracts,/.test(BT.csv([b]).split('\n')[0]));
  console.log('Contract tests passed')}
+// Other bets never settle from a score; parlays settle leg by leg
+{assert.strictEqual(BT.outcome({m:'other'},3,2),null);assert.strictEqual(BT.outcome({m:'parlay',legs:[]},3,2),null);
+ const mk=()=>({id:'p1',at:'2026-12-10T01:00:00Z',sp:'nba',away:'',home:'',label:'Parlay',stake:10,qty:40,cost:.25,listed:.25,mdl:false,src:'parlay',
+  rule:{m:'parlay',legs:[{label:'LA −1.5',sp:'nhl',gid:'7',away:'San Jose',home:'Los Angeles',rule:{m:'sp',p:'h',L:-1.5,ex:'push'}},
+   {label:'Rutgers wins',sp:'cbb',gid:'8',away:'Michigan',home:'Rutgers',rule:{m:'ml',p:'h',ex:'push'}},{label:'Brunson over 25.5 pts',rule:{m:'other'}}]}});
+ const store={};global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
+ BT.save([mk()]);assert.strictEqual(BT.settleGame('nhl','7',2,5),1);let b=BT.load()[0];assert.strictEqual(b.rule.legs[0].res,'win');assert.ok(!b.res);
+ BT.settleGame('cbb','8',70,74);b=BT.load()[0];assert.strictEqual(b.rule.legs[1].res,'win');assert.ok(!b.res);
+ BT.setLeg(b,2,'win');assert.strictEqual(b.res,'win');near(b.pnl,30,1e-9);
+ BT.setLeg(b,2,'loss');assert.strictEqual(b.res,'loss');near(b.pnl,-10,1e-9);
+ // round trip keeps the legs and their results
+ const back=BT.fromPublic(BT.toPublic(b));assert.strictEqual(back.rule.legs.length,3);assert.strictEqual(back.rule.legs[0].res,'win');assert.strictEqual(back.rule.legs[2].rule.m,'other');assert.strictEqual(back.res,'loss');
+ // a lost leg settles the parlay right away
+ BT.save([mk()]);BT.settleGame('nhl','7',5,2);b=BT.load()[0];assert.strictEqual(b.res,'loss');
+ // own picks stay out of the model's numbers
+ const S=BT.stats([{id:'m',res:'win',pnl:5,stake:5,cost:.5,mp:.7,edge:.2},{id:'o',mdl:false,res:'loss',pnl:-5,stake:5,cost:.5,mp:.1,edge:-.4}]);
+ near(S.avg_edge,.2,1e-9);near(S.profit,0,1e-9);assert.strictEqual(S.model_picks,1);
+ console.log('Parlay and pick tests passed')}
+// player-stat bets settle from the box score
+{const {PS}=require('../js/core/players.js');global.PS=PS;
+ const J={header:{competitions:[{competitors:[{id:'1',homeAway:'away'},{id:'2',homeAway:'home'}]}]},boxscore:{players:[
+  {team:{id:'1',abbreviation:'NY'},statistics:[{keys:['minutes','points','fieldGoalsMade-fieldGoalsAttempted','threePointFieldGoalsMade-threePointFieldGoalsAttempted','rebounds','assists'],athletes:[{athlete:{id:'9',displayName:'Jalen Brunson'},stats:['36','27','10-20','3-8','4','7']},{athlete:{id:'8',displayName:'Bench Guy'},didNotPlay:true,stats:[]}]}]},
+  {team:{id:'2',abbreviation:'CHA'},statistics:[{keys:['minutes','points','rebounds','assists'],athletes:[{athlete:{id:'5',displayName:'LaMelo Ball'},stats:['34','25','6','9']}]}]}]}};
+ const P=PS.parse(J);assert.strictEqual(P.find(p=>p.id==='9').side,'a');assert.strictEqual(P.find(p=>p.id==='9').v.threes,3);assert.strictEqual(P.find(p=>p.id==='9').v.pra,38);
+ assert.strictEqual(PS.outcome({m:'prop',pid:'9',pname:'Jalen Brunson',stat:'points',L:25.5,p:'o'},J),'win');
+ assert.strictEqual(PS.outcome({m:'prop',pid:null,pname:'Lamelo Ball',stat:'assists',L:9,p:'o'},J),'push');
+ assert.strictEqual(PS.outcome({m:'prop',pid:'5',pname:'LaMelo Ball',stat:'pra',L:40.5,p:'u'},J),'win');
+ assert.strictEqual(PS.outcome({m:'prop',pid:'8',pname:'Bench Guy',stat:'points',L:5.5,p:'o'},J),'void');
+ assert.strictEqual(PS.outcome({m:'prop',pid:'77',pname:'Nobody',stat:'points',L:5.5,p:'o'},J),null);
+ BT.save([{id:'pp',at:'2026-12-10T01:00:00Z',sp:'nba',gid:'55',away:'NY',home:'CHA',label:'Brunson over 25.5 points',rule:{m:'prop',pid:'9',pname:'Jalen Brunson',stat:'points',L:25.5,p:'o'},stake:5,cost:.5,listed:.5,qty:10,mdl:false},
+  {id:'pl',at:'2026-12-10T01:00:00Z',sp:'nba',away:'',home:'',label:'Parlay',stake:5,cost:.25,listed:.25,qty:20,mdl:false,rule:{m:'parlay',legs:[{label:'NY wins',sp:'nba',gid:'55',rule:{m:'ml',p:'a',ex:'push'}},{label:'Ball under 40.5 PRA',sp:'nba',gid:'55',rule:{m:'prop',pid:'5',pname:'LaMelo Ball',stat:'pra',L:40.5,p:'u'}}]}}]);
+ BT.settleGame('nba','55',110,104,J);const L=BT.load();assert.strictEqual(L.find(b=>b.id==='pp').res,'win');assert.strictEqual(L.find(b=>b.id==='pl').res,'win');near(L.find(b=>b.id==='pl').pnl,15,1e-9);
+ const back=BT.fromPublic(BT.toPublic(L.find(b=>b.id==='pp')));assert.strictEqual(back.rule.m,'prop');assert.strictEqual(back.rule.pname,'Jalen Brunson');assert.strictEqual(back.rule.L,25.5);
+ const bl=BT.fromPublic(BT.toPublic(L.find(b=>b.id==='pl')));assert.strictEqual(bl.rule.legs[1].rule.m,'prop');assert.strictEqual(bl.rule.legs[1].rule.stat,'pra');
+ console.log('Player stat tests passed')}

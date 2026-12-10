@@ -487,8 +487,8 @@ let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(u
 $('inputs').addEventListener('input',later);$('inputs').addEventListener('change',later);
 $('sports').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSport(b.dataset.s)});
 $('fmts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFmt(b.dataset.f)});
-function setTab(t){st.tab=t;document.querySelectorAll('#inputs [role=tab]').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('p_'+b.dataset.t).hidden=!on});if(t==='bets'){btRender();bfUI();btSweep()}$('inputs').scrollTop=0;try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
-const TABS=['state','rate','model','bets'];
+function setTab(t){st.tab=t;document.querySelectorAll('#inputs [role=tab]').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('p_'+b.dataset.t).hidden=!on});if(t==='bets'){btRender();bfUI();btSweep()}if(t==='other'){try{otPlayers();plPicks();plRender()}catch(e){}}$('inputs').scrollTop=0;try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
+const TABS=['state','rate','model','other','bets'];
 document.querySelector('#inputs .tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setTab(b.dataset.t)});
 document.querySelector('#inputs .tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(st.tab),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const t=TABS[(i+d+3)%3];setTab(t);$('t_'+t).focus()});
 $('runTog').addEventListener('click',()=>{st.runOn=!st.runOn;update()});
@@ -590,11 +590,11 @@ function blkShow(o){if(o===blk.open)return;blk.open=o;$('blkPop').hidden=!o;$('b
  box.addEventListener('keydown',e=>{if(e.key==='Escape'){blkShow(false);$('blkBtn').focus()}})}
 const LF={sp:null,id:null,t:null,on:false,timer:null,busy:false,last:0,fails:0,held:new Set(),st:'',info:'',snap:null,note:''};
 const LIVEP=['mlA','mlH','spA','spH','ov','un'],lfPrices=()=>LIVEP.map(k=>$(k).value).join('|');
-function lfSet(sp,id,t,on){clearTimeout(LF.timer);LF.timer=null;kxReset();Object.assign(LF,{sp,id:id||null,t:t||null,on:!!(id&&on),last:0,fails:0,st:id?'wait':'',info:'',snap:id?lfPrices():null,note:'',fin:null,settled:0,game:null});blkReset();LF.held.clear();lfUI();if(LF.on)lfPoll()}
+function lfSet(sp,id,t,on){clearTimeout(LF.timer);LF.timer=null;kxReset();Object.assign(LF,{raw:null,sp,id:id||null,t:t||null,on:!!(id&&on),last:0,fails:0,st:id?'wait':'',info:'',snap:id?lfPrices():null,note:'',fin:null,settled:0,game:null});blkReset();try{psRender();otPlayers();plPicks()}catch(e){}LF.held.clear();lfUI();if(LF.on)lfPoll()}
 function lfLater(ms){clearTimeout(LF.timer);LF.timer=LF.on?setTimeout(lfPoll,ms):null}
 async function lfPoll(){if(!LF.on||!LF.id)return;if(document.hidden){lfLater(5000);return}if(LF.busy)return;
  LF.busy=true;let r=null;
- try{const res=await fetch(GL.SUMMARY(LF.sp)+encodeURIComponent(LF.id),{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);r=LV.parse(await res.json(),LF.sp,{runMin:+$('runMin').value||4});LF.fails=0}
+ try{const res=await fetch(GL.SUMMARY(LF.sp)+encodeURIComponent(LF.id),{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const J=await res.json();LF.raw=J;try{psRender();otPlayers()}catch(x){}r=LV.parse(J,LF.sp,{runMin:+$('runMin').value||4});LF.fails=0}
  catch(e){LF.fails++}
  LF.busy=false;if(!LF.on)return;
  if(!r){if(LF.fails>=3){LF.on=false;LF.st='off';LF.info="Can't reach ESPN's game feed. The published preview can't go online; open the site from your folder or GitHub Pages."}else LF.st='err';lfUI();lfLater(20000);return}
@@ -602,7 +602,7 @@ async function lfPoll(){if(!LF.on||!LF.id)return;if(document.hidden){lfLater(500
  if(r.teams){const G=LF.game||(LF.game={t:LF.t,a:{},h:{}});for(const k of['a','h'])Object.assign(G[k],{abbr:r.teams[k].abbr||G[k].abbr,loc:r.teams[k].loc||G[k].loc,name:r.teams[k].name||G[k].name,rec:r.teams[k].rec||G[k].rec||''});if(!blk.got)blkFind()}
  if(r.state!=='pre')lfApply(r);
  if(r.teams&&!KS.tried&&KS.on&&!r.final)kxStart(r);
- if(r.final){LF.on=false;clearTimeout(KS.timer);LF.held.clear();LF.fin={as:r.as,hs:r.hs};lfApply(r);btSettleGame(LF.sp,LF.id,r.as,r.hs);LF.settled=BETS.filter(b=>b.gid===LF.id&&b.sp===LF.sp&&b.res).length;
+ if(r.final){LF.on=false;clearTimeout(KS.timer);LF.held.clear();LF.fin={as:r.as,hs:r.hs};lfApply(r);btSettleGame(LF.sp,LF.id,r.as,r.hs,LF.raw);LF.settled=BETS.filter(b=>b.gid===LF.id&&b.sp===LF.sp&&b.res).length;
   LF.info=`Final: ${names().a} ${r.as}, ${names().h} ${r.hs}.${LF.settled?` Your ${LF.settled} bet${LF.settled>1?'s':''} on this game ${LF.settled>1?'are':'is'} settled.`:''} The feed has stopped.`;update()}
  lfUI();lfLater(r.state==='in'?20000:60000)}
 function lfApply(r){if(LF.sp!==st.sport)return;const c=SPORTS[LF.sp];
@@ -693,18 +693,18 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KS.ev&&KS
 // ---------- Bet tracker (bets.js): log bets, settle them from the final score, see how the model is really doing ----------
 let BETS=BT.load(),BTD=BT.loadDel();const BTV={f:'all',sure:null,swept:0,flash:null,lim:20,day:null};
 // the tracker shows one day at a time (today to start); every day and the all-time numbers are on the Profile page
-const dayKey=v=>{const d=new Date(v);return isNaN(d)?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dayKey=v=>ptKey(v);
 const btToday=()=>dayKey(Date.now());
-const btShift=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dayKey(d)};
+const btShift=(k,n)=>ptShift(k,n);
 const btSave=()=>{BT.save(BETS);BT.saveDel(BTD);btRender();bfQueue()};
 function btBtn(id,txt,label){const f=BTV.flash,on=f&&f.label===label&&Date.now()-f.t<5000;return `<button type="button" class="btn sm${on?' done':''}" id="${id}">${on?(f.dup?'Already logged':'Logged ✓ · see Bets'):txt}</button>`}
 function btState(){const N=R.N,v=id=>$(id).value.trim()||'0';const per=$('period').selectedOptions[0];return `${N.a} ${v('as')}, ${N.h} ${v('hs')} · ${per?per.text:''}${isHT()?'':' '+($('clock').value||'')}`.trim()}
-function btAdd(x,rule,label,ct,src,tk){const I=R.I,N=R.N,now=Date.now(),gid=LF.id&&LF.sp===st.sport?LF.id:null;
+function btAdd(x,rule,label,ct,src,tk){const I=R.I,N=R.N,now=Date.now(),gid=rule&&rule.m==='parlay'?null:LF.id&&LF.sp===st.sport?LF.id:null;
  if(!rule||!x||!isFinite(x.cost))return;
  const dup=BETS.some(b=>b.label===label&&b.gid===gid&&Math.abs(b.listed-x.listed)<1e-9&&now-Date.parse(b.at)<120e3);
  if(!dup){const stake=Math.round(Math.max(0,(I.bank||0)*(x.kelly||0)*(I.kelly||0))*100)/100;
   BETS.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,6),at:new Date(now).toISOString(),sp:st.sport,gid,gt:gid?LF.t:null,away:N.a,home:N.h,label,rule,
-   listed:x.listed,cost:x.cost,mp:x.mp,fair:isFinite(x.fair)?x.fair:null,edge:x.edge,power:isFinite(x.power)?x.power:x.score,stake:tk?tk.stake:stake,qty:tk?tk.qty:undefined,state:btState(),pre:!!gid&&LF.st==='pre',mode:st.mode,ct:ct||null,src:src||'rec',mod:new Date(now).toISOString()});
+   listed:x.listed,cost:x.cost,mp:x.mp,fair:isFinite(x.fair)?x.fair:null,edge:x.edge,power:isFinite(x.power)?x.power:x.score,stake:tk?tk.stake:stake,qty:tk?tk.qty:undefined,mdl:tk&&tk.mdl===false?false:true,state:btState(),pre:!!gid&&LF.st==='pre',mode:st.mode,ct:ct||null,src:src||'rec',mod:new Date(now).toISOString()});
   BT.save(BETS);bfQueue();if(KS.raw&&gid)btMarket(KS.raw)}
  BTV.flash={label,t:now,dup};btRender();update();setTimeout(()=>{if(BTV.flash&&BTV.flash.t===now){BTV.flash=null;update()}},5100)}
 $('slip').addEventListener('click',e=>{if(!e.target.closest('#logBet'))return;const b=R.cur,I=R.I;if(!b)return;
@@ -716,13 +716,21 @@ $('rOut').addEventListener('click',e=>{if(!e.target.closest('#logRate')||!R.rate
 // touched longest ago is the one worked out (it's marked "auto").
 const TK={a:null,order:['s','p'],p0:NaN};
 const TKF={p:'tkP',s:'tkS',c:'tkC'};
-function btTicket(x,rule,label,ct,src){if(!rule||!x||!isFinite(x.cost))return;const I=R.I,N=R.N;
+function btTicket(x,rule,label,ct,src){const own=src==='other'||src==='parlay';if(!rule||!x||(!own&&!isFinite(x.cost)))return;const I=R.I,N=R.N;
  const stake=Math.round(Math.max(0,(I.bank||0)*(x.kelly||0)*(I.kelly||0))*100)/100;
- TK.a={x,rule,label,ct,src};TK.order=['s','p'];TK.p0=Math.round(x.listed*1000)/10;
- $('tktB').textContent=label;$('tktG').textContent=`${N.a} @ ${N.h} · ${btState().split(' · ').slice(1).join(' · ')||GL.NAME[st.sport]}`;
- $('tkP').value=TK.p0;$('tkS').value=stake>0?stake.toFixed(2):'';$('tkC').value='';
- $('tkHint').textContent=`The listed price. Change it to what you actually paid.${I.fee>0?` The ${(I.fee*100).toFixed(1)}¢ fee only counts toward the edge, not what you paid.`:''}`;
- tkCalc();const d=$('tkt');if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');setTimeout(()=>{$('tkS').focus();$('tkS').select()},0)}
+ TK.a={x,rule,label,ct,src};TK.order=['s','p'];TK.p0=isFinite(x.listed)?Math.round(x.listed*1000)/10:NaN;
+ $('tktB').textContent=label;$('tktG').textContent=src==='parlay'?`Parlay · ${rule.legs.length} legs`:`${N.a} @ ${N.h} · ${btState().split(' · ').slice(1).join(' · ')||GL.NAME[st.sport]}`;
+ $('tkP').value=isFinite(TK.p0)?TK.p0:'';$('tkS').value=stake>0?stake.toFixed(2):'';$('tkC').value='';
+ $('tkHint').textContent=own?'Enter the price you got. The model doesn’t price this, so it’s logged as your own pick.':`The listed price. Change it to what you actually paid.${I.fee>0?` The ${(I.fee*100).toFixed(1)}¢ fee only counts toward the edge, not what you paid.`:''}`;
+ $('tkM').closest('.tkt-mp').hidden=own;tkPick(x);if(own)$('tkM').checked=false;tkCalc();setTimeout(()=>{if(own&&!isFinite(TK.p0)){$('tkP').focus()}},0);const d=$('tkt');if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');setTimeout(()=>{if(isFinite(TK.p0)){$('tkS').focus();$('tkS').select()}},0)}
+// Model pick: on when the lab is following this game and the model backs the bet; off (with the reason) otherwise
+function tkPick(x){const here=LF.id&&LF.sp===st.sport,fresh=here&&(LF.st==='pre'||LF.st==='wait'||(LF.st==='live'&&LF.on&&Date.now()-LF.last<180e3));let why='';
+ if(!here)why="Off: no game is loaded in the lab, so the model's numbers may not be this game's. Turn it on if you typed in the score and went by the model.";
+ else if(LF.st==='final')why='Off: this game is over.';
+ else if(!fresh)why="Off: the live feed is paused or out of date, so the model may be working from an old score.";
+ else if(isFinite(x.edge)&&x.edge<=0)why="Off: the model doesn't back this bet (no edge at this price).";
+ $('tkM').checked=!why;$('tkMWhy').textContent=why||'On: the lab is following this game, so this is graded as the model’s pick.'}
+$('tkM').addEventListener('change',()=>{$('tkMWhy').textContent=$('tkM').checked?'Counts toward the model stats.':'Your own pick: counts for P&L, left out of the model stats.'});
 function tkCalc(){const auto=['p','s','c'].find(k=>!TK.order.includes(k)),v=k=>num($(TKF[k]).value);let p=v('p')/100,s=v('s'),c=v('c');
  if(auto==='c')$('tkC').value=p>0&&s>=0&&isFinite(s)?+(s/p).toFixed(2):'';
  else if(auto==='s')$('tkS').value=p>0&&isFinite(c)?(c*p).toFixed(2):'';
@@ -735,8 +743,8 @@ $('tkX').addEventListener('click',()=>$('tkt').close());
 $('tktF').addEventListener('submit',e=>{e.preventDefault();const A=TK.a;if(!A)return;const p=num($('tkP').value)/100,s=num($('tkS').value),c=num($('tkC').value);if(!(p>0&&p<1&&s>0&&c>0))return;
  const I=R.I,paid=Math.round(s/c*1e4)/1e4,x={...A.x,listed:paid,cost:paid};
  if(isFinite(x.mp))x.edge=x.mp-paid-(I.fee||0); // the fee is only a margin for the edge; P&L uses what you paid
- $('tkt').close();btAdd(x,A.rule,A.label,A.ct,A.src,{stake:Math.round(s*100)/100,qty:Math.round(c*1e4)/1e4})});
-function btSettleGame(sp,gid,as,hs){const n=BT.settleGame(sp,gid,as,hs);if(n){BETS=BT.load();BTD=BT.loadDel();btRender();bfQueue()}return n}
+ $('tkt').close();if(A.src==='parlay')plSet([]);btAdd(x,A.rule,A.label,A.ct,A.src,{stake:Math.round(s*100)/100,qty:Math.round(c*1e4)/1e4,mdl:$('tkM').checked})});
+function btSettleGame(sp,gid,as,hs,j){const n=BT.settleGame(sp,gid,as,hs,j);if(n){BETS=BT.load();BTD=BT.loadDel();btRender();bfQueue()}return n}
 // where the market went after the bet: the last price before the start for pregame bets, the price 5 minutes later for live bets
 function btMarket(d){if(!KS.ev||(!d&&!KS.dk))return;let n=0;const now=Date.now();
  for(const b of BETS){if(b.res||b.gid!==LF.id||b.sp!==LF.sp||!b.rule)continue;const q=KS.src==='dk'?dkQuote(KS.dk,b.rule):KX.quote(d,KS.ev,b.rule);if(!isFinite(q))continue;
@@ -749,9 +757,9 @@ function btRender(){const box=$('btList');if(!box)return;const open=BETS.filter(
  if($('p_bets').hidden)return;
  if(!BTV.day)BTV.day=btToday();const today=BTV.day===btToday(),DAY=BETS.filter(b=>dayKey(b.at)===BTV.day);
  if(document.activeElement!==$('btDate'))$('btDate').value=BTV.day;$('btNext').disabled=today;$('btToday').hidden=today;
- const dl=new Date(BTV.day+'T12:00').toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
+ const dl=new Date(BTV.day+'T20:00Z').toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
  const otherOpen=BETS.filter(b=>!b.res&&dayKey(b.at)!==BTV.day),od=[...new Set(otherOpen.map(b=>dayKey(b.at)))].sort().reverse();
- $('btDayH').innerHTML=`<b>${today?'Today':esc(dl)}</b> · ${DAY.length} bet${DAY.length===1?'':'s'}${otherOpen.length?` · <span class="bt-oth">${otherOpen.length} open from ${od.slice(0,3).map(k=>`<button type="button" data-day="${k}">${esc(new Date(k+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'}))}</button>`).join(', ')}</span>`:''} · <a href="profile.html">Every day on your profile →</a>`;
+ $('btDayH').innerHTML=`<b>${today?'Today':esc(dl)}</b> · ${DAY.length} bet${DAY.length===1?'':'s'}${otherOpen.length?` · <span class="bt-oth">${otherOpen.length} open from ${od.slice(0,3).map(k=>`<button type="button" data-day="${k}">${esc(new Date(k+'T20:00Z').toLocaleDateString([],{month:'short',day:'numeric'}))}</button>`).join(', ')}</span>`:''} · <a href="profile.html">Every day on your profile →</a>`;
  const S=BT.summary(DAY),done=S.w+S.l+S.p,cls=v=>v>0?'pos':v<0?'neg':'';
  const T=BT.stats(DAY),sg=v=>v>0?'+'+money(v):money(v),rrTxt=v=>isFinite(v)?v.toFixed(2)+' : 1':'—';
  $('btSum').innerHTML=BETS.length?`<div><small>P&amp;L</small><strong class="${cls(T.profit)}">${done?sg(T.profit):'—'}</strong><span>${done?`ROI ${isFinite(T.roi)?pp(T.roi)+'%':'—'} on ${money(T.staked)}`:'Nothing settled yet'}</span></div>
@@ -774,10 +782,11 @@ function btRender(){const box=$('btList');if(!box)return;const open=BETS.filter(
    isFinite(mv)?`<span class="${mv>0?'up':mv<0?'dn':''}" title="${b.mk.k==='start'?'Last Kalshi price before the start':'Kalshi price 5 minutes after the bet'}">${b.mk.k==='start'?'At start':'5 min later'} ${pct(b.mk.p)} (${pp(mv)})</span>`:''].join('');
   const act=!res?`<span class="bt-q"><label>Price ¢<input class="bt-in" data-k="p" inputmode="decimal" value="${+(b.cost*100).toFixed(2)}"></label><label>Stake $<input class="bt-in" data-k="s" inputmode="decimal" value="${+b.stake||0}"></label><label>Contracts<input class="bt-in" data-k="c" inputmode="decimal" value="${+q.toFixed(2)}"></label></span><button data-act="win">Won</button><button data-act="loss">Lost</button><button data-act="push">Push</button>`
    :`<span class="cap">${b.fin?`Final ${esc(b.away)} ${b.fin.as}, ${esc(b.home)} ${b.fin.hs}`:'Settled by hand'}</span><button data-act="reopen">Reopen</button>`;
-  return `<div class="bt" data-id="${b.id}"><div class="bt-h"><b>${esc(b.label)}</b>${tag}</div><div class="bt-m">${(GL.NAME[b.sp]||b.sp).toUpperCase()} · ${esc(b.away)} @ ${esc(b.home)} · ${when(b.at)}${b.state?` · ${esc(b.state.split(' · ').slice(1).join(' · '))}`:''}</div><div class="bt-k">${k}</div><div class="bt-a">${act}<button class="del${BTV.sure===b.id?' sure':''}" data-act="del">${BTV.sure===b.id?'Remove?':'Remove'}</button></div></div>`}).join('')+(more>0?`<button type="button" class="btn sm bt-more" id="btMore">Show ${Math.min(20,more)} more (${more} left)</button>`:'')}
+  const legs=BT.isParlay(b)?`<ol class="bt-legs">${b.rule.legs.map((l,i)=>`<li class="${l.res||''}"><span>${esc(l.label)}<small>${esc(l.away&&l.home?`${l.away} @ ${l.home}`:'')}</small></span><em>${l.res?{win:'Won',loss:'Lost',push:'Push'}[l.res]||l.res:'Open'}</em>${b.res&&!l.res?'':`<span class="bt-lg">${['win','loss','push'].map(r=>`<button type="button" data-act="leg" data-leg="${i}" data-r="${r}" aria-pressed="${l.res===r}" title="Mark this leg ${r==='win'?'won':r==='loss'?'lost':'pushed'}">${r==='win'?'✓':r==='loss'?'✗':'P'}</button>`).join('')}</span>`}</li>`).join('')}</ol>`:'';
+  return `<div class="bt" data-id="${b.id}"><div class="bt-h"><b>${esc(b.label)}</b><button type="button" class="pk${BT.isModel(b)?' on':''}" data-act="pk" aria-pressed="${BT.isModel(b)}" title="${BT.isModel(b)?'Counts toward the model stats. Click if you didn’t go by the model.':'Your own pick: left out of the model stats. Click if you went by the model.'}">${BT.isModel(b)?'Model pick':'Own pick'}</button>${tag}</div><div class="bt-m">${BT.isParlay(b)?`Parlay · ${b.rule.legs.length} legs`:`${(GL.NAME[b.sp]||b.sp).toUpperCase()} · ${esc(b.away)} @ ${esc(b.home)}`} · ${when(b.at)}${b.state?` · ${esc(b.state.split(' · ').slice(1).join(' · '))}`:''}</div>${legs}<div class="bt-k">${k}</div><div class="bt-a">${act}<button class="del${BTV.sure===b.id?' sure':''}" data-act="del">${BTV.sure===b.id?'Remove?':'Remove'}</button></div></div>`}).join('')+(more>0?`<button type="button" class="btn sm bt-more" id="btMore">Show ${Math.min(20,more)} more (${more} left)</button>`:'')}
 $('btList').addEventListener('click',e=>{if(e.target.closest('#btMore')){BTV.lim+=20;btRender();return}const a=e.target.closest('[data-act]');if(!a)return;const id=a.closest('.bt').dataset.id,b=BETS.find(x=>x.id===id);if(!b)return;const act=a.dataset.act;
  if(act==='del'){if(BTV.sure===id){BETS=BETS.filter(x=>x.id!==id);BTD.push({id,deleted_at:new Date().toISOString()});BTV.sure=null}else{BTV.sure=id;setTimeout(()=>{if(BTV.sure===id){BTV.sure=null;btRender()}},4000)}btSave();return}
- BTV.sure=null;if(act==='reopen')BT.reopen(b);else BT.settle(b,act,null);btSave()});
+ BTV.sure=null;if(act==='leg'){const i=+a.dataset.leg,l=b.rule.legs[i];BT.setLeg(b,i,l&&l.res===a.dataset.r?null:a.dataset.r);btSave();return}if(act==='pk'){b.mdl=!BT.isModel(b);b.mod=new Date().toISOString();btSave();return}if(act==='reopen')BT.reopen(b);else BT.settle(b,act,null);btSave()});
 // an open bet's price, stake or contracts: price or stake keeps the price and works out contracts; contracts works out the stake
 $('btList').addEventListener('change',e=>{if(!e.target.classList.contains('bt-in'))return;const b=BETS.find(x=>x.id===e.target.closest('.bt').dataset.id),v=num(e.target.value),k=e.target.dataset.k;if(!b||!isFinite(v)||v<0)return;
  if(k==='p'){if(!(v>0&&v<100))return;const c=v/100;b.cost=c;b.listed=c;if(isFinite(b.mp))b.edge=b.mp-c-(R.I.fee||0);b.qty=(+b.stake||0)/c}
@@ -893,51 +902,74 @@ load(TS?TS.snap:BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'
 // after a reload: follow the same game again; the feed fetches the newest score straight away
 if(TS&&TS.live&&TS.live.id){if(TS.kson===false)KS.on=false;if(TS.pgSel)PG.sel=TS.pgSel;lfSet(TS.live.sp,TS.live.id,TS.live.t,true);(TS.live.held||[]).forEach(k=>LF.held.add(k));if(TS.live.game){LF.game=TS.live.game;blkFind()}lfUI();scoreboard()}
 $('qMsg').textContent='Edit the numbers that changed and press Enter. Esc resets.';
-// ---------- Load game from the header: hover (or tap) for a small game picker with a search bar ----------
-{const HG={sp:'all',date:GL.today(),res:{},open:false,t:null,run:0,st:{}};const ORD=['nfl','nba','nhl','cfb','cbb'];
- // My Teams (saved on the home page) and Comp: ranked college teams and the top 4 in each pro conference
- const grp=sp=>sp==='cbb'||sp==='cfb'?'college':sp,nrm=s=>String(s||'').toLowerCase().replace(/\bst\b\.?/g,'state').replace(/[^a-z0-9]+/g,' ').trim();
- const myList=()=>{try{const v=JSON.parse(localStorage.getItem('sa-myteams')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};let MYT=myList();
- const isMyTeam=(t,sp)=>MYT.some(m=>m.g===grp(sp)&&((m.abbr&&t.abbr&&m.abbr===t.abbr)||(nrm(m.loc)===nrm(t.loc)&&(grp(sp)==='college'||nrm(m.name)===nrm(t.name)))));
- const seedOf=(t,sp)=>{const m=HG.st[sp],x=m&&t.abbr?m.get(t.abbr):null;return x&&x.seed<=4?x:null};
- const isComp=(t,sp)=>grp(sp)==='college'?!!t.rank:!!seedOf(t,sp);
- const keep=(g,sp)=>HG.sp==='mine'?isMyTeam(g.a,sp)||isMyTeam(g.h,sp):HG.sp==='comp'?isComp(g.a,sp)||isComp(g.h,sp):HG.sp==='all'||HG.sp===sp;
- const loadSt=()=>Promise.all(['nba','nfl','nhl'].map(async sp=>{if(HG.st[sp])return;try{HG.st[sp]=await GL.standings(sp)}catch(e){}})).then(()=>{if(HG.open)hgRender()});
- const box=$('hgame'),pop=$('hgPop'),btn=$('hgBtn');
- const show=o=>{if(o===HG.open)return;HG.open=o;pop.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){MYT=myList();loadSt();hgFetch();requestAnimationFrame(()=>{if(!matchMedia('(hover:none)').matches)$('hgFind').focus({preventScroll:true})})}};
- const later=(o,ms)=>{clearTimeout(HG.t);HG.t=setTimeout(()=>show(o),ms)};
- box.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches)later(true,120)});
- box.addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches&&document.activeElement!==$('hgFind'))later(false,300)});
- btn.addEventListener('click',e=>{e.stopPropagation();clearTimeout(HG.t);show(!HG.open)});
- document.addEventListener('click',e=>{if(HG.open&&!box.contains(e.target))show(false)});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HG.open){show(false);btn.focus()}});
- const phCls=(g,sp)=>GL.phase(g,sp);
- function hgRender(){const q=$('hgFind').value.trim().toLowerCase(),L=$('hgList');$('hgDay').textContent=GL.dayLabel(HG.date).replace(/,.*$/,'')==='Today'?'Today':new Date(HG.date+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
-  pop.querySelectorAll('.hg-lg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===HG.sp));
-  const lgs=ORD.includes(HG.sp)?[HG.sp]:ORD;let rows=[],busy=false,err=0;
-  for(const sp of lgs){const r=HG.res[sp];if(!r){busy=true;continue}if(r.err){err++;continue}for(const g of r.games)if(keep(g,sp)&&GL.matches(g,q))rows.push([sp,g])}
-  const rk={in:0,pre:1,post:2};rows.sort((a,b)=>(rk[a[1].st]??1)-(rk[b[1].st]??1)||String(a[1].t).localeCompare(String(b[1].t)));
-  const nm=(t,sp)=>esc(GL.PROS.includes(sp)?(t.name||t.loc):(t.loc||t.name));
-  const row=([sp,g])=>{const ph=phCls(g,sp),sc=(g.st!=='pre')&&g.a.score!=null,cur=LF.id===g.id;
-   const when=g.st==='in'?`<span class="hg-st st-${ph}"><i></i>${esc(GL.status(g))}</span>`:g.st==='post'?`<span class="hg-st st-final">Final</span>`:`<span class="hg-st">${esc(new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span>`;
-   const tm=t=>{const c=isComp(t,sp),s=seedOf(t,sp);return `<span class="${c?'is-comp':''}">${isMyTeam(t,sp)?'<i class="star" title="One of your teams">★</i>':''}${c?'<i class="cup" title="Comp: ranked or top 4 in its conference"><svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></i>':''}${t.rank?`<b>${t.rank}</b>`:''}${nm(t,sp)}${t.rec?`<span class="hg-rec">${esc(t.rec)}</span>`:''}${s?`<small>${esc(s.conf)} #${s.seed}</small>`:''}${sc?`<em>${t.score}</em>`:''}</span>`};
-   return `<button type="button" class="hg-row ph-${ph}${cur?' on':''}" data-s="${sp}" data-id="${esc(g.id)}"><span class="hg-lgt">${GL.NAME[sp]}</span><span class="hg-tm">${tm(g.a)}${tm(g.h)}</span>${when}</button>`};
-  L.innerHTML=rows.length?rows.slice(0,80).map(row).join('')+(rows.length>80?`<p class="hg-more">${rows.length-80} more. Search to narrow it down.</p>`:''):`<p class="hg-none">${busy?'Loading games…':err===lgs.length?esc(GL.offline()):q?'No team matches that search.':HG.sp==='mine'?(MYT.length?'None of your teams play on this day.':'No teams yet. Add them under My Teams on the home page.'):HG.sp==='comp'?'No ranked or top-4 teams play on this day.':'No games on this day.'}</p>`;
-  if(busy&&rows.length)L.insertAdjacentHTML('beforeend','<p class="hg-none">Loading more…</p>')}
- async function hgFetch(){const run=++HG.run;hgRender();await Promise.all(ORD.map(async sp=>{if(HG.res[sp])return;try{HG.res[sp]=await GL.fetchDay(sp,HG.date)}catch(e){HG.res[sp]={err:true,games:[]}}if(run===HG.run)hgRender()}))}
- const day=n=>{HG.date=GL.shiftDay(HG.date,n);HG.res={};hgFetch()};
- $('hgPrev').addEventListener('click',()=>day(-1));$('hgNext').addEventListener('click',()=>day(1));
- $('hgFind').addEventListener('input',hgRender);
- $('hgFind').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=$('hgList').querySelector('.hg-row');if(r){e.preventDefault();r.click()}}});
- pop.querySelector('.hg-x').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){HG.sp=HG.sp===b.dataset.s?'all':b.dataset.s;hgRender();$('hgFind').focus()}});
- $('hgLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){HG.sp=b.dataset.s;hgRender();$('hgFind').focus()}});
- $('hgList').addEventListener('click',e=>{const b=e.target.closest('.hg-row');if(!b)return;const r=HG.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
-  show(false);$('hgFind').value='';PG.sport=b.dataset.s;try{PG.date=HG.date}catch(x){}pgLoad(g,b.dataset.s);window.scrollTo({top:0,behavior:'smooth'})});
-}
+// ---------- Load game from the header (js/shared/game-picker.js) ----------
+GP.init({current:()=>LF.id,onPick:(g,sp,date)=>{PG.sport=sp;try{PG.date=date}catch(x){}pgLoad(g,sp);window.scrollTo({top:0,behavior:'smooth'})}});
 
 // a game picked on the home page: load it and show it in the Load a Game box
 {const p=GL.takePending();if(p){PG.sport=p.sp;try{PG.date=GL.ymd(new Date(p.g.t))}catch(e){}pgLoad(p.g,p.sp);PG.seen=true;
  GL.fetchDay(PG.sport,PG.date).then(r=>{PG.games=r.games;PG.src=GL.srcText(r.src);$('pgDate').value=PG.date;[...$('pgSports').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===PG.sport));pgRender()}).catch(()=>{PG.games=[p.g];PG.src='';pgRender()});
  $('qMsg').textContent=`Loaded ${GL.name(p.g.a,p.sp)} at ${GL.name(p.g.h,p.sp)} from the home page.`;
  try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+
+// ---------- Player Stats: the box score of the game the lab is following (same ESPN feed, every 20 s) ----------
+const PSV={side:'a'};
+function psRender(){const body=$('psBody');if(!body)return;const here=LF.id&&LF.sp===st.sport,N=names();
+ $('psTeam').innerHTML=here?['a','h'].map(k=>`<button type="button" data-side="${k}" aria-pressed="${PSV.side===k}">${esc(k==='a'?N.a:N.h)}</button>`).join(''):'';
+ if(!here){$('psSrc').textContent='';body.innerHTML='<p class="cap">Load a game to see its player stats. They update with the live feed.</p>';return}
+ const P=LF.raw?PS.parse(LF.raw):[];$('psSrc').textContent=P.length?['ESPN box score',LF.st==='final'?'final':LF.last?'updated '+lfAgo():''].filter(Boolean).join(' · '):'';
+ if(!P.length){body.innerHTML=`<p class="cap">${LF.st==='pre'||LF.st==='wait'?'Player stats show once the game starts.':'No box score yet. It fills in as the feed updates.'}</p>`;return}
+ const f=PS.fam(st.sport),mine=P.filter(p=>p.side===PSV.side||(!p.side&&PSV.side==='a'));
+ const fmt=v=>v==null||v===''||(typeof v==='number'&&!isFinite(v))?'–':typeof v==='number'?String(Math.round(v*10)/10):String(v);
+ const raw=(p,cat,key)=>{const c=p.cats[cat]||Object.values(p.cats)[0];if(!c)return '';const i=c.keys.findIndex(k=>k===key||k.split(/[-/]/)[0]===key);return i<0?'':c.stats[i]};
+ const table=(title,rows,cols,cat)=>rows.length?`<div class="ps-t"><p class="ps-cap">${title}</p><table><thead><tr><th scope="col">Player</th>${cols.map(c=>`<th scope="col">${c[0]}</th>`).join('')}<th><span class="vh">Bet</span></th></tr></thead><tbody>${rows.map(p=>`<tr${p.dnp?' class="dnp"':''}><th scope="row"><b>${esc(p.short||p.name)}</b><small>${esc(p.pos)}${p.starter?' · starter':''}${p.dnp?' · did not play':''}</small></th>${cols.map(c=>{const v=c[1]==='minutes'||c[1]==='timeOnIce'||c[1]==='savePct'||c[1]==='completions'?raw(p,cat,c[1]==='completions'?'completions/passingAttempts':c[1]):p.v[c[1]];return `<td>${esc(fmt(v))}</td>`}).join('')}<td><button type="button" class="ps-bet" data-pid="${esc(p.id)}" title="Bet on ${esc(p.name)}">+ Bet</button></td></tr>`).join('')}</tbody></table></div>`:'';
+ let h='';
+ if(f==='bb'){const R=mine.filter(p=>!p.dnp).sort((a,b)=>(b.v.points||0)-(a.v.points||0));h=table('',[...R,...mine.filter(p=>p.dnp)],PS.COLS.bb,Object.keys((mine[0]||{}).cats||{})[0])}
+ else if(f==='hk'){h=table('Skaters',mine.filter(p=>!p.goalie).sort((a,b)=>(b.v.hpoints||0)-(a.v.hpoints||0)||(b.v.shots||0)-(a.v.shots||0)),PS.COLS.hk,'forwards')+table('Goalies',mine.filter(p=>p.goalie),PS.COLS.hkG,'goalies')}
+ else{const has=c=>mine.filter(p=>p.cats[c]);h=table('Passing',has('passing'),PS.COLS.fbP,'passing')+table('Rushing',has('rushing').sort((a,b)=>(b.v.rushingYards||0)-(a.v.rushingYards||0)),PS.COLS.fbR,'rushing')+table('Receiving',has('receiving').sort((a,b)=>(b.v.receivingYards||0)-(a.v.receivingYards||0)),PS.COLS.fbC,'receiving')}
+ body.innerHTML=h||'<p class="cap">No stats for this team yet.</p>'}
+$('psTeam').addEventListener('click',e=>{const b=e.target.closest('button[data-side]');if(b){PSV.side=b.dataset.side;psRender()}});
+$('psBody').addEventListener('click',e=>{const b=e.target.closest('.ps-bet');if(!b)return;OT.kind='prop';otKind();otPlayers();$('oPlayer').value=b.dataset.pid;setTab('other');
+ $('inputs').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('oLine').focus(),300)});
+
+// ---------- Other tab: player stats and anything else, and parlays ----------
+const OT={kind:'prop'};
+function otKind(){document.querySelectorAll('#oKind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===OT.kind));$('oProp').hidden=OT.kind!=='prop';$('oText').hidden=OT.kind!=='text';$('oErr').textContent=''}
+function otPlayers(){const here=LF.id&&LF.sp===st.sport,P=here&&LF.raw?PS.parse(LF.raw):[],N=names(),cur=$('oPlayer').value;
+ $('oPlayer').hidden=!P.length;$('oPName').hidden=!!P.length;
+ if(P.length){const g=k=>P.filter(p=>p.side===k&&!p.dnp).sort((a,b)=>a.name.localeCompare(b.name));$('oPlayer').innerHTML=[['a',N.a],['h',N.h]].map(([k,n])=>`<optgroup label="${esc(n)}">${g(k).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.pos?` (${esc(p.pos)})`:''}</option>`).join('')}</optgroup>`).join('');if(cur&&P.some(p=>p.id===cur))$('oPlayer').value=cur}
+ const sv=$('oStat').value;$('oStat').innerHTML=PS.props(st.sport).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');if(sv&&PS.props(st.sport).some(p=>p[0]===sv))$('oStat').value=sv;
+ $('w_oLine').hidden=$('oStat').value==='anyTD';
+ $('oGame').textContent=here?`Game: ${N.a} @ ${N.h}${P.length?'':' · type the name: the player list comes from the box score once the game starts'}`:'No game loaded: load one from the header so the bet can settle itself. Otherwise you mark it won or lost.'}
+function otBet(){const here=LF.id&&LF.sp===st.sport,N=names();$('oErr').textContent='';
+ if(OT.kind==='text'){const d=$('oDesc').value.trim();if(!d){$('oErr').textContent='Say what the bet is first.';return null}return{rule:{m:'other'},label:d}}
+ const P=here&&LF.raw?PS.parse(LF.raw):[],p=P.find(x=>x.id===$('oPlayer').value),name=p?p.name:$('oPName').value.trim(),stat=$('oStat').value,L=num($('oLine').value);
+ if(!name){$('oErr').textContent='Pick or type the player.';return null}
+ if(stat!=='anyTD'&&!isFinite(L)){$('oErr').textContent='Enter the line, like 25.5.';return null}
+ const rule={m:'prop',pid:p?p.id:null,pname:name,stat,L:stat==='anyTD'?0.5:L,p:$('oOU').value};return{rule,label:PS.label(st.sport,rule)}}
+document.querySelector('#oKind').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){OT.kind=b.dataset.k;otKind()}});
+$('oStat').addEventListener('change',()=>{$('w_oLine').hidden=$('oStat').value==='anyTD'});
+['oLine','oDesc','oPName'].forEach(id=>$(id).addEventListener('input',()=>{$('oErr').textContent=''}));
+$('oLog').addEventListener('click',()=>{const o=otBet();if(!o)return;btTicket({listed:NaN,cost:NaN,mp:NaN,edge:NaN,power:NaN},o.rule,o.label,null,'other')});
+$('oLeg').addEventListener('click',()=>{const o=otBet();if(!o)return;plPush(o.rule,o.label);$('plErr').textContent='';document.getElementById('plLegs').scrollIntoView({behavior:'smooth',block:'nearest'})});
+// parlay legs wait in this browser until you log the parlay, so you can switch games while building it
+const PLK='sa-parlay';
+const plGet=()=>{try{const v=JSON.parse(localStorage.getItem(PLK)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+function plSet(L){try{localStorage.setItem(PLK,JSON.stringify(L))}catch(e){}plRender()}
+function plPush(rule,label){const here=LF.id&&LF.sp===st.sport,N=names();const L=plGet();L.push({label,sp:st.sport,gid:here?LF.id:null,gt:here?LF.t:null,away:N.a,home:N.h,rule});plSet(L)}
+function plRender(){const L=plGet();$('plLegs').innerHTML=L.map((l,i)=>`<li><span><b>${esc(l.label)}</b><small>${esc((GL.NAME[l.sp]||'').toUpperCase())} · ${esc(l.away)} @ ${esc(l.home)}${l.gid?'':' · settles by hand'}</small></span><button type="button" data-rm="${i}" aria-label="Remove ${esc(l.label)}">×</button></li>`).join('')||'<li class="pl-none">No legs yet.</li>';
+ $('plLog').disabled=L.length<2;$('plLog').textContent=L.length<2?'Log parlay (2+ legs)':`Log parlay (${L.length} legs)`;$('plClear').hidden=!L.length}
+function plPicks(){const m=$('plM').value,N=names(),cur=$('plP').value;$('l_plP').textContent=m==='tot'?'Side':'Team';
+ $('plP').innerHTML=m==='tot'?'<option value="o">Over</option><option value="u">Under</option>':`<option value="a">${esc(N.a)}</option><option value="h">${esc(N.h)}</option>`;if([...$('plP').options].some(o=>o.value===cur))$('plP').value=cur;
+ $('w_plL').hidden=m==='ml';$('plL').placeholder=m==='tot'?'6.5':'-1.5'}
+$('plM').addEventListener('change',plPicks);
+$('plAdd').addEventListener('click',()=>{const m=$('plM').value,p=$('plP').value,L=num($('plL').value),N=names();$('plErr').textContent='';
+ if(!(LF.id&&LF.sp===st.sport)&&!$('awayName').value.trim()){$('plErr').textContent='Load a game first (or type the teams in Current State).';return}
+ if(m!=='ml'&&!isFinite(L)){$('plErr').textContent='Enter the line.';return}
+ const team=p==='h'?N.h:N.a,rule=m==='ml'?{m:'ml',p,ex:'push'}:m==='sp'?{m:'sp',p,L,ex:'push'}:{m:'tot',p,L,ex:'push'};
+ const label=m==='ml'?`${team} wins`:m==='sp'?`${team} ${fmtLine(L).replace('-','−')}`:`${p==='o'?'Over':'Under'} ${L}`;plPush(rule,label);$('plL').value=''});
+$('plLegs').addEventListener('click',e=>{const b=e.target.closest('button[data-rm]');if(!b)return;const L=plGet();L.splice(+b.dataset.rm,1);plSet(L)});
+$('plClear').addEventListener('click',()=>plSet([]));
+$('plLog').addEventListener('click',()=>{const L=plGet();if(L.length<2)return;btTicket({listed:NaN,cost:NaN,mp:NaN,edge:NaN,power:NaN},{m:'parlay',legs:L},`Parlay: ${L.map(l=>l.label).join(' + ')}`,null,'parlay')});
+window.addEventListener('storage',e=>{if(e.key===PLK)plRender()});
+otKind();otPlayers();plPicks();plRender();psRender();
 }

@@ -29,7 +29,7 @@ pressed();
 
 // ---- game loader: every league (or one) for a day ----
 const ORDER=['nfl','nba','nhl','cfb','cbb'];
-const D={lg:'all',date:GL.today(),res:{},run:0,ctl:null,lo:{},loOk:false,st:{},stErr:false};
+const D={cal:(()=>{try{return localStorage.getItem('sa-cal')==='1'}catch(e){return false}})(),lg:'all',date:GL.today(),res:{},run:0,ctl:null,lo:{},loOk:false,st:{},stErr:false};
 const VIEWS=['all','live','follow','bets','mine','comp'];
 // games you have a bet on (open or settled), from the bet tracker
 const betCount=(sp,id)=>typeof BT==='undefined'?0:BT.load().filter(b=>b.sp===sp&&String(b.gid)===String(id)).length;
@@ -68,7 +68,7 @@ function counts(){let all=0,busy=false,mine=0,comp=0,live=0,fol=0,bets=0;for(con
   if(!r){busy=true;el.textContent='…';el.className='sl-c busy'}else if(r.err){el.textContent='—';el.className='sl-c off';el.title="Couldn't reach ESPN"}else{all+=r.games.length;mine+=r.games.filter(g=>isMine(g,sp)).length;comp+=r.games.filter(g=>isComp(g,sp)).length;live+=r.games.filter(g=>g.st==='in').length;fol+=r.games.filter(g=>GL.isFollowed(sp,g.id)).length;bets+=r.games.filter(g=>betCount(sp,g.id)>0).length;el.textContent=r.games.length;el.className='sl-c'+(r.games.length?'':' zero');el.title=''}}
  const a=document.querySelector('.sl-c[data-c="all"]');a.textContent=busy&&!all?'…':all;a.className='sl-c'+(busy&&!all?' busy':'');
  for(const[k,v]of[['mine',mine],['comp',comp],['live',live],['follow',fol],['bets',bets]]){const el=document.querySelector(`.sl-c[data-c="${k}"]`);el.textContent=busy&&!v?'…':v;el.className='sl-c'+(busy&&!v?' busy':v?'':' zero')}}
-function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase(),out=[],sum=[];let total=0,shown=0,anyLive=false,anySaved=false,fails=0;
+function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase(),out=[],sum=[],cal=[];let total=0,shown=0,anyLive=false,anySaved=false,fails=0;
  const multi=VIEWS.includes(D.lg),lgs=multi?ORDER:[D.lg];
  for(const sp of lgs){const r=D.res[sp];
   if(!r){out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>Loading…</small></h3><div class="pg-list ld-list">${'<div class="pg-sk"></div>'.repeat(multi?3:6)}</div></section>`);continue}
@@ -77,6 +77,7 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
   const pool=r.games.filter(g=>keep(g,sp)),list=pool.filter(g=>GL.matches(g,q));total+=pool.length;shown+=list.length;
   if(!pool.length){if(!multi)out.push(`<div class="pg-empty">No ${GL.NAME[sp]} games on this day.</div>`);continue}
   if(!list.length)continue;
+  list.forEach(g=>cal.push([sp,g]));
   const wl=pool.filter(g=>g.o).length;
   out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} game${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small></h3><div class="pg-list ld-list">${list.map(g=>{const lo=D.lo[sp]&&D.lo[sp][g.id];return GL.card(g,sp,{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf,comp:isCompTeam,bet:betCount})}).join('')}</div></section>`)}
  const done=lgs.every(sp=>D.res[sp]);
@@ -87,7 +88,16 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
  if(done&&fails&&fails<lgs.length)sum.push(`Couldn't reach: ${lgs.filter(sp=>D.res[sp]&&D.res[sp].err).map(sp=>GL.NAME[sp]).join(', ')}`);
  if(anyLive)sum.push('Live from ESPN · lines from DraftKings');
  if(D.date===GL.today()&&lgs.some(sp=>D.res[sp]&&D.res[sp].games.some(g=>g.st==='in')))sum.push(`Scores and live lines update every 30 s${D.loOk?' · live lines: DraftKings':''}`);if(anySaved)sum.push(GL.srcText('saved'));
- $('ldSum').textContent=sum.join(' · ');$('ldOut').innerHTML=out.join('')}
+ $('ldSum').textContent=sum.join(' · ');$('ldCal').setAttribute('aria-pressed',D.cal);$('ldOut').classList.toggle('as-cal',D.cal);
+ if(D.cal&&done&&cal.length){$('ldOut').innerHTML=calGrid(cal);return}
+ $('ldOut').innerHTML=out.join('')}
+// ---- calendar view: leagues across, start times (Pacific) down, for whatever is picked on the left ----
+function calGrid(list){const L=ORDER.filter(sp=>list.some(x=>x[0]===sp)),hours=[...new Set(list.map(([,g])=>ptHour(g.t)))].sort((a,b)=>a-b);
+ const hl=h=>`${h%12||12} ${h<12?'AM':'PM'}`,mine=(g,sp)=>isMine(g,sp),comp=(g,sp)=>isComp(g,sp);
+ const chip=(sp,g)=>{const ph=GL.phase(g,sp),live=g.st==='in',post=g.st==='post',sc=(live||post)&&g.a.score!=null;
+  const tm=t=>`${t.rank?`<b class="cg-rk">${t.rank}</b>`:''}${esc(t.abbr||GL.name(t,sp))}`;
+  return `<button type="button" class="cg ph-${ph}${live?' is-live':''}" data-id="${esc(g.id)}" data-s="${sp}" title="${esc(GL.name(g.a,sp))} at ${esc(GL.name(g.h,sp))}"><span class="cg-t">${tm(g.a)} <i>@</i> ${tm(g.h)}${mine(g,sp)?' <em class="gm-star">★</em>':''}${comp(g,sp)?' <em class="cg-cup">C</em>':''}</span><span class="cg-s">${sc?`${g.a.score}–${g.h.score} · `:''}${live?esc(GL.status(g)):post?'Final':esc(new Date(g.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span></button>`};
+ return `<div class="cal-wrap"><table class="cal-g" style="--cols:${L.length}"><thead><tr><th scope="col">Pacific</th>${L.map(sp=>`<th scope="col">${GL.NAME[sp]}<small>${list.filter(x=>x[0]===sp).length}</small></th>`).join('')}</tr></thead><tbody>${hours.map(h=>`<tr><th scope="row">${hl(h)}</th>${L.map(sp=>{const gs=list.filter(([s,g])=>s===sp&&ptHour(g.t)===h).sort((a,b)=>String(a[1].t).localeCompare(String(b[1].t)));return `<td>${gs.map(([s,g])=>chip(s,g)).join('')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
 async function fetchAll(){$('ldDate').value=D.date;$('ldDay').textContent=GL.dayLabel(D.date);
  [...$('ldLeagues').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===D.lg));
  if(D.ctl)D.ctl.abort();const ctl=new AbortController();D.ctl=ctl;D.res={};render();
@@ -116,8 +126,9 @@ $('ldToday').addEventListener('click',()=>{D.date=GL.today();fetchAll()});
 $('ldDate').addEventListener('change',()=>{if($('ldDate').value){D.date=$('ldDate').value;fetchAll()}});
 $('ldFind').addEventListener('input',render);
 GL.wireFollow($('ldOut'),(sp,id)=>D.res[sp]&&D.res[sp].games.find(g=>String(g.id)===String(id)),render);
-$('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
- b.classList.add('on');b.querySelector('.gm-top span:last-child').textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
+$('ldCal').addEventListener('click',()=>{D.cal=!D.cal;try{localStorage.setItem('sa-cal',D.cal?'1':'0')}catch(e){}render()});
+$('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm,.cg');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;
+ b.classList.add('on');const op=b.querySelector('.gm-top span:last-child')||b.querySelector('.cg-s');if(op)op.textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
 fetchAll();loadStandings();if(typeof BT!=='undefined')setTimeout(()=>BT.sweep(),4000);
 
 // ---- League standings at the bottom: every team by conference with its record ----

@@ -1,0 +1,48 @@
+// Sports Algo: player stats from ESPN's game summary (the same feed the lab already follows), and settling
+// player-stat bets ("Jalen Brunson over 25.5 points") from the box score once the game is final.
+const PS=(()=>{
+const num=v=>{const x=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(x)?x:NaN};
+const made=v=>num(String(v??'').split(/[-/]/)[0]); // "3-7" → 3
+// the stats you can bet on, by league: key in ESPN's box score (or how to work it out) and a label
+const PROPS={
+ bb:[['points','Points'],['rebounds','Rebounds'],['assists','Assists'],['threes','Threes made'],['steals','Steals'],['blocks','Blocks'],['pra','Pts + Reb + Ast'],['pr','Pts + Reb'],['pa','Pts + Ast']],
+ hk:[['goals','Goals'],['assists','Assists'],['hpoints','Points (G + A)'],['shots','Shots on goal'],['saves','Saves'],['hits','Hits'],['blockedShots','Blocked shots']],
+ fb:[['passingYards','Passing yards'],['passingTouchdowns','Passing TDs'],['completions','Completions'],['rushingYards','Rushing yards'],['receivingYards','Receiving yards'],['receptions','Receptions'],['rushRecYards','Rush + Rec yards'],['anyTD','Any touchdown (1+)']]};
+const fam=sp=>sp==='nba'||sp==='cbb'?'bb':sp==='nhl'?'hk':'fb';
+const props=sp=>PROPS[fam(sp)];
+const propLabel=(sp,k)=>{const x=props(sp).find(p=>p[0]===k);return x?x[1]:k};
+// every player in the box score: {id, name, short, pos, team, side:'a'|'h', cat, v:{key:value}}
+function parse(j){const box=(j&&j.boxscore&&j.boxscore.players)||[],c=(j&&j.header&&j.header.competitions&&j.header.competitions[0])||{};
+ const sideOf=id=>{const x=(c.competitors||[]).find(t=>String(t.id??(t.team&&t.team.id))===String(id));return x?(x.homeAway==='home'?'h':'a'):''};
+ const out=[];
+ for(const T of box){const team=T.team||{},side=sideOf(team.id);
+  for(const S of T.statistics||[]){const keys=S.keys||[],labels=S.labels||[];
+   for(const a of S.athletes||[]){const at=a.athlete||{};if(!at.id)continue;
+    let p=out.find(x=>x.id===String(at.id));
+    if(!p){p={id:String(at.id),name:at.displayName||at.shortName||'',short:at.shortName||at.displayName||'',pos:(at.position&&at.position.abbreviation)||'',jersey:at.jersey||'',team:team.abbreviation||'',teamName:team.shortDisplayName||team.displayName||'',side,dnp:!!a.didNotPlay,starter:!!a.starter,cats:{},v:{}};out.push(p)}
+    const cat=S.name||'main',row={};keys.forEach((k,i)=>{row[k]=(a.stats||[])[i]});p.cats[cat]={keys,labels,stats:a.stats||[]};
+    for(const[k,val]of Object.entries(row)){if(k.includes('-')||k.includes('/')){const[k1]=k.split(/[-/]/);p.v[k1]=made(val)}else if(p.v[k]==null||!isFinite(p.v[k]))p.v[k]=num(val)}
+    if(S.name==='goalies')p.goalie=true;}}}
+ // derived stats
+ for(const p of out){const v=p.v;v.threes=v.threePointFieldGoalsMade;v.pra=(v.points||0)+(v.rebounds||0)+(v.assists||0);v.pr=(v.points||0)+(v.rebounds||0);v.pa=(v.points||0)+(v.assists||0);
+  v.hpoints=(v.goals||0)+(v.assists||0);v.shots=v.shotsTotal;v.completions=v.completions;v.rushRecYards=(v.rushingYards||0)+(v.receivingYards||0);v.anyTD=(v.rushingTouchdowns||0)+(v.receivingTouchdowns||0)}
+ return out}
+const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]/g,'').replace(/\s+(jr|sr|ii|iii|iv)$/,'').trim();
+// a player's number for a stat in a summary; NaN if the player or stat isn't there
+function value(j,rule){const P=parse(j);const p=P.find(x=>rule.pid&&x.id===String(rule.pid))||P.find(x=>nrm(x.name)===nrm(rule.pname));if(!p)return{v:NaN,found:false};
+ const v=p.v[rule.stat];return{v:isFinite(v)?v:(p.dnp?0:NaN),found:true,dnp:p.dnp}}
+// win / loss / push for a player-stat bet, or null when it can't be decided from this summary
+function outcome(rule,j){if(!rule||rule.m!=='prop')return null;const r=value(j,rule);if(!r.found||!isFinite(r.v))return null;
+ if(r.dnp)return 'void';
+ if(rule.stat==='anyTD')return(r.v>=1)===(rule.p!=='u')?'win':'loss';
+ const d=(r.v-rule.L)*(rule.p==='u'?-1:1);return Math.abs(d)<1e-9?'push':d>0?'win':'loss'}
+const label=(sp,rule)=>rule.stat==='anyTD'?`${rule.pname} ${rule.p==='u'?'no touchdown':'scores a touchdown'}`:`${rule.pname} ${rule.p==='u'?'under':'over'} ${rule.L} ${propLabel(sp,rule.stat).toLowerCase()}`;
+// columns for the lab's player table
+const COLS={bb:[['MIN','minutes'],['PTS','points'],['REB','rebounds'],['AST','assists'],['3PM','threes'],['STL','steals'],['BLK','blocks'],['PF','fouls']],
+ hk:[['G','goals'],['A','assists'],['PTS','hpoints'],['SOG','shots'],['HIT','hits'],['TOI','timeOnIce'],['+/-','plusMinus']],
+ hkG:[['SA','shotsAgainst'],['SV','saves'],['GA','goalsAgainst'],['SV%','savePct']],
+ fbP:[['C/ATT','completions'],['YDS','passingYards'],['TD','passingTouchdowns'],['INT','interceptions']],
+ fbR:[['CAR','rushingAttempts'],['YDS','rushingYards'],['TD','rushingTouchdowns']],
+ fbC:[['REC','receptions'],['YDS','receivingYards'],['TD','receivingTouchdowns'],['TGT','receivingTargets']]};
+return{parse,value,outcome,props,propLabel,label,COLS,fam,nrm}})();
+if(typeof module!=='undefined')module.exports={PS};

@@ -11,8 +11,8 @@ const PROS=['nba','nfl','nhl'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const x=parseFloat(String(v??'').replace('−','-').replace(/^\+/,''));return isFinite(x)?x:NaN};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const today=()=>ymd(new Date());
-const shiftDay=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const today=()=>typeof ptKey==='function'?ptKey(Date.now()):ymd(new Date());
+const shiftDay=(s,n)=>typeof ptShift==='function'?ptShift(s,n):(([y,m,d])=>ymd(new Date(y,m-1,d+n)))(s.split('-').map(Number));
 const dayLabel=s=>{const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d),diff=Math.round((t-new Date(new Date().toDateString()))/864e5);
  const w=t.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});return diff===0?`Today, ${w}`:diff===1?`Tomorrow, ${w}`:diff===-1?`Yesterday, ${w}`:w};
 // American odds text ("-218", "+180", "EVEN") to a probability; anything else (OFF, blank) is no line
@@ -48,7 +48,7 @@ async function fetchDay(sp,date,signal,fresh){const key=sp+date;if(!fresh&&cache
  const rk={in:0,pre:1,post:2};games=[...games].sort((x,y)=>(rk[x.st]??1)-(rk[y.st]??1)||String(x.t).localeCompare(String(y.t)));
  const out={games,src};cache.set(key,out);return out}
 const srcText=src=>src==='live'?'Live from ESPN · lines from DraftKings':`Saved copy from ${typeof SLATE!=='undefined'?new Date(SLATE.saved).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'earlier'}: the live schedule can't be reached here`;
-const offline=()=>`Couldn't reach ESPN's schedule. The published preview can't go online, so open the site from your folder to load live games${typeof SLATE!=='undefined'?`, or pick ${new Date(SLATE.date+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'})} to see a saved slate`:''}.`;
+const offline=()=>`Couldn't reach ESPN's schedule. The published preview can't go online, so open the site from your folder to load live games${typeof SLATE!=='undefined'?`, or pick ${new Date(SLATE.date+'T20:00Z').toLocaleDateString([],{month:'short',day:'numeric'})} to see a saved slate`:''}.`;
 const REG={nba:4,nfl:4,cfb:4,cbb:2,nhl:3};
 // where a game is: pre, live, break (halftime, between periods), ot, final, delay
 function phase(g,sp){const sd=String(g.sd||'');if(g.st==='post')return /postpon|cancel/i.test(sd)?'delay':'final';if(g.st!=='in')return /delay|postpon/i.test(sd)?'delay':'pre';

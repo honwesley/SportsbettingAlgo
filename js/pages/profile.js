@@ -11,7 +11,7 @@ const pct=v=>fin(v)?(v*100).toFixed(1)+'%':'—';
 const pts=v=>fin(v)?(v>=0?'+':'−')+Math.abs(v*100).toFixed(1):'—';
 const toAm=p=>!(p>0&&p<1)?'—':p>=.5?'−'+Math.round(100*p/(1-p)):'+'+Math.round(100*(1-p)/p);
 const cls=v=>fin(v)?(v>0?'pos':v<0?'neg':''):'';
-const day=s=>{const d=new Date(s);return isNaN(d)?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const day=s=>ptKey(s);
 const fdate=(s,o={month:'short',day:'numeric'})=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString([],o)};
 const when=b=>b.setAt||b.at;
 
@@ -77,11 +77,11 @@ seg('pfRange','r','r');seg('pfLg','l','l');seg('brBy','by','b');seg('hiRes','hx'
 $('hiFind').addEventListener('input',()=>{V.q=$('hiFind').value.trim().toLowerCase();V.page=0;history_()});
 function sel(){const cut=V.r==='all'?0:Date.now()-(+V.r)*864e5;return ALL.filter(b=>(V.l==='all'||b.sp===V.l)&&Date.parse(when(b))>=cut)}
 const settled=L=>L.filter(b=>b.res&&b.res!=='void').sort((a,b)=>String(when(a)).localeCompare(String(when(b))));
-const expOf=b=>b.res==='push'||!fin(b.mp)||!(b.cost>0)?0:(+b.stake||0)*(b.mp/b.cost-1);
+const expOf=b=>b.res==='push'||!BT.isModel(b)||!fin(b.mp)||!(b.cost>0)?0:(+b.stake||0)*(b.mp/b.cost-1);
 
 // ---------- headline numbers ----------
 function kpis(L){const S=BT.stats(L),done=S.wins+S.losses+S.pushes,P=BT.profile(),allP=BT.stats(ALL).profit;
- const pw=L.filter(b=>fin(b.power)),avgPow=pw.length?pw.reduce((s,b)=>s+b.power,0)/pw.length:NaN;
+ const pw=L.filter(b=>BT.isModel(b)&&fin(b.power)),avgPow=pw.length?pw.reduce((s,b)=>s+b.power,0)/pw.length:NaN;
  const be=S.break_even_win_rate,wr=S.win_rate;
  const track=fin(wr)&&fin(be)?`<span class="pf-track" title="Win rate against the break-even rate for your prices"><i class="be" style="left:${be*100}%"></i><i class="wr ${wr>=be?'pos':'neg'}" style="left:${wr*100}%"></i></span>`:'';
  let peak=0,run=0;for(const b of settled(L)){run+=+b.pnl||0;peak=Math.max(peak,run)}
@@ -145,17 +145,17 @@ function calib(L){const svg=$('calib'),wrap=svg.parentNode,tip=$('calibTip'),C=B
 
 // ---------- P&L calendar ----------
 function calendar(L){const D=settled(L),by=new Map();for(const b of D){const k=day(when(b));const x=by.get(k)||{p:0,n:0,w:0,l:0};x.p+=+b.pnl||0;x.n++;if(b.res==='win')x.w++;if(b.res==='loss')x.l++;by.set(k,x)}
- if(!V.mo){const t=new Date();V.mo=[t.getFullYear(),t.getMonth()]} // opens on this month, with today picked
+ if(!V.mo){const t=ptKey(Date.now()).split('-').map(Number);V.mo=[t[0],t[1]-1]} // opens on this month, with today picked
  const[y,mo]=V.mo,first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate(),lead=first.getDay(),today=day(new Date().toISOString());
  $('calMo').textContent=first.toLocaleDateString([],{month:'long',year:'numeric'});
  const inMo=[...by].filter(([k])=>k.startsWith(`${y}-${String(mo+1).padStart(2,'0')}`)),mx=Math.max(1,...inMo.map(([,x])=>Math.abs(x.p)));
  let h=['S','M','T','W','T','F','S'].map(d=>`<b class="dw">${d}</b>`).join('')+'<i></i>'.repeat(lead);
  for(let d=1;d<=days;d++){const k=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=by.get(k);
   const t=x?Math.min(1,Math.abs(x.p)/mx):0,col=x&&x.p>0?'var(--win)':x&&x.p<0?'var(--loss)':null;
-  h+=`<div class="cd${x?' has':''}${k===today?' today':''}${k===DY.day?' sel':''}" data-k="${k}" role="button" tabindex="0" aria-pressed="${k===DY.day}" aria-label="${fdate(k+'T12:00:00',{weekday:'long',month:'long',day:'numeric'})}${x?`: ${x.n} settled, ${smoney(x.p)}`:''}"${col?` style="background:color-mix(in srgb,${col} ${Math.round(18+t*62)}%,var(--panel))"`:''}${x?` title="${fdate(k+'T12:00:00')}: ${x.n} bet${x.n>1?'s':''}, ${x.w}–${x.l}, ${smoney(x.p)}"`:''}><span>${d}</span>${x?`<b>${short(x.p)||'$0'}</b>`:''}</div>`}
+  h+=`<div class="cd${x?' has':''}${k===today?' today':''}${k===DY.day?' sel':''}" data-k="${k}" role="button" tabindex="0" aria-pressed="${k===DY.day}" aria-label="${fdate(k+'T20:00:00Z',{weekday:'long',month:'long',day:'numeric'})}${x?`: ${x.n} settled, ${smoney(x.p)}`:''}"${col?` style="background:color-mix(in srgb,${col} ${Math.round(18+t*62)}%,var(--panel))"`:''}${x?` title="${fdate(k+'T20:00:00Z')}: ${x.n} bet${x.n>1?'s':''}, ${x.w}–${x.l}, ${smoney(x.p)}"`:''}><span>${d}</span>${x?`<b>${short(x.p)||'$0'}</b>`:''}</div>`}
  $('cal').innerHTML=h;
  const tot=inMo.reduce((s,[,x])=>s+x.p,0),nb=inMo.reduce((s,[,x])=>s+x.n,0),up=inMo.filter(([,x])=>x.p>0).length,dn=inMo.filter(([,x])=>x.p<0).length,best=inMo.slice().sort((a,b)=>b[1].p-a[1].p)[0];
- $('calSum').innerHTML=nb?`${first.toLocaleDateString([],{month:'long'})}: <b class="${cls(tot)}">${smoney(tot)}</b> on ${nb} bet${nb>1?'s':''} · ${up} up day${up===1?'':'s'}, ${dn} down${best&&best[1].p>0?` · best ${fdate(best[0]+'T12:00:00')} ${smoney(best[1].p)}`:''}`:'No settled bets this month.'}
+ $('calSum').innerHTML=nb?`${first.toLocaleDateString([],{month:'long'})}: <b class="${cls(tot)}">${smoney(tot)}</b> on ${nb} bet${nb>1?'s':''} · ${up} up day${up===1?'':'s'}, ${dn} down${best&&best[1].p>0?` · best ${fdate(best[0]+'T20:00:00Z')} ${smoney(best[1].p)}`:''}`:'No settled bets this month.'}
 $('calPrev').addEventListener('click',()=>{let[y,m]=V.mo;m--;if(m<0){m=11;y--}V.mo=[y,m];calendar(sel())});
 $('calNext').addEventListener('click',()=>{let[y,m]=V.mo;m++;if(m>11){m=0;y++}V.mo=[y,m];calendar(sel())});
 
@@ -163,11 +163,12 @@ $('calNext').addEventListener('click',()=>{let[y,m]=V.mo;m++;if(m>11){m=0;y++}V.
 const GROUPS={
  league:b=>[b.sp,NAME[b.sp]||b.sp],
  market:b=>{const m=b.rule&&b.rule.m;return[m,{ml:'Moneyline',sp:'Spread',tot:'Total'}[m]||'Other']},
- power:b=>!fin(b.power)?['z','No score']:b.power>=8?['a','Power 8–10']:b.power>=6?['b','Power 6–8']:b.power>=4?['c','Power 4–6']:['d','Power under 4'],
- edge:b=>!fin(b.edge)?['z','No edge']:b.edge>=.1?['a','10+ pts']:b.edge>=.06?['b','6–10 pts']:b.edge>=.03?['c','3–6 pts']:b.edge>=0?['d','0–3 pts']:['e','Negative'],
+ pick:b=>BT.isModel(b)?['a','Model picks']:['b','My own picks'],
+ power:b=>!BT.isModel(b)?['y','My own picks']:!fin(b.power)?['z','No score']:b.power>=8?['a','Power 8–10']:b.power>=6?['b','Power 6–8']:b.power>=4?['c','Power 4–6']:['d','Power under 4'],
+ edge:b=>!BT.isModel(b)?['y','My own picks']:!fin(b.edge)?['z','No edge']:b.edge>=.1?['a','10+ pts']:b.edge>=.06?['b','6–10 pts']:b.edge>=.03?['c','3–6 pts']:b.edge>=0?['d','0–3 pts']:['e','Negative'],
  timing:b=>b.pre?['a','Pregame']:['b','Live'],
  contract:b=>b.ct==='yes'?['a','YES']:b.ct==='no'?['b','NO']:['c','Sportsbook'],
- month:b=>{const d=new Date(when(b));return[`${9999-d.getFullYear()}-${String(99-d.getMonth()).padStart(2,'0')}`,d.toLocaleDateString([],{month:'short',year:'numeric'})]}};
+ month:b=>{const d=new Date(when(b)),[py,pm]=ptKey(d).split('-').map(Number);return[`${9999-py}-${String(99-(pm-1)).padStart(2,'0')}`,d.toLocaleDateString([],{month:'short',year:'numeric'})]}};
 const COLS=[['name','Split',0],['n','Bets',1],['rec','W–L–P',0],['wr','Win %',1],['be','Break-even',1],['staked','Staked',1],['pnl','P&L',1],['roi','ROI',1],['edge','Avg edge',1]];
 function rowOf(name,list){const S=BT.stats(list);return{name,n:S.wins+S.losses+S.pushes,rec:`${S.wins}–${S.losses}–${S.pushes}`,wr:S.win_rate,be:S.break_even_win_rate,staked:S.staked,pnl:S.profit,roi:S.roi,edge:S.avg_edge}}
 function table(L){const D=settled(L),g=GROUPS[V.by],by=new Map();for(const b of D){const[k,name]=g(b);if(!by.has(k))by.set(k,{name,list:[]});by.get(k).list.push(b)}
@@ -192,7 +193,7 @@ function streaks(L){const D=settled(L).filter(b=>b.res==='win'||b.res==='loss');
  $('streak').innerHTML=`<div class="pf-sk"><div><small>Current</small><strong class="${curT==='win'?'pos':'neg'}">${curT==='win'?'W':'L'}${cur}</strong></div><div><small>Longest win run</small><strong>${bw}</strong></div><div><small>Longest losing run</small><strong>${bl}</strong></div></div>
   <p class="pf-lh">Last ${last.length}, oldest first</p><div class="pf-last">${last.map(b=>`<span class="${b.res==='win'?'w':'l'}" title="${esc(fdate(when(b)))} · ${esc(b.label)} · ${smoney(+b.pnl||0)}">${b.res==='win'?'W':'L'}</span>`).join('')}</div>${numbers(L)}`;
  const S=settled(L).filter(b=>fin(+b.pnl)),top=S.filter(b=>b.pnl>0).sort((a,b)=>b.pnl-a.pnl).slice(0,3),bot=S.filter(b=>b.pnl<0).sort((a,b)=>a.pnl-b.pnl).slice(0,3);
- const li=b=>`<li><div><b>${esc(b.label)}</b><span>${esc(NAME[b.sp]||b.sp)} · ${esc(b.away)} @ ${esc(b.home)} · ${esc(fdate(when(b)))} · paid ${pct(b.cost)}</span></div><strong class="${cls(b.pnl)}">${smoney(b.pnl)}</strong></li>`;
+ const li=b=>`<li><div><b>${esc(b.label)}</b><span>${esc(NAME[b.sp]||b.sp)} · ${gameTxt(b)} · ${esc(fdate(when(b)))} · paid ${pct(b.cost)}</span></div><strong class="${cls(b.pnl)}">${smoney(b.pnl)}</strong></li>`;
  $('bw').innerHTML=`<p class="pf-lh">Best</p><ul class="pf-bl">${top.map(li).join('')||'<li class="pf-none">No wins yet.</li>'}</ul><p class="pf-lh">Worst</p><ul class="pf-bl">${bot.map(li).join('')||'<li class="pf-none">No losses yet.</li>'}</ul>`}
 
 // the everyday numbers: what a typical bet looks like, best and worst days, pregame against live
@@ -200,24 +201,29 @@ function numbers(L){const D=settled(L),avg=f=>{const v=D.map(f).filter(fin);retu
  const by=new Map();for(const b of D){const k=day(when(b));by.set(k,(by.get(k)||0)+(+b.pnl||0))}const days=[...by].sort((a,b)=>b[1]-a[1]);
  const part=f=>{const S=BT.stats(D.filter(f));return S.wins+S.losses+S.pushes?`${smoney(S.profit)} · ${S.wins}–${S.losses}`:'—'};
  const span=D.length?Math.max(1,(Date.parse(when(D[D.length-1]))-Date.parse(when(D[0])))/864e5):0;
- const R=[['Avg stake',money(avg(b=>+b.stake))],['Avg price paid',`${pct(avg(b=>b.cost))} · ${toAm(avg(b=>b.cost))}`],['Avg model chance',pct(avg(b=>b.mp))],
-  ['Best day',days.length&&days[0][1]>0?`${fdate(days[0][0]+'T12:00:00')} · <b class="pos">${smoney(days[0][1])}</b>`:'—'],['Worst day',days.length&&days[days.length-1][1]<0?`${fdate(days[days.length-1][0]+'T12:00:00')} · <b class="neg">${smoney(days[days.length-1][1])}</b>`:'—'],
+ const R=[['Avg stake',money(avg(b=>+b.stake))],['Avg price paid',`${pct(avg(b=>b.cost))} · ${toAm(avg(b=>b.cost))}`],['Avg model chance',pct(avg(b=>BT.isModel(b)?b.mp:NaN))],['Model picks',`${D.filter(BT.isModel).length} of ${D.length}`],
+  ['Best day',days.length&&days[0][1]>0?`${fdate(days[0][0]+'T20:00:00Z')} · <b class="pos">${smoney(days[0][1])}</b>`:'—'],['Worst day',days.length&&days[days.length-1][1]<0?`${fdate(days[days.length-1][0]+'T20:00:00Z')} · <b class="neg">${smoney(days[days.length-1][1])}</b>`:'—'],
   ['Pregame bets',part(b=>b.pre)],['Live bets',part(b=>!b.pre)],['Bets per day',span?(D.length/span).toFixed(1):'—']];
  return `<p class="pf-lh">By the numbers</p><dl class="pf-num">${R.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`}
 
+// model pick or your own pick: a small switch on each bet; flipping it saves (and the bet file autosaves)
+const pickBtn=b=>`<button type="button" class="pk${BT.isModel(b)?' on':''}" data-pk="${esc(b.id)}" aria-pressed="${BT.isModel(b)}" title="${BT.isModel(b)?'Counts toward the model stats. Click if you didn\'t go by the model.':'Your own pick: left out of the model stats. Click if you went by the model.'}">${BT.isModel(b)?'Model pick':'Own pick'}</button>`;
+document.addEventListener('click',e=>{const k=e.target.closest('.pk[data-pk]');if(!k)return;const b=ALL.find(x=>x.id===k.dataset.pk);if(!b)return;
+ b.mdl=!BT.isModel(b);b.mod=new Date().toISOString();BT.save(ALL);render();window.dispatchEvent(new CustomEvent('sa-bets'))});
+const gameTxt=b=>BT.isParlay(b)?`Parlay · ${b.rule.legs.length} legs`:`${esc(b.away)} @ ${esc(b.home)}`;
 // ---------- bets by day: pick a day, see every bet you made that day ----------
-const dKey=v=>{const d=new Date(v);return isNaN(d)?'':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dKey=v=>ptKey(v);
 const DY={day:dKey(Date.now())};
-const dShift=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return dKey(d)};
+const dShift=(k,n)=>ptShift(k,n);
 function byDay(){const today=dKey(Date.now()),k=DY.day,L=ALL.filter(b=>dKey(b.at)===k).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
  if(document.activeElement!==$('dyDate'))$('dyDate').value=k;$('dyNext').disabled=k>=today;$('dyToday').hidden=k===today;
- const lab=new Date(k+'T12:00').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});$('dyDay').textContent=(k===today?'Today, ':'')+lab;
+ const lab=new Date(k+'T20:00Z').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});$('dyDay').textContent=(k===today?'Today, ':'')+lab;
  const S=BT.stats(L),done=S.wins+S.losses+S.pushes,st=L.reduce((t,b)=>t+(+b.stake||0),0);
  $('dySum').innerHTML=L.length?`<b>${L.length} bet${L.length===1?'':'s'}</b> · ${money(st)} staked${done?` · ${S.wins}–${S.losses}${S.pushes?'–'+S.pushes:''} · <b class="${cls(S.profit)}">${smoney(S.profit)}</b>`:''}${S.open?` · ${S.open} open`:''}`:'';
  $('dyList').innerHTML=L.length?L.map(b=>{const q=BT.qtyOf(b),res=!b.res?'<span class="bt-r">Open</span>':b.res==='void'?'<span class="bt-r">Void</span>':`<span class="bt-r ${b.res}">${b.res==='win'?'Won':b.res==='loss'?'Lost':'Push'} ${smoney(+b.pnl||0)}</span>`;
-  return `<div class="dy-r"><span class="dy-t">${esc(new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span><div class="dy-m"><b>${esc(b.label)}</b><small>${esc(NAME[b.sp]||b.sp)} · ${esc(b.away)} @ ${esc(b.home)}${b.state?` · ${esc(b.state.split(' · ').slice(1).join(' · '))}`:''}</small></div><div class="dy-k"><span>Price <b>${pct(b.cost)}</b></span><span>Stake <b>${money(+b.stake||0)}</b></span><span>Contracts <b>${+q.toFixed(2)}</b></span><span>Edge <b class="${cls(b.edge)}">${pts(b.edge)}</b></span></div><div class="dy-res">${res}${b.fin?`<small>Final ${b.fin.as}–${b.fin.hs}</small>`:''}</div></div>`}).join('')
+  return `<div class="dy-r"><span class="dy-t">${esc(new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span><div class="dy-m"><b>${esc(b.label)}${pickBtn(b)}</b><small>${esc(NAME[b.sp]||b.sp)} · ${gameTxt(b)}${b.state?` · ${esc(b.state.split(' · ').slice(1).join(' · '))}`:''}</small></div><div class="dy-k"><span>Price <b>${pct(b.cost)}</b></span><span>Stake <b>${money(+b.stake||0)}</b></span><span>Contracts <b>${+q.toFixed(2)}</b></span><span>Edge <b class="${cls(b.edge)}">${pts(b.edge)}</b></span></div><div class="dy-res">${res}${b.fin?`<small>Final ${b.fin.as}–${b.fin.hs}</small>`:''}</div></div>`}).join('')
   :`<p class="pf-none">No bets on ${esc(lab)}.</p>`}
-function dySet(k){DY.day=k;const d=new Date(k+'T12:00');if(V.mo&&(V.mo[0]!==d.getFullYear()||V.mo[1]!==d.getMonth())){V.mo=[d.getFullYear(),d.getMonth()];render()}else{byDay();$('cal').querySelectorAll('.cd').forEach(c=>{const on=c.dataset.k===k;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on)})}}
+function dySet(k){DY.day=k;const[ky,km]=k.split('-').map(Number);if(V.mo&&(V.mo[0]!==ky||V.mo[1]!==km-1)){V.mo=[ky,km-1];render()}else{byDay();$('cal').querySelectorAll('.cd').forEach(c=>{const on=c.dataset.k===k;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on)})}}
 $('cal').addEventListener('click',e=>{const c=e.target.closest('.cd[data-k]');if(c&&c.dataset.k<=dKey(Date.now()))dySet(c.dataset.k)});
 $('cal').addEventListener('keydown',e=>{const c=e.target.closest('.cd[data-k]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(c.dataset.k<=dKey(Date.now()))dySet(c.dataset.k)}});
 $('dyPrev').addEventListener('click',()=>dySet(dShift(DY.day,-1)));
@@ -236,8 +242,8 @@ function history_(){const L=hlist(),pages=Math.max(1,Math.ceil(L.length/PER));V.
  $('hiCap').textContent=`${L.length} bet${L.length===1?'':'s'}${V.q?` matching “${V.q}”`:''}.`;
  const res=b=>!b.res?'<span class="bt-r">Open</span>':b.res==='void'?'<span class="bt-r">Void</span>':`<span class="bt-r ${b.res}">${b.res==='win'?'Won':b.res==='loss'?'Lost':'Push'}</span>`;
  $('hiT').innerHTML=`<thead><tr>${HCOLS.map(([c,t])=>`<th scope="col" data-k="${c}" class="${['cost','mp','edge','power','stake','pnl'].includes(c)?'num':''}${V.hs.k===c?' on':''}" aria-sort="${V.hs.k===c?(V.hs.d<0?'descending':'ascending'):'none'}"><button type="button">${t}${V.hs.k===c?(V.hs.d<0?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead><tbody>${P.length?P.map(b=>`<tr>
-  <td class="nw c-at">${esc(fdate(b.at))}<small>${esc(new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</small></td><td class="c-sp">${esc(NAME[b.sp]||b.sp)}</td><td class="nw c-game"><span class="mob">${esc(NAME[b.sp]||b.sp)} · ${esc(fdate(b.at))} · </span>${esc(b.away)} @ ${esc(b.home)}${b.state?`<small>${esc(b.state.split(' · ').slice(1).join(' · '))}</small>`:''}</td>
-  <td class="c-label"><b>${esc(b.label)}</b></td><td class="num c-cost"><span class="feep">${pct(b.cost)}</span><small>${toAm(b.cost)}</small></td><td class="num c-mp">${pct(b.mp)}</td><td class="num c-edge ${cls(b.edge)}">${pts(b.edge)}</td><td class="num c-power">${fin(b.power)?b.power.toFixed(1):'—'}</td><td class="num c-stake">${money(+b.stake||0)}</td><td class="c-res">${res(b)}${b.fin?`<small>${b.fin.as}–${b.fin.hs}</small>`:''}</td><td class="num c-pnl"><b class="${cls(b.pnl)}">${b.res?smoney(+b.pnl||0):'—'}</b></td>
+  <td class="nw c-at">${esc(fdate(b.at))}<small>${esc(new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</small></td><td class="c-sp">${esc(NAME[b.sp]||b.sp)}</td><td class="nw c-game"><span class="mob">${esc(NAME[b.sp]||b.sp)} · ${esc(fdate(b.at))} · </span>${gameTxt(b)}${b.state?`<small>${esc(b.state.split(' · ').slice(1).join(' · '))}</small>`:''}</td>
+  <td class="c-label"><b>${esc(b.label)}</b>${pickBtn(b)}</td><td class="num c-cost"><span class="feep">${pct(b.cost)}</span><small>${toAm(b.cost)}</small></td><td class="num c-mp">${pct(b.mp)}</td><td class="num c-edge ${cls(b.edge)}">${pts(b.edge)}</td><td class="num c-power">${fin(b.power)?b.power.toFixed(1):'—'}</td><td class="num c-stake">${money(+b.stake||0)}</td><td class="c-res">${res(b)}${b.fin?`<small>${b.fin.as}–${b.fin.hs}</small>`:''}</td><td class="num c-pnl"><b class="${cls(b.pnl)}">${b.res?smoney(+b.pnl||0):'—'}</b></td>
   <td class="c-meta"><span>Paid <b class="feep">${pct(b.cost)}</b> ${toAm(b.cost)}</span><span>Model <b>${pct(b.mp)}</b></span><span>Edge <b>${pts(b.edge)}</b></span>${fin(b.power)?`<span>Power <b>${b.power.toFixed(1)}</b></span>`:''}<span>Stake <b>${money(+b.stake||0)}</b></span></td></tr>`).join(''):`<tr><td colspan="${HCOLS.length}" class="pf-none">No bets here.</td></tr>`}</tbody>`;
  $('hiPg').innerHTML=pages>1?`<button type="button" data-p="-1" ${V.page?'':'disabled'}>‹ Newer</button><span>Page ${V.page+1} of ${pages}</span><button type="button" data-p="1" ${V.page<pages-1?'':'disabled'}>Older ›</button>`:''}
 $('hiT').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;V.hs=V.hs.k===k?{k,d:-V.hs.d}:{k,d:['at','pnl','stake','edge','mp','power','cost'].includes(k)?-1:1};history_()});

@@ -63,6 +63,10 @@ async function autosave(){if(document.getElementById('bfSave'))return;const r=aw
 let asT=null;window.addEventListener('sa-bets',e=>{if(e.detail&&(e.detail.file||e.detail.dir))return;clearTimeout(asT);asT=setTimeout(autosave,600)});
 document.addEventListener('click',e=>{const a=e.target.closest('#mprof');if(!a||loaded())return;e.preventDefault();ask()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
+// a yellow outline on any day picker that's showing today
+const todayKey=()=>ptKey(Date.now());
+const markToday=()=>{const t=todayKey();document.querySelectorAll('input[type=date]').forEach(i=>i.classList.toggle('is-today',i.value===t))};
+document.addEventListener('input',markToday);document.addEventListener('click',()=>setTimeout(markToday,0));setInterval(markToday,500);setTimeout(markToday,0);
 fill();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fill()});
 window.addEventListener('storage',e=>{if(e.key===BT.KEY||e.key===BT.PKEY)fill()});

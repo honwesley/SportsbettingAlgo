@@ -87,7 +87,7 @@
 
   <section class="pf-card pf-wide">
     <div class="pf-ch"><div><h2>P&amp;L Table</h2><p class="cap">Every settled bet, split up. Click a column to sort.</p></div>
-      <div class="pf-seg" id="brBy" aria-label="Split by"><button data-b="league">League</button><button data-b="market">Market</button><button data-b="power">Power</button><button data-b="edge">Edge</button><button data-b="timing">Timing</button><button data-b="contract">YES / NO</button><button data-b="month">Month</button></div></div>
+      <div class="pf-seg" id="brBy" aria-label="Split by"><button data-b="league">League</button><button data-b="market">Market</button><button data-b="power">Power</button><button data-b="edge">Edge</button><button data-b="pick">Pick</button><button data-b="timing">Timing</button><button data-b="contract">YES / NO</button><button data-b="month">Month</button></div></div>
     <div class="pf-tw"><table class="pf-t" id="brT"></table></div>
   </section>
 
@@ -112,8 +112,15 @@
   <p class="cap pf-foot">To log or settle bets, open the <a href="lab.html">lab</a>'s Bets tab. The bet file format is in docs/BETS_FORMAT.md.</p>
 </main>
 <footer class="hm-foot">Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+<script src="js/shared/tz.js"></script>
+<script src="js/data/teamdata.js"></script>
+<script src="js/data/teams.js"></script>
+<script src="js/core/loader.js"></script>
+<script src="js/core/players.js"></script>
 <script src="js/core/bets.js"></script>
 <script src="js/shared/profile-button.js"></script>
+<script src="js/shared/game-picker.js"></script>
 <script src="js/pages/profile.js"></script>
+<script>GP.init({onPick:(g,sp)=>GL.sendToLab(sp,g)})</script>
 </body>
 </html>

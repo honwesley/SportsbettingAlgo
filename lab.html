@@ -84,6 +84,7 @@
       <button role="tab" id="t_state" data-t="state" aria-controls="p_state">Current State</button>
       <button role="tab" id="t_rate" data-t="rate" aria-controls="p_rate">Rate a Line</button>
       <button role="tab" id="t_model" data-t="model" aria-controls="p_model">Model and Staking</button>
+      <button role="tab" id="t_other" data-t="other" aria-controls="p_other">Other</button>
       <button role="tab" id="t_bets" data-t="bets" aria-controls="p_bets">Bets<span class="bt-n" id="btCount" hidden></span></button>
     </div>
     <div class="tp" role="tabpanel" id="p_state" aria-labelledby="t_state">
@@ -189,6 +190,36 @@
       <p class="cap" id="copied" aria-live="polite"></p>
     </div>
     </div>
+    <div class="tp" role="tabpanel" id="p_other" aria-labelledby="t_other" hidden>
+    <div class="card ot-card">
+      <h3>Player Stat or Other Bet</h3>
+      <p class="cap first-sub">For bets the model doesn't price. They're logged as your own picks. Player stats settle themselves from the box score when the game ends; anything else you mark won or lost in the Bets tab.</p>
+      <div class="seg sm ot-kind" id="oKind" role="group" aria-label="Kind of bet"><button type="button" data-k="prop" aria-pressed="true">Player stat</button><button type="button" data-k="text" aria-pressed="false">Anything else</button></div>
+      <div id="oProp" class="grid2">
+        <label>Player<select id="oPlayer"></select><input id="oPName" placeholder="Player name" autocomplete="off" hidden></label>
+        <label>Stat<select id="oStat"></select></label>
+        <label>Over or under<select id="oOU"><option value="o">Over</option><option value="u">Under</option></select></label>
+        <label id="w_oLine">Line<input id="oLine" inputmode="decimal" placeholder="25.5"></label>
+      </div>
+      <label id="oText" hidden>What's the bet?<input id="oDesc" placeholder="First basket: Jalen Brunson" autocomplete="off"></label>
+      <p class="cap" id="oGame"></p>
+      <p class="cap ot-err" id="oErr" aria-live="polite"></p>
+      <div class="slip-act"><button type="button" class="btn sm" id="oLog">Log this bet</button><button type="button" class="btn sm" id="oLeg">Add to parlay</button></div>
+    </div>
+    <div class="card ot-card">
+      <div class="rate-h"><h3>Parlay</h3><button type="button" class="btn sm" id="plClear" hidden>Clear</button></div>
+      <p class="cap first-sub">Add each pick as a leg: a game line here, or a player stat or other bet above. Legs can come from different games; load the next game and keep adding. Then log it at the parlay's price.</p>
+      <div class="grid2 pl-add">
+        <label>Leg<select id="plM"><option value="ml">Moneyline</option><option value="sp">Spread</option><option value="tot">Total</option></select></label>
+        <label><span id="l_plP">Team</span><select id="plP"></select></label>
+        <label id="w_plL">Line<input id="plL" inputmode="decimal" placeholder="-1.5"></label>
+        <label class="pl-btn"><span class="vh">Add</span><button type="button" class="btn sm" id="plAdd">Add leg</button></label>
+      </div>
+      <p class="cap ot-err" id="plErr" aria-live="polite"></p>
+      <ol class="pl-legs" id="plLegs"></ol>
+      <div class="slip-act"><button type="button" class="btn sm tkt-go" id="plLog" disabled>Log parlay</button></div>
+    </div>
+    </div>
     <div class="tp" role="tabpanel" id="p_bets" aria-labelledby="t_bets" hidden>
     <div class="card bt-card">
       <div class="rate-h"><h3>Bet Tracker</h3><button class="btn sm" id="btCsv" type="button">Export CSV</button></div>
@@ -205,15 +236,10 @@
   </aside>
 </main>
 
-<section class="qband" aria-label="Quick entry">
-  <div class="quick">
-    <h3>Quick Entry</h3>
-    <form class="qrow" id="qForm" autocomplete="off"><input id="quick" spellcheck="false" autocapitalize="off" aria-label="Quick entry: whole game state on one line" aria-describedby="qMsg"><button class="btn" type="submit">Apply</button><button class="btn" type="button" id="qUndo" disabled title="Put back the state from just before the last Apply">Undo last apply</button></form>
-    <span class="cap" id="qStamp"></span>
-    <p class="cap" id="qMsg"></p>
-    <details class="qhelp"><summary>Format</summary>
-        <p class="cap"><b class="ink">14-10</b> score, away first · <b class="ink">q2</b> period (q1–q4, h1–h2, p1–p3 for NHL, ht, ot, pre) · <b class="ink">3:10</b> clock · <b class="ink">ml 73/31</b> moneyline · <b class="ink">sp +7.5 48/56</b> spread line and prices · <b class="ink">t 50.5 51/53</b> total line and prices · <b class="ink">poss h 48 3,7</b> possession, yards to end zone, then down and yards to go · <b class="ink">run 12-2 4</b> recent run in the last 4 min. Prices go in the same order as the boxes below, in the odds format you picked. Use - to leave a price blank. Any part can be left out.</p>
-      </details>
+<section class="psband" aria-labelledby="psT" id="psBand">
+  <div class="ps-card">
+    <div class="ps-h"><h3 id="psT">Player Stats</h3><div class="ps-tabs" id="psTeam" role="group" aria-label="Team"></div><span class="cap" id="psSrc"></span></div>
+    <div class="ps-body" id="psBody"><p class="cap">Load a game to see its player stats. They update with the live feed.</p></div>
   </div>
 </section>
 
@@ -290,7 +316,19 @@
       <div class="pg-list" id="pgList" aria-live="polite"></div>
     </div>
   </div>
-  <footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+</section>
+
+<section class="qband qband-end" aria-label="Quick entry">
+  <div class="quick">
+    <h3>Quick Entry</h3>
+    <form class="qrow" id="qForm" autocomplete="off"><input id="quick" spellcheck="false" autocapitalize="off" aria-label="Quick entry: whole game state on one line" aria-describedby="qMsg"><button class="btn" type="submit">Apply</button><button class="btn" type="button" id="qUndo" disabled title="Put back the state from just before the last Apply">Undo last apply</button></form>
+    <span class="cap" id="qStamp"></span>
+    <p class="cap" id="qMsg"></p>
+    <details class="qhelp"><summary>Format</summary>
+        <p class="cap"><b class="ink">14-10</b> score, away first · <b class="ink">q2</b> period (q1–q4, h1–h2, p1–p3 for NHL, ht, ot, pre) · <b class="ink">3:10</b> clock · <b class="ink">ml 73/31</b> moneyline · <b class="ink">sp +7.5 48/56</b> spread line and prices · <b class="ink">t 50.5 51/53</b> total line and prices · <b class="ink">poss h 48 3,7</b> possession, yards to end zone, then down and yards to go · <b class="ink">run 12-2 4</b> recent run in the last 4 min. Prices go in the same order as the boxes below, in the odds format you picked. Use - to leave a price blank. Any part can be left out.</p>
+      </details>
+  </div>
+  <footer class="q-foot">Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
 </section>
 
 <button type="button" class="totop" id="toTop" aria-label="Back to the top" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Top</span></button>
@@ -307,10 +345,12 @@
       <label>Contracts <span>pay $1 each on a win</span><input id="tkC" inputmode="decimal" autocomplete="off"></label>
     </div>
     <p class="cap tkt-h" id="tkHint"></p>
+    <label class="tkt-mp"><input type="checkbox" id="tkM"><span><b>Model pick</b><small id="tkMWhy"></small></span></label>
     <div class="tkt-o" id="tkO" aria-live="polite"></div>
     <div class="tkt-a"><button type="button" class="btn sm" id="tkX">Cancel</button><button type="submit" class="btn sm tkt-go" id="tkGo">Log bet</button></div>
   </form>
 </dialog>
+<script src="js/shared/tz.js"></script>
 <script src="js/core/model.js"></script>
 <script src="js/data/teamdata.js"></script>
 <script src="js/data/teams.js"></script>
@@ -318,8 +358,10 @@
 <script src="js/core/loader.js"></script>
 <script src="js/core/live.js"></script>
 <script src="js/core/kalshi.js"></script>
+<script src="js/core/players.js"></script>
 <script src="js/core/bets.js"></script>
 <script src="js/shared/profile-button.js"></script>
+<script src="js/shared/game-picker.js"></script>
 <script src="js/pages/lab.js"></script>
 </body>
 </html>

@@ -4,96 +4,404 @@
   "title": "Sports Algo bet file",
   "description": "sports-algo-bets.json: every logged bet and its result. See docs/BETS_FORMAT.md.",
   "type": "object",
-  "required": ["format", "version", "bets"],
+  "required": [
+    "format",
+    "version",
+    "bets"
+  ],
   "properties": {
-    "format": { "const": "sports-algo-bets" },
-    "version": { "const": 1 },
-    "spec": { "type": "string" },
-    "generator": { "type": "string" },
-    "owner": { "type": ["object", "null"], "properties": { "name": { "type": "string" } } },
-    "updated_at": { "type": "string", "format": "date-time" },
-    "currency": { "type": "string" },
-    "prices": { "type": "string" },
-    "summary": { "type": "object", "description": "Worked out from bets on every save; never read back." },
-    "bets": { "type": "array", "items": { "$ref": "#/$defs/bet" } },
+    "format": {
+      "const": "sports-algo-bets"
+    },
+    "version": {
+      "const": 1
+    },
+    "spec": {
+      "type": "string"
+    },
+    "generator": {
+      "type": "string"
+    },
+    "owner": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "prices": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "object",
+      "description": "Worked out from bets on every save; never read back."
+    },
+    "bets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bet"
+      }
+    },
     "deleted": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "deleted_at"],
-        "properties": { "id": { "type": "string" }, "deleted_at": { "type": "string", "format": "date-time" } }
+        "required": [
+          "id",
+          "deleted_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "deleted_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     }
   },
   "$defs": {
-    "prob": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "prob": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
     "bet": {
       "type": "object",
-      "required": ["id", "placed_at", "league", "game", "market", "side", "price", "price_with_fee", "stake", "result"],
+      "required": [
+        "id",
+        "placed_at",
+        "league",
+        "game",
+        "market",
+        "side",
+        "price",
+        "price_with_fee",
+        "stake",
+        "result"
+      ],
       "properties": {
-        "id": { "type": "string" },
-        "placed_at": { "type": "string", "format": "date-time" },
-        "updated_at": { "type": "string", "format": "date-time" },
-        "league": { "enum": ["nba", "nfl", "nhl", "cbb", "cfb"] },
+        "id": {
+          "type": "string"
+        },
+        "placed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "league": {
+          "enum": [
+            "nba",
+            "nfl",
+            "nhl",
+            "cbb",
+            "cfb"
+          ]
+        },
         "game": {
           "type": "object",
-          "required": ["away", "home"],
+          "required": [
+            "away",
+            "home"
+          ],
           "properties": {
-            "espn_id": { "type": ["string", "null"] },
-            "start": { "type": ["string", "null"] },
-            "away": { "type": "string" },
-            "home": { "type": "string" }
+            "espn_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "start": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "away": {
+              "type": "string"
+            },
+            "home": {
+              "type": "string"
+            }
           }
         },
-        "bet": { "type": "string" },
-        "market": { "enum": ["moneyline", "spread", "total"] },
-        "side": { "enum": ["home", "away", "over", "under"] },
-        "line": { "type": ["number", "null"] },
-        "on_exact_line": { "enum": ["push", "win", "lose"] },
-        "contract": { "enum": ["yes", "no", null] },
-        "mode": { "enum": ["yes_no", "sportsbook"] },
-        "price": { "$ref": "#/$defs/prob" },
-        "price_with_fee": { "$ref": "#/$defs/prob" },
-        "american_with_fee": { "type": ["string", "null"] },
-        "stake": { "type": "number", "minimum": 0 },
-        "contracts": { "type": ["number", "null"], "minimum": 0 },
-        "to_win": { "type": ["number", "null"] },
-        "reward_to_risk": { "type": ["number", "null"] },
+        "bet": {
+          "type": "string"
+        },
+        "market": {
+          "enum": [
+            "moneyline",
+            "spread",
+            "total",
+            "player_stat",
+            "other",
+            "parlay"
+          ]
+        },
+        "side": {
+          "enum": [
+            "home",
+            "away",
+            "over",
+            "under",
+            null
+          ]
+        },
+        "line": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "on_exact_line": {
+          "enum": [
+            "push",
+            "win",
+            "lose"
+          ]
+        },
+        "contract": {
+          "enum": [
+            "yes",
+            "no",
+            null
+          ]
+        },
+        "mode": {
+          "enum": [
+            "yes_no",
+            "sportsbook"
+          ]
+        },
+        "price": {
+          "$ref": "#/$defs/prob"
+        },
+        "price_with_fee": {
+          "$ref": "#/$defs/prob"
+        },
+        "american_with_fee": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stake": {
+          "type": "number",
+          "minimum": 0
+        },
+        "contracts": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "to_win": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reward_to_risk": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "model": {
           "type": "object",
           "properties": {
-            "prob": { "$ref": "#/$defs/prob" },
-            "no_vig": { "$ref": "#/$defs/prob" },
-            "edge": { "type": ["number", "null"] },
-            "power": { "type": ["number", "null"], "minimum": 0, "maximum": 10 }
+            "prob": {
+              "$ref": "#/$defs/prob"
+            },
+            "no_vig": {
+              "$ref": "#/$defs/prob"
+            },
+            "edge": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "power": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 10
+            }
           }
         },
-        "game_state": { "type": "string" },
-        "timing": { "enum": ["pregame", "live"] },
-        "source": { "enum": ["recommended", "rate_a_line"] },
+        "game_state": {
+          "type": "string"
+        },
+        "timing": {
+          "enum": [
+            "pregame",
+            "live"
+          ]
+        },
+        "source": {
+          "enum": [
+            "recommended",
+            "rate_a_line",
+            "other",
+            "parlay",
+            "imported"
+          ]
+        },
         "market_after": {
-          "type": ["object", "null"],
+          "type": [
+            "object",
+            "null"
+          ],
           "properties": {
-            "price": { "$ref": "#/$defs/prob" },
-            "at": { "type": "string" },
-            "when": { "enum": ["last_before_start", "5_min_after"] }
+            "price": {
+              "$ref": "#/$defs/prob"
+            },
+            "at": {
+              "type": "string"
+            },
+            "when": {
+              "enum": [
+                "last_before_start",
+                "5_min_after"
+              ]
+            }
           }
         },
         "result": {
-          "type": ["object", "null"],
-          "required": ["outcome"],
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "outcome"
+          ],
           "properties": {
-            "outcome": { "enum": ["win", "loss", "push", "void"] },
-            "final": {
-              "type": ["object", "null"],
-              "properties": { "away": { "type": "number" }, "home": { "type": "number" } }
+            "outcome": {
+              "enum": [
+                "win",
+                "loss",
+                "push",
+                "void"
+              ]
             },
-            "settled_at": { "type": ["string", "null"] },
-            "settled_by": { "enum": ["auto", "manual"] },
-            "profit": { "type": "number" }
+            "final": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "away": {
+                  "type": "number"
+                },
+                "home": {
+                  "type": "number"
+                }
+              }
+            },
+            "settled_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "settled_by": {
+              "enum": [
+                "auto",
+                "manual"
+              ]
+            },
+            "profit": {
+              "type": "number"
+            }
           }
         },
-        "notes": { "type": "string" }
+        "notes": {
+          "type": "string"
+        },
+        "model_pick": {
+          "type": "boolean"
+        },
+        "player": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "espn_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "stat": {
+              "type": "string"
+            },
+            "line": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "side": {
+              "enum": [
+                "over",
+                "under"
+              ]
+            }
+          }
+        },
+        "legs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "bet": {
+                "type": "string"
+              },
+              "league": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "result": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
       }
     }
   }

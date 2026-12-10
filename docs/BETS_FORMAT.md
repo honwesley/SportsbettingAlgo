@@ -113,3 +113,15 @@ The summary is written for convenience and worked out again on every save. It is
 ## `deleted`
 
 These are bets removed on purpose, so that combining with an older copy doesn't bring them back. The app keeps the last 500.
+
+## Added December 10, 2026
+
+These fields are optional, so older files still load.
+
+| Field | Meaning |
+| --- | --- |
+| `model_pick` | `true` when you went by the model. `false` for your own picks: they count for P&L, record and ROI, but not for the model's numbers (edge, Power, model expected, Model vs Results). Missing means `true`. |
+| `market` | Adds `player_stat`, `other` and `parlay` to `moneyline`, `spread` and `total`. |
+| `player` | For a `player_stat` bet: `{espn_id, name, stat, line, side}`, with `side` `over` or `under`. It settles from ESPN's box score when the game ends. A player who didn't play voids the bet. Stats: points, rebounds, assists, threes, steals, blocks, pra, pr, pa (basketball); goals, assists, hpoints, shots, saves, hits, blockedShots (hockey); passingYards, passingTouchdowns, completions, rushingYards, receivingYards, receptions, rushRecYards, anyTD (football). |
+| `legs` | For a `parlay`: each leg has `bet`, `league`, `game`, `market`, `side`, `line`, `player` (for player-stat legs) and `result`. Legs settle from their own games. One lost leg loses the parlay, pushed legs drop out, and it wins once every other leg has won. You mark `other` legs yourself. |
+| `source` | Adds `other`, `parlay` and `imported`. |
