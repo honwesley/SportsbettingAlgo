@@ -9,7 +9,8 @@
 //   caffeinate -i node tools/record-picks.js
 // (caffeinate keeps the Mac from going to sleep while it runs; the screen can still turn off.)
 // Alerts: a Mac notification and a phone push (the free ntfy app) for each new pick with power 8+, or on a Game of the
-// Day or a game you follow. Settings in Logs/alerts.json (made on the first run). Test them: --test-alert
+// Day or a game you follow, and an iMessage to your phone if you set a number. Settings in Logs/alerts.json (made on the
+// first run). Texts: --text-to 5551234567 (saves it and turns the ntfy push off). Test them: --test-alert
 // Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)   --no-alerts
 // Needs Node 18 or newer. Ctrl+C stops it.
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -79,10 +80,15 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
 
 // ---------- the loop ----------
 async function main(){boot();const PB=G('PB');
- let alerts=null;if(!QUIET){try{const{c,fresh}=AL.config(ALERTS);alerts=c;if(fresh)console.log(AL.setup(c)+`\nAlert settings: ${ALERTS}\n`)}catch(e){console.log('Alerts off: '+e.message)}}
+ let alerts=null;if(!QUIET){try{const{c,fresh}=AL.config(ALERTS);alerts=c;
+  const to=arg('text-to','');if(to){const n=to.replace(/[^\d+]/g,'');const num=n.startsWith('+')?n:n.length===10?'+1'+n:n.length===11&&n[0]==='1'?'+'+n:n;
+   alerts=AL.set(ALERTS,{text_to:num,phone:false});console.log(`Texts go to ${num} (saved in ${ALERTS}). The ntfy push is off; set "phone": true there to have both.\n`)}
+  else if(fresh)console.log(AL.setup(c)+`\nAlert settings: ${ALERTS}\n`)}catch(e){console.log('Alerts off: '+e.message)}}
  if(process.argv.includes('--test-alert')){if(!alerts){console.log('Alerts are off (--no-alerts).');return}const r=await AL.test(alerts);
-  console.log(`Mac notification: ${r.mac===null?'off':r.mac?'sent':process.platform==='darwin'?'failed (check System Settings → Notifications → Script Editor)':'only on a Mac'}\nPhone (ntfy topic ${alerts.ntfy_topic}): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
- const how=alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.phone?'phone':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
+  console.log(`Mac notification: ${r.mac===null?'off':r.mac?'sent':process.platform==='darwin'?'failed (check System Settings → Notifications → Script Editor)':'only on a Mac'}
+Text to ${alerts.text_to||'(no number set: --text-to 5551234567)'}: ${r.text===null?'off':r.text===true?'sent (check your phone)':'failed: '+r.text+(/not allowed|-1743/i.test(String(r.text))?' (allow Terminal to control Messages: System Settings → Privacy & Security → Automation)':'')}
+Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
+ const how=alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
  console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\n');
  let lastLine='';
  for(;;){let s;try{s=await cycle(alerts)}catch(e){log('error: '+e.message);if(ONCE)process.exitCode=1}
