@@ -1264,3 +1264,9 @@ input[type=date].is-today{border-color:#ffd60a!important;box-shadow:0 0 0 1px #f
 .c2now i{position:absolute;left:70px;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--ph-live)}
 .c2now span{left:6px!important;top:-9px!important;font:700 10.5px Inter,sans-serif!important;color:#fff!important;background:var(--ph-live)!important;padding:1px 5px!important;border-radius:5px!important}
 .c2now{border-top:1.5px solid color-mix(in srgb,var(--ph-live) 80%,transparent)!important}
+/* calendar: the game card that pops up on hover */
+.cal-pop{position:fixed;z-index:60;padding:0;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.5);animation:cpIn .14s ease-out}
+.cal-pop .gm-w{display:grid}
+.cal-pop .gm{background:var(--panel);border-color:var(--mute)}
+@keyframes cpIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.cal-pop{animation:none}}

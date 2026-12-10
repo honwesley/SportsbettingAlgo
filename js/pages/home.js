@@ -122,6 +122,24 @@ function tick(){const now=Date.now(),c=$('ldClock');if(c)c.textContent=new Date(
  const g=document.querySelector('.c2g'),l=g&&g.querySelector('.c2now');if(!l)return;const t0=+g.dataset.t0,t1=+g.dataset.t1,rh=+g.dataset.rh,m=ptMin(now);
  const on=g.dataset.day===GL.today()&&m>=t0&&m<=t1;l.hidden=!on;if(on){l.style.top=`${(m-t0)/30*rh}px`;l.querySelector('span').textContent=hm(m)}}
 setInterval(tick,15000);
+// hover a calendar block for a moment: the full game card pops up beside it, ready to click
+const CP={t:null,hide:null,key:''};
+const cpEl=(()=>{const d=document.createElement('div');d.className='cal-pop';d.id='calPop';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Game');document.body.appendChild(d);return d})();
+function cpShow(b){const sp=b.dataset.s,r=D.res[sp],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;const lo=D.lo[sp]&&D.lo[sp][g.id];CP.key=sp+':'+g.id;
+ cpEl.innerHTML=GL.card(g,sp,{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf,comp:isCompTeam,bet:betCount});cpEl.hidden=false;
+ const R=b.getBoundingClientRect(),W=Math.min(360,innerWidth-16),H=cpEl.offsetHeight;cpEl.style.width=W+'px';
+ let x=R.right+8;if(x+W>innerWidth-8)x=R.left-W-8;if(x<8)x=Math.max(8,Math.min(innerWidth-W-8,R.left));
+ let y=R.top;if(y+H>innerHeight-8)y=innerHeight-H-8;if(y<8)y=8;cpEl.style.left=x+'px';cpEl.style.top=y+'px'}
+const cpHide=()=>{clearTimeout(CP.t);cpEl.hidden=true;CP.key=''};
+$('ldOut').addEventListener('mouseover',e=>{const b=e.target.closest('.c2b');if(!b||!matchMedia('(hover:hover)').matches)return;clearTimeout(CP.hide);if(CP.key===b.dataset.s+':'+b.dataset.id&&!cpEl.hidden)return;clearTimeout(CP.t);CP.t=setTimeout(()=>cpShow(b),450)});
+$('ldOut').addEventListener('mouseout',e=>{const b=e.target.closest('.c2b');if(!b||b.contains(e.relatedTarget))return;clearTimeout(CP.t);if(!cpEl.contains(e.relatedTarget))CP.hide=setTimeout(cpHide,250)});
+cpEl.addEventListener('mouseenter',()=>clearTimeout(CP.hide));
+cpEl.addEventListener('mouseleave',()=>{CP.hide=setTimeout(cpHide,250)});
+GL.wireFollow(cpEl,(sp,id)=>D.res[sp]&&D.res[sp].games.find(g=>String(g.id)===String(id)),()=>{const k=CP.key;render();if(k){const[sp,id]=k.split(':'),b=document.querySelector(`.c2b[data-s="${sp}"][data-id="${id}"]`);if(b)cpShow(b)}});
+cpEl.addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)return;const r=D.res[b.dataset.s],g=r&&r.games.find(x=>x.id===b.dataset.id);if(!g)return;b.classList.add('on');const op=b.querySelector('.gm-top span:last-child');if(op)op.textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cpHide()});
+addEventListener('scroll',()=>{if(!cpEl.hidden)cpHide()},{passive:true});
+$('ldOut').addEventListener('scroll',()=>cpHide(),true);
 async function fetchAll(){$('ldDate').value=D.date;$('ldDay').textContent=GL.dayLabel(D.date);
  [...$('ldLeagues').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===D.lg));
  if(D.ctl)D.ctl.abort();const ctl=new AbortController();D.ctl=ctl;D.res={};render();
