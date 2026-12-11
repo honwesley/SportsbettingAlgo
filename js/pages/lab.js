@@ -338,14 +338,12 @@ function checks(){const{I,N,r,P}=R,L=[],mk=P.mk,th=I.thresh;
  $('checks').innerHTML=L.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join('');
 }
 function mom(){const{N,r,I}=R;$('needle').style.transform=`rotate(${(r.momIdx*90).toFixed(1)}deg)`;
- if(r.el<=0){$('momC').innerHTML='<h3>Momentum</h3><p class="cap">Starts once the clock runs.</p>';$('momD').innerHTML='<p class="lead">No game played yet.</p>';return}
+ if(r.el<=0){$('momC').innerHTML='<h3>Momentum</h3><p class="cap">Starts once the clock runs.</p>';return}
  const vs=r.curM-r.rP*r.el,lead=vs>=0?N.h:N.a,idx=Math.round(r.momIdx*100);
  $('momC').innerHTML=`<h3>Momentum</h3><p class="mi">${Math.abs(idx)} <span>${idx===0?'neutral':'toward '+esc(idx>0?N.h:N.a)}</span></p>
  <p class="cap" style="margin-top:4px">Moves margin <b class="ink">${Math.abs(r.shM).toFixed(1)} toward ${esc(r.shM>=0?N.h:N.a)}</b>, total <b class="ink">${r.shT>=0?'+':'−'}${Math.abs(r.shT).toFixed(1)}</b> at ${Math.round(I.mom*100)}% influence.</p>`;
- $('momD').innerHTML=`<p class="why">${esc(lead)} is ${Math.abs(vs).toFixed(1)} ${unit()} better than ${r.src.startsWith('live')?'the live line’s baseline rate implies':'the pregame line expected'} at this point (z ${r.z.toFixed(2)}). Shrunk and scaled, game flow moves the projected margin ${Math.abs(r.shGame).toFixed(1)} ${unit()} toward ${esc(r.shGame>=0?N.h:N.a)}.</p>
- ${r.run?`<p class="why">Recent run: ${esc(N.a)} ${I.runA}, ${esc(N.h)} ${I.runH} in ${I.runMin} min (z ${r.rz.toFixed(2)}). Runs are shrunk hard, so it moves the margin only ${Math.abs(r.shRun).toFixed(1)} ${unit()}.</p>`:''}
- <p class="why">Scoring pace: ${r.obsPace.toFixed(2)} ${unit()}/min so far against ${r.pP.toFixed(2)} expected pregame, which moves the projected total ${r.shT>=0?'+':'−'}${Math.abs(r.shT).toFixed(1)}.</p>
- <p class="lead">The gauge combines the game-flow z-score (60%) and the run z-score (40%). Set influence to 0% to see the projection from the score, clock and pregame lines alone.</p>`}
+ // (the Momentum Breakdown section was removed, Dec 2026: the gauge above keeps the headline)
+}
 const LAD=[{k:'pre',n:'Pregame',d:'The original pregame line, before anything happened.'},{k:'mkt',n:'Live market',d:'What the market prices right now, with the bookmaker margin removed.'},{k:'mod',n:'Model',d:'This model: score, clock, possession and momentum.'},{k:'nom',n:'No momentum',d:'The model with momentum switched off: score, clock and the baseline rate only.'}];
 const ladHide=new Set();
 function ladder(){const{N,r,P,I}=R,mk=P.mk,live=r.src.startsWith('live');
@@ -605,6 +603,22 @@ $('fmts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 function setTab(t){if(t==='line')t=st.line==='other'?'other':'rate';if(t==='model'){t='state';$('menuBtn').click();$('modelDrop').open=true}if(t==='rate'||t==='other')st.line=t;st.tab=t;
  const tabOf=x=>x==='rate'||x==='other'?'line':x;document.querySelectorAll('#inputs [role=tab]').forEach(b=>{const on=b.dataset.t===tabOf(t);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
  ['state','rate','other','bets'].forEach(k=>{$('p_'+k).hidden=k!==t});$('lineSw').hidden=tabOf(t)!=='line';$('lineSw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===t));$('t_line').setAttribute('aria-controls','p_'+(t==='other'?'other':'rate'));if(t==='bets'){btRender();bfUI();btSweep()}if(t==='other'){try{otPlayers();plPicks();plRender()}catch(e){}}$('inputs').scrollTop=0;try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
+
+// ---------- chapters: hover the scoreboard (tap on a phone) for a list of the lab's sections ----------
+{const w=$('sbw'),nav=$('chap'),hov=matchMedia('(hover:hover)');let t=0;
+ const show=o=>{clearTimeout(t);if(o){nav.querySelectorAll('a').forEach(a=>{const el=$(a.dataset.k);a.hidden=!el||el.offsetParent===null&&a.dataset.k!=='work'});nav.hidden=false}else nav.hidden=true;$('sb').setAttribute('aria-expanded',o)};
+ w.addEventListener('mouseenter',()=>{if(hov.matches)show(true)});
+ w.addEventListener('mouseleave',()=>{if(hov.matches){clearTimeout(t);t=setTimeout(()=>show(false),220)}});
+ $('sb').addEventListener('click',e=>{if(!hov.matches)show(nav.hidden)});
+ $('sb').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(nav.hidden);if(!nav.hidden)nav.querySelector('a:not([hidden])').focus()}});
+ nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();show(false);
+  // the Main feed is the top of the page; the rest scroll to their section (and open Player Stats if it was minimized)
+  if(a.dataset.k==='work'){window.scrollTo({top:0,behavior:'smooth'});return}if(a.dataset.k==='psBand'&&st.psMin)psMinSet(false);$(a.dataset.k).scrollIntoView({behavior:'smooth',block:'start'})});
+ document.addEventListener('click',e=>{if(!nav.hidden&&!w.contains(e.target))show(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!nav.hidden){show(false);$('sb').focus()}})}
+// ---------- Player Stats: minimize to just its header (remembered) ----------
+function psMinSet(m){st.psMin=!!m;$('psBody').hidden=st.psMin;$('psTeam').hidden=st.psMin;$('psMin').textContent=st.psMin?'Show':'Minimize';$('psMin').setAttribute('aria-expanded',!st.psMin);$('psBand').classList.toggle('min',st.psMin);try{localStorage.setItem('lll',JSON.stringify(st))}catch(e){}}
+$('psMin').addEventListener('click',()=>psMinSet(!st.psMin));psMinSet(!!st.psMin);
 const TABS=['state','line','bets'];
 $('lineSw').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)setTab(b.dataset.l)});
 // the Model and Staking boxes moved into the Menu: changes there update the model like the tab's inputs do
@@ -699,12 +713,13 @@ async function blkFind(){if(typeof LF==='undefined'||!LF.id||!LF.game)return;con
  blk.got=true;blk.busy=false;blk.links=GL.betLinks(sp,g);blkUI()}
 function blkUI(){const box=$('blk');if(!box)return;const has=typeof LF!=='undefined'&&!!LF.id;box.hidden=!has;if(!has){blkShow(false);return}
  const L=blk.links||{},fav=d=>`<img class="blk-i" src="https://www.google.com/s2/favicons?domain=${d}&amp;sz=64" alt="" width="20" height="20" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'blk-i blk-l',textContent:'${d[0].toUpperCase()}'}))">`;
- const why={robinhood:'Robinhood game pages are linked for NBA, NHL, NFL and college games.',polymarket:'Polymarket US is linked for NBA, NHL, NFL and college games.',kalshi:'Kalshi game pages are linked for NBA, NFL and NHL games.'};
+ const why={robinhood:'Not listed for this game',polymarket:LF.sp==='mma'?'Fights aren\u2019t linked':'Not listed for this game',kalshi:'Only NBA, NFL, NHL and fights'};
  // what the link opens: the game, a best guess at the game (college on Robinhood), or the day's list (college on Polymarket US)
- const how=(k,x)=>k==='robinhood'&&!x.sure?['Open (best guess) ↗',"Built from the school names. If Robinhood says page not found, it doesn't list this game or names a school differently."]:k==='polymarket'&&!x.game?["Today's games ↗","Polymarket US names college teams its own way, so this opens its list of today's games."]:['Open ↗',''];
- $('blkList').innerHTML=BLK_SITES.map(([k,n,d])=>{const x=L[k];if(!x)return `<span class="blk-r off" aria-disabled="true" title="${esc(why[k])}">${fav(d)}<span class="blk-n">${n}</span><span class="blk-u">—</span></span>`;
-  const[u,t]=how(k,x);return `<a class="blk-r" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer"${t?` title="${esc(t)}"`:''}>${fav(d)}<span class="blk-n">${n}</span><span class="blk-u">${u}</span></a>`}).join('');
- const n=BLK_SITES.filter(([k])=>L[k]).length;$('blkBtn').dataset.n=n;$('blkBtn').title=n?`Bet on this game: ${n} of 3 sites found`:'Bet on this game'}
+ const how=(k,x)=>k==='robinhood'&&!x.sure?['Best guess at the game page',"Built from the school names. If Robinhood says page not found, it doesn't list this game or names a school differently."]:k==='polymarket'&&!x.game?["Today's games list","Polymarket US names college teams its own way, so this opens its list of today's games."]:k==='kalshi'&&x.sure===false?['All fights','Kalshi\u2019s fight list (this fight wasn\u2019t matched)']:[LF.sp==='mma'?'Fight page':'Game page',''];
+ // each row: icon, the site with a short note under it (what the link opens), an arrow
+ $('blkList').innerHTML=BLK_SITES.map(([k,n,d])=>{const x=L[k];if(!x)return `<span class="blk-r off" aria-disabled="true">${fav(d)}<span class="blk-t"><span class="blk-n">${n}</span><small class="blk-s">${esc(why[k])}</small></span><span class="blk-a">—</span></span>`;
+  const[u,t]=how(k,x);return `<a class="blk-r" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer"${t?` title="${esc(t)}"`:''}>${fav(d)}<span class="blk-t"><span class="blk-n">${n}</span><small class="blk-s${u.startsWith('Best')||u.startsWith('Today')||u.startsWith('All')?' guess':''}">${esc(u)}</small></span><span class="blk-a" aria-hidden="true">↗</span></a>`}).join('');
+ const n=BLK_SITES.filter(([k])=>L[k]).length;$('blkBtn').dataset.n=n;$('blkBtn').removeAttribute('title');$('blkBtn').setAttribute('aria-label',n?`Bet on this game: ${n} of 3 sites found`:'Bet on this game')}
 function blkShow(o){if(o===blk.open)return;blk.open=o;$('blkPop').hidden=!o;$('blkBtn').setAttribute('aria-expanded',o)}
 {const box=$('blk'),hov=matchMedia('(hover:hover)');
  box.addEventListener('mouseenter',()=>{if(!hov.matches)return;clearTimeout(blk.t);blkShow(true)});

@@ -17,7 +17,8 @@
 <header class="top" id="top">
   <h1 class="vh">Sports Algo lab</h1>
   <a class="hhome" href="index.html" title="Home"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M3 9.2 10 3l7 6.2M5 8v8.5h3.6v-5h2.8v5H15V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Home</span></a>
-  <div class="sb" id="sb" aria-live="polite"></div>
+  <div class="sbw" id="sbw"><div class="sb" id="sb" aria-live="polite" tabindex="0" aria-haspopup="true" aria-controls="chap" title=""></div>
+  <nav class="chap" id="chap" aria-label="Chapters of the lab" hidden><b class="chap-h">Jump to</b><a href="#work" data-k="work"><b>Main feed</b><span>Recommended bet, graphs, score map</span></a><a href="#psBand" data-k="psBand"><b>Player stats</b><span>Box score from the live feed</span></a><a href="#tblSec" data-k="tblSec"><b>Every listed bet</b><span>Each line priced against the model</span></a><a href="#checksSec" data-k="checksSec"><b>Line checks</b><span>Lines that disagree with the model</span></a><a href="#ladSec" data-k="ladSec"><b>Original vs live vs model</b><span>Where it started, where it is now</span></a><a href="#ioSec" data-k="ioSec"><b>Save and load</b><span>The whole entry as text</span></a><a href="#pgSec" data-k="pgSec"><b>Load a game</b><span>Pick a league and a day</span></a><a href="#pgList" data-k="pgList"><b>Game calendar</b><span>The day's games and fights</span></a><a href="#qSec" data-k="qSec"><b>Quick entry</b><span>The whole game state on one line</span></a></nav></div>
   <div class="blk" id="blk" hidden>
     <button type="button" class="blk-btn" id="blkBtn" aria-expanded="false" aria-controls="blkPop" aria-label="Bet on this game"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M11 3h6v6M17 3l-8 8M14.5 12v4a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 16V7.5A1.5 1.5 0 0 1 4.5 6h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Bet</span></button>
     <div class="blk-pop" id="blkPop" role="dialog" aria-label="Bet on this game" hidden><p class="blk-h">Bet on this game</p><div class="blk-list" id="blkList"></div></div>
@@ -251,33 +252,29 @@
 
 <section class="psband nomma" aria-labelledby="psT" id="psBand">
   <div class="ps-card">
-    <div class="ps-h"><h3 id="psT">Player Stats</h3><div class="ps-tabs" id="psTeam" role="group" aria-label="Team"></div><span class="cap" id="psSrc"></span></div>
+    <div class="ps-h"><h3 id="psT">Player Stats</h3><div class="ps-tabs" id="psTeam" role="group" aria-label="Team"></div><span class="cap" id="psSrc"></span><button type="button" class="btn sm ps-min" id="psMin" aria-expanded="true" aria-controls="psBody">Minimize</button></div>
     <div class="ps-body" id="psBody"><p class="cap">Load a game to see its player stats. They update with the live feed.</p></div>
   </div>
 </section>
 
 <section class="band more" id="more">
   </div>
-  <div class="sec">
+  <div class="sec" id="tblSec">
     <h2>Every Listed Bet, Priced</h2>
     <p class="lead">No-vig is the market's probability with the bookmaker margin removed. Edge is the model minus the price you pay (the listed price plus the fee per contract, shown in gold), in percentage points. Pushes are left out of probabilities and refund the stake in EV.</p>
     <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Bet</th><th>Listed</th><th>No-vig</th><th>Model</th><th>Edge</th><th>Power</th><th>EV per $100</th><th>Stake</th></tr></thead><tbody></tbody></table></div>
   </div>
-  <div class="sec nomma" id="checksSec">
-    <h2>Line Checks</h2>
-    <p class="lead">Lines that disagree with the model, with each other, or with the game so far.</p>
-    <ul class="checks" id="checks"></ul>
-  </div>
   <div class="two nomma">
-    <div class="sec">
+  <div class="sec" id="checksSec">
+      <h2>Line Checks</h2>
+      <p class="lead">Lines that disagree with the model, with each other, or with the game so far.</p>
+      <ul class="checks" id="checks"></ul>
+    </div>
+    <div class="sec" id="ladSec">
       <h2>Original vs Live vs Model</h2>
       <p class="lead">Where the game started, where the market is now, and where the model disagrees. The yellow gap between the live market and the model is your edge. Click a key to show or hide it; hover or tap a marker for details.</p>
       <div class="lleg" id="ladLeg"></div>
       <div id="ladder"></div>
-    </div>
-    <div class="sec">
-      <h2>Momentum Breakdown</h2>
-      <div id="momD"></div>
     </div>
   </div>
   <details class="how">
@@ -332,7 +329,7 @@
   </div>
 </section>
 
-<section class="qband qband-end nomma" aria-label="Quick entry">
+<section class="qband qband-end nomma" aria-label="Quick entry" id="qSec">
   <div class="quick">
     <h3>Quick Entry</h3>
     <form class="qrow" id="qForm" autocomplete="off"><input id="quick" spellcheck="false" autocapitalize="off" aria-label="Quick entry: whole game state on one line" aria-describedby="qMsg"><button class="btn" type="submit">Apply</button><button class="btn" type="button" id="qUndo" disabled title="Put back the state from just before the last Apply">Undo last apply</button></form>
