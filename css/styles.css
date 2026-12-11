@@ -1573,3 +1573,20 @@ body.is-mma .dash{grid-template-areas:"l map" "e e"}
 @media(max-width:900px){body.is-mma .dash{grid-template-areas:"l" "map" "e"}}
 body.is-mma .possrow{grid-template-columns:minmax(0,1fr)}
 .gm-l .gm-betn{margin-left:0;display:inline-flex;align-items:center;height:18px;line-height:1;padding:0 8px}
+
+/* lab: the Line tab's switch (Rate a Line / Other bets), and Model and Staking inside the Menu */
+.line-sw{display:flex;gap:4px;margin:0 0 8px}.line-sw[hidden]{display:none}.line-sw button{flex:1}
+.mstake summary{font:600 15px Inter,sans-serif}
+.mstake-b{padding:4px 12px 12px;display:grid;gap:10px}
+.mstake-b label{color:#b6bdc8}
+.mstake-b input,.mstake-b select{background:#0f1216;color:#eceef2;border-color:#2c323b}
+.mstake-b .cap{color:#9aa3af}
+.mstake-b details summary{color:#eceef2}
+.mstake-b .btn{background:#1d2128;color:#e7e9ee;border-color:#3a404a}
+
+/* lab: User Controls stay on screen from the top of the page to the bottom (desktop); the rest of the page leaves room */
+.uc-t{margin:0 0 8px;font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.01em}
+@media(min-width:901px){
+ body.lab-page .inputs{position:fixed;top:calc(var(--hh,62px) + 8px);right:var(--gut);bottom:8px;width:340px;max-height:none;z-index:4}
+ body.lab-page main~*:not(script):not(.menu):not(dialog){margin-right:calc(340px + var(--gut));margin-left:0;max-width:none}
+}

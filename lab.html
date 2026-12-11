@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
 </head>
-<body>
+<body class="lab-page">
 <header class="top" id="top">
   <h1 class="vh">Sports Algo lab</h1>
   <a class="hhome" href="index.html" title="Home"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M3 9.2 10 3l7 6.2M5 8v8.5h3.6v-5h2.8v5H15V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Home</span></a>
@@ -41,6 +41,34 @@
     <div class="menu" id="menu" hidden>
       <div class="msec"><h3>Odds format</h3><div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob" title="Probability %">Prob %</button><button data-f="am" title="American odds">American</button><button data-f="dec" title="Decimal odds">Decimal</button></div></div>
       <div class="msec"><h3>Market style</h3><div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div></div>
+      <div class="msec"><h3>Model and Staking</h3>
+        <details class="guide mstake" id="modelDrop"><summary>Edge, fee, max price, bankroll, Kelly</summary><div class="mstake-b" id="p_model">
+      <label>Momentum influence: <span id="momTxt" class="ink"></span><input id="mom" type="range" min="0" max="100" step="5"></label>
+      <div class="grid3">
+        <label>Min edge (pts)<input id="thresh" inputmode="decimal"></label>
+        <label>Fee per contract (pts)<input id="fee" inputmode="decimal"></label>
+        <label title="Lines priced above this are never recommended">Max price you take (%)<input id="maxp" inputmode="decimal"></label>
+        <label>Bankroll $<input id="bank" inputmode="decimal"></label>
+        <label>Stake size<select id="kelly"><option value="1">Full Kelly</option><option value="0.5">½ Kelly</option><option value="0.25">¼ Kelly</option><option value="0.125">⅛ Kelly</option></select></label>
+      </div>
+      <div class="runh"><span class="sub">Blowout slowdown</span><button type="button" class="tog" id="blowTog" aria-pressed="true"><i></i><span id="blowTxt">On</span></button></div>
+      <p class="cap">When a team leads big in the final period, expect the clock to run and fewer points the rest of the way.</p>
+      <details>
+        <summary>Advanced: Spread of Outcomes</summary>
+        <div class="grid2">
+          <label>Full-game margin SD<input id="sdM" inputmode="decimal"></label>
+          <label>Full-game total SD<input id="sdT" inputmode="decimal"></label>
+        </div>
+        <p class="cap">Typical closing-line errors: NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5, NHL 2.45 / 2.45. They shrink with the square root of time left. Football and hockey outcomes come from the drive and goal models; there these only set momentum and, in football, convert a pregame moneyline to points.</p>
+      </details>
+      <div class="btns">
+        <button class="btn" id="clear">Clear game</button>
+        <button class="btn" id="reset">Load example game</button>
+        <button class="btn" id="copy">Copy summary</button>
+      </div>
+      <p class="cap" id="copied" aria-live="polite"></p>
+        </div></details>
+      </div>
       <div class="msec"><h3>League Guides</h3>
         <details class="guide" id="guideDrop"><summary>Choose a league</summary>
           <nav class="glist" aria-label="League guides">
@@ -82,14 +110,14 @@
     <div class="panel chart ct nomma"><h3 id="tT">Final Total</h3><p class="cap" id="tL"></p><div class="fig"><svg id="tChart" role="img" aria-label="Final total distribution"></svg></div></div>
   </section>
 
-  <aside class="inputs" id="inputs">
+  <aside class="inputs" id="inputs" aria-labelledby="ucT">
+    <h2 class="uc-t" id="ucT">User Controls</h2>
     <div class="tabs" role="tablist" aria-label="Input sections">
       <button role="tab" id="t_state" data-t="state" aria-controls="p_state">Current State</button>
-      <button role="tab" id="t_rate" data-t="rate" aria-controls="p_rate">Rate a Line</button>
-      <button role="tab" id="t_model" data-t="model" aria-controls="p_model">Model and Staking</button>
-      <button role="tab" id="t_other" data-t="other" aria-controls="p_other">Other</button>
+      <button role="tab" id="t_line" data-t="line" aria-controls="p_rate">Line</button>
       <button role="tab" id="t_bets" data-t="bets" aria-controls="p_bets">Bets<span class="bt-n" id="btCount" hidden></span></button>
     </div>
+    <div class="seg sm line-sw" id="lineSw" role="group" aria-label="Line" hidden><button type="button" data-l="rate">Rate a Line</button><button type="button" data-l="other">Other bets</button></div>
     <div class="tp" role="tabpanel" id="p_state" aria-labelledby="t_state">
     <div class="lf" id="lf" hidden>
       <div class="lf-h"><span class="lf-dot" aria-hidden="true"></span><b>Live Game Feed</b><button type="button" class="tog" id="lfTog" aria-pressed="false"><i></i><span id="lfTogTxt">Off</span></button></div>
@@ -175,35 +203,6 @@
       <div id="rOut"></div>
     </div>
     </div>
-    <div class="tp" role="tabpanel" id="p_model" aria-labelledby="t_model" hidden>
-    <div class="card">
-      <h3>Model and Staking</h3>
-      <label>Momentum influence: <span id="momTxt" class="ink"></span><input id="mom" type="range" min="0" max="100" step="5"></label>
-      <div class="grid3">
-        <label>Min edge (pts)<input id="thresh" inputmode="decimal"></label>
-        <label>Fee per contract (pts)<input id="fee" inputmode="decimal"></label>
-        <label title="Lines priced above this are never recommended">Max price you take (%)<input id="maxp" inputmode="decimal"></label>
-        <label>Bankroll $<input id="bank" inputmode="decimal"></label>
-        <label>Stake size<select id="kelly"><option value="1">Full Kelly</option><option value="0.5">½ Kelly</option><option value="0.25">¼ Kelly</option><option value="0.125">⅛ Kelly</option></select></label>
-      </div>
-      <div class="runh"><span class="sub">Blowout slowdown</span><button type="button" class="tog" id="blowTog" aria-pressed="true"><i></i><span id="blowTxt">On</span></button></div>
-      <p class="cap">When a team leads big in the final period, expect the clock to run and fewer points the rest of the way.</p>
-      <details>
-        <summary>Advanced: Spread of Outcomes</summary>
-        <div class="grid2">
-          <label>Full-game margin SD<input id="sdM" inputmode="decimal"></label>
-          <label>Full-game total SD<input id="sdT" inputmode="decimal"></label>
-        </div>
-        <p class="cap">Typical closing-line errors: NBA 12.5 / 17.5, CBB 11 / 14, NFL 13.5 / 13, CFB 16 / 16.5, NHL 2.45 / 2.45. They shrink with the square root of time left. Football and hockey outcomes come from the drive and goal models; there these only set momentum and, in football, convert a pregame moneyline to points.</p>
-      </details>
-      <div class="btns">
-        <button class="btn" id="clear">Clear game</button>
-        <button class="btn" id="reset">Load example game</button>
-        <button class="btn" id="copy">Copy summary</button>
-      </div>
-      <p class="cap" id="copied" aria-live="polite"></p>
-    </div>
-    </div>
     <div class="tp" role="tabpanel" id="p_other" aria-labelledby="t_other" hidden>
     <div class="card ot-card">
       <h3>Player Stat or Other Bet</h3>
@@ -237,14 +236,13 @@
     <div class="tp" role="tabpanel" id="p_bets" aria-labelledby="t_bets" hidden>
     <div class="card bt-card">
       <div class="rate-h"><h3>Bet Tracker</h3><button class="btn sm" id="btCsv" type="button">Export CSV</button></div>
-      <p class="cap first-sub">Log a bet from the Recommended Bet or Rate a Line. It settles itself from the final score.</p>
       <div class="bf" id="bf"><p class="bf-t" id="bfTxt"></p><div class="bf-a"><button class="btn sm bf-save" id="bfSave" type="button"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M4 3h9.5L16.5 6v10.5a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5v-13A.5.5 0 0 1 4 3zM6.5 3v4.5h6V3M6 17v-5.5h8V17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span id="bfSaveTxt">Save now</span></button><button class="btn sm" id="bfCon" type="button">Connect bet file</button><button class="btn sm" id="bfDl" type="button">Download file</button><button class="btn sm" id="bfLoad" type="button">Load file</button><input type="file" id="bfIn" accept=".json,application/json" hidden></div></div>
       <div class="bt-f bt-src" id="btSrc" role="group" aria-label="Which bets"><button type="button" data-src="mine" aria-pressed="true">My bets</button><button type="button" data-src="paper" aria-pressed="false">Paper picks</button></div>
       <div class="bt-day" role="group" aria-label="Day"><button type="button" id="btPrev" aria-label="Previous day">‹</button><label class="vh" for="btDate">Day</label><input type="date" id="btDate"><button type="button" id="btNext" aria-label="Next day">›</button><button type="button" id="btToday">Today</button></div>
       <p class="bt-dayh" id="btDayH"></p>
       <div class="bt-sum" id="btSum"></div>
       <div id="btCal" hidden></div>
-      <div class="bt-f" id="btF" role="group" aria-label="Show bets"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="open" aria-pressed="false">Open</button><button type="button" data-f="done" aria-pressed="false">Settled</button></div>
+      <div class="bt-f" id="btF" role="group" aria-label="Show bets"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="open" aria-pressed="false">Open</button><button type="button" data-f="done" aria-pressed="false">Settled</button><button type="button" data-f="game" aria-pressed="false" id="btGameF" title="Bets on the game loaded in the lab, any day">This game</button></div>
       <div id="btList"></div>
     </div>
     </div>

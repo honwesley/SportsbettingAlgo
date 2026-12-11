@@ -16,7 +16,9 @@ const shown=L=>L.filter(b=>!b.drop);
 function day(k,list=load()){const L=list.filter(b=>dayOf(b)===k&&!b.drop),done=L.filter(b=>b.res),open=L.filter(b=>!b.res);
  const pnl=done.reduce((s,b)=>s+(+b.pnl||0),0),risk=open.reduce((s,b)=>s+(+b.stake||0),0);
  return{day:k,n:L.length,open:open.length,w:done.filter(b=>b.res==='win').length,l:done.filter(b=>b.res==='loss').length,p:done.filter(b=>b.res==='push').length,
-  pnl,risk,bank:BANK+pnl,cash:Math.max(0,BANK+pnl-risk)}}
+  pnl,risk,bank:BANK+pnl,cash:Math.max(0,BANK+pnl-risk),start:BANK,gain:pnl/BANK}}
+// "Started $100 → ended $511.00 (+411.0%)": the day's bankroll at the start and now ("now" while picks are still open or it's today)
+function dayLine(D,isToday){const g=D.gain*100,s=(g>0?'+':g<0?'−':'')+Math.abs(g).toFixed(1)+'%';return{start:`$${D.start}`,end:`$${D.bank.toFixed(2)}`,word:D.open||isToday?'now':'ended',pct:s,cls:g>0?'pos':g<0?'neg':''}}
 // "Knicks 54, Hornets 50 · 3rd qtr 4:12": the score and where the game is
 const perOf=(sp,r)=>r.half?'Halftime':r.period?`${r.period>SPORTS[sp].per?'OT':SPORTS[sp].lab[r.period-1]||'P'+r.period}${r.clock?' '+r.clock:''}`:'';
 const stateOf=(sp,r,N)=>{if(sp==='mma')return `${N.a} vs ${N.h} · ${r.between?`End of round ${r.period}`:`Round ${r.period||1}`}${r.clock&&!r.between?` · ${r.clock} left`:''}`;const p=perOf(sp,r);return `${N.a} ${r.as}, ${N.h} ${r.hs}${p?' · '+p:''}`};
@@ -117,5 +119,5 @@ async function forget(){F.h=null;F.st='none';try{await idb.set('paperFile',null)
 function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(toFile(load()),null,2)+'\n'],{type:'application/json'}));a.download=FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 // follow or unfollow a game on any page: save, so the recorder knows (only if the file is connected and allowed)
 if(typeof window!=='undefined'){let t=null;window.addEventListener('sa-follow',()=>{clearTimeout(t);t=setTimeout(()=>autosave(),2000)})}
-return{shown,guardFix,stateOf,mergePaper,mySettings,KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
+return{dayLine,shown,guardFix,stateOf,mergePaper,mySettings,KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
 if(typeof module!=='undefined')module.exports={PB};
