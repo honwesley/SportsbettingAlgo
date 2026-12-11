@@ -5,7 +5,9 @@ const PCHIP=(()=>{
 const PERSON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6z" fill="currentColor"/></svg>';
 const initials=n=>String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 const money=v=>(v<0?'−$':'$')+Math.abs(v).toFixed(Math.abs(v)<1000?2:0);
-function avatar(el,name){if(!el)return;const i=initials(name);el.innerHTML=i?i:PERSON;el.classList.toggle('ini',!!i)}
+// your photo (img/avatar.jpg); if it can't load, your initials
+const PHOTO='img/avatar.jpg';
+function avatar(el,name){if(!el)return;const i=initials(name),fb=i?i:PERSON;el.innerHTML=`<img class="av-img" src="${PHOTO}" alt="" onerror="this.parentNode.classList.remove('photo');this.replaceWith(document.createRange().createContextualFragment(this.dataset.fb))" data-fb="${String(fb).replace(/"/g,'&quot;')}">`;el.classList.add('photo');el.classList.toggle('ini',!!i)}
 function fill(){const a=document.getElementById('mprof');if(!a||typeof BT==='undefined')return;
  const P=BT.profile(),name=(P.name||'').trim(),S=BT.stats(BT.load()),done=S.wins+S.losses+S.pushes;
  avatar(document.getElementById('mpAv'),name);

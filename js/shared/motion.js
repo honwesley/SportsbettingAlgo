@@ -49,7 +49,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 const top=()=>{const h=document.getElementById('top')||document.querySelector('header.top');if(h)h.classList.toggle('scrolled',scrollY>4)};addEventListener('scroll',top,{passive:true});top();
 // ---------- light/dark: crossfade the whole page ----------
 document.addEventListener('click',e=>{const b=e.target.closest('#themeBtn');if(!b||b.__saGo||calm||!document.startViewTransition)return;
- e.stopImmediatePropagation();e.preventDefault();document.startViewTransition(()=>{b.__saGo=1;b.click();b.__saGo=0})},true);
+ e.stopImmediatePropagation();e.preventDefault();const ev=e.bubbles;document.startViewTransition(()=>{b.__saGo=1;b.dispatchEvent(new MouseEvent('click',{bubbles:ev}));b.__saGo=0})},true);
 // ---------- buttons: a ripple where you press ----------
 document.addEventListener('pointerdown',e=>{if(calm)return;const b=e.target.closest('.btn,.seg button,.sd-lg button,.mm-chips a,.mm-card,.mm-pages a,.menu-btn,.sl-side button,#ldLeagues button,.tm-sea button,.sd-side button,.lp-lg button');if(!b)return;
  const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*1.6,i=document.createElement('i');i.className='sa-rip';i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;

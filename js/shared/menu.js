@@ -15,19 +15,21 @@ const I={gear:ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0
  find:ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',16)};
 const LG=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['mlb','MLB'],['cfb','CFB'],['cbb','CBB']].filter(([k])=>typeof GL==='undefined'||!GL.STF||GL.STF[k]);
 const GUIDES=[['cbb','CBB'],['cfb','CFB'],['nfl','NFL'],['nba','NBA'],['nhl','NHL']];
-const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live'],['picks.html','Live Picks','Every live line the model likes'],['profile.html','Profile','Your bets, P&L and paper picks']];
+const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live'],['picks.html','Live Picks','Every live line the model likes']];
 const cur=p=>p===page?' aria-current="page"':'';
 const prof=$('mprof'),theme=$('themeBtn'),fmts=$('fmts'),modes=$('modes'),hsum=$('hsum'),model=$('modelDrop'),themes=$('themes');
 menu.classList.add('mm');
 menu.innerHTML=`<div class="mm-grid">
  <div class="mm-col mm-left">
-  <div class="mm-me" data-slot="prof"></div>
+  <a class="mm-prof hprof" id="mmProf" href="profile.html"></a>
   <section class="mm-sec mm-set"><h3>${I.gear}Settings</h3>
    <div class="mm-row"><span class="mm-l">Odds format</span><span data-slot="fmts"></span></div>
    <div class="mm-row"><span class="mm-l">Market style</span><span data-slot="modes"></span></div>
-   <div class="mm-row"><span class="mm-l">Appearance</span><div class="mm-theme" id="mmTheme"><span data-slot="theme"></span><b id="mmThemeTxt">Dark</b></div></div>
+   <div class="mm-row"><span class="mm-l">Appearance</span><button type="button" class="mm-theme" id="mmTheme"><span class="mm-ti" id="mmTi"></span><b id="mmThemeTxt">Dark</b></button></div>
    <div data-slot="model"></div>
   </section>
+  <section class="mm-sec"><h3>${I.go}Pages</h3><nav class="mm-pages" aria-label="Pages">${PAGES.map(([h,n,s])=>`<a href="${h}"${cur(h)}><b>${n}</b><span>${s}</span></a>`).join('')}</nav></section>
+  <button type="button" class="mm-save" id="mmSave"><span class="mm-save-i" aria-hidden="true">${ic('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',20)}</span><span><b>Load save file</b><small id="mmSaveTxt">Your bets and profile: sports-algo-bets.json</small></span></button>
  </div>
  <div class="mm-col mm-right">
   <section class="mm-sec"><h3>${I.cal}Schedules</h3>
@@ -39,22 +41,30 @@ menu.innerHTML=`<div class="mm-grid">
    <div class="mm-chips">${GUIDES.map(([k,n])=>`<a href="guides/${k}.html" title="${n} guide">${n}</a>`).join('')}</div>
    <div class="mm-two"><a class="mm-card" href="guides/betting.html"><b>Sports Betting Guide</b><span>Odds, the vig, EV and staking</span></a><a class="mm-card mm-yt" href="guides/videos.html"><b><i class="mm-play" aria-hidden="true"></i>YouTube Videos</b><span>Learn from the best</span></a></div></section>
  </div>
-</div>
-<nav class="mm-pages" aria-label="Pages">${PAGES.map(([h,n,s])=>`<a href="${h}"${cur(h)}><b>${n}</b><span>${s}</span></a>`).join('')}</nav>`;
+</div>`;
 const slot=(k,el)=>{const s=menu.querySelector(`[data-slot="${k}"]`);if(!s)return;if(el)s.replaceWith(el);else s.remove()};
-slot('prof',prof);slot('fmts',fmts);slot('modes',modes);slot('theme',theme);slot('model',model);
+slot('fmts',fmts);slot('modes',modes);slot('model',model);
 if(model){const l=document.createElement('p');l.className='mm-l mm-ml';l.textContent='Model and staking';model.before(l)}
-if(prof)prof.classList.add('mm-prof');
 if(model)model.classList.add('mm-model');
-if(themes&&!themes.children.length)themes.remove();
-if(hsum)hsum.style.display='none';
 // the theme row: the whole pill flips it, and says which mode you're in
-const mmT=$('mmTheme');if(mmT&&theme)mmT.addEventListener('click',e=>{if(e.target.closest('#themeBtn'))return;theme.click()});
-const tTxt=()=>{const t=$('mmThemeTxt');if(t)t.textContent=document.documentElement.dataset.mode==='light'?'Light':'Dark'};tTxt();
+const mmT=$('mmTheme');// (a click that doesn't bubble: the page's own switch runs, but the page doesn't take it as a click outside the menu)
+if(mmT&&theme)mmT.addEventListener('click',()=>theme.dispatchEvent(new MouseEvent('click',{bubbles:false})));else if(mmT)mmT.hidden=true;
+const SUNI='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>',MOONI='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
+const tTxt=()=>{const L=document.documentElement.dataset.mode==='light',t=$('mmThemeTxt'),i=$('mmTi');if(t)t.textContent=L?'Light':'Dark';if(i)i.innerHTML=L?MOONI:SUNI};tTxt();
 new MutationObserver(tTxt).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
-// the menu button carries your initials, so the profile is still one look away
-const mb=$('menuBtn'),av=$('mpAv');
-if(mb&&av){const b=document.createElement('span');b.className='mb-av';b.setAttribute('aria-hidden','true');mb.prepend(b);const sync=()=>{b.innerHTML=av.innerHTML;b.classList.toggle('ini',av.classList.contains('ini'))};sync();new MutationObserver(sync).observe(av,{childList:true,subtree:true,characterData:true,attributes:true})}
+// the header keeps its profile chip, light/dark switch and the rest; when the menu opens they fold away
+// (the menu has its own profile card and settings) and come back when it closes
+const top=document.getElementById('top'),mb=$('menuBtn'),mp=$('mmProf');
+const fillProf=()=>{if(!prof||!mp)return;mp.innerHTML=prof.innerHTML;mp.classList.toggle('empty',prof.classList.contains('empty'));mp.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'))};
+// an empty profile: the card asks for your bet file, like the header chip does
+if(mp)mp.addEventListener('click',e=>{if(prof&&prof.classList.contains('empty')){e.preventDefault();if(mb)mb.click();prof.click()}});
+if(mb&&top)new MutationObserver(()=>{const o=mb.getAttribute('aria-expanded')==='true';top.classList.toggle('mm-open',o);if(o)fillProf()}).observe(mb,{attributes:true,attributeFilter:['aria-expanded']});
+fillProf();
+// Load save file: the same card as the profile chip (reconnect the file this browser remembers, or choose one)
+const sv=$('mmSave');
+if(sv){if(typeof PCHIP==='undefined'||!PCHIP.ask)sv.hidden=true;else{
+ const label=()=>PCHIP.remembered().then(r=>{const t=$('mmSaveTxt');if(t&&r)t.textContent='Connected: '+PCHIP.fileLabel(r)}).catch(()=>{});label();
+ sv.addEventListener('click',()=>{if(mb&&mb.getAttribute('aria-expanded')==='true')mb.click();setTimeout(()=>PCHIP.ask(),150)})}}
 // Schedules: every team in the five leagues (the standings feeds), best matches first
 const inp=$('mmFind'),res=$('mmRes');let ALL=null,sel=0,list=[];
 const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
