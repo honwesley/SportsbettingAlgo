@@ -25,9 +25,9 @@ $('themeBtn').addEventListener('click',()=>{S=write({theme:S.theme==='light'?'da
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){setOpen(false);$('menuBtn').focus()}})}
 pressed();
 // the header's height, for the frozen toolbar and league list
-if('ResizeObserver'in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px')).observe($('top'));
+// (the header's height, --hh, is kept by profile-button.js; border-box, so padding changes at a window-size breakpoint count too)
 // the sticky Load a Game bar's height (--lb): league headers stick just under it
-{const lb=document.querySelector('.ld-bar');if(lb&&'ResizeObserver'in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--lb',lb.offsetHeight+'px')).observe(lb)}
+{const lb=document.querySelector('.ld-bar');if(lb&&'ResizeObserver'in window){const f=()=>document.documentElement.style.setProperty('--lb',lb.getBoundingClientRect().height+'px');new ResizeObserver(f).observe(lb,{box:'border-box'});addEventListener('resize',f);f()}}
 
 // ---- game loader: every league (or one) for a day ----
 const ORDER=['nfl','nba','nhl','cfb','cbb','mma'];

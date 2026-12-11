@@ -592,7 +592,7 @@ function mapTipHTML(k,h,a){const{I,N,r,P}=R,mk=P.mk,b=r.D.best,sp=I.spLine,t=I.t
   let L=x+14,T=y+14;if(L+w>q.width)L=x-w-14;if(T+hh>q.height)T=y-hh-14;tip.style.left=Math.max(0,L)+'px';tip.style.top=Math.max(0,T)+'px'};
  svg.addEventListener('mousemove',show);svg.addEventListener('click',show);svg.addEventListener('mouseleave',hide)}
 const ro=new ResizeObserver(()=>drawAll());['mapFig','mChart','tChart'].forEach(k=>ro.observe($(k)));
-const hro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px'));hro.observe($('top'));
+const hro=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('top').getBoundingClientRect().height+'px'));hro.observe($('top'),{box:'border-box'});
 
 let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(update)};
 $('inputs').addEventListener('input',later);$('inputs').addEventListener('change',later);

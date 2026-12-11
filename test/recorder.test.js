@@ -54,5 +54,14 @@ const AL=require('../tools/alerts.js');
  state='post';score=[71,66];s=await R.cycle();f=JSON.parse(fs.readFileSync(file,'utf8'));
  assert.ok(f.bets.length&&f.bets.every(b=>b.result&&b.result.final.away===71&&b.result.final.home===66));
  assert.strictEqual(s.live,0);
+ // snapshots: a row per update while the game was live (only when something changed), then one final row
+ {const sd=path.join(dir,'Logs','snapshots'),fl=fs.readdirSync(sd);assert.strictEqual(fl.length,1);assert.ok(/^\d{4}-\d{2}-\d{2}\.jsonl$/.test(fl[0]));
+  const rows=fs.readFileSync(path.join(sd,fl[0]),'utf8').trim().split('\n').map(JSON.parse),live=rows.filter(x=>!x.type),fin=rows.filter(x=>x.type==='final');
+  assert.ok(live.length>=2&&live.length<7,'rows only when the state or lines changed: '+live.length);
+  const r=live[0];assert.deepStrictEqual([r.sp,r.gid,r.away,r.home,r.state.hs,r.state.as,r.state.period],['cbb','3','Michigan','Rutgers',38,40,2]);
+  assert.ok(r.live&&r.pre&&r.model&&isFinite(r.model.wH)&&isFinite(r.model.meanT)&&r.lines.length===6&&r.lines.every(l=>'mp' in l&&'price' in l&&'pick' in l));
+  assert.ok(live.some(x=>x.lines.some(l=>l.pick)),'confirmed picks are marked');
+  assert.strictEqual(fin.length,1);assert.deepStrictEqual([fin[0].as,fin[0].hs],[71,66]);
+  await R.cycle();assert.strictEqual(fs.readFileSync(path.join(sd,fl[0]),'utf8').trim().split('\n').filter(l=>l.includes('"final"')).length,1,'the final row once')}
  fs.rmSync(dir,{recursive:true,force:true});
  process.stdout.write('Recorder tests passed\n')})().catch(e=>{process.stdout.write(String(e&&e.stack||e)+'\n');process.exit(1)});

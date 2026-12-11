@@ -11,14 +11,17 @@
 // Alerts: a Mac notification and a phone push (the free ntfy app) for each new pick with power 8+, or on a Game of the
 // Day or a game you follow, and an iMessage to your phone if you set a number. Settings in Logs/alerts.json (made on the
 // first run). Texts: --text-to 5551234567 (saves it and turns the ntfy push off). Test them: --test-alert
-// Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)   --no-alerts
+// Snapshots: every live game, every update, goes into Logs/snapshots/YYYY-MM-DD.jsonl (one JSON object per line: the
+// state, the pregame and live lines, what the model said about each line), and a final row when the game ends. It's
+// data for testing and fitting the model; picks and texts don't use it. A row is only written when something changed.
+// Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)   --no-alerts   --no-snapshots
 // Needs Node 18 or newer. Ctrl+C stops it.
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..');
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0&&process.argv[i+1]&&!process.argv[i+1].startsWith('--')?process.argv[i+1]:d};
 const FILE=path.resolve(arg('file',path.join(ROOT,'Logs','sports-algo-paper.json')));
 const EVERY=Math.max(15,+arg('every',30)||30)*1000,ONCE=process.argv.includes('--once'),QUIET=process.argv.includes('--no-alerts');
-const AL=require('./alerts.js'),ALERTS=path.join(path.dirname(FILE),'alerts.json');
+const AL=require('./alerts.js'),ALERTS=path.join(path.dirname(FILE),'alerts.json'),SNAPS=!process.argv.includes('--no-snapshots');
 
 // ---------- the site's code, loaded the way the browser loads it (one shared set of globals) ----------
 function boot(){if(global.__saBooted)return;
@@ -36,6 +39,32 @@ function writeFile(list,settings,follow){fs.mkdirSync(path.dirname(FILE),{recurs
  fs.writeFileSync(tmp,JSON.stringify(G('PB').toFile(list,settings,follow),null,2)+'\n');fs.renameSync(tmp,FILE)}
 // settings: the ones the site saved into the file (your Model and Staking boxes), else the defaults
 function settingsOf(fileSettings){const S=G('SCAN').settings(null);if(fileSettings)for(const k of['thresh','fee','maxP','mom','mode'])if(fileSettings[k]!=null)S[k]=fileSettings[k];return S}
+
+
+// ---------- game snapshots: Logs/snapshots/YYYY-MM-DD.jsonl ----------
+// One line per live game per update (skipped when nothing changed), then {type:'final'} with the final score.
+// Fields: t, sp, gid, gt, away, home; state {period, clock (minutes left in the period), hs, as, poss, ytg, down, dist,
+// pp, rounds, half, detail}; pre and live (the lines as they came: American odds from DraftKings, probabilities from
+// Kalshi); model {tRem, meanM, meanT, sdM, sdT, wH (home win), mom, src, tsrc; for fights pFin, pDec}; lines [{k, label,
+// price, mp (model), edge, power, pick}] (pick = taken after the stale-feed guards); held [{k, why}]; set (settings).
+const SNAPDIR=path.join(path.dirname(FILE),'snapshots'),SNAP={day:'',last:new Map(),seen:new Set(),fin:new Set(),n:0};
+const r4=v=>typeof v==='number'?(isFinite(v)?Math.round(v*1e4)/1e4:null):v==null?null:v;
+const snapFile=day=>path.join(SNAPDIR,day+'.jsonl');
+function snapDay(day){if(SNAP.day===day)return;Object.assign(SNAP,{day,n:0});SNAP.last.clear();SNAP.seen.clear();SNAP.fin.clear();
+ // after a restart: which games already have rows (so their finals still get written) and which are done
+ try{for(const l of fs.readFileSync(snapFile(day),'utf8').split('\n')){if(!l)continue;try{const x=JSON.parse(l),k=x.sp+':'+x.gid;if(x.type==='final')SNAP.fin.add(k);else{SNAP.seen.add(k);SNAP.n++}}catch(e){}}}catch(e){}}
+function snapAdd(day,row){try{fs.mkdirSync(SNAPDIR,{recursive:true});fs.appendFileSync(snapFile(day),JSON.stringify(row)+'\n');return true}catch(e){log('snapshot not saved: '+e.message);return false}}
+function snapshot(day,sp,g,r,od,o,N,S){const I=o.I,m=o.m,k=sp+':'+g.id;
+ const wH=m.mma?m.wH:G('sumIf')(m.D.pm,x=>x>0)+(m.D.pm.get(0)||0)/2;
+ const state={period:I.period,clock:r4(I.clock),hs:I.hs,as:I.as,poss:I.poss||0,ytg:I.ytg,down:r4(I.down),dist:r4(I.dist),pp:r4(I.pp),rounds:I.rounds||undefined,half:!!r.half,detail:r.detail||g.sd||''};
+ const sig=JSON.stringify([state,od.live,o.lines.filter(x=>x.pick).map(x=>x.key)]); // a row when the state, the lines or the picks taken changeif(SNAP.last.get(k)===sig)return false;
+ const row={t:new Date().toISOString(),sp,gid:String(g.id),gt:g.t||null,away:N.a,home:N.h,state,pre:od.pre||g.o||null,live:od.live||null,
+  model:Object.assign({tRem:r4(m.tRem),meanM:r4(m.meanM),meanT:r4(m.meanT),sdM:r4(m.sM),sdT:r4(m.sT),wH:r4(wH),mom:r4(m.momIdx),src:m.src,tsrc:m.tsrc},m.mma?{pFin:r4(m.pFin),pDec:r4(m.pDec)}:{}),
+  lines:o.lines.map(x=>({k:x.key+(x.yes===false&&S.mode==='yn'?'-':''),label:x.label,price:r4(x.listed),mp:r4(x.mp),edge:r4(x.edge),power:isFinite(x.power)?Math.round(x.power*10)/10:null,pick:!!x.pick})),
+  held:(o.held||[]).map(h=>({k:h.x.key,why:h.why})),set:{mom:S.mom,thresh:S.thresh,fee:S.fee,maxP:S.maxP,mode:S.mode}};
+ if(!snapAdd(day,row))return false;SNAP.last.set(k,sig);SNAP.seen.add(k);SNAP.n++;return true}
+function snapFinal(day,sp,g){const k=sp+':'+g.id;if(!SNAP.seen.has(k)||SNAP.fin.has(k)||g.a.score==null||g.h.score==null)return;
+ if(snapAdd(day,{type:'final',t:new Date().toISOString(),sp,gid:String(g.id),gt:g.t||null,away:g.a.loc||g.a.name,home:g.h.loc||g.h.name,as:+g.a.score,hs:+g.h.score,x:g.mma&&g.mma.x||null}))SNAP.fin.add(k)}
 
 // ---------- one pass ----------
 const ORDER=['nfl','nba','nhl','cfb','cbb','mma'];
@@ -58,13 +87,14 @@ function gotdIds(GL,sp,games){if(sp==='mma')return new Set((games||[]).filter(g=
 async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB'),BT=G('BT');
  // start from the file, so picks the browser added (or settled) aren't lost
  const F=readFile(),S=settingsOf(F.settings);PB.save(PB.mergePaper([],F.bets));const before=JSON.stringify(PB.load());
- const day=GL.today(),games={},fresh=[];let live=[],soon=Infinity,fails=0;await standings(GL);
+ const day=GL.today(),games={},fresh=[];let live=[],soon=Infinity,fails=0;await standings(GL);if(SNAPS)snapDay(day);
  await Promise.all(ORDER.map(async sp=>{try{const r=await GL.fetchDay(sp,day,undefined,true);games[sp]=r.games}catch(e){games[sp]=[];fails++}}));
  // finished games settle their picks
  const open=new Set(PB.load().filter(b=>!b.res).map(b=>b.sp+':'+b.gid));
  for(const sp of ORDER)for(const g of games[sp]){
   if(g.st==='post'&&open.has(sp+':'+g.id)&&g.a.score!=null&&g.h.score!=null){const n=PB.settleGame(sp,g.id,g.a.score,g.h.score,g.mma&&g.mma.x);
    if(n)for(const b of PB.load().filter(b=>b.sp===sp&&String(b.gid)===String(g.id)&&b.res))log(`settled  ${GL.NAME[sp].padEnd(4)} ${b.label}: ${b.res}${b.pnl?` (${b.pnl>0?'+':'−'}$${Math.abs(b.pnl).toFixed(2)})`:''}`)}
+  if(SNAPS&&g.st==='post'&&!/postpon|cancel/i.test(String(g.sd||'')))snapFinal(day,sp,g);
   if(g.st==='in')live.push([sp,g]);else if(g.st==='pre')soon=Math.min(soon,Date.parse(g.t))}
  // older open picks (games that ended while the recorder was off)
  if(Date.now()-lastSweep>10*60e3){lastSweep=Date.now();const n=await PB.sweep();if(n)log(`settled ${n} older pick${n>1?'s':''}`)}
@@ -77,6 +107,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
   else{[sum,od]=await Promise.all([fetch(GL.SUMMARY(sp)+encodeURIComponent(g.id),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),GL.odds(sp,g.id).catch(()=>null)]);r=sum&&LV.parse(sum,sp)}
   const gk=sp+':'+g.id;if(r&&(r.final||r.state==='post')){BOARD.delete(gk);continue}if(!r||!od||!od.live)continue;
   const N={h:GL.name(g.h,sp),a:GL.name(g.a,sp)};let o;try{o=SCAN.guard(GUARDS,gk,sp,SCAN.run(sp,r,g.o||od.pre||{},od.live,S,N))}catch(e){continue}priced++;
+  if(SNAPS)try{snapshot(day,sp,g,r,od,o,N,S)}catch(e){log('snapshot error: '+e.message)}
   {const st=PB.stateOf(sp,{...r,hs:o.I.hs,as:o.I.as},N),rh=rhOf(GL,sp,g),gd=gotdIds(GL,sp,games[sp]).has(String(g.id)),fo=!!(F.follow&&F.follow.includes(gk));
    BOARD.set(gk,o.picks.map(x=>({key:`${gk}:${x.key}${S.mode==='yn'?(x.yes?'+':'-'):''}`,gk,sp,lg:sp==='mma'&&g.mma?g.mma.lg:GL.NAME[sp],am:G('toAm')(x.listed),rh,gotd:gd,followed:fo,
     b:{away:N.a,home:N.h,state:st,label:x.label,listed:x.listed,power:isFinite(x.power)?Math.round(x.power*10)/10:null}})))}
@@ -94,7 +125,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  if(alerts&&alerts.text_to){try{const t=await AL.board(alerts,[...BOARD.values()].flat(),Date.now(),ENDED);if(t&&t.ok===true)ENDED.clear();
   if(t&&!t.wait)log(t.ok===true?`text sent: ${t.n} line${t.n===1?'':'s'} available (${t.added} new, ${t.gone} gone)`:`text failed: ${t.ok}`)}catch(e){log('text failed: '+e.message)}}
  const T=PB.day(PB.today());
- return{live:live.length,priced,added,fails,soon,today:T,alerted}}
+ return{live:live.length,priced,added,fails,soon,today:T,alerted,snaps:SNAPS?SNAP.n:null}}
 
 // ---------- the loop ----------
 async function main(){boot();const PB=G('PB');
@@ -107,14 +138,14 @@ async function main(){boot();const PB=G('PB');
 Text to ${alerts.text_to||'(no number set: --text-to 5551234567)'}: ${r.text===null?'off':r.text===true?'sent (check your phone)':'failed: '+r.text+(/not allowed|-1743/i.test(String(r.text))?' (allow Terminal to control Messages: System Settings → Privacy & Security → Automation)':'')}
 Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
  const how=alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
- console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\n');
+ console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\nSnapshots: '+(SNAPS?SNAPDIR+' (every live game, for model work)':'off')+'\n');
  let lastLine='',lastAt=0;
  for(;;){
   // alert settings are read again every pass, so edits to Logs/alerts.json apply without a restart
   if(!QUIET){try{alerts=AL.config(ALERTS).c}catch(e){}}
   let s;try{s=await cycle(alerts)}catch(e){log('error: '+e.message);if(ONCE)process.exitCode=1}
   if(s){const next=!s.live&&isFinite(s.soon)?` · next game ${hm(s.soon)}`:'';
-   const line=`${s.live} live game${s.live===1?'':'s'}${s.live?`, ${s.priced} with live lines`:''}${next} · today ${s.today.n} pick${s.today.n===1?'':'s'}, ${s.today.w}-${s.today.l}, ${s.today.pnl>=0?'+':'−'}$${Math.abs(s.today.pnl).toFixed(2)}, bankroll $${s.today.bank.toFixed(2)}${s.fails?` · couldn't reach ESPN for ${s.fails} league${s.fails>1?'s':''}`:''}`;
+   const line=`${s.live} live game${s.live===1?'':'s'}${s.live?`, ${s.priced} with live lines`:''}${next} · today ${s.today.n} pick${s.today.n===1?'':'s'}, ${s.today.w}-${s.today.l}, ${s.today.pnl>=0?'+':'−'}$${Math.abs(s.today.pnl).toFixed(2)}, bankroll $${s.today.bank.toFixed(2)}${s.fails?` · couldn't reach ESPN for ${s.fails} league${s.fails>1?'s':''}`:''}${s.snaps?` · ${s.snaps} snapshot${s.snaps===1?'':'s'} today`:''}`;
    // a line when something changes, and at least every 30 minutes so you can see it's still running
    if(line!==lastLine||s.added||Date.now()-lastAt>30*60e3){log(line+(line===lastLine&&!s.added?' · still running':''));lastLine=line;lastAt=Date.now()}}
   if(ONCE)break;
@@ -124,4 +155,4 @@ Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the inte
 // anything unexpected is logged, and the loop keeps going (record-picks.command restarts it if it ever quits)
 process.on('unhandledRejection',e=>log('error: '+(e&&e.message||e)));
 if(require.main===module)main();
-module.exports={boot,cycle,main,readFile,writeFile,settingsOf,FILE};
+module.exports={boot,cycle,main,readFile,writeFile,settingsOf,FILE,SNAPDIR};

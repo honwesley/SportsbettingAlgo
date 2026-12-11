@@ -1660,3 +1660,9 @@ body.lab-page .ps-h{position:sticky;top:var(--hh,62px);z-index:3;background:var(
 
 /* the Menu button is just the icon */
 .menu-btn{padding:0;width:38px;justify-content:center}
+/* home: the league list sticks right under the header, fits the window (scrolls on its own if it's taller),
+   so it never leaves an empty column beside the games; league titles span the whole games column */
+@media(min-width:761px){
+.ld-side{top:var(--hh,50px);max-height:calc(100vh - var(--hh,50px));overflow-y:auto;overscroll-behavior:contain;padding:8px 2px 12px;margin-top:-8px;scrollbar-width:thin}
+.ld-grp h3{margin-left:0;margin-right:0;padding-left:4px;padding-right:4px}
+}
