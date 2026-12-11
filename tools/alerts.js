@@ -37,16 +37,31 @@ const textOK=v=>v===true;
 async function phone(c,title,body,prio,click){try{const r=await fetch(c.ntfy_server.replace(/\/+$/,'')+'/',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({topic:c.ntfy_topic,title,message:body,priority:prio,tags:['chart_with_upwards_trend'],click})});return r.ok}catch(e){return false}}
 const SITE='https://honwesley.github.io/SportsbettingAlgo/picks.html';
+// the text: one block per pick, between dashes, so several picks stay easy to read
+//   —
+//   NBA · Knicks vs Hornets
+//   Knicks 54, Hornets 50 · 3rd · 4:12
+//   Hornets +4.5 · 52.4% (−110) · power 8.4
+//   Robinhood: https://robinhood.com/…
+//   —
+const DASH='—';
+function block(x){const b=x.b,st=String(b.state||'').split(' · '),pc=(st[1]||'').match(/^(.*?)\s+(\d+:\d{2})$/);
+ const when=pc?`${pc[1]} · ${pc[2]}`:(st[1]||'');
+ return[`${x.lg} · ${b.away} vs ${b.home}`,`${st[0]}${when?' · '+when:''}`,
+  `${b.label} · ${(b.listed*100).toFixed(1)}% (${x.am})${b.power!=null?' · power '+b.power.toFixed(1):''}${x.gotd?' · Game of the Day':''}${x.followed?' · Following':''}`,
+  x.rh&&x.rh.url?`Robinhood: ${x.rh.url}`:SITE].join('\n')}
+const textOf=L=>[DASH,...L.flatMap(x=>[block(x),DASH])].join('\n');
 // send the alerts for this pass; several at once go out as one message so the phone doesn't buzz ten times
 async function send(c,list){const L=pick(list,c);if(!L.length)return 0;const W=L.map(words);
  const strong=L.some(x=>x.b.power>=8),prio=strong?4:3;
- // texts carry the game's Robinhood page, so a tap opens it (the Live Picks page when there's none)
- let t,b;if(L.length<=2){for(const w of W){if(c.mac)await mac(w.title,w.body);if(c.text_to)await text(c.text_to,`Sports Algo · ${w.title}\n${w.body}\n${w.link?'Robinhood: '+w.link:SITE}`);if(c.phone&&c.ntfy_topic)await phone(c,w.title,w.body,prio,w.link||SITE)}return L.length}
+ // one text per pass with every pick in it, each with its Robinhood link
+ if(c.text_to)await text(c.text_to,textOf(L));
+ let t,b;if(L.length<=2){for(const w of W){if(c.mac)await mac(w.title,w.body);if(c.phone&&c.ntfy_topic)await phone(c,w.title,w.body,prio,w.link||SITE)}return L.length}
  t=`${L.length} new picks`;b=W.map(w=>`${w.title}: ${w.body.split('\n')[1]}`).join('\n');
- if(c.mac)await mac(t,W.map(w=>w.title).join(' · '));if(c.text_to)await text(c.text_to,`Sports Algo · ${t}\n${W.map(w=>`${w.title}: ${w.body.split('\n')[1]}${w.link?'\n'+w.link:''}`).join('\n')}`);if(c.phone&&c.ntfy_topic)await phone(c,t,b,prio,SITE);return L.length}
+ if(c.mac)await mac(t,W.map(w=>w.title).join(' · '));if(c.phone&&c.ntfy_topic)await phone(c,t,b,prio,SITE);return L.length}
 async function test(c){const t='Sports Algo test alert',b='Alerts are working. New picks with power '+c.min_power+'+ will show up like this.';
  const m=c.mac?await mac(t,b):null,x=c.text_to?await text(c.text_to,`${t}\n${b}`):null,p=c.phone&&c.ntfy_topic?await phone(c,t,b,3,SITE):null;return{mac:m,text:x,phone:p}}
 // save a setting into Logs/alerts.json
 function set(file,patch){const{c}=config(file);const n=Object.assign(c,patch);fs.writeFileSync(file,JSON.stringify(n,null,2)+'\n');return n}
 const setup=c=>`Phone alerts: install the free "ntfy" app (App Store or Google Play), tap +, and subscribe to this topic:\n\n    ${c.ntfy_topic}\n\n(server ${c.ntfy_server}). Keep the name private: anyone who has it can read your alerts.`;
-module.exports={config,set,pick,words,send,test,setup,mac,text,textOK,phone,DEF};
+module.exports={textOf,block,config,set,pick,words,send,test,setup,mac,text,textOK,phone,DEF};
