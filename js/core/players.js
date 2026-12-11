@@ -7,8 +7,9 @@ const made=v=>num(String(v??'').split(/[-/]/)[0]); // "3-7" → 3
 const PROPS={
  bb:[['points','Points'],['rebounds','Rebounds'],['assists','Assists'],['threes','Threes made'],['steals','Steals'],['blocks','Blocks'],['pra','Pts + Reb + Ast'],['pr','Pts + Reb'],['pa','Pts + Ast']],
  hk:[['goals','Goals'],['assists','Assists'],['hpoints','Points (G + A)'],['shots','Shots on goal'],['saves','Saves'],['hits','Hits'],['blockedShots','Blocked shots']],
+ mlb:[['hits','Hits'],['homeRuns','Home runs'],['RBIs','RBIs'],['runs','Runs scored'],['hrr','Hits + Runs + RBIs'],['walks','Walks'],['pK','Strikeouts (pitcher)'],['pOuts','Outs recorded (pitcher)']],
  fb:[['passingYards','Passing yards'],['passingTouchdowns','Passing TDs'],['completions','Completions'],['rushingYards','Rushing yards'],['receivingYards','Receiving yards'],['receptions','Receptions'],['rushRecYards','Rush + Rec yards'],['anyTD','Any touchdown (1+)']]};
-const fam=sp=>sp==='nba'||sp==='cbb'?'bb':sp==='nhl'?'hk':'fb';
+const fam=sp=>sp==='nba'||sp==='cbb'?'bb':sp==='nhl'?'hk':sp==='mlb'?'mlb':'fb';
 const props=sp=>PROPS[fam(sp)];
 const propLabel=(sp,k)=>{const x=props(sp).find(p=>p[0]===k);return x?x[1]:k};
 // every player in the box score: {id, name, short, pos, team, side:'a'|'h', cat, v:{key:value}}
@@ -25,7 +26,9 @@ function parse(j){const box=(j&&j.boxscore&&j.boxscore.players)||[],c=(j&&j.head
     if(S.name==='goalies')p.goalie=true;}}}
  // derived stats
  for(const p of out){const v=p.v;v.threes=v.threePointFieldGoalsMade;v.pra=(v.points||0)+(v.rebounds||0)+(v.assists||0);v.pr=(v.points||0)+(v.rebounds||0);v.pa=(v.points||0)+(v.assists||0);
-  v.hpoints=(v.goals||0)+(v.assists||0);v.shots=v.shotsTotal;v.completions=v.completions;v.rushRecYards=(v.rushingYards||0)+(v.receivingYards||0);v.anyTD=(v.rushingTouchdowns||0)+(v.receivingTouchdowns||0)}
+  v.hpoints=(v.goals||0)+(v.assists||0);v.shots=v.shotsTotal;v.completions=v.completions;v.rushRecYards=(v.rushingYards||0)+(v.receivingYards||0);v.anyTD=(v.rushingTouchdowns||0)+(v.receivingTouchdowns||0);
+  // baseball: a pitcher's strikeouts and outs from the pitching table (the batting table has strikeouts too)
+  v.hrr=(v.hits||0)+(v.runs||0)+(v.RBIs||0);const pc=p.cats.pitching;if(pc){const at=k=>pc.stats[pc.keys.indexOf(k)];v.pK=num(at('strikeouts'));const ip=String(at('fullInnings.partInnings')??'');const m=ip.match(/^(\d+)(?:\.(\d))?$/);v.pOuts=m?(+m[1])*3+(+m[2]||0):NaN}}
  return out}
 const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]/g,'').replace(/\s+(jr|sr|ii|iii|iv)$/,'').trim();
 // a player's number for a stat in a summary; NaN if the player or stat isn't there

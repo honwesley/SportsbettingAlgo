@@ -35,12 +35,14 @@ const fDow=F({weekday:'short'}),fMD=F({month:'short',day:'numeric'}),fMon=F({mon
 const LINE_DAYS=8; // lines are fetched for games in the next 8 days (books post them a few days out)
 const V={d:null,f:'all',w:'',lines:new Map(),confOf:new Map(),opening:null,season:+P.get('season')||0,cur:0};
 // seasons: this one and the two before. ESPN names a basketball/hockey season by the year it ends (2027 = 2026-27)
-const FB=SP==='nfl'||SP==='cfb',seaLabel=y=>FB?String(y):`${y-1}-${String(y).slice(-2)}`;
+const seaLabel=y=>GL.seasonLabel(SP,y);
 const past=()=>!!(V.d&&V.d.year&&V.d.cur&&V.d.year<V.d.cur);
 const tUrl=id=>GL.teamUrl(SP,id,V.season||undefined);
 
 // ---------- the season's numbers ----------
-const isConf=g=>g.conf===true||(g.conf!==false&&!!V.confOf.get(ID)&&V.confOf.get(ID)===V.confOf.get(g.opp.id));
+// NBA: conference games aren't worth tagging (every team plays its conference all season)
+const NOCONF=SP==='nba'||SP==='mlb';
+const isConf=g=>!NOCONF&&(g.conf===true||(g.conf!==false&&!!V.confOf.get(ID)&&V.confOf.get(ID)===V.confOf.get(g.opp.id)));
 const otl=g=>SP==='nhl'&&g.res==='L'&&g.ot;
 function rec(list){let w=0,l=0,t=0,o=0;for(const g of list){if(g.res==='W')w++;else if(g.res==='T')t++;else if(otl(g))o++;else if(g.res==='L')l++}
  return SP==='nhl'?`${w}-${l}-${o}`:`${w}-${l}${t?'-'+t:''}`}
@@ -49,7 +51,7 @@ function stats(G){const done=G.filter(g=>g.done),now=Date.now();
  const avg=k=>done.length?done.reduce((s,g)=>s+g[k],0)/done.length:NaN;
  return{done,streak:sk?sk+n:'',sk,n,
   home:rec(done.filter(g=>g.home&&!g.neutral)),away:rec(done.filter(g=>!g.home&&!g.neutral)),neu:done.some(g=>g.neutral)?rec(done.filter(g=>g.neutral)):'',
-  conf:V.confOf.get(ID)?rec(done.filter(isConf)):'',l10:rec(done.slice(-10)),pf:avg('us'),pa:avg('them'),
+  conf:V.confOf.get(ID)&&!NOCONF?rec(done.filter(isConf)):'',l10:rec(done.slice(-10)),pf:avg('us'),pa:avg('them'),
   next:G.find(g=>!g.done&&!g.canc&&(g.st==='in'||Date.parse(g.t)>now-5*36e5)),left:G.filter(g=>!g.done&&!g.canc).length}}
 
 // ---------- pieces ----------
@@ -79,8 +81,8 @@ function heroHTML(d){const t=d.team,s=stats(d.games),conf=V.confOf.get(ID)||'',P
    <div class="tm-big"><span class="tm-k">${P0?'Final record':'Record'}</span><b>${esc(P0?rec(reg):t.rec||rec(reg))}</b></div>
    ${s.streak?`<div class="tm-big tm-stk ${s.sk==='W'?'up':s.sk==='L'?'dn':''}"><span class="tm-k">${P0?'Finished on':'Streak'}</span><b>${esc(s.streak)}</b></div>`:''}
    <div class="tm-tiles">
-    ${pst.length?tile('Postseason',rec(pst),`${pst.length} game${pst.length>1?'s':''}`):''}${tile('Home',s.home)}${tile('Away',s.away)}${tile('Neutral',s.neu)}${conf?tile(COL?'Conference':esc(conf),s.conf||'0-0',COL?esc(conf):'vs. conference'):''}
-    ${tile('Last 10',s.done.length?s.l10:'')}${isFinite(s.pf)?tile('Points / game',s.pf.toFixed(1),`${s.pa.toFixed(1)} allowed`):''}
+    ${pst.length?tile('Postseason',rec(pst),`${pst.length} game${pst.length>1?'s':''}`):''}${tile('Home',s.home)}${tile('Away',s.away)}${tile('Neutral',s.neu)}${conf&&!NOCONF?tile(COL?'Conference':esc(conf),s.conf||'0-0',COL?esc(conf):'vs. conference'):''}
+    ${tile('Last 10',s.done.length?s.l10:'')}${isFinite(s.pf)?tile(SP==='mlb'?'Runs / game':SP==='nhl'?'Goals / game':'Points / game',s.pf.toFixed(1),`${s.pa.toFixed(1)} allowed`):''}
     ${isFinite(mg)?tile('Margin',(mg>0?'+':mg<0?'−':'')+Math.abs(mg).toFixed(1),'per game',mg>0?'up':mg<0?'dn':''):''}
     ${nx?`<a class="tm-tile tm-next" href="#g${esc(nx.id)}"><span class="tm-k">${nx.st==='in'?'Live now':'Next game'}</span><b>${nx.home||nx.neutral?'vs':'@'} ${esc(nxO.abbr||oppName(nxO))}</b><small>${nx.st==='in'?'In progress':nx.tbd?fMD.format(new Date(nx.t))+' · time TBD':esc(fFull.format(new Date(nx.t)))}</small></a>`:s.done.length?tile('Season',P0?'Over':'Done',`${s.done.length} games played`):''}
    </div></div>`}
@@ -163,15 +165,38 @@ $('tmList').addEventListener('click',e=>{if(e.target.closest('a'))return;const l
 $('tmList').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.closest('a'))return;const li=e.target.closest('li[data-id]');if(li){e.preventDefault();openGame(li.dataset.id)}});
 function setSeason(y){V.season=y===V.cur?0:y;V.lines.clear();V.opening=null;
  const u=new URL(location.href);if(V.season)u.searchParams.set('season',V.season);else u.searchParams.delete('season');history.replaceState(null,'',u.href);
- document.querySelectorAll('.tm-sea button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.season===y));document.querySelector('.tm-sched').classList.add('is-busy');load(false)}
+ document.querySelectorAll('.tm-sea button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.season===y));if(typeof SDV!=='undefined')SDV.setSeason(y);document.querySelector('.tm-sched').classList.add('is-busy');load(false)}
 $('tmHero').addEventListener('click',e=>{if(e.target.closest('#tmMy'))toggleMy();const sb=e.target.closest('button[data-season]');if(sb){setSeason(+sb.dataset.season);return}const a=e.target.closest('.tm-next');if(a){e.preventDefault();const r=document.getElementById(a.getAttribute('href').slice(1));if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash')}}});
 const seg=(box,key,attr,multi)=>$(box).addEventListener('click',e=>{const b=e.target.closest(`button[data-${attr}]`);if(!b)return;const v=b.dataset[attr];
  V[key]=multi&&V[key]===v?'':v;[...$(box).children].forEach(x=>x.setAttribute('aria-pressed',x.dataset[attr]===V[key]));paintList()});
 seg('tmF','f','f',false);seg('tmW','w','w',true);
+if(NOCONF){const b=document.querySelector('#tmW [data-w=conf]');if(b)b.remove()}
 $('tmJump').addEventListener('click',()=>$('standings').scrollIntoView({behavior:'smooth',block:'start'}));
 
+// ---------- hover a game: its card from the Load a Game page pops up beside it (click it to open the lab) ----------
+const CP={t:null,hide:null,id:'',run:0};
+const cpEl=(()=>{const d=document.createElement('div');d.className='cal-pop tm-pop';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Game');document.body.appendChild(d);return d})();
+const cpPlace=li=>{const R=li.getBoundingClientRect(),W=Math.min(360,innerWidth-16);cpEl.style.width=W+'px';const H=cpEl.offsetHeight;
+ const o=li.querySelector('.tm-opp'),ox=o?o.getBoundingClientRect().left:R.left+120;let x=Math.max(8,Math.min(innerWidth-W-8,ox-12));
+ let y=R.bottom+6;if(y+H>innerHeight-8)y=R.top-H-6;if(y<8)y=Math.max(8,innerHeight-H-8);cpEl.style.left=x+'px';cpEl.style.top=y+'px'};
+async function cpShow(li){const id=li.dataset.id,g=V.d&&V.d.games.find(x=>x.id===id);if(!g)return;const run=++CP.run;CP.id=id;
+ let x=V.lines.get(id);
+ if(!x){cpEl.innerHTML='<div class="tm-pop-load">Loading the game card…</div>';cpEl.hidden=false;cpPlace(li);
+  try{const r=await GL.fetchDay(SP,ptKey(g.t));x=(r.games||[]).find(z=>String(z.id)===id)}catch(e){}
+  if(run!==CP.run)return;if(x&&!x.done)V.lines.set(id,x)}
+ if(!x){cpEl.innerHTML='<div class="tm-pop-load">ESPN has no card for this game.</div>';cpEl.hidden=false;cpPlace(li);return}
+ cpEl.innerHTML=GL.card(x,SP,{action:V.opening===id?'Opening…':'Open in lab',fmt:ST.fmt});cpEl.hidden=false;cpPlace(li)}
+const cpHide=()=>{clearTimeout(CP.t);CP.run++;cpEl.hidden=true;CP.id=''};
+$('tmList').addEventListener('mouseover',e=>{const li=e.target.closest('li[data-id]');if(!li||!matchMedia('(hover:hover)').matches)return;clearTimeout(CP.hide);if(CP.id===li.dataset.id&&!cpEl.hidden)return;clearTimeout(CP.t);CP.t=setTimeout(()=>cpShow(li),380)});
+$('tmList').addEventListener('mouseout',e=>{const li=e.target.closest('li[data-id]');if(!li||li.contains(e.relatedTarget))return;clearTimeout(CP.t);if(!cpEl.contains(e.relatedTarget))CP.hide=setTimeout(cpHide,220)});
+cpEl.addEventListener('mouseenter',()=>clearTimeout(CP.hide));
+cpEl.addEventListener('mouseleave',()=>{CP.hide=setTimeout(cpHide,220)});
+cpEl.addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b||!CP.id)return;b.classList.add('on');const a=b.querySelector('.gm-act');if(a)a.textContent='Opening…';openGame(CP.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cpHide()});
+addEventListener('scroll',()=>{if(!cpEl.hidden)cpHide()},{passive:true});
+
 // ---------- go ----------
-SDW.mount($('standings'),{sp:GL.STF[SP]?SP:'nfl',hl:OK?ID:null,lazy:OK});
+const SDV=SDW.mount($('standings'),{sp:GL.STF[SP]?SP:'nfl',season:V.season||undefined,hl:OK?ID:null,lazy:OK});
 load(false);
 // a game on now (or starting soon): refresh the score and lines every minute
 setInterval(()=>{if(!V.d||document.hidden)return;const now=Date.now();if(V.d.games.some(g=>g.st==='in'||(!g.done&&Math.abs(Date.parse(g.t)-now)<45*60e3)))load(true)},60e3);

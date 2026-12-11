@@ -12,28 +12,32 @@ const PRESETS={
  // NHL sample: Sharks at Kings, Wed. Dec. 9, 2026, pregame lines as posted the morning of the game
  // MMA sample: Lopes (blue) vs Oliveira (red), round 2 of 5. Rounds won is your own scorecard.
  mma:{awayName:'Diego Lopes',homeName:'Charles Oliveira',awayColor:'#1f4fd8',homeColor:'#c8102e',as:'0',hs:'1',period:2,clock:'3:10',poss:'0',rounds:'5',preSp:'',preTot:'2.5',preMLh:.6078,preMLa:.4348,mlA:.38,mlH:.64,spLine:'',totLine:'2.5',ov:.70,un:.33,dsY:.42,dsN:.61,sdM:1,sdT:1},
+ // MLB: Yankees at Red Sox, top of the 6th, one out, runners on first and second, Red Sox up 3-2
+ mlb:{awayName:'Yankees',homeName:'Red Sox',awayColor:'#1c3a6e',homeColor:'#bd3039',as:'2',hs:'3',period:'6',half:'top',outs:'1',bases:'3',clock:'',poss:'0',ytg:'',runA:'',runH:'',runMin:'',preSp:'-1.5',preTot:'9',preMLh:.53488,preMLa:.48780,mlA:.47619,mlH:.55556,spLine:'-1.5',spA:.64286,spH:.38462,totLine:'9.5',ov:.51220,un:.51220,sdM:4.3,sdT:4.4},
  nhl:{awayName:'Sharks',homeName:'Kings',awayColor:'#006d75',homeColor:'#a2aaad',as:'',hs:'',period:0,clock:'',poss:'0',ytg:'',runA:'',runH:'',runMin:'',preSp:'-1.5',preTot:'6.5',preMLh:.68553,preMLa:.35714,mlA:.35714,mlH:.68553,spLine:'-1.5',spA:.58678,spH:.45455,totLine:'6.5',ov:.48780,un:.55556,sdM:2.45,sdT:2.45}
 };
 // Hockey helpers: scoring unit word, power-play time ("1:30", "90" seconds or "1.5" minutes)
-const isHK=()=>SPORTS[st.sport].poss==='hk',unit=()=>isHK()?'goals':'pts';
+const isHK=()=>SPORTS[st.sport].poss==='hk',isMLB=()=>st.sport==='mlb',unit=()=>isHK()?'goals':isMLB()?'runs':'pts';
 // MMA: one fight, no score (see the MMA notes in model.js); the red corner sits where the home team does
 const isMMA=()=>st.sport==='mma',mmaR=()=>$('rounds').value==='5'?5:3;
 const ppMin=v=>{const x=String(v||'').trim();if(!x)return 2;const n=x.includes(':')?parseClock(x):num(x)>5?num(x)/60:num(x);return isFinite(n)?Math.min(5,Math.max(0,n)):2};
 // Grey for a team with no name (two shades so the charts still tell them apart)
 const NOCOLOR={away:'#6e7581',home:'#aab1bc'};
 // Empty game: what the page starts with, and what Clear game restores
-const BLANK=sp=>({awayName:'',homeName:'',as:'',hs:'',period:0,clock:'',poss:'0',ytg:'',dd:'',runA:'',runH:'',runMin:'',preSp:'',preTot:'',spLine:'',totLine:'',sdM:SPORTS[sp].sdM,sdT:SPORTS[sp].sdT,awayColor:NOCOLOR.away,homeColor:NOCOLOR.home,rLine:'',rLo:'',rHi:'',rPrice:'',rounds:'3',...(sp==='mma'?{awayColor:'#1f4fd8',homeColor:'#c8102e'}:{})});
+const BLANK=sp=>({awayName:'',homeName:'',as:'',hs:'',period:0,clock:'',poss:'0',ytg:'',dd:'',runA:'',runH:'',runMin:'',preSp:'',preTot:'',spLine:'',totLine:'',sdM:SPORTS[sp].sdM,sdT:SPORTS[sp].sdT,awayColor:NOCOLOR.away,homeColor:NOCOLOR.home,rLine:'',rLo:'',rHi:'',rPrice:'',rounds:'3',half:'top',outs:'0',bases:'0',...(sp==='mma'?{awayColor:'#1f4fd8',homeColor:'#c8102e'}:{})});
 const ODDS=['preMLh','preMLa','mlA','mlH','spA','spH','ov','un','dsY','dsN','rPrice'];
-const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rLo','rHi','rSide','awayColor','homeColor','dd','rounds'];
+const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rLo','rHi','rSide','awayColor','homeColor','dd','rounds','half','outs','bases'];
 const SELS=['mlTeam','spTeam','rPick'];
-const PREOFF=['clock','poss','ytg','dd','runA','runH','runMin','hs','as'];
+const PREOFF=['clock','poss','ytg','dd','runA','runH','runMin','hs','as','half','outs'];
 const fmtLine=v=>v>0?'+'+v:String(v);
 const GLOBAL=['mom','thresh','bank','kelly','fee','maxp'];
 const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25',fee:'2',maxp:'70'};
 let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',runOn:false,preOn:false,theme:'dark',blowOn:true,hypOn:false,hypTeam:'h',hypPts:7,saved:{}};
 try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport])st=Object.assign(st,s)}catch(e){}
 
-function periods(){const c=SPORTS[st.sport];if(isMMA()){const R=mmaR(),cur=$('period').value;$('period').innerHTML=['<option value="0">Before the fight</option>',...c.lab.slice(0,R).map((l,i)=>`<option value="${i+1}">${l}</option>`),`<option value="${R+1}">Fight over</option>`].join('');if($('period').querySelector(`option[value="${cur}"]`))$('period').value=cur;return}$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.flatMap((l,i)=>[`<option value="${i+1}">${l}</option>`,...(i+1===c.per/2?['<option value="ht">Halftime</option>']:[])]),`<option value="${c.per+1}">Overtime</option>`].join('')}
+function periods(){const c=SPORTS[st.sport];
+ if(isMLB()){const cur=$('period').value;$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.map((l,i)=>`<option value="${i+1}">${l} inning</option>`),...[10,11,12,13,14,15].map(n=>`<option value="${n}">${n}th inning (extras)</option>`),'<option value="99">Final</option>'].join('');if($('period').querySelector(`option[value="${cur}"]`))$('period').value=cur;return}
+ if(isMMA()){const R=mmaR(),cur=$('period').value;$('period').innerHTML=['<option value="0">Before the fight</option>',...c.lab.slice(0,R).map((l,i)=>`<option value="${i+1}">${l}</option>`),`<option value="${R+1}">Fight over</option>`].join('');if($('period').querySelector(`option[value="${cur}"]`))$('period').value=cur;return}$('period').innerHTML=['<option value="0">Pregame</option>',...c.lab.flatMap((l,i)=>[`<option value="${i+1}">${l}</option>`,...(i+1===c.per/2?['<option value="ht">Halftime</option>']:[])]),`<option value="${c.per+1}">Overtime</option>`].join('')}
 // Halftime is stored as 'ht' and modeled as the end of the first half (clock 0:00, nobody has the ball)
 const isHT=()=>$('period').value==='ht',perNum=()=>isHT()?SPORTS[st.sport].per/2:+$('period').value;
 function snap(){const o={};FIELDS.forEach(k=>o[k]=$(k).value);ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);o[k]=isFinite(p)?p:''});return o}
@@ -53,10 +57,10 @@ function selects(){const N=names(),yn=st.mode==='yn';
  $('w_rLine').style.display=m==='ml'||m==='tot'||m==='dist'?'none':'';$('rPick').closest('label').style.display=m==='tot'?'none':'';$('w_rLo').style.display=$('w_rHi').style.display=m==='tot'?'':'none';
  $('l_rLine').textContent=m==='tot'?'Total line':`${$('rPick').value==='a'?N.a:N.h} line`}
 function labels(){const yn=st.mode==='yn',N=names(),T=(id,t)=>{$(id).textContent=t},O=(id,v)=>{$(id).style.order=v},M=isMMA();
- document.body.classList.toggle('is-mma',M);document.querySelectorAll('.l_sc').forEach(e=>e.textContent=M?'Rounds won':'Score');
+ document.body.classList.toggle('is-mma',M);document.body.classList.toggle('is-mlb',isMLB());document.querySelectorAll('.l_sc').forEach(e=>e.textContent=M?'Rounds won':isMLB()?'Runs':'Score');
  $('awayName').closest('label').querySelector('span').innerHTML=`<i class="dotA"></i>${M?'Blue corner':'Away team'}`;$('homeName').closest('label').querySelector('span').innerHTML=`<i class="dotH"></i>${M?'Red corner':'Home team'}`;
  $('awayName').placeholder=M?'Blue corner':'Away team';$('homeName').placeholder=M?'Red corner':'Home team';T('l_clock',M?'Time left in round':'Clock left in period');T('l_totH',M?'Total rounds':'Total');T('l_preTot',M?'Rounds line':'Total');
- T('l_runA',`${N.a} ${unit()}`);T('l_runH',`${N.h} ${unit()}`);T('l_poss',isHK()?'Power play':'Possession');T('l_ytg',isHK()?'PP time left':'Yards to goal');$('ytg').placeholder=isHK()?'2:00':'75';$('ytg').inputMode=isHK()?'text':'numeric';{const PH={nba:['+6.5','224.5','-4.5'],cbb:['+3.5','145.5','-3.5'],nfl:['+3.5','44.5','-3'],cfb:['+7','52.5','-7'],nhl:['+1.5','6.5','-1.5'],mma:['','2.5','']}[st.sport];$('spLine').placeholder=PH[0];$('totLine').placeholder=$('preTot').placeholder=PH[1];$('preSp').placeholder=PH[2]}T('l_preSp',`${N.h} spread`);T('l_preMLa',`${N.a} moneyline`);T('l_preMLh',`${N.h} moneyline`);
+ T('l_runA',`${N.a} ${unit()}`);T('l_runH',`${N.h} ${unit()}`);T('l_poss',isHK()?'Power play':'Possession');T('l_ytg',isHK()?'PP time left':'Yards to goal');$('ytg').placeholder=isHK()?'2:00':'75';$('ytg').inputMode=isHK()?'text':'numeric';{const PH={nba:['+6.5','224.5','-4.5'],cbb:['+3.5','145.5','-3.5'],nfl:['+3.5','44.5','-3'],cfb:['+7','52.5','-7'],nhl:['+1.5','6.5','-1.5'],mlb:['+1.5','8.5','-1.5'],mma:['','2.5','']}[st.sport];$('spLine').placeholder=PH[0];$('totLine').placeholder=$('preTot').placeholder=PH[1];$('preSp').placeholder=PH[2]}T('l_preSp',`${N.h} ${isMLB()?'run line':'spread'}`);T('l_preMLa',`${N.a} moneyline`);T('l_preMLh',`${N.h} moneyline`);
  const po=$('poss').options;po[0].text=isHK()?'None':M?'Even / not sure':'Neither';po[1].text=N.a;po[2].text=N.h;if(M)T('l_poss','Winning this round');
  if(M){$('totLine').placeholder=$('preTot').placeholder='2.5'}
  if(!yn){T('l_mlA',N.a);T('l_mlH',N.h);T('l_spLine',`${N.h} line`);T('l_spA',`${N.a} price`);T('l_spH',`${N.h} price`);T('l_totLine','Line');T('l_ov','Over price');T('l_un','Under price');['w_mlA','w_mlH','w_spA','w_spH'].forEach(k=>O(k,''));return}
@@ -141,7 +145,7 @@ function applyQuick(){const{o,bad}=parseQuick($('quick').value);if(bad.length){q
  $('qStamp').textContent='Applied '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
  const m=$('qMsg');m.className='cap ok';m.textContent=`Set: ${describeQuick(o)}`}
 function syncQuick(){if(!qDirty&&document.activeElement!==$('quick'))$('quick').value=quickNow()}
-function scoreboard(){if(isMMA())return mmaBoard();const N=names(),c=SPORTS[st.sport],per=perNum(),ht=isHT(),as=num($('as').value)||0,hs=num($('hs').value)||0,po=+$('poss').value;
+function scoreboard(){if(isMMA())return mmaBoard();if(isMLB())return mlbBoard();const N=names(),c=SPORTS[st.sport],per=perNum(),ht=isHT(),as=num($('as').value)||0,hs=num($('hs').value)||0,po=+$('poss').value;
  const clk=$('clock').value.trim()||'0:00',pre=per===0,hk=c.poss==='hk',over=(LF.st==='final'&&LF.id&&LF.sp===st.sport)||!pre&&(hk?(per>c.per?as!==hs:per===c.per&&parseClock(clk)<=0&&as!==hs):per>=c.per&&parseClock(clk)<=0);
  let ddChip='';const lab=pre?'Pregame':ht?'Halftime':per>c.per?'Overtime':c.lab[per-1].replace(' qtr',' Qtr').replace(' half',' Half').replace(' period',' Period');
  if(hk&&!pre&&!ht&&!over&&po!==0){const who=po>0?N.h:N.a;ddChip=`<span class="sb-dd"><b>Power Play</b><small>${esc(who)} · ${esc($('ytg').value.trim()||'2:00')}</small></span>`}
@@ -151,6 +155,17 @@ function scoreboard(){if(isMMA())return mmaBoard();const N=names(),c=SPORTS[st.s
  const G=typeof LF!=='undefined'&&LF.id&&LF.sp===st.sport&&LF.game,rec=k=>G&&G[k]&&G[k].rec?`<small class="sb-rec" title="Season record">${esc(G[k].rec)}</small>`:'';
  const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${!hk&&!pre&&!ht&&!over&&po===(k==='h'?1:-1)?'<i class="sb-ball" title="Has the ball"></i>':''}<span class="sb-nm"><span title="${esc(name)}">${esc(name)}</span>${rec(k)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
  $('sb').innerHTML=`${team('a',N.a)}<b class="sb-pts ${as>hs?'ahead':''}">${pre?'–':as}</b><span class="sb-mid"><b>${over?'Final':lab}</b>${pre||over||ht?'':`<span>${esc(clk)}</span>`}</span><b class="sb-pts ${hs>as?'ahead':''}">${pre?'–':hs}</b>${team('h',N.h)}${ddChip}`}
+// baseball: Top/Bot of the inning, outs and runners in the middle
+const ORDN=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+function mlbBoard(){const N=names(),p=$('period').value,pre=p==='0',fin=p==='99'||(LF.st==='final'&&LF.id&&LF.sp===st.sport),n=+p||0,as=num($('as').value)||0,hs=num($('hs').value)||0,top=$('half').value!=='bot',outs=+$('outs').value||0,b=+$('bases').value&7;
+ const lab=pre?'Pregame':fin?'Final':outs>=3?`${top?'Mid':'End'} ${ORDN(n)}`:`${top?'Top':'Bot'} ${ORDN(n)}`;
+ const G=typeof LF!=='undefined'&&LF.id&&LF.sp===st.sport&&LF.game,rec=k=>G&&G[k]&&G[k].rec?`<small class="sb-rec" title="Season record">${esc(G[k].rec)}</small>`:'';
+ const bat=k=>!pre&&!fin&&outs<3&&(k==='a')===top?'<i class="sb-ball" title="Batting"></i>':'';
+ const team=(k,name)=>`<span class="sb-team">${k==='a'?`<i style="background:var(--away)"></i>`:''}${bat(k)}<span class="sb-nm"><span title="${esc(name)}">${esc(name)}</span>${rec(k)}</span>${k==='h'?`<i style="background:var(--home)"></i>`:''}</span>`;
+ $('sb').innerHTML=`${team('a',N.a)}<b class="sb-pts ${as>hs?'ahead':''}">${pre?'–':as}</b><span class="sb-mid"><b>${lab}</b>${pre||fin||outs>=3?'':`<span class="sb-bb">${GL.bbSit({outs,b})}</span>`}</span><b class="sb-pts ${hs>as?'ahead':''}">${pre?'–':hs}</b>${team('h',N.h)}`}
+// the runners diamond: click a base to put a runner on it (or take one off)
+function bbDia(off){document.querySelectorAll('#bbDia button').forEach(x=>{x.disabled=off;x.setAttribute('aria-pressed',!off&&!!((+$('bases').value)&+x.dataset.b))})}
+$('bbDia').addEventListener('click',e=>{const x=e.target.closest('button[data-b]');if(!x||x.disabled)return;$('bases').value=String((+$('bases').value)^+x.dataset.b);$('bases').dispatchEvent(new Event('input',{bubbles:true}));update()});
 // Save and Load: the whole entry as text
 const IO_KEYS=['runOn','preOn','hypOn','hypTeam','hypPts','blowOn'];
 function exportEntry(){st.saved[st.sport]=snap();const g={};GLOBAL.forEach(k=>g[k]=$(k).value);
@@ -194,6 +209,7 @@ function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k)
   mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,fee:Math.max(0,isFinite(n('fee'))?n('fee'):2)/100,maxP:(n('maxp')>0&&n('maxp')<100?n('maxp'):70)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
  ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
   const h=$('h_'+k);if(h)h.textContent=isFinite(I[k])?`${(I[k]*100).toFixed(1)}% · ${toAm(I[k])} · ${(1/I[k]).toFixed(2)}`:$(k).value.trim()?'Not a valid price':''});
+ if(isMLB()){const p=$('period').value;I.half=$('half').value==='bot'?'bot':'top';I.outs=pre?0:+$('outs').value||0;I.bases=pre?0:+$('bases').value&7;I.final=p==='99';I.clock=0;I.poss=0;bbDia(pre||I.final||I.outs>=3)}
  I.blow=st.blowOn!==false;$('blowTog').setAttribute('aria-pressed',I.blow);$('blowTxt').textContent=I.blow?'On':'Off';
  return I}
 
@@ -246,6 +262,8 @@ function why(b){const{N,r,P,I}=R;
   if(b.grp==='tot')return `Model: ${fin}; over ${I.totLine} rounds ${pct(sumIf(r.D.pt,t=>t>I.totLine))}. Finish rate ${(r.lam*60).toFixed(1)}/hr from the ${r.tsrc==='typical'?'typical card':r.tsrc}.`;
   if(b.grp==='dist')return `Model: ${fin}.`;
   return `Model: ${N.h} ${pct(r.wH)} (${pct(r.fH)} by finish, ${pct(r.pDec*r.decH)} on the cards), ${N.a} ${pct(1-r.wH)}.${r.bh||r.ba?` Your card: ${N.h} ${r.bh}, ${N.a} ${r.ba}.`:''}`}
+ if(r.mlb){if(b.grp==='tot')return `Model projects ${r.meanT.toFixed(1)} runs (SD ${r.sT.toFixed(1)}) against ${I.totLine}: over ${pct(sumIf(r.D.pt,t=>t>I.totLine))}. Expected runs per 9: ${N.h} ${(r.lamH*9).toFixed(2)}, ${N.a} ${(r.lamA*9).toFixed(2)}.`;
+  return `Model: ${N.h} ${pct(r.wH)} to win, ${side(r.meanM,N)} on average (SD ${r.sM.toFixed(1)}); ${pct(r.pX)} chance of extra innings.`}
  if(b.grp==='tot')return `Pace is ${r.obsPace.toFixed(2)} ${unit()}/min vs ${r.pP.toFixed(2)} expected; model projects ${r.meanT.toFixed(1)} (SD ${r.sT.toFixed(1)}) against ${I.totLine}.`;
  const mk=b.grp==='ml'?P.mk.mML:P.mk.mSP;
  return `Model projects ${side(r.meanM,N)} (SD ${r.sM.toFixed(1)}); the ${b.grp==='ml'?'moneyline':'spread'} prices ${isFinite(mk)?side(mk,N):'unknown'}.`}
@@ -260,7 +278,7 @@ function possiblePts(team){const fb=R.cfg.poss==='fb',p=R.I.poss,has=p===0?null:
  if(has===null)return[2,3,6,7,8];
  return has?[3,6,7,8]:[2,6,7,8]}
 function whyNot(team,v){const fb=R.cfg.poss==='fb';
- if(!fb)return R.cfg.poss==='hk'?'Pick 1 to 3 goals':'Not possible on one basketball possession';
+ if(!fb)return R.cfg.poss==='hk'?'Pick 1 to 3 goals':R.cfg.poss==='mlb'?'Pick 1 to 3 runs':'Not possible on one basketball possession';
  if(v===1)return'A lone point can’t be scored on a possession';
  if(v===3)return'Only the team with the ball can kick a field goal';
  if(v===2)return'A safety only goes to the defense';
@@ -285,12 +303,12 @@ function stats(){const{N,r,P,I}=R,be=r.D.best;
  const wl=(dot,name,x,y)=>`<span class="wl"><i class="${dot}"></i><span class="nm">${esc(name)}</span>${chg(x,y)}</span>`;
  const tog=`<button type="button" class="tog" data-hyp="tog" aria-pressed="${!!st.hypOn}"><i></i><span>Hypothetical</span></button>`;
  let h=st.hypOn?'':`<div class="hyp-h"><span class="sub">Next score</span>${tog}</div>`;R.hyp=null;
- if(!st.hypOn){const po=I.poss,otc=hk&&inOT?cell('Overtime','Next goal wins',`then a shootout`):cell(inOT?'Another overtime':'Overtime chance',pct(ot));
+ if(!st.hypOn){const po=I.poss,otc=R.cfg.poss==='mlb'?cell(I.period>9?'Extra innings':'Extra innings chance',I.period>9?'Under way':pct(r.pX)):hk&&inOT?cell('Overtime','Next goal wins',`then a shootout`):cell(inOT?'Another overtime':'Overtime chance',pct(ot));
   if(fb&&po!==0&&!over){const T=po>0?'h':'a',TN=T==='h'?N.h:N.a,w7=winH(nextModel(T,7)),w3=winH(nextModel(T,3)),dist=Math.round(I.ytg)+17,fg=fgMake(dist,st.sport);
    h+=`<div class="hyp-out fb4">`+cell(`If ${esc(TN)} scores a TD`,chg(P.wH,w7),`${esc(N.h)} win`)
     +cell(`If ${esc(TN)} kicks a FG`,chg(P.wH,w3),`${esc(N.h)} win`)
     +cell(`${dist}-yd FG make`,fg<.02?'&lt;2%':pct(fg),st.sport==='nfl'?'avg NFL kicker':'avg D1 kicker')+otc+`</div>`}
-  else{const pts=fb?7:hk?1:6,unit=fb?'scores 7':hk?'scores':`goes on a ${pts}-0 run`;
+  else{const bb=R.cfg.poss==='mlb',pts=fb?7:hk||bb?1:6,unit=fb?'scores 7':hk?'scores':bb?'scores a run':`goes on a ${pts}-0 run`;
    const wh=over?NaN:winH(nextModel('h',pts)),wa=over?NaN:winH(nextModel('a',pts));
    h+=`<div class="hyp-out">`+cell(`If ${esc(N.h)} ${unit} next`,isFinite(wh)?chg(P.wH,wh):'—',`${esc(N.h)} win`)
     +cell(`If ${esc(N.a)} ${unit} next`,isFinite(wa)?chg(P.wH,wa):'—',`${esc(N.h)} win`)+otc+`</div>`
@@ -327,9 +345,9 @@ function checks(){const{I,N,r,P}=R,L=[],mk=P.mk,th=I.thresh;
  if(isFinite(mk.mML)&&isFinite(mk.mSP)&&mk.sp){const d=mk.mML-mk.mSP;
   if(Math.abs(d)>Math.max(1,.12*r.sM))L.push(['warn',`Moneyline and spread disagree: the moneyline prices ${side(mk.mML,N)}, the spread prices ${side(mk.mSP,N)}. ${d<0?N.h:N.a} moneyline is the cheaper way to back ${d<0?N.h:N.a}.`]);
   else L.push(['ok',`Moneyline and spread agree with each other (${side(mk.mML,N)} vs ${side(mk.mSP,N)}).`])}
- if(r.pre&&r.pre.both&&isFinite(I.preSp)&&!isHK()){const pw=cdf(-I.preSp/r.sdM),d=r.pre.fa-pw;
+ if(r.pre&&r.pre.both&&isFinite(I.preSp)&&!isHK()&&!r.mlb){const pw=cdf(-I.preSp/r.sdM),d=r.pre.fa-pw;
   if(Math.abs(d)>.04)L.push(['warn',`Pregame lines disagree: the spread implied ${N.h} ${pct(pw)} to win, the moneyline ${pct(r.pre.fa)}.`])}
- if(r.el>0&&isFinite(I.totLine)){const pace=I.hs+I.as+r.obsPace*r.tRem;if(Math.abs(pace-I.totLine)>r.sT*.5)L.push(['warn',`At the current pace the game finishes near ${pace.toFixed(1)}, ${Math.abs(pace-I.totLine).toFixed(1)} from the live total of ${I.totLine}. The model shrinks pace toward the pregame total, projecting ${r.meanT.toFixed(1)}.`])}
+ if(r.el>0&&isFinite(I.totLine)&&!r.mlb){const pace=I.hs+I.as+r.obsPace*r.tRem;if(Math.abs(pace-I.totLine)>r.sT*.5)L.push(['warn',`At the current pace the game finishes near ${pace.toFixed(1)}, ${Math.abs(pace-I.totLine).toFixed(1)} from the live total of ${I.totLine}. The model shrinks pace toward the pregame total, projecting ${r.meanT.toFixed(1)}.`])}
  if(r.blow>0){const ld=r.curM>0?N.h:N.a,per=R.cfg.per===2?'2nd half':R.cfg.per===3?'3rd period':'4th quarter';L.push(['info',`Blowout: ${ld} leads by ${Math.abs(r.curM)} in the ${per}. The model expects the clock to run, with about ${Math.round((1-r.slow)*100)}% less scoring the rest of the way (projected total ${r.meanT.toFixed(1)}).`])}
  if(r.src==='none')L.push(['warn','No pregame or live spread or moneyline entered, so the model assumes an even game.']);
  else if(r.src.startsWith('live'))L.push(['info',`No pregame lines entered, so the model's baseline comes from the ${r.src}${r.tsrc==='live'?' and live total':''}. Edges come from momentum, possession, key numbers and disagreements between markets.`]);
@@ -699,8 +717,8 @@ $('copy').addEventListener('click',async()=>{const{I,N,r,P,Rc}=R,b=Rc.best;
 
 st.runOn=false; // recent run always starts off
 // ---------- Live game feed: refresh score, clock, period, possession and runs from ESPN (live.js) ----------
-const LIVEF=['as','hs','period','clock','poss','ytg','dd','runA','runH','runMin','rounds'];
-const LIVENAME={as:'Away score',hs:'Home score',period:'Period',clock:'Clock',poss:'Possession',ytg:'Yards to goal',dd:'Down',runA:'Run',runH:'Run',runMin:'Run minutes'};
+const LIVEF=['as','hs','period','clock','poss','ytg','dd','runA','runH','runMin','rounds','half','outs','bases'];
+const LIVENAME={as:'Away score',hs:'Home score',period:'Period',clock:'Clock',poss:'Possession',ytg:'Yards to goal',dd:'Down',runA:'Run',runH:'Run',runMin:'Run minutes',half:'Half inning',outs:'Outs',bases:'Runners'};
 const KS={on:true,ev:null,tried:false,busy:false,timer:null,last:0,fails:0,st:'',info:'',prev:{},got:null};
 // ---------- Bet on this game: Robinhood, Polymarket and Kalshi, from a button beside the score ----------
 // All three rows are always there; a site whose game page can't be found is grayed out with a dash.
@@ -752,6 +770,12 @@ function lfApply(r){if(LF.sp!==st.sport)return;const c=SPORTS[LF.sp];
   if(r.rounds&&!LF.held.has('rounds')&&$('rounds').value!==String(r.rounds)){$('rounds').value=String(r.rounds);periods()}
   const R_=mmaR(),per=r.final?R_+1:Math.min(Math.max(1,r.period||1),R_);if(!LF.held.has('period'))$('period').value=String(per);
   if(r.final)set('clock','0:00');else if(r.between)set('clock','0:00');else if(r.clock)set('clock',r.clock);update();return}
+ // baseball: the inning, half, outs and runners
+ if(LF.sp==='mlb'){const set=(id,v)=>{if(v==null||LF.held.has(id))return;const s=String(v);if($(id).value!==s)$(id).value=s};
+  if(isFinite(r.as))set('as',r.as);if(isFinite(r.hs))set('hs',r.hs);
+  if(!LF.held.has('period')){const pv=r.final?'99':String(Math.min(15,Math.max(1,r.inning||r.period||1)));if($('period').querySelector(`option[value="${pv}"]`))$('period').value=pv}
+  if(!r.final&&r.state==='in'){set('half',r.top===false?'bot':'top');set('outs',r.outs||0);set('bases',r.bases||0)}
+  update();return}
  // once the game is under way, pregame prices left in Live Lines would read as fake edges: clear them
  if(r.state==='in'&&LF.snap!=null){if(lfPrices()===LF.snap&&LIVEP.some(k=>$(k).value!=='')){LIVEP.forEach(k=>$(k).value='');LF.note='The game has started, so the pregame prices were cleared from Live Lines. Type in the current prices to price the bets.'}LF.snap=null}
  const set=(id,v)=>{if(v==null||v===''&&id!=='clock'||LF.held.has(id))return;const s=String(v);if($(id).value!==s)$(id).value=s};
@@ -766,7 +790,7 @@ function lfUI(){const box=$('lf'),chip=$('lfChip');if(!box)return;const has=!!LF
  const other=LF.sp!==st.sport,start=LF.t?new Date(LF.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
  const txt=!LF.on&&LF.st!=='final'&&LF.st!=='off'?'Paused':LF.st==='live'?`Live · updated ${lfAgo()}`:LF.st==='pre'?`Waiting for the start${start?` (${start})`:''}`:LF.st==='final'?'Final':LF.st==='off'?'Offline':LF.st==='err'?'Retrying…':'Connecting…';
  chip.dataset.st=LF.on?LF.st:'paused';$('lfChipTxt').textContent=other?`${GL.NAME[LF.sp]} feed`:txt.replace(/^Live · updated /,'Live · ');
- $('lfTxt').textContent=other?`This feed is for an ${GL.NAME[LF.sp]} game. Switch the league back to ${GL.NAME[LF.sp]} to see it.`:(LF.info||txt+(LF.st==='live'?'. Score, clock, period'+(SPORTS[LF.sp].poss==='fb'?', possession, down and yards':SPORTS[LF.sp].poss==='hk'?', power plays':'')+' and the recent run update every 20 seconds.':LF.st==='pre'?'. Checks every minute.':''));
+ $('lfTxt').textContent=other?`This feed is for an ${GL.NAME[LF.sp]} game. Switch the league back to ${GL.NAME[LF.sp]} to see it.`:(LF.info||txt+(LF.st==='live'?(LF.sp==='mlb'?'. Score, inning, outs and runners update every 20 seconds.':'. Score, clock, period'+(SPORTS[LF.sp].poss==='fb'?', possession, down and yards':SPORTS[LF.sp].poss==='hk'?', power plays':'')+' and the recent run update every 20 seconds.'):LF.st==='pre'?'. Checks every minute.':''));
  $('lfTog').setAttribute('aria-pressed',LF.on);$('lfTogTxt').textContent=LF.on?'On':'Off';$('lfTog').disabled=LF.st==='final';
  const held=[...new Set([...LF.held].map(k=>LIVENAME[k]))];kxUI();$('lfHold').hidden=!held.length||!LF.on;$('lfNote').hidden=!LF.note;$('lfNote').textContent=LF.note;$('lfHeld').textContent=held.join(', ')}
 $('lfTog').addEventListener('click',()=>{if(!LF.id)return;LF.on=!LF.on;LF.info='';if(LF.on){LF.fails=0;lfPoll();kxPoll()}else{clearTimeout(LF.timer);clearTimeout(KS.timer)}lfUI()});
@@ -858,7 +882,9 @@ const btToday=()=>dayKey(Date.now());
 const btShift=(k,n)=>ptShift(k,n);
 const btSave=()=>{BT.save(BETS);BT.saveDel(BTD);btRender();bfQueue()};
 function btBtn(id,txt,label){const f=BTV.flash,on=f&&f.label===label&&Date.now()-f.t<5000;return `<button type="button" class="btn sm${on?' done':''}" id="${id}">${on?(f.dup?'Already logged':'Logged ✓ · see Bets'):txt}</button>`}
-function btState(){const N=R.N,v=id=>$(id).value.trim()||'0';const per=$('period').selectedOptions[0];if(isMMA())return `${per?per.text:''}${+$('period').value>0&&+$('period').value<=mmaR()?' · '+($('clock').value||'5:00')+' left':''}${(+v('as')||+v('hs'))?` · your card ${N.h} ${v('hs')}, ${N.a} ${v('as')}`:''}`.trim();return `${N.a} ${v('as')}, ${N.h} ${v('hs')} · ${per?per.text:''}${isHT()?'':' '+($('clock').value||'')}`.trim()}
+function btState(){const N=R.N,v=id=>$(id).value.trim()||'0';const per=$('period').selectedOptions[0];
+ if(isMLB()){const p=$('period').value,o=+$('outs').value||0,b=+$('bases').value&7,top=$('half').value!=='bot',n=+p||0;return `${N.a} ${v('as')}, ${N.h} ${v('hs')} · ${p==='0'?'Pregame':p==='99'?'Final':o>=3?`${top?'Mid':'End'} ${ORDN(n)}`:`${top?'Top':'Bot'} ${ORDN(n)} · ${o} out${o===1?'':'s'}${b?` · on ${[b&1?'1st':'',b&2?'2nd':'',b&4?'3rd':''].filter(Boolean).join(', ')}`:''}`}`}
+ if(isMMA())return `${per?per.text:''}${+$('period').value>0&&+$('period').value<=mmaR()?' · '+($('clock').value||'5:00')+' left':''}${(+v('as')||+v('hs'))?` · your card ${N.h} ${v('hs')}, ${N.a} ${v('as')}`:''}`.trim();return `${N.a} ${v('as')}, ${N.h} ${v('hs')} · ${per?per.text:''}${isHT()?'':' '+($('clock').value||'')}`.trim()}
 function btAdd(x,rule,label,ct,src,tk){const I=R.I,N=R.N,now=Date.now(),gid=rule&&rule.m==='parlay'?null:LF.id&&LF.sp===st.sport?LF.id:null;
  if(!rule||!x||!isFinite(x.cost))return;
  const dup=BETS.some(b=>b.label===label&&b.gid===gid&&Math.abs(b.listed-x.listed)<1e-9&&now-Date.parse(b.at)<120e3);

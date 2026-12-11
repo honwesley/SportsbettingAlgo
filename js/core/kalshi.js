@@ -4,7 +4,7 @@
 // Public market data, no account or key. Pure functions apart from get(), so it can be tested in Node.
 const KX=(()=>{
 const API='https://api.elections.kalshi.com/trade-api/v2';
-const PRE={nhl:'KXNHL',nba:'KXNBA',nfl:'KXNFL',cbb:'KXNCAAMB',cfb:'KXNCAAF'};
+const PRE={mlb:'KXMLB',nhl:'KXNHL',nba:'KXNBA',nfl:'KXNFL',cbb:'KXNCAAMB',cfb:'KXNCAAF'};
 const series=(sp,kind)=>PRE[sp]?PRE[sp]+kind:null; // kind: GAME, SPREAD, TOTAL
 const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 // Kalshi dates its game tickers by the US Eastern calendar day: 26DEC09

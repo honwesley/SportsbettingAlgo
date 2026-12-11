@@ -52,7 +52,7 @@
         <div class="pf-seg" id="lpMin" role="group" aria-label="Minimum power"><button type="button" data-m="0">Any power</button><button type="button" data-m="6">6+</button><button type="button" data-m="8">8+ Strong</button></div>
       </div>
     </div>
-    <nav class="lp-lgs pf-seg" id="lpLg" aria-label="League"><button type="button" data-s="all">All</button><button type="button" data-s="nfl">NFL<span class="lp-n" data-c="nfl" hidden></span></button><button type="button" data-s="nba">NBA<span class="lp-n" data-c="nba" hidden></span></button><button type="button" data-s="nhl">NHL<span class="lp-n" data-c="nhl" hidden></span></button><button type="button" data-s="cfb">CFB<span class="lp-n" data-c="cfb" hidden></span></button><button type="button" data-s="cbb">CBB<span class="lp-n" data-c="cbb" hidden></span></button><button type="button" data-s="mma">MMA<span class="lp-n" data-c="mma" hidden></span></button></nav>
+    <nav class="lp-lgs pf-seg" id="lpLg" aria-label="League"><button type="button" data-s="all">All</button><button type="button" data-s="nfl">NFL<span class="lp-n" data-c="nfl" hidden></span></button><button type="button" data-s="nba">NBA<span class="lp-n" data-c="nba" hidden></span></button><button type="button" data-s="nhl">NHL<span class="lp-n" data-c="nhl" hidden></span></button><button type="button" data-s="mlb">MLB<span class="lp-n" data-c="mlb" hidden></span></button><button type="button" data-s="cfb">CFB<span class="lp-n" data-c="cfb" hidden></span></button><button type="button" data-s="cbb">CBB<span class="lp-n" data-c="cbb" hidden></span></button><button type="button" data-s="mma">MMA<span class="lp-n" data-c="mma" hidden></span></button></nav>
     <p class="ld-sum" id="lpSum" aria-live="polite"></p>
     <p class="cap lp-set" id="lpSet"></p>
     <div class="lp-paper" id="lpPaper"></div>
@@ -75,5 +75,7 @@
 <script src="js/shared/game-picker.js"></script>
 <script src="js/pages/picks.js"></script>
 <script>GP.init({onPick:(g,sp)=>GL.sendToLab(sp,g)})</script>
+<script src="js/shared/menu.js"></script>
+<script src="js/shared/motion.js"></script>
 </body>
 </html>

@@ -1,0 +1,74 @@
+// Sports Algo: the header menu, the same on every page. Your profile and Settings (odds format, market style,
+// light or dark, and in the lab Model and Staking) on the left; where to go on the right: a team's Schedule (search),
+// Standings by league, Brackets, Guides and the main pages. The profile chip and the light/dark switch used to sit
+// in the header too; now they live only here (the same elements, moved, so each page's own code still runs them).
+(()=>{const menu=document.getElementById('menu');if(!menu||menu.dataset.mm)return;menu.dataset.mm='1';
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const page=(location.pathname.split('/').pop()||'index.html').toLowerCase()||'index.html';
+const ic=(d,w=18)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={gear:ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+ cal:ic('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+ table:ic('<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M3.5 15h17M9.5 4v16"/>'),
+ tree:ic('<path d="M3 5h4v4H3zM3 15h4v4H3zM17 10h4v4h-4zM7 7h3v10H7M10 12h7"/>'),
+ book:ic('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>'),
+ go:ic('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+ find:ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',16)};
+const LG=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['mlb','MLB'],['cfb','CFB'],['cbb','CBB']].filter(([k])=>typeof GL==='undefined'||!GL.STF||GL.STF[k]);
+const GUIDES=[['cbb','CBB'],['cfb','CFB'],['nfl','NFL'],['nba','NBA'],['nhl','NHL']];
+const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live'],['picks.html','Live Picks','Every live line the model likes'],['profile.html','Profile','Your bets, P&L and paper picks']];
+const cur=p=>p===page?' aria-current="page"':'';
+const prof=$('mprof'),theme=$('themeBtn'),fmts=$('fmts'),modes=$('modes'),hsum=$('hsum'),model=$('modelDrop'),themes=$('themes');
+menu.classList.add('mm');
+menu.innerHTML=`<div class="mm-grid">
+ <div class="mm-col mm-left">
+  <div class="mm-me" data-slot="prof"></div>
+  <section class="mm-sec mm-set"><h3>${I.gear}Settings</h3>
+   <div class="mm-row"><span class="mm-l">Odds format</span><span data-slot="fmts"></span></div>
+   <div class="mm-row"><span class="mm-l">Market style</span><span data-slot="modes"></span></div>
+   <div class="mm-row"><span class="mm-l">Appearance</span><div class="mm-theme" id="mmTheme"><span data-slot="theme"></span><b id="mmThemeTxt">Dark</b></div></div>
+   <div data-slot="model"></div>
+  </section>
+ </div>
+ <div class="mm-col mm-right">
+  <section class="mm-sec"><h3>${I.cal}Schedules</h3>
+   <div class="mm-find">${I.find}<input type="search" id="mmFind" placeholder="Find a team's schedule" autocomplete="off" spellcheck="false" aria-label="Find a team's schedule"></div>
+   <div class="mm-res" id="mmRes" hidden></div></section>
+  <section class="mm-sec"><h3>${I.table}Standings</h3><div class="mm-chips">${LG.map(([k,n])=>`<a href="index.html#standings=${k}">${n}</a>`).join('')}</div></section>
+  <section class="mm-sec"><h3>${I.tree}Brackets</h3><a class="mm-card" href="bracket.html"${cur('bracket.html')}><b>CFP Bracket</b><span>College Football Playoff, with every game's lines</span>${I.go}</a></section>
+  <section class="mm-sec"><h3>${I.book}Guides</h3>
+   <div class="mm-chips">${GUIDES.map(([k,n])=>`<a href="guides/${k}.html" title="${n} guide">${n}</a>`).join('')}</div>
+   <div class="mm-two"><a class="mm-card" href="guides/betting.html"><b>Sports Betting Guide</b><span>Odds, the vig, EV and staking</span></a><a class="mm-card mm-yt" href="guides/videos.html"><b><i class="mm-play" aria-hidden="true"></i>YouTube Videos</b><span>Learn from the best</span></a></div></section>
+ </div>
+</div>
+<nav class="mm-pages" aria-label="Pages">${PAGES.map(([h,n,s])=>`<a href="${h}"${cur(h)}><b>${n}</b><span>${s}</span></a>`).join('')}</nav>`;
+const slot=(k,el)=>{const s=menu.querySelector(`[data-slot="${k}"]`);if(!s)return;if(el)s.replaceWith(el);else s.remove()};
+slot('prof',prof);slot('fmts',fmts);slot('modes',modes);slot('theme',theme);slot('model',model);
+if(model){const l=document.createElement('p');l.className='mm-l mm-ml';l.textContent='Model and staking';model.before(l)}
+if(prof)prof.classList.add('mm-prof');
+if(model)model.classList.add('mm-model');
+if(themes&&!themes.children.length)themes.remove();
+if(hsum)hsum.style.display='none';
+// the theme row: the whole pill flips it, and says which mode you're in
+const mmT=$('mmTheme');if(mmT&&theme)mmT.addEventListener('click',e=>{if(e.target.closest('#themeBtn'))return;theme.click()});
+const tTxt=()=>{const t=$('mmThemeTxt');if(t)t.textContent=document.documentElement.dataset.mode==='light'?'Light':'Dark'};tTxt();
+new MutationObserver(tTxt).observe(document.documentElement,{attributes:true,attributeFilter:['data-mode']});
+// the menu button carries your initials, so the profile is still one look away
+const mb=$('menuBtn'),av=$('mpAv');
+if(mb&&av){const b=document.createElement('span');b.className='mb-av';b.setAttribute('aria-hidden','true');mb.prepend(b);const sync=()=>{b.innerHTML=av.innerHTML;b.classList.toggle('ini',av.classList.contains('ini'))};sync();new MutationObserver(sync).observe(av,{childList:true,subtree:true,characterData:true,attributes:true})}
+// Schedules: every team in the five leagues (the standings feeds), best matches first
+const inp=$('mmFind'),res=$('mmRes');let ALL=null,sel=0,list=[];
+const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const load=()=>ALL||(ALL=typeof GL!=='undefined'&&GL.allTeams?GL.allTeams():Promise.resolve([]));
+const NM=sp=>(typeof GL!=='undefined'&&GL.NAME&&GL.NAME[sp])||sp.toUpperCase();
+function paint(){res.hidden=!inp.value.trim();if(res.hidden)return;
+ res.innerHTML=list.length?list.map((t,i)=>`<a href="${esc(GL.teamUrl(t.sp,t.id))}" class="${i===sel?'on':''}"><b>${esc(NM(t.sp))}</b><span>${esc(t.disp)}</span><small>${esc(t.rec||'')}</small></a>`).join(''):`<p>${ALL?'No team matches that.':'Loading every league…'}</p>`}
+async function find(){const q=nrm(inp.value);if(!q){list=[];paint();return}paint();const all=await load();if(nrm(inp.value)!==q)return;
+ const sc=t=>{const d=nrm(t.disp),l=nrm(t.loc),a=nrm(t.abbr);return a===q?0:d.startsWith(q)||l.startsWith(q)?1:(' '+d).includes(' '+q)?2:d.includes(q)?3:9};
+ list=all.map(t=>[sc(t),t]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||x[1].disp.localeCompare(y[1].disp)).slice(0,8).map(x=>x[1]);sel=0;paint()}
+if(inp){inp.addEventListener('focus',load);let tm=0;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(find,80)});
+ inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(list.length){sel=(sel+(e.key==='ArrowDown'?1:-1)+list.length)%list.length;paint()}}
+  else if(e.key==='Enter'){e.preventDefault();const t=list[sel];if(t)location.href=GL.teamUrl(t.sp,t.id)}})}
+// links to the standings on the home page: already there, just switch league and scroll
+menu.addEventListener('click',e=>{const a=e.target.closest('a[href^="index.html#standings"]');if(!a||page!=='index.html')return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));dispatchEvent(new HashChangeEvent('hashchange'));
+ const b=$('menuBtn');if(b&&b.getAttribute('aria-expanded')==='true')b.click()});
+})();

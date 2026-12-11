@@ -3,7 +3,7 @@
 // a hockey power play (worked out from the penalties), and each team's points over the last few minutes.
 // Pure functions: no page access, so it can be tested in Node.
 const LV=(()=>{
-const FMT={nba:{per:4,len:12,ot:5,up:false},cbb:{per:2,len:20,ot:5,up:false},nfl:{per:4,len:15,ot:10,up:false},cfb:{per:4,len:15,ot:15,up:false},nhl:{per:3,len:20,ot:5,up:true}};
+const FMT={nba:{per:4,len:12,ot:5,up:false},cbb:{per:2,len:20,ot:5,up:false},nfl:{per:4,len:15,ot:10,up:false},cfb:{per:4,len:15,ot:15,up:false},nhl:{per:3,len:20,ot:5,up:true},mlb:{per:9,len:3,ot:1,up:false,noclock:true}};
 const num=v=>{const x=parseFloat(v);return isFinite(x)?x:NaN};
 // "12:34" or "45.2" (seconds) to minutes
 const mins=s=>{const t=String(s??'').trim();if(!t)return NaN;if(t.includes(':')){const[a,b]=t.split(':').map(Number);return(a||0)+(b||0)/60}const x=Number(t);return isFinite(x)?x/60:NaN};
@@ -61,6 +61,19 @@ function parse(j,sp,o={}){const f=FMT[sp];if(!f||!j)return null;
   const act=live.map(p=>({s:p.s,left:ends(p)-cur})).filter(p=>p.left>1e-6);
   const nh=act.filter(p=>p.s===1).length,na=act.filter(p=>p.s===-1).length;
   if(nh!==na){const sh=nh>na?1:-1,left=Math.min(...act.filter(p=>p.s===sh).map(p=>p.left));out.pp={team:-sh,left};out.poss=-sh;out.ytg=mmss(left)}else out.poss=0}
+ // baseball: no clock. The inning, top or bottom, outs and runners come from ESPN's live situation, else the newest
+ // play (each play carries its half-inning, the outs and who's on base). "Mid 5th" is the top of the 5th with three
+ // outs (the bottom is next); "End 5th" is the bottom with three outs (the top of the 6th is next).
+ if(sp==='mlb'){const sit=j.situation||hc.situation||null,sd=String(ty.shortDetail||ty.detail||''),raw=Array.isArray(j.plays)?j.plays:[];
+  const last=[...raw].reverse().find(p=>p&&p.period&&p.period.type);
+  const word=t=>{t=String(t||'').toLowerCase();return t.startsWith('bot')?'bot':t.startsWith('top')?'top':t.startsWith('mid')?'mid':t.startsWith('end')?'end':null};
+  let half=word(sd)||(last?word(last.period.type):null),outs=NaN,b=0;
+  if(sit&&sit.outs!=null){outs=+sit.outs;b=(sit.onFirst?1:0)|(sit.onSecond?2:0)|(sit.onThird?4:0)}
+  else if(last&&last.outs!=null){outs=+last.outs;b=(last.onFirst?1:0)|(last.onSecond?2:0)|(last.onThird?4:0)}
+  if(half==='mid'){half='top';outs=3;b=0}else if(half==='end'){half='bot';outs=3;b=0}
+  if(last&&!out.period&&last.period.number)out.period=+last.period.number;
+  out.inning=out.period;out.top=half!=='bot';out.outs=isFinite(outs)?Math.min(3,Math.max(0,outs)):0;out.bases=b&7;out.clock='';out.run=null;
+  out.poss=out.state==='in'?(out.top?-1:1):0}
  return out}
 return{parse,mins,mmss,FMT}})();
 if(typeof module!=='undefined')module.exports={LV};

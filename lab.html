@@ -93,7 +93,7 @@
     <div class="lcol">
     <div class="slip" id="slip"></div>
     <div class="stats" id="stats"></div>
-    <div class="panel momc nomma">
+    <div class="panel momc nomma nomlb">
       <div class="gw"><svg viewBox="0 0 220 124" aria-hidden="true"><path d="M18 112A92 92 0 0 1 110 20" fill="none" stroke="var(--away)" stroke-width="18" opacity=".85"/><path d="M110 20A92 92 0 0 1 202 112" fill="none" stroke="var(--home)" stroke-width="18" opacity=".85"/><g class="needle" id="needle" style="transform-origin:110px 112px"><path d="M106 112L110 30L114 112Z" fill="var(--ink)"/></g><circle cx="110" cy="112" r="9" fill="var(--ink)"/></svg>
         <div class="gl"><span id="gA">Away</span><span id="gH">Home</span></div></div>
       <div id="momC"></div>
@@ -130,24 +130,29 @@
       <p class="lf-hold" id="lfHold" hidden>You changed <b id="lfHeld"></b>, so the feed leaves those alone. <button type="button" class="btn sm" id="lfResume">Follow the feed again</button></p>
     </div>
     <div class="card">
-      <div class="gs-h"><h3>Game State</h3><div class="seg sm gs-lg" id="sports" role="group" aria-label="League (sets the model for this game)" title="League: loading a game sets this for you"><button type="button" data-s="cbb">CBB</button><button type="button" data-s="cfb">CFB</button><button type="button" data-s="nfl">NFL</button><button type="button" data-s="nba">NBA</button><button type="button" data-s="nhl">NHL</button><button type="button" data-s="mma">MMA</button></div></div>
+      <div class="gs-h"><h3>Game State</h3><div class="seg sm gs-lg" id="sports" role="group" aria-label="League (sets the model for this game)" title="League: loading a game sets this for you"><button type="button" data-s="cbb">CBB</button><button type="button" data-s="cfb">CFB</button><button type="button" data-s="nfl">NFL</button><button type="button" data-s="nba">NBA</button><button type="button" data-s="nhl">NHL</button><button type="button" data-s="mlb">MLB</button><button type="button" data-s="mma">MMA</button></div></div>
       <div class="score"><label><span><i class="dotA"></i>Away team</span><input id="awayName" autocomplete="off" placeholder="Away team"></label><label>Color<input type="color" id="awayColor" aria-label="Away team color"></label><label><span class="l_sc">Score</span><input id="as" class="pts" inputmode="numeric" placeholder="0"></label></div>
       <div class="score"><label><span><i class="dotH"></i>Home team</span><input id="homeName" autocomplete="off" placeholder="Home team"></label><label>Color<input type="color" id="homeColor" aria-label="Home team color"></label><label><span class="l_sc">Score</span><input id="hs" class="pts" inputmode="numeric" placeholder="0"></label></div>
       <div class="grid2">
         <label>Period<select id="period"></select></label>
-        <label><span id="l_clock">Clock left in period</span><input id="clock" inputmode="decimal" placeholder="mm:ss"></label>
+        <label class="nomlb"><span id="l_clock">Clock left in period</span><input id="clock" inputmode="decimal" placeholder="mm:ss"></label>
       </div>
       <div class="grid2 mmaonly">
         <label>Scheduled rounds<select id="rounds"><option value="3">3 rounds</option><option value="5">5 rounds (main event or title)</option></select></label>
         <p class="cap mma-note">Rounds won is your own scorecard of the finished rounds. Leave it at 0 if you aren't sure.</p>
       </div>
-      <div class="grid3 possrow">
+      <div class="grid3 mlbonly bb-row">
+        <label>Half<select id="half"><option value="top" title="The away team bats">Top</option><option value="bot" title="The home team bats">Bottom</option></select></label>
+        <label>Outs<select id="outs"><option value="0">0 outs</option><option value="1">1 out</option><option value="2">2 outs</option><option value="3">3 (half over)</option></select></label>
+        <div class="bb-bases"><span class="bb-l">Runners on</span><div class="bb-dia" id="bbDia" role="group" aria-label="Runners on base"><button type="button" data-b="2" class="b2" aria-pressed="false" title="Runner on 2nd">2nd</button><button type="button" data-b="4" class="b3" aria-pressed="false" title="Runner on 3rd">3rd</button><button type="button" data-b="1" class="b1" aria-pressed="false" title="Runner on 1st">1st</button><i class="bb-home" aria-hidden="true"></i></div><input type="hidden" id="bases" value="0"></div>
+      </div>
+      <div class="grid3 possrow nomlb">
         <label><span id="l_poss">Possession</span><select id="poss"><option value="0">Neither</option><option value="-1">Away</option><option value="1">Home</option></select></label>
         <label class="fbonly hkalso"><span id="l_ytg">Yards to goal</span><input id="ytg" inputmode="numeric" placeholder="75"></label>
         <label class="fbonly">Down, yards<input id="dd" inputmode="text" placeholder="3, 7"></label>
       </div>
-      <div class="runh nomma"><span class="sub">Recent Run</span><button type="button" class="tog" id="runTog" aria-pressed="false"><i></i><span id="runTxt">Off</span></button></div>
-      <div class="grid3" id="runBox" hidden>
+      <div class="runh nomma nomlb"><span class="sub">Recent Run</span><button type="button" class="tog" id="runTog" aria-pressed="false"><i></i><span id="runTxt">Off</span></button></div>
+      <div class="grid3 nomlb" id="runBox" hidden>
         <label><span id="l_runA">Away pts</span><input id="runA" inputmode="numeric"></label>
         <label><span id="l_runH">Home pts</span><input id="runH" inputmode="numeric"></label>
         <label>Last (min)<input id="runMin" inputmode="decimal"></label>
@@ -281,6 +286,7 @@
   </div>
   <details class="how">
     <summary>How the Model Works</summary>
+    <p class="mlbonly"><b>MLB.</b> No clock: the game is played out half-inning by half-inning. Each plate appearance is a walk, single, double, triple, home run, strikeout or an out in play, at league-average rates, with runners advancing the usual ways (double plays, sacrifice flies, a runner scoring from second on most singles). Each team's hitting is scaled so its expected runs match the moneyline and the total (pregame, else backed out of the live prices from where the game is now). From the inning, the outs and the runners on base you enter, that gives the chance of every final score. The home team skips the bottom of the 9th when it's ahead, a walk-off ends the game as soon as the home team leads, and extra innings start each half with a runner on second. Momentum isn't used for baseball.</p>
     <p class="mmaonly"><b>MMA.</b> A fight ends in a finish (KO/TKO or submission) or goes to the judges. Finishes come at a steady rate per minute, a bit higher in round 1, set from the go-the-distance price, the rounds total and its prices, or the pregame rounds line (taken as 50/50), else a typical rate. The favorite (from the pregame moneyline, or the live one) wins finishes a bit more often than decisions. A decision is won round by round: the rounds you scored in <i>Rounds won</i> are banked, and <i>Winning this round</i> tilts the round in progress (and who finishes it) toward that fighter. The red corner is shown as the home side.</p>
     <p><b>Baseline.</b> The pregame spread sets the expected margin (the pregame moneyline if no spread is entered) and the pregame total sets the scoring rate, both spread evenly over the game clock. If no pregame lines are entered, the baseline is backed out of the live spread (or moneyline) and live total, so the model starts from the market and edges come from momentum, possession, key numbers and disagreements between markets.</p>
     <p><b>Live projection.</b> Expected final margin = current margin + pregame margin rate × minutes left + momentum shift + possession value. The final total works the same way with scoring pace. Uncertainty is the full-game SD × √(fraction of game left).</p>
@@ -331,7 +337,7 @@
   </div>
 </section>
 
-<section class="qband qband-end nomma" aria-label="Quick entry" id="qSec">
+<section class="qband qband-end nomma nomlb" aria-label="Quick entry" id="qSec">
   <div class="quick">
     <h3>Quick Entry</h3>
     <form class="qrow" id="qForm" autocomplete="off"><input id="quick" spellcheck="false" autocapitalize="off" aria-label="Quick entry: whole game state on one line" aria-describedby="qMsg"><button class="btn" type="submit">Apply</button><button class="btn" type="button" id="qUndo" disabled title="Put back the state from just before the last Apply">Undo last apply</button></form>
@@ -377,5 +383,7 @@
 <script src="js/shared/profile-button.js"></script>
 <script src="js/shared/game-picker.js"></script>
 <script src="js/pages/lab.js"></script>
+<script src="js/shared/menu.js"></script>
+<script src="js/shared/motion.js"></script>
 </body>
 </html>

@@ -1667,7 +1667,7 @@ body.lab-page .ps-h{position:sticky;top:var(--hh,62px);z-index:3;background:var(
 .ld-grp h3{margin-left:0;margin-right:0;padding-left:4px;padding-right:4px}
 }
 /* home: a thin yellow line between the league menu and the games */
-@media(min-width:761px){.ld-main{position:relative}.ld-main::before{content:"";position:absolute;left:-11px;top:-8px;bottom:0;width:2px;border-radius:2px;background:var(--mark);opacity:.75;pointer-events:none}}
+@media(min-width:761px){.ld-side{border-right:2px solid color-mix(in srgb,var(--mark) 35%,transparent);margin-right:-10px;padding-right:10px}}
 
 /* ===================== League Standings: team links and the all-league search ===================== */
 .sd-h h2{margin-right:auto}
@@ -1815,3 +1815,178 @@ a.tm-on:hover,a.tm-on:focus-visible{color:var(--markText,var(--mark));border-bot
 .tm-sea button{font-variant-numeric:tabular-nums}
 .tm-sched{transition:opacity .2s}
 .tm-sched.is-busy{opacity:.45;pointer-events:none}
+/* home: the games count and the card color key sit under the league menu */
+.ld-note{margin:10px 12px 0;padding-top:12px;border-top:1px solid var(--line)}
+.ld-note .ld-sum{margin:0 0 8px;min-height:0;font-size:12.5px;line-height:1.45}
+.ld-note .ld-key{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:0}
+@media(max-width:760px){.ld-note{grid-column:1/-1;margin:4px 2px 0;padding-top:8px}.ld-note .ld-key{display:flex;flex-wrap:wrap;gap:4px 14px}}
+@media(min-width:761px){.ld-side{gap:2px}.ld-side button{padding-top:7px;padding-bottom:7px}.ld-side hr,.ld-side .sl-end{margin-bottom:2px}}
+@media(min-width:761px) and (max-height:960px){.ld-side button{padding-top:5px;padding-bottom:5px}.ld-side .sl-n{font-size:11.5px;line-height:1.2}}
+/* League Standings: the season menu on the left */
+.sd-body{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:start;margin-top:6px}
+.sd-side{position:sticky;top:calc(var(--hh,50px) + 10px);display:flex;flex-direction:column;gap:4px;padding-right:14px;border-right:2px solid color-mix(in srgb,var(--mark) 35%,transparent)}
+.sd-st{font:700 11px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:4px 4px 8px}
+.sd-side button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--ink);cursor:pointer;text-align:left;transition:background .15s,border-color .15s,transform .15s}
+.sd-side button b{font:700 20px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.sd-side button span{font-size:11.5px;color:var(--mute)}
+.sd-side button:hover{background:var(--panel);border-color:var(--line);transform:translateX(2px)}
+.sd-side button[aria-pressed=true]{background:var(--panel);border-color:var(--ink);box-shadow:inset 3px 0 0 var(--mark)}
+.sd-main .sd-msg{margin-top:2px}
+.sd-sl{font:700 15px/1 "Barlow Condensed",sans-serif;color:var(--ink);margin-right:4px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--mark) 16%,transparent)}
+@media(max-width:760px){.sd-body{grid-template-columns:minmax(0,1fr);gap:8px}.sd-side{position:static;flex-direction:row;flex-wrap:wrap;border-right:0;padding:0}.sd-st{flex-basis:100%;margin:0 2px 2px}.sd-side button{padding:6px 12px;border-color:var(--line)}.sd-side button span{display:none}}
+.tm-pop{animation:sdPop .14s ease-out}
+.tm-pop-load{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font-size:13.5px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+
+/* ===================== the header menu (js/shared/menu.js): profile and settings, then where to go ===================== */
+.menu.mm{width:min(760px,calc(100vw - 16px));padding:16px;border-radius:18px;background:#121519;border-color:#2a3038;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.mm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+.mm-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mm-sec{padding:12px 14px 14px;border-radius:14px;background:#181c22;border:1px solid #262c34}
+.mm-sec h3{display:flex;align-items:center;gap:8px;font:700 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9aa3af;margin:0 0 12px}
+.mm-sec h3 svg{color:var(--mark)}
+/* profile card */
+.mm-me{display:contents}
+.menu .mm-prof{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;height:auto;padding:14px;border-radius:14px;border:1px solid #2f3640;background:linear-gradient(120deg,color-mix(in srgb,var(--mark) 14%,#181c22),#181c22 70%);color:#eceef2;text-decoration:none;transition:border-color .15s,transform .15s}
+.menu .mm-prof:hover{border-color:var(--mark);transform:translateY(-1px)}
+.menu .mm-prof .mp-av{width:46px;height:46px;font-size:17px}
+.menu .mm-prof .mp-t{display:flex!important;flex-direction:column;gap:2px;min-width:0}
+.menu .mm-prof .mp-t b{font:700 20px/1.1 "Barlow Condensed",sans-serif;overflow:hidden;text-overflow:ellipsis}
+.menu .mm-prof .mp-pl{font:700 14px Inter,sans-serif}
+.menu .mm-prof::after{content:"View profile ›";font:600 12.5px Inter,sans-serif;color:#9aa3af;white-space:nowrap}
+.menu .mm-prof.empty::after{content:"Load your bet file ›"}
+/* settings rows */
+.mm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #232930}
+.mm-row:first-of-type{border-top:0;padding-top:0}
+.mm-l{font:600 13.5px Inter,sans-serif;color:#c9ced6}
+.mm .seg.sm button{min-height:32px}
+.mm-theme{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;border-radius:99px;border:1px solid #333a44;background:#1f242b;color:#eceef2;cursor:pointer;transition:border-color .15s}
+.mm-theme:hover{border-color:var(--mark)}
+.mm-theme #themeBtn{width:30px;height:30px;min-height:0;padding:0;border-radius:99px;display:grid;place-items:center;background:#2a3039;border:0;color:var(--mark)}
+.mm-theme b{font:600 13.5px Inter,sans-serif}
+.mm-set .mm-model{margin-top:10px}
+.mm-set .mm-model>summary{font-size:15px}
+/* schedules search */
+.mm-find{position:relative;display:flex;align-items:center}
+.mm-find svg{position:absolute;left:12px;color:#9aa3af;pointer-events:none}
+.mm-find input{width:100%;height:40px;padding:0 12px 0 36px;border-radius:11px;border:1px solid #333a44;background:#111418;color:#eceef2;font:500 14.5px Inter,sans-serif;outline:0;transition:border-color .15s,box-shadow .15s}
+.mm-find input:focus{border-color:var(--mark);box-shadow:0 0 0 3px color-mix(in srgb,var(--mark) 22%,transparent)}
+.mm-res{margin-top:8px;display:flex;flex-direction:column;gap:2px;animation:sdPop .14s ease-out}
+.mm-res a{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;color:#eceef2;text-decoration:none;font-size:14px}
+.mm-res a b{font:700 10.5px/1 Inter,sans-serif;letter-spacing:.05em;color:#9aa3af;border:1px solid #333a44;border-radius:5px;padding:3px 0;text-align:center}
+.mm-res a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mm-res a small{color:#9aa3af;font-size:12px}
+.mm-res a:hover,.mm-res a.on{background:#232930}
+.mm-res p{padding:8px 10px;color:#9aa3af;font-size:13.5px}
+/* chips and cards */
+.mm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mm-chips a{min-width:52px;text-align:center;padding:8px 12px;border-radius:99px;border:1px solid #333a44;background:#1f242b;color:#eceef2;font:700 14px Inter,sans-serif;text-decoration:none;transition:background .15s,border-color .15s,color .15s,transform .15s}
+.mm-chips a:hover,.mm-chips a:focus-visible{background:var(--mark);border-color:var(--mark);color:#111318;transform:translateY(-1px)}
+.mm-card{position:relative;display:flex;flex-direction:column;gap:2px;padding:11px 36px 11px 13px;border-radius:12px;border:1px solid #2f3640;background:#1f242b;color:#eceef2;text-decoration:none;transition:border-color .15s,background .15s,transform .15s}
+.mm-card b{display:flex;align-items:center;gap:7px;font:700 17px/1.1 "Barlow Condensed",sans-serif}
+.mm-card span{font-size:12.5px;color:#9aa3af}
+.mm-card svg{position:absolute;right:12px;top:50%;margin-top:-9px;color:#9aa3af;transition:transform .15s,color .15s}
+.mm-card:hover,.mm-card:focus-visible{border-color:var(--mark);background:#252b33;transform:translateY(-1px)}
+.mm-card:hover svg{transform:translateX(3px);color:var(--mark)}
+.mm-card[aria-current=page]{border-color:var(--mark)}
+.mm-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mm-two .mm-card{padding-right:13px}
+.mm-play{width:16px;height:16px;border-radius:50%;border:2px solid #ff3b30;position:relative;flex:none}
+.mm-play::after{content:"";position:absolute;left:4px;top:2.5px;border-left:6px solid #ff3b30;border-top:4px solid transparent;border-bottom:4px solid transparent}
+/* pages */
+.mm-pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #262c34}
+.mm-pages a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid transparent;color:#eceef2;text-decoration:none;transition:background .15s,border-color .15s}
+.mm-pages a b{font:700 17px/1.1 "Barlow Condensed",sans-serif}
+.mm-pages a span{font-size:12px;color:#9aa3af;line-height:1.3}
+.mm-pages a:hover{background:#1f242b;border-color:#2f3640}
+.mm-pages a[aria-current=page]{background:#1f242b;border-color:var(--mark);box-shadow:inset 3px 0 0 var(--mark)}
+/* the menu button: your initials beside the icon */
+.menu-btn:has(.mb-av){padding:0 11px 0 5px;gap:8px}
+.menu-btn .mb-av{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;background:var(--mark);color:#111318;font:800 11px/1 Inter,sans-serif}
+.menu-btn .mb-av:not(.ini){background:#2a3039;color:#c9ced6}
+.menu-btn .mb-av svg{width:15px;height:15px}
+.menu-btn:hover .mb-av:not(.ini),.menu-btn[aria-expanded=true] .mb-av:not(.ini){background:#d7dbe1}
+@media(max-width:760px){.mm-grid{grid-template-columns:minmax(0,1fr)}.mm-pages{grid-template-columns:1fr 1fr}.menu.mm{padding:12px}}
+.mm-set .mm-ml{margin:10px 0 0;padding-top:10px;border-top:1px solid #232930}
+.mm-set .mm-ml+.mm-model{margin-top:8px}
+/* baseball: runners and outs on a live card */
+.bb-sit{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:-3px}
+.bb-sit rect{fill:none;stroke:currentColor;stroke-width:1.3;opacity:.7}
+.bb-sit rect.on{fill:var(--mark);stroke:var(--mark);opacity:1}
+.bb-outs{display:inline-flex;gap:2px}
+.bb-outs b{width:5px;height:5px;border-radius:50%;border:1.2px solid currentColor;opacity:.6}
+.bb-outs b.on{background:currentColor;opacity:1}
+/* lab: baseball (the inning, half, outs and a diamond of runners instead of a clock) */
+body:not(.is-mlb) .mlbonly{display:none!important}
+body.is-mlb .nomlb{display:none!important}
+.bb-bases{display:flex;flex-direction:column;gap:4px}
+.bb-l{font-size:13px;color:var(--mute)}
+.bb-dia{position:relative;width:104px;height:74px}
+.bb-dia button{position:absolute;width:30px;height:30px;transform:rotate(45deg);border-radius:5px;border:2px solid var(--line);background:var(--bg);color:transparent;font-size:0;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.bb-dia button:hover{border-color:var(--mark)}
+.bb-dia button[aria-pressed=true]{background:var(--mark);border-color:var(--mark)}
+.bb-dia button:disabled{opacity:.4;cursor:default}
+.bb-dia .b2{left:37px;top:2px}.bb-dia .b3{left:4px;top:34px}.bb-dia .b1{left:70px;top:34px}
+.bb-home{position:absolute;left:44px;top:60px;width:14px;height:12px;background:var(--mute);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);opacity:.6}
+.sb-bb{display:inline-flex;align-items:center;gap:6px;margin-left:8px}
+.sb-bb .bb-sit{margin:0;color:var(--ink)}
+
+/* ===================== motion (js/shared/motion.js) ===================== */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--ease-out:cubic-bezier(.16,1,.3,1)}
+/* going to another page: the page slides up and fades in, the old one fades down; the header stays put */
+@view-transition{navigation:auto}
+.top,header.top{view-transition-name:sa-top}
+::view-transition-group(sa-top){animation:none}
+::view-transition-old(root){animation:saPageOut .2s ease-in both}
+::view-transition-new(root){animation:saPageIn .38s var(--ease-out) both}
+@keyframes saPageOut{to{opacity:0;transform:translateY(-6px) scale(.995)}}
+@keyframes saPageIn{from{opacity:0;transform:translateY(14px)}}
+/* browsers without view transitions: fade the page in, and out when you click away */
+.sa-enter body>main,.sa-enter body>section,.sa-enter body>.hm-foot{opacity:0;transform:translateY(12px);transition:opacity .38s var(--ease-out),transform .38s var(--ease-out)}
+.sa-enter.sa-entered body>main,.sa-enter.sa-entered body>section,.sa-enter.sa-entered body>.hm-foot{opacity:1;transform:none}
+.sa-leave body>main,.sa-leave body>section,.sa-leave body>.hm-foot{opacity:0!important;transform:translateY(-6px)!important;transition:opacity .16s ease-in,transform .16s ease-in!important}
+/* cards and sections ease in the first time they show up (a short stagger) */
+@keyframes saIn{from{opacity:0;transform:translateY(10px) scale(.99)}}
+.sa-in{animation:saIn .42s var(--ease-out) both;animation-delay:var(--sa-d,0ms)}
+/* panels, popups and dropdowns that open */
+@keyframes saPop{from{opacity:0;transform:translateY(-6px) scale(.985)}}
+.sa-pop{animation:saPop .24s var(--ease-out) both}
+details.sa-open>:not(summary){animation:saPop .26s var(--ease-out) both}
+details>summary::-webkit-details-marker{display:none}
+/* the menu: drops down from the button */
+.menu{transform-origin:top right;transition:opacity .2s ease,transform .26s var(--ease-out)!important}
+.menu:not(.open){opacity:0;transform:translateY(-8px) scale(.98)}
+.mm-sec,.mm-me,.mm-pages{transition:opacity .3s ease,transform .36s var(--ease-out)}
+.menu:not(.open) .mm-sec,.menu:not(.open) .mm-pages{opacity:0;transform:translateY(6px)}
+.menu.open .mm-col>*:nth-child(2){transition-delay:.03s}.menu.open .mm-col>*:nth-child(3){transition-delay:.06s}.menu.open .mm-col>*:nth-child(4){transition-delay:.09s}.menu.open .mm-pages{transition-delay:.1s}
+.menu-btn svg{transition:transform .3s var(--ease)}
+.menu-btn[aria-expanded=true] svg{transform:rotate(90deg)}
+/* numbers that changed: a short glow */
+@keyframes saGlow{0%{text-shadow:0 0 0 transparent;color:inherit}25%{text-shadow:0 0 14px color-mix(in srgb,var(--mark) 70%,transparent);color:var(--markText,var(--mark))}100%{text-shadow:0 0 0 transparent}}
+.sa-glow{animation:saGlow .9s ease-out}
+/* press feedback */
+.sa-ripw{overflow:hidden;isolation:isolate}
+.sa-rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.18;transform:scale(0);animation:saRip .55s var(--ease-out) forwards;z-index:-1}
+@keyframes saRip{to{transform:scale(1);opacity:0}}
+:where(.btn,.seg button,.sd-lg button,.mm-chips a,.menu-btn,.tog,#ldLeagues button,.sd-side button,.tm-sea button,.lp-lg button,.gm,.tm-g,.mm-card){transition:transform .16s var(--ease),background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .2s ease}
+:where(.btn,.seg button,.sd-lg button,.mm-chips a,.menu-btn,#ldLeagues button,.sd-side button,.tm-sea button,.lp-lg button,.mm-card):active{transform:scale(.97)}
+.gm:active{transform:translateY(0) scale(.99)}
+/* toggles slide */
+.tog i,.tog i::after{transition:all .22s var(--ease)}
+/* the header: a soft shadow once the page scrolls */
+.top{transition:box-shadow .25s ease,background-color .25s ease}
+.top.scrolled{box-shadow:0 8px 24px rgba(0,0,0,.28)}
+/* game cards: a gentle lift */
+.gm{transition:border-color .18s ease,transform .22s var(--ease),box-shadow .22s ease,background-color .18s ease}
+.gm:hover{transform:translateY(-2px)}
+/* light/dark: the crossfade (view transition) */
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+/* polish: focus rings, selection, scrollbars */
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px;border-radius:6px}
+::selection{background:color-mix(in srgb,var(--mark) 45%,transparent);color:var(--ink)}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 45%,transparent) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mute) 40%,transparent);border-radius:10px;border:3px solid transparent;background-clip:padding-box}
+html.sa-m:not(.sa-calm){scroll-behavior:smooth}
+/* less motion: none of the above moves */
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.sa-in,.sa-pop,.sa-glow,details.sa-open>*{animation:none!important}}
+.tabs [role=tab]{transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.tp{animation:none}

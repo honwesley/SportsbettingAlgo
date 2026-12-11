@@ -140,10 +140,10 @@ function buildIndex(str){const rows=String(str||'').split(';').filter(Boolean).m
  const m=new Map();
  for(const t of rows){const v={p:t.p,s:t.s,name:t.full};m.set(keyOf(t.full),v);for(const k of[keyOf(t.loc),keyOf(t.name),keyOf(t.abbr)])if(k&&cnt.get(k)===1&&!m.has(k))m.set(k,v)}
  return m}
-const ESPN_IDX={nba:buildIndex(TD.nba),nfl:buildIndex(TD.nfl),nhl:buildIndex(TD.nhl),college:buildIndex([TD.cbb,TD.cfb].filter(Boolean).join(';'))};
+const ESPN_IDX={nba:buildIndex(TD.nba),nfl:buildIndex(TD.nfl),nhl:buildIndex(TD.nhl),mlb:buildIndex(TD.mlb),college:buildIndex([TD.cbb,TD.cfb].filter(Boolean).join(';'))};
 function findTeam(name,sport){const n=normTeam(name),k=keyOf(name);if(!n)return null;
  if(sport==='nhl'){const c=String(name||'').toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').trim();return NHL_INDEX.get(c)||NHL_INDEX.get(n)||ESPN_IDX.nhl.get(k)||null}
- if(sport==='nba'||sport==='nfl')return ESPN_IDX[sport].get(k)||null;
+ if(sport==='nba'||sport==='nfl'||sport==='mlb')return ESPN_IDX[sport].get(k)||null;
  return TEAM_INDEX.get(n)||TEAM_INDEX.get(n.replace(/ state$/,' st'))||ESPN_IDX.college.get(k)||ESPN_IDX.college.get(k.replace(/ state$/,' st'))||null}
 const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function lum(h){return hexRGB(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}

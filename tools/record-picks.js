@@ -44,7 +44,7 @@ function settingsOf(fileSettings){const S=G('SCAN').settings(null);if(fileSettin
 // ---------- game snapshots: Logs/snapshots/YYYY-MM-DD.jsonl ----------
 // One line per live game per update (skipped when nothing changed), then {type:'final'} with the final score.
 // Fields: t, sp, gid, gt, away, home; state {period, clock (minutes left in the period), hs, as, poss, ytg, down, dist,
-// pp, rounds, half, detail}; pre and live (the lines as they came: American odds from DraftKings, probabilities from
+// pp, rounds, half, detail; baseball: top, outs, bases (bits: 1 first, 2 second, 4 third)}; pre and live (the lines as they came: American odds from DraftKings, probabilities from
 // Kalshi); model {tRem, meanM, meanT, sdM, sdT, wH (home win), mom, src, tsrc; for fights pFin, pDec}; lines [{k, label,
 // price, mp (model), edge, power, pick}] (pick = taken after the stale-feed guards); held [{k, why}]; set (settings).
 const SNAPDIR=path.join(path.dirname(FILE),'snapshots'),SNAP={day:'',last:new Map(),seen:new Set(),fin:new Set(),n:0};
@@ -56,7 +56,7 @@ function snapDay(day){if(SNAP.day===day)return;Object.assign(SNAP,{day,n:0});SNA
 function snapAdd(day,row){try{fs.mkdirSync(SNAPDIR,{recursive:true});fs.appendFileSync(snapFile(day),JSON.stringify(row)+'\n');return true}catch(e){log('snapshot not saved: '+e.message);return false}}
 function snapshot(day,sp,g,r,od,o,N,S){const I=o.I,m=o.m,k=sp+':'+g.id;
  const wH=m.mma?m.wH:G('sumIf')(m.D.pm,x=>x>0)+(m.D.pm.get(0)||0)/2;
- const state={period:I.period,clock:r4(I.clock),hs:I.hs,as:I.as,poss:I.poss||0,ytg:I.ytg,down:r4(I.down),dist:r4(I.dist),pp:r4(I.pp),rounds:I.rounds||undefined,half:!!r.half,detail:r.detail||g.sd||''};
+ const state={period:I.period,clock:r4(I.clock),hs:I.hs,as:I.as,poss:I.poss||0,ytg:I.ytg,down:r4(I.down),dist:r4(I.dist),pp:r4(I.pp),rounds:I.rounds||undefined,half:!!r.half,detail:r.detail||g.sd||'',...(sp==='mlb'?{top:I.half!=='bot',outs:I.outs,bases:I.bases}:{})};
  const sig=JSON.stringify([state,od.live,o.lines.filter(x=>x.pick).map(x=>x.key)]); // a row when the state, the lines or the picks taken changeif(SNAP.last.get(k)===sig)return false;
  const row={t:new Date().toISOString(),sp,gid:String(g.id),gt:g.t||null,away:N.a,home:N.h,state,pre:od.pre||g.o||null,live:od.live||null,
   model:Object.assign({tRem:r4(m.tRem),meanM:r4(m.meanM),meanT:r4(m.meanT),sdM:r4(m.sM),sdT:r4(m.sT),wH:r4(wH),mom:r4(m.momIdx),src:m.src,tsrc:m.tsrc},m.mma?{pFin:r4(m.pFin),pDec:r4(m.pDec)}:{}),
@@ -67,7 +67,7 @@ function snapFinal(day,sp,g){const k=sp+':'+g.id;if(!SNAP.seen.has(k)||SNAP.fin.
  if(snapAdd(day,{type:'final',t:new Date().toISOString(),sp,gid:String(g.id),gt:g.t||null,away:g.a.loc||g.a.name,home:g.h.loc||g.h.name,as:+g.a.score,hs:+g.h.score,x:g.mma&&g.mma.x||null}))SNAP.fin.add(k)}
 
 // ---------- one pass ----------
-const ORDER=['nfl','nba','nhl','cfb','cbb','mma'];
+const ORDER=['nfl','nba','nhl','mlb','cfb','cbb','mma'];
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const log=(...a)=>console.log(`${hm(Date.now()).padStart(8)}  `+a.join(''));
 let lastSweep=0,quietUntil=0;
@@ -79,7 +79,7 @@ const BOARD=new Map(),ENDED=new Set();
 // stale-feed guards (SCAN.guard): what each game's last update looked like
 const GUARDS=new Map();
 // Game of the Day, as the home page picks it: needs a Comp team (ranked in college, top 4 in the pros' conferences)
-const ST={};async function standings(GL){for(const sp of['nba','nfl','nhl'])if(!ST[sp]||Date.now()-ST[sp].at>3*36e5){try{ST[sp]={m:await GL.standings(sp),at:Date.now()}}catch(e){}}}
+const ST={};async function standings(GL){for(const sp of['nba','nfl','nhl','mlb'])if(!ST[sp]||Date.now()-ST[sp].at>3*36e5){try{ST[sp]={m:await GL.standings(sp),at:Date.now()}}catch(e){}}}
 function gotdIds(GL,sp,games){if(sp==='mma')return new Set((games||[]).filter(g=>g.mma&&g.mma.main).map(g=>String(g.id))); // a card's main event
  const comp=(t,s)=>s==='cbb'||s==='cfb'?!!t.rank:!!(ST[s]&&ST[s].m&&t.abbr&&(ST[s].m.get(t.abbr)||{}).comp);
  const place=(t,s)=>{const x=ST[s]&&ST[s].m&&t.abbr?ST[s].m.get(t.abbr):null;return x&&x.comp?x.seed:null};

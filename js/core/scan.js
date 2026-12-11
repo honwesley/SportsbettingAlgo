@@ -26,10 +26,12 @@ function inputs(sp,r,pre,live,S){const c=SPORTS[sp];pre=pre||{};live=live||{};
   if(c.poss==='fb'&&poss){if(r.ytg!=null&&isFinite(+r.ytg))ytg=Math.min(99,Math.max(1,+r.ytg));const dd=parseDD(r.dd);if(dd){down=dd.down;dist=dd.dist}}
   if(c.poss==='hk'&&poss&&r.pp&&isFinite(r.pp.left))pp=Math.min(5,Math.max(0,r.pp.left))}
  const sh=num(live.spH);
- return{hs:+r.hs||0,as:+r.as||0,period,clock,poss,ytg,pp,down,dist,runH:0,runA:0,runMin:0,
+ // baseball: the inning, top or bottom, outs and runners instead of a clock
+ const bb=sp==='mlb'?{period:r.final?9:Math.max(r.state==='in'?1:0,r.inning||r.period||0),half:r.top===false?'bot':'top',outs:+r.outs||0,bases:+r.bases||0,final:!!r.final,clock:0}:null;
+ return{...{hs:+r.hs||0,as:+r.as||0,period,clock,poss,ytg,pp,down,dist,runH:0,runA:0,runMin:0,
   preSp:num(pre.spH),preTot:num(pre.tot),preMLh:P(pre.mlH),preMLa:P(pre.mlA),
   mlH:P(live.mlH),mlA:P(live.mlA),spLine:sh,spH:P(live.spHo),spA:P(live.spAo),totLine:num(live.tot),ov:P(live.ov),un:P(live.un),
-  mom:S.mom,thresh:S.thresh,fee:S.fee,maxP:S.maxP,bank:S.bank,kelly:S.kelly,sdM:c.sdM,sdT:c.sdT,blow:true}}
+  mom:S.mom,thresh:S.thresh,fee:S.fee,maxP:S.maxP,bank:S.bank,kelly:S.kelly,sdM:c.sdM,sdT:c.sdT,blow:true},...(bb||{})}}
 // everything the page shows for one game: priced lines, the suggested ones (best power first), and why if none
 function run(sp,r,pre,live,S,names){const c=SPORTS[sp],I=inputs(sp,r,pre,live,S),m=model(I,c);
  const Pr=price(I,m,names,{fee:I.fee,yn:S.mode==='yn',mlTeam:'h',spTeam:'h'}),Rc=recommend(Pr,I);

@@ -28,7 +28,7 @@ $('themeBtn').addEventListener('click',()=>{ST=writeS({theme:ST.theme==='light'?
 pressed();
 
 // ---------- state ----------
-const ORDER=['nfl','nba','nhl','cfb','cbb','mma'];
+const ORDER=['nfl','nba','nhl','mlb','cfb','cbb','mma'];
 const V=(()=>{let v={};try{v=JSON.parse(localStorage.getItem('sa-picks-view')||'{}')||{}}catch(e){}return Object.assign({lg:'all',show:'picks',min:0},v)})();
 const saveV=()=>{try{localStorage.setItem('sa-picks-view',JSON.stringify({lg:V.lg,show:V.show,min:V.min}))}catch(e){}};
 // D.games: sp -> scoreboard games today; D.g: 'sp:id' -> {sp,g,r (feed),lo (odds),out (model)}

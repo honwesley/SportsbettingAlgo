@@ -136,7 +136,7 @@ function merge(a,da,b,db){const del=new Map();for(const d of[...(da||[]),...(db|
  const bets=[...by.values()].filter(x=>{const t=del.get(x.id);return!t||String(x.mod||x.at)>String(t)}).sort((x,y)=>String(y.at).localeCompare(String(x.at)));
  return{bets,deleted:[...del].map(([id,deleted_at])=>({id,deleted_at}))}}
 // ---------- settling: once ESPN calls a game final, every open bet on it is settled (any page can do this) ----------
-const ESPN_PATH={mma:'mma',nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl',cbb:'basketball/mens-college-basketball',cfb:'football/college-football'};
+const ESPN_PATH={mma:'mma',nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl',mlb:'baseball/mlb',cbb:'basketball/mens-college-basketball',cfb:'football/college-football'};
 const tell=d=>{try{window.dispatchEvent(new CustomEvent('sa-bets',{detail:d}))}catch(e){}};
 // settle the open bets on one finished game; returns how many were settled
 // a parlay: every leg has to win. A lost leg loses it; pushed legs drop out (all pushed = push)

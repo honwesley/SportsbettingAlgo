@@ -10,7 +10,9 @@ const SPORTS={
  nhl:{blow:{start:3,full:5,cut:.15},name:'NHL',per:3,len:20,ot:5,lab:['1st period','2nd period','3rd period'],sdM:2.45,sdT:2.45,T:6.1,poss:'hk',key:null,mk:.5},
  // MMA: one fight, 3 or 5 rounds of 5 minutes (I.rounds). No score: it ends in a finish or goes to the judges.
  // per/lab are for a 5-round fight; a 3-round fight uses the first three.
- mma:{blow:null,name:'MMA',per:5,len:5,ot:0,lab:['Round 1','Round 2','Round 3','Round 4','Round 5'],sdM:1,sdT:1,T:2.5,poss:'mma',key:null,mk:0}
+ mma:{blow:null,name:'MMA',per:5,len:5,ot:0,lab:['Round 1','Round 2','Round 3','Round 4','Round 5'],sdM:1,sdT:1,T:2.5,poss:'mma',key:null,mk:0},
+ // MLB: nine innings, each a top (away bats) and a bottom (home bats) of three outs. 'len' is outs per half-inning.
+ mlb:{blow:null,name:'MLB',per:9,len:3,ot:1,lab:['1st','2nd','3rd','4th','5th','6th','7th','8th','9th'],sdM:4.3,sdT:4.4,T:8.7,poss:'mlb',key:null,mk:0}
 };
 const cdf=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804*Math.exp(-0.5*x*x),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
 const inv=p=>{p=Math.min(.998,Math.max(.002,p));const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742],pl=0.02425;let q,r;
@@ -63,7 +65,7 @@ function hkBase(I,cfg,tRem,L,curM,curT){
    else{dr=hkBackM(curM,curT,Tr,m=>m,ml.fa);src='live moneyline'}
    d=dr/reg*L}}
  return{mu0:d,src,T0:T,tsrc}}
-function model(I,cfg){if(cfg.poss==='mma')return mmaModel(I,cfg);
+function model(I,cfg){if(cfg.poss==='mma')return mmaModel(I,cfg);if(cfg.poss==='mlb')return mlbModel(I,cfg);
  const L=cfg.per*cfg.len,ck=Math.max(0,I.clock);let tRem,el;
  if(I.period<=0){tRem=L;el=0}
  else if(I.period<=cfg.per){const c=Math.min(ck,cfg.len);tRem=(cfg.per-I.period)*cfg.len+c;el=L-tRem}
@@ -156,6 +158,113 @@ function mmaModel(I,cfg){
  const r={mma:true,R,n,e,L,tRem:over?0:tRem,el:e*5,f:tRem/L,lam,F0,tsrc,src,bh,ba,lean,...x,pFin:1-x.S,pDec:x.S,
   curM:0,curT:e,meanM:2*x.wH-1,meanT:x.mT,sM:1,mu0:0,T0:I.preTot,rP:0,pP:0,z:0,rz:0,run:false,momIdx:0,shM:0,shT:0,shRun:0,shGame:0,pm:0,muM:0,muT:0,blow:0,slow:1,sdM:1,sdT:1,pre,obsPace:0,priorM:0,priorT:0};
  r.D={pm:x.pm,pt:x.pt,cells:[],max:0,best:[0,0],ot:0,pOT:NaN};return r}
+// ---------- MLB ----------
+// A half-inning is played out plate appearance by plate appearance over the 24 base/out states (outs 0-2 ×
+// runners on first, second, third). Each plate appearance is a walk, single, double, triple, home run, strikeout or
+// an out in play, at league-average rates; runners advance the usual ways (a runner on 2nd scores on 62% of
+// singles, a double play on 22% of outs in play with a runner on 1st, a sacrifice fly on 30% of outs with a runner
+// on 3rd...). A team's hitting is scaled up or down so its runs per inning match its expected runs (from the
+// moneyline and total). That gives the chance of scoring 0, 1, 2... runs in the rest of any half-inning, from any
+// base/out state. The game is then played half-inning by half-inning: the home team skips the bottom of the 9th
+// when it's ahead, a walk-off ends the game as soon as the home team leads (so it wins by 1), and extra innings
+// start each half with a runner on second. Outcomes: final scores (cells), the margin (pm) and the total (pt).
+// Inputs: I.period = inning (0 before the game), I.half = 'top' (away batting) or 'bot', I.outs 0-3 (3 = the half
+// is over), I.bases = runners as bits (1 first, 2 second, 4 third), I.final = the game is over.
+const MLB={per:9,lam:4.45/9,RC:13,C:24,ex:8};
+const MLB_EV={bb:.093,s1:.152,s2:.044,s3:.004,hr:.030,k:.226,ip:.451};
+const MLB_GHOST=2,MLB_END=24;
+function mlbTrans(k){const E=MLB_EV,non=Math.min(.8,k*(E.bb+E.s1+E.s2+E.s3+E.hr)),kk=non/(E.bb+E.s1+E.s2+E.s3+E.hr),pk=(1-non)*E.k/(E.k+E.ip),pip=(1-non)-pk,T=[];
+ for(let o=0;o<3;o++)for(let b=0;b<8;b++){const L=[],add=(p,o2,b2,r)=>{if(p>1e-12)L.push([p,o2>=3?MLB_END:o2*8+b2,o2>=3?0:r])};
+  const on1=b&1,on2=b&2,on3=b&4,cnt=(on1?1:0)+(on2?1:0)+(on3?1:0);
+  // walk or hit by pitch: runners move up only when forced
+  if(!on1)add(kk*E.bb,o,b|1,0);else if(!on2)add(kk*E.bb,o,b|3,0);else if(!on3)add(kk*E.bb,o,7,0);else add(kk*E.bb,o,7,1);
+  // single: 3rd scores; 2nd scores 62% (else holds at 3rd); 1st goes to 3rd 27% when it's open (else 2nd)
+  for(const[a2,sc2]of on2?[[.62,1],[.38,0]]:[[1,0]])for(const[a1,t1]of on1?[[.27,1],[.73,0]]:[[1,0]]){let r=on3?1:0,nb=1;if(on2){if(sc2)r++;else nb|=4}if(on1){if(t1&&!(nb&4))nb|=4;else nb|=2}add(kk*E.s1*a2*a1,o,nb,r)}
+  // double: 2nd and 3rd score; 1st scores 42% (else to 3rd)
+  for(const[a1,sc1]of on1?[[.42,1],[.58,0]]:[[1,0]]){let r=(on2?1:0)+(on3?1:0),nb=2;if(on1){if(sc1)r++;else nb|=4}add(kk*E.s2*a1,o,nb,r)}
+  add(kk*E.s3,o,4,cnt);add(kk*E.hr,o,0,cnt+1);
+  add(pk,o+1,b,0); // strikeout
+  // out in play: a double play (runner on 1st, fewer than 2 outs), or a plain out that may score the runner from 3rd
+  // (30%, fewer than 2 outs) and move the runner on 2nd to 3rd (35%, when it's open)
+  let rest=pip;if(on1&&o<2){add(pip*.22,o+2,b&6,0);rest=pip*.78}
+  if(o<2){for(const[a3,sc3]of on3?[[.3,1],[.7,0]]:[[1,0]])for(const[a2,ad2]of on2?[[.35,1],[.65,0]]:[[1,0]]){let nb=b,r=0;if(on3&&sc3){nb&=~4;r=1}if(on2&&ad2&&!(nb&4))nb=(nb&~2)|4;add(rest*a3*a2,o+1,nb,r)}}
+  else add(rest,3,b,0);
+  T.push(L)}
+ return T}
+// runs in the rest of a half-inning from each of the 24 states: R[state][runs] (the last cell holds RC or more)
+function mlbRuns(T,n=36){const RC=MLB.RC;let R=Array.from({length:24},()=>{const a=new Float64Array(RC+1);a[0]=1;return a});
+ for(let it=0;it<n;it++){const N=Array.from({length:24},()=>new Float64Array(RC+1));
+  for(let s=0;s<24;s++){const out=N[s];for(const[p,s2,r]of T[s]){if(s2===MLB_END){out[Math.min(RC,r)]+=p;continue}const src=R[s2];for(let x=0;x<=RC;x++)if(src[x])out[Math.min(RC,x+r)]+=p*src[x]}}
+  R=N}
+ return R}
+const mlbExp=T=>{let E=new Float64Array(24);for(let it=0;it<36;it++){const N=new Float64Array(24);for(let s=0;s<24;s++)for(const[p,s2,r]of T[s])N[s]+=p*(r+(s2===MLB_END?0:E[s2]));E=N}return E[0]};
+// the half-inning tables for a team that scores lam runs per inning on average (cached, in steps of .005)
+const MLB_TAB=new Map();
+function mlbTable(lam){lam=Math.min(1.6,Math.max(.04,lam));const key=Math.round(lam*200);if(MLB_TAB.has(key))return MLB_TAB.get(key);const target=key/200;
+ const k=bisect(k=>mlbExp(mlbTrans(k)),.1,3.2,target,26),v={k,lam:target,R:mlbRuns(mlbTrans(k))};
+ if(MLB_TAB.size>400)MLB_TAB.clear();MLB_TAB.set(key,v);return v}
+// the rest of the game from state S = {n (inning), top, o (outs), b (bases)} with runs per inning lamH and lamA.
+// Returns final added runs as a sparse list [[home runs added, away runs added, probability]] and the extra-inning chance.
+function mlbPlay(S,curM,lamH,lamA,ex=MLB.ex){const TH=mlbTable(lamH).R,TA=mlbTable(lamA).R,C=MLB.C,W=C+1,RC=MLB.RC;
+ let P=new Float64Array(W*W);P[0]=1;const F=new Float64Array(W*W);let n=S.n,top=S.top,st=S.o*8+S.b,pX=0;
+ const step=(D,home,cap)=>{const Q=new Float64Array(W*W);
+  for(let h=0;h<W;h++)for(let a=0;a<W;a++){const w=P[h*W+a];if(w<1e-13)continue;
+   if(!home){for(let x=0;x<=RC;x++)if(D[x])Q[h*W+Math.min(C,a+x)]+=w*D[x];continue}
+   const m=curM+h-a;
+   if(cap&&m>0){F[h*W+a]+=w;continue} // home already ahead: no bottom half
+   for(let x=0;x<=RC;x++){if(!D[x])continue;const y=cap&&m+x>0?1-m:x;Q[Math.min(C,h+y)*W+a]+=w*D[x]}}
+  P=Q};
+ for(let guard=0;guard<40;guard++){
+  const late=n>=MLB.per;
+  if(top){step(TA[n>MLB.per&&st===0?MLB_GHOST:st],false,false)}
+  else{step(TH[n>MLB.per&&st===0?MLB_GHOST:st],true,late);
+   if(late){// after a bottom half from the 9th on: anything not tied is final
+    let live=0;for(let h=0;h<W;h++)for(let a=0;a<W;a++){const i=h*W+a,w=P[i];if(!w)continue;if(curM+h-a!==0){F[i]+=w;P[i]=0}else live+=w}
+    if(n===MLB.per)pX=live;
+    if(live<1e-9||n>=MLB.per+ex)break}
+   n++}
+  top=!top;st=0}
+ // still tied after the last extra inning we play out: a coin flip, by one run
+ for(let h=0;h<W;h++)for(let a=0;a<W;a++){const w=P[h*W+a];if(w>1e-13){F[Math.min(C,h+1)*W+a]+=w/2;F[h*W+Math.min(C,a+1)]+=w/2}}
+ const out=[];for(let h=0;h<W;h++)for(let a=0;a<W;a++){const w=F[h*W+a];if(w>1e-12)out.push([h,a,w])}
+ return{cells:out,pX}}
+const mlbWin=(L,curM)=>{let w=0;for(const[h,a,p]of L)if(curM+h-a>0)w+=p;return w};
+const mlbOver=(L,curT,line)=>{let o=0,u=0;for(const[h,a,p]of L){const t=curT+h+a;if(t>line)o+=p;else if(t<line)u+=p}return o+u>0?o/(o+u):.5};
+const mlbLams=(T,d)=>[Math.max(.04,(T+d)/2/MLB.per),Math.max(.04,(T-d)/2/MLB.per)];
+// back out the home team's edge in runs (d) and the expected game total (T), the way hockey does: alternate twice
+const MLB_FIT=new Map();
+function mlbFit(I,S,cfg,curM,curT){const pre=pair(I.preMLh,I.preMLa),ml=pair(I.mlH,I.mlA),tp=pair(I.ov,I.un),start={n:1,top:true,o:0,b:0};
+ const key=JSON.stringify([I.preMLh,I.preMLa,I.preTot,pre?0:[I.mlH,I.mlA,S,curM],isFinite(I.preTot)&&I.preTot>0?0:[I.totLine,I.ov,I.un,S,curT]]);
+ if(MLB_FIT.has(key))return MLB_FIT.get(key);
+ let d=0,T=cfg.T,src='none',tsrc='none';
+ for(let it=0;it<2;it++){
+  if(isFinite(I.preTot)&&I.preTot>0){T=bisect(T=>mlbOver(mlbPlay(start,0,...mlbLams(T,d),3).cells,0,I.preTot),3,16,.5,20);tsrc='pregame'}
+  else if(isFinite(I.totLine)){const pre0=I.period<=0;T=bisect(T=>mlbOver(mlbPlay(pre0?start:S,pre0?0:curM,...mlbLams(T,d),3).cells,pre0?0:curT,I.totLine),3,16,tp?tp.fa:.5,20);tsrc=pre0?'pregame':'live'}
+  if(pre){d=bisect(d=>mlbWin(mlbPlay(start,0,...mlbLams(T,d),4).cells,0),-T*.8,T*.8,pre.fa,20);src='moneyline'}
+  else if(ml){const pre0=I.period<=0;d=bisect(d=>mlbWin(mlbPlay(pre0?start:S,pre0?0:curM,...mlbLams(T,d),4).cells,pre0?0:curM),-T*.8,T*.8,ml.fa,20);src=pre0?'moneyline':'live moneyline'}}
+ const v={d,T,src,tsrc};if(MLB_FIT.size>300)MLB_FIT.clear();MLB_FIT.set(key,v);return v}
+function mlbModel(I,cfg){
+ const hs=+I.hs||0,as=+I.as||0,curM=hs-as,curT=hs+as;
+ let n=I.period|0,top=I.half!=='bot',o=Math.max(0,Math.min(3,I.outs|0)),b=(I.bases|0)&7;
+ if(n<=0){n=1;top=true;o=0;b=0}
+ // three outs: the half is over (the middle or the end of the inning)
+ if(o>=3){o=0;b=0;if(top)top=false;else{top=true;n++}}
+ // a game decided by the last half played is over: home ahead after the top of the 9th (or later), anyone ahead after a bottom
+ const over=!!I.final||(n>MLB.per&&top&&curM!==0)||(n>=MLB.per&&!top&&o===0&&b===0&&curM>0&&(I.outs|0)<3&&false);
+ const S={n,top,o,b},F0=over?null:mlbFit(I,S,cfg,curM,curT);
+ // outs left in nine innings, both teams (for the clock-style numbers the page shows)
+ const L=54,done=Math.min(L,((Math.min(n,MLB.per+1)-1)*2+(top?0:1))*3+o),tRem=over?0:Math.max(.5,L-done);
+ let cells,pX=0,lamH=NaN,lamA=NaN;
+ if(over)cells=[[hs,as,1]];
+ else{[lamH,lamA]=mlbLams(F0.T,F0.d);const p=mlbPlay(S,curM,lamH,lamA);pX=p.pX;cells=p.cells.map(([h,a,w])=>[hs+h,as+a,w])}
+ const pm=new Map(),pt=new Map();let max=0,best=cells[0],mM=0,mT=0;
+ for(const c of cells){if(c[2]>max){max=c[2];best=c}const m=c[0]-c[1],t=c[0]+c[1];pm.set(m,(pm.get(m)||0)+c[2]);pt.set(t,(pt.get(t)||0)+c[2]);mM+=m*c[2];mT+=t*c[2]}
+ let vM=0,vT=0;for(const[k,p]of pm)vM+=p*(k-mM)**2;for(const[k,p]of pt)vT+=p*(k-mT)**2;
+ const pre=pair(I.preMLh,I.preMLa),wH=sumIf(pm,m=>m>0);
+ const r={mlb:true,L,tRem,el:L-tRem,f:tRem/L,n,top,o,b,src:F0?F0.src:'none',tsrc:F0?F0.tsrc:'none',mu0:F0?F0.d:0,T0:F0?F0.T:cfg.T,lamH,lamA,pX,wH,
+  curM,curT,meanM:mM,meanT:mT,sM:Math.max(Math.sqrt(vM),.45),sT:Math.max(Math.sqrt(vT),.45),sdM:cfg.sdM,sdT:cfg.sdT,pre,
+  rP:0,pP:0,z:0,rz:0,run:false,momIdx:0,shM:0,shT:0,shRun:0,shGame:0,pm:0,muM:mM-curM,muT:mT-curT,blow:0,slow:1,obsPace:0,priorM:mM,priorT:mT};
+ r.D={pm,pt,cells,max,best,ot:pX,pOT:NaN};return r}
 // Football: points only come from scoring drives. Each remaining drive either scores or not; a score is a
 // field goal (3) or a touchdown (7, sometimes 6 after a missed kick or 8 after a two-point try). No safeties.
 // Drives per team per full game and the share of scores that are touchdowns are approximate league averages.
@@ -306,4 +415,4 @@ function recommend(P,I){
  return{best:good[0]||null,others:good.slice(1),near,capped,cap,count:ok.length};
 }
 
-if(typeof module!=='undefined')module.exports={mmaModel,mmaW,pbin,MMA_W,hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};
+if(typeof module!=='undefined')module.exports={mlbModel,mlbTable,mlbPlay,mlbTrans,MLB,mmaModel,mmaW,pbin,MMA_W,hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};

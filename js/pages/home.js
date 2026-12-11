@@ -30,7 +30,7 @@ pressed();
 {const lb=document.querySelector('.ld-bar');if(lb&&'ResizeObserver'in window){const f=()=>document.documentElement.style.setProperty('--lb',lb.getBoundingClientRect().height+'px');new ResizeObserver(f).observe(lb,{box:'border-box'});addEventListener('resize',f);f()}}
 
 // ---- game loader: every league (or one) for a day ----
-const ORDER=['nfl','nba','nhl','cfb','cbb','mma'];
+const ORDER=['nfl','nba','nhl','mlb','cfb','cbb','mma'];
 const D={cal:(()=>{try{return localStorage.getItem('sa-cal')==='1'}catch(e){return false}})(),lg:'all',date:GL.today(),res:{},run:0,ctl:null,lo:{},loOk:false,st:{},stErr:false};
 const VIEWS=['all','live','follow','bets','mine','comp'];
 // the CFP bracket link shows next to CFB from December through January
@@ -46,7 +46,7 @@ const nrm=s=>String(s||'').toLowerCase().replace(/\bst\b\.?/g,'state').replace(/
 const isMyTeam=(t,sp)=>MY.some(m=>m.g===grp(sp)&&((m.abbr&&t.abbr&&m.abbr===t.abbr)||(nrm(m.loc)===nrm(t.loc)&&(grp(sp)==='college'||nrm(m.name)===nrm(t.name)))));
 const isMine=(g,sp)=>isMyTeam(g.a,sp)||isMyTeam(g.h,sp);
 // every team we know, for the picker
-const ALLTEAMS=(()=>{const out=[],seen=new Set(),L={nba:'NBA',nfl:'NFL',nhl:'NHL',college:'College'};
+const ALLTEAMS=(()=>{const out=[],seen=new Set(),L={nba:'NBA',nfl:'NFL',nhl:'NHL',mlb:'MLB',college:'College'};
  if(typeof TEAMDATA!=='undefined')for(const[sp,str]of Object.entries(TEAMDATA)){const g=grp(sp);for(const row of String(str).split(';')){const[loc,name,abbr]=row.split('|');if(!loc)continue;const k=g+'|'+nrm(loc)+'|'+(g==='college'?'':nrm(name));if(seen.has(k))continue;seen.add(k);out.push({g,loc,name,abbr,lg:L[g]})}}
  return out})();
 // ---- Comp: ranked college teams (AP Top 25) and the top 4 in each pro conference ----
@@ -62,7 +62,7 @@ const cardOpt=(sp,g,G)=>{const lo=D.lo[sp]&&D.lo[sp][g.id],T=sp!=='mma';return{a
 const abbrRk=(t,sp)=>`${t.rank?`<b>${t.rank}</b>`:''}${esc(t.abbr||GL.name(t,sp))}`;
 function gotdHead(sp,G){const r=D.res[sp];if(!G.size||!r)return '';const L=[...G].map(([id,k])=>[r.games.find(g=>String(g.id)===id),k]).filter(x=>x[0]);
  return `<span class="gotd-h"><span class="gotd-lb">${GL.GOTD_IC}${sp==='mma'?'Fight':'Game'} of the Day</span>${L.map(([g,k])=>`<button type="button" class="gotd-chip${k==='both'?' both':''}" data-s="${sp}" data-id="${esc(g.id)}" title="Open ${esc(GL.name(g.a,sp))} ${sp==='mma'?'vs':'at'} ${esc(GL.name(g.h,sp))} in the lab${k==='both'?' · both teams are Comp':''}">${sp==='mma'?esc(g.a.short||g.a.loc):abbrRk(g.a,sp)}<i>${sp==='mma'?'vs':'@'}</i>${sp==='mma'?esc(g.h.short||g.h.loc):abbrRk(g.h,sp)}<span class="gotd-t">${g.st==='in'?esc(GL.status(g)):g.st==='post'?'Final':esc(GL.tm(g.t))}</span></button>`).join('')}</span>`}
-async function loadStandings(){let bad=false;await Promise.all(['nba','nfl','nhl'].map(async sp=>{try{D.st[sp]=await GL.standings(sp)}catch(e){bad=true}}));D.stErr=bad;D.stDone=true;render();autoFollow()}
+async function loadStandings(){let bad=false;await Promise.all(['nba','nfl','nhl','mlb'].map(async sp=>{try{D.st[sp]=await GL.standings(sp)}catch(e){bad=true}}));D.stErr=bad;D.stDone=true;render();autoFollow()}
 // every Game of the Day is followed for you, once. Unfollow one and it stays unfollowed (its key is remembered).
 // Pro leagues wait for the standings, since Comp (top 4) decides the pick.
 const AK='sa-follow-auto';
@@ -73,7 +73,7 @@ function autoFollow(){if(D.date<GL.today())return;let A;try{A=JSON.parse(localSt
 const keep=(g,sp)=>D.lg==='mine'?isMine(g,sp):D.lg==='comp'?isComp(g,sp):D.lg==='live'?g.st==='in':D.lg==='follow'?GL.isFollowed(sp,g.id):D.lg==='bets'?betCount(sp,g.id)>0:true;
 function myUI(){const box=$('myTeams');box.hidden=D.lg!=='mine';if(box.hidden)return;
  box.innerHTML=`<div class="mt-h"><b>My Teams</b><span>${MY.length?`${MY.length} team${MY.length>1?'s':''}. Their games show here, with a ★ on every card.`:'Add the teams you follow and their games show up here.'}</span></div>
- ${['nfl','nba','nhl','college'].filter(g=>MY.some(m=>m.g===g)).map(g=>`<div class="mt-grp"><b class="mt-lg">${{nfl:'NFL',nba:'NBA',nhl:'NHL',college:'College'}[g]}</b><div class="mt-chips">${MY.map((m,i)=>[m,i]).filter(([m])=>m.g===g).map(([m,i])=>`<span class="mt-chip">${esc(m.g==='college'?m.loc:`${m.loc} ${m.name}`)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(m.loc)}">×</button></span>`).join('')}</div></div>`).join('')}
+ ${['nfl','nba','nhl','mlb','college'].filter(g=>MY.some(m=>m.g===g)).map(g=>`<div class="mt-grp"><b class="mt-lg">${{nfl:'NFL',nba:'NBA',nhl:'NHL',mlb:'MLB',college:'College'}[g]}</b><div class="mt-chips">${MY.map((m,i)=>[m,i]).filter(([m])=>m.g===g).map(([m,i])=>`<span class="mt-chip">${esc(m.g==='college'?m.loc:`${m.loc} ${m.name}`)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(m.loc)}">×</button></span>`).join('')}</div></div>`).join('')}
  <div class="mt-chips"><span class="mt-add"><label class="vh" for="mtFind">Add a team</label><input id="mtFind" type="search" placeholder="+ Add a team" autocomplete="off"><span class="mt-sug" id="mtSug" hidden></span></span></div>`}
 function mySuggest(){const q=nrm($('mtFind').value),box=$('mtSug');if(!q){box.hidden=true;return}
  const hit=ALLTEAMS.filter(t=>!MY.some(m=>m.g===t.g&&nrm(m.loc)===nrm(t.loc)&&nrm(m.name)===nrm(t.name))&&(nrm(t.loc+' '+t.name).includes(q)||nrm(t.abbr)===q)).sort((a,b)=>(nrm(a.loc).startsWith(q)?0:1)-(nrm(b.loc).startsWith(q)?0:1)).slice(0,8);
@@ -113,7 +113,7 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
 // ---- calendar view: leagues across, start times (Pacific) down, for whatever is picked on the left ----
 // ---- calendar view: a timeline. Leagues across, the day down in 30-minute rows (Pacific), each game a block that
 // runs as long as a game usually lasts. Games at the same time sit side by side.
-const DUR={nba:150,nhl:150,cbb:120,nfl:195,cfb:210,mma:30}; // minutes
+const DUR={nba:150,nhl:150,mlb:170,cbb:120,nfl:195,cfb:210,mma:30}; // minutes
 const ptMin=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return(+p.hour)*60+(+p.minute)};
 const hm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return`${h%12||12}:${String(mm).padStart(2,'0')}${h<12?' AM':' PM'}`};
 function calGrid(list){const RH=26,L=ORDER.filter(sp=>list.some(x=>x[0]===sp)),GM=Object.fromEntries(L.map(sp=>[sp,gotdMap(sp)]));
@@ -193,5 +193,9 @@ $('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm,.cg,.c2b,.
 fetchAll();loadStandings();if(typeof BT!=='undefined')setTimeout(()=>BT.sweep(),4000);
 
 // ---- League standings at the bottom (js/shared/standings.js): every team by conference, a search across all leagues ----
-SDW.mount($('standings'),{sp:'nfl',mine:isMyTeam,lazy:true});
+{const hashLg=()=>{const m=location.hash.match(/^#standings=(\w+)/);return m&&GL.STF[m[1]]?m[1]:null};
+ const SDV=SDW.mount($('standings'),{sp:hashLg()||'nfl',mine:isMyTeam,lazy:!hashLg()});
+ // index.html#standings=nba (the menu's Standings links): that league, scrolled into view
+ const go=()=>{const sp=hashLg();if(!sp)return;SDV.setLeague(sp);setTimeout(()=>$('standings').scrollIntoView({behavior:'smooth',block:'start'}),60)};
+ if(hashLg())setTimeout(go,300);addEventListener('hashchange',go)}
 }

@@ -2,7 +2,7 @@
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NAME={nfl:'NFL',nba:'NBA',nhl:'NHL',cfb:'CFB',cbb:'CBB',mma:'MMA'};
+const NAME={nfl:'NFL',nba:'NBA',nhl:'NHL',mlb:'MLB',cfb:'CFB',cbb:'CBB',mma:'MMA'};
 const fin=v=>typeof v==='number'&&isFinite(v);
 const money=v=>fin(v)?(v<0?'−$':'$')+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:Math.abs(v)<1000?2:0,maximumFractionDigits:Math.abs(v)<1000?2:0}):'—';
 const smoney=v=>fin(v)?(v>0?'+':'')+money(v):'—';
