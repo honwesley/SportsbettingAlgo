@@ -172,7 +172,7 @@ $('calNext').addEventListener('click',()=>{let[y,m]=V.mo;m++;if(m>11){m=0;y++}V.
 // ---------- P&L table ----------
 const GROUPS={
  league:b=>[b.sp,NAME[b.sp]||b.sp],
- market:b=>{const m=b.rule&&b.rule.m;return[m,{ml:'Moneyline',sp:'Spread',tot:'Total'}[m]||'Other']},
+ market:b=>{const m=b.rule&&b.rule.m;return[m,{ml:'Moneyline',sp:'Spread',tot:'Total',rng:'Total'}[m]||'Other']},
  pick:b=>BT.isModel(b)?['a','Model picks']:['b','My own picks'],
  power:b=>!BT.isModel(b)?['y','My own picks']:!fin(b.power)?['z','No score']:b.power>=8?['a','Power 8–10']:b.power>=6?['b','Power 6–8']:b.power>=4?['c','Power 4–6']:['d','Power under 4'],
  edge:b=>!BT.isModel(b)?['y','My own picks']:!fin(b.edge)?['z','No edge']:b.edge>=.1?['a','10+ pts']:b.edge>=.06?['b','6–10 pts']:b.edge>=.03?['c','3–6 pts']:b.edge>=0?['d','0–3 pts']:['e','Negative'],

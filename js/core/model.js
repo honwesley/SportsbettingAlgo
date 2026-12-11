@@ -227,6 +227,8 @@ function rate(r,S,yn,fee=0){
  const{pm,pt}=r.D,p0=pm.get(0)||0;let w,pu=0;
  if(S.mkt==='ml'){const wH=sumIf(pm,m=>m>0)+p0/2;w=S.pick==='a'?1-wH:wH}
  else if(S.mkt==='sp'){if(!isFinite(S.line))return null;const d=S.pick==='a'?-1:1;w=sumIf(pm,m=>d*m+S.line>0);pu=sumIf(pm,m=>d*m+S.line===0)}
+ // range: the total lands strictly between lo and hi (a total on either number is outside; no pushes)
+ else if(S.mkt==='rng'){if(!(S.lo<S.hi))return null;w=sumIf(pt,t=>t>S.lo&&t<S.hi)}
  else{if(!isFinite(S.line))return null;const ov=S.pick!=='u';w=sumIf(pt,t=>ov?t>S.line:t<S.line);pu=sumIf(pt,t=>t===S.line)}
  if(yn){if(S.side==='no')w=1-w;pu=0}
  const l=Math.max(0,1-w-pu),mp=w+l>0?w/(w+l):0,out={w,push:pu,mp};

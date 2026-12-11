@@ -26,13 +26,16 @@ function ruleFromSide(key,yes,s,t,yn){
  if(key==='un')return{m:'tot',p:'u',L:t,ex};
  return null}
 // from Rate a Line: market, the pick, its line (from the pick's side), and YES/NO in Yes/No mode
-function ruleFromRate(mkt,pick,line,side,yn){const no=yn&&side==='no';
+// a range (mkt 'rng') wins when the total lands strictly between lo and hi; NO in Yes/No mode wins outside it
+function ruleFromRate(mkt,pick,line,side,yn,lo,hi){const no=yn&&side==='no';
+ if(mkt==='rng')return{m:'rng',p:no?'out':'in',lo,hi,ex:'lose'};
  if(mkt==='ml')return{m:'ml',p:no?other(pick):pick,ex:'push'};
  const ex=yn?(no?'win':'lose'):'push';
  if(mkt==='sp')return{m:'sp',p:no?other(pick):pick,L:no?-line:line,ex};
  return{m:'tot',p:no?other(pick):pick,L:line,ex}}
 // win / loss / push from the final score
-function outcome(r,as,hs){if(!r||!['ml','sp','tot'].includes(r.m)||!isFinite(as)||!isFinite(hs))return null;let v; // Other bets and parlays aren't settled from one score
+function outcome(r,as,hs){if(!r||!['ml','sp','tot','rng'].includes(r.m)||!isFinite(as)||!isFinite(hs))return null;let v; // Other bets and parlays aren't settled from one score
+ if(r.m==='rng'){const t=as+hs,inside=t>r.lo&&t<r.hi;return(r.p==='out')!==inside?'win':'loss'}
  if(r.m==='tot')v=(as+hs-r.L)*(r.p==='o'?1:-1);
  else{const m=r.p==='h'?hs-as:as-hs;v=r.m==='sp'?m+r.L:m}
  if(Math.abs(v)<1e-9)return r.m==='ml'?'push':r.ex==='push'?'push':r.ex==='win'?'win':'loss';
@@ -69,7 +72,7 @@ function csv(list){const cols=['logged','league','away','home','bet','game_state
  return[cols.join(','),...list.map(b=>[b.at,b.sp,b.away,b.home,b.label,b.state,f(b.listed),f(b.cost),f(b.mp),f(b.fair),f(b.edge),isFinite(b.power)?b.power.toFixed(1):'',isModel(b)?'yes':'no',b.stake,Math.round(qtyOf(b)*100)/100,b.mk?f(b.mk.p):'',b.res||'open',b.fin?`${b.fin.as}-${b.fin.hs}`:'',b.pnl??''].map(q).join(','))].join('\n')}
 // ---------- the bet file: sports-algo-bets.json (format described in docs/BETS_FORMAT.md) ----------
 const FILE='sports-algo-bets.json',FORMAT='sports-algo-bets',VERSION=1;
-const MK={ml:'moneyline',sp:'spread',tot:'total',other:'other',parlay:'parlay',prop:'player_stat'},SD={h:'home',a:'away',o:'over',u:'under'},EX={push:'push',win:'win',lose:'lose'};
+const MK={ml:'moneyline',sp:'spread',tot:'total',rng:'total_range',other:'other',parlay:'parlay',prop:'player_stat'},SD={h:'home',a:'away',o:'over',u:'under',in:'inside',out:'outside'},EX={push:'push',win:'win',lose:'lose'};
 const inv=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[v,k]));const MKi=inv(MK),SDi=inv(SD);
 const r4=v=>isFinite(v)&&v!==null?Math.round(v*1e4)/1e4:null,r2=v=>isFinite(v)&&v!==null?Math.round(v*100)/100:null;
 const amer=p=>!(p>0&&p<1)?null:p>=.5?String(Math.round(-100*p/(1-p))):'+'+Math.round(100*(1-p)/p);
@@ -77,7 +80,7 @@ const rr=c=>c>0&&c<1?(1-c)/c:NaN; // reward to risk: profit per $1 staked if it 
 function toPublic(b){const r=b.rule||{};return{
  id:b.id,placed_at:b.at,updated_at:b.mod||b.setAt||b.at,league:b.sp,
  game:{espn_id:b.gid||null,start:b.gt||null,away:b.away,home:b.home},
- bet:b.label,market:MK[r.m]||null,side:SD[r.p]||null,line:r.m==='ml'?null:r4(r.L),on_exact_line:EX[r.ex]||'push',
+ bet:b.label,market:MK[r.m]||null,side:SD[r.p]||null,line:r.m==='ml'||r.m==='rng'?null:r4(r.L),range:r.m==='rng'?{low:r4(r.lo),high:r4(r.hi)}:undefined,on_exact_line:EX[r.ex]||'push',
  contract:b.ct||null,mode:b.mode==='yn'?'yes_no':'sportsbook',
  price:r4(b.listed),price_with_fee:r4(b.cost),american_with_fee:amer(b.cost),stake:r2(+b.stake||0),contracts:r4(qtyOf(b)),to_win:r2(qtyOf(b)-(+b.stake||0)),reward_to_risk:r4(rr(b.cost)),
  model_pick:isModel(b),model:{prob:r4(b.mp),no_vig:r4(b.fair),edge:r4(b.edge),power:isFinite(b.power)&&b.power!==null?Math.round(b.power*10)/10:null},
@@ -92,6 +95,7 @@ function fromPublic(p){if(!p||!p.id)return null;const g=p.game||{},m=p.model||{}
   rule:{m:MKi[p.market],p:SDi[p.side],L:p.line==null?undefined:+p.line,ex:p.on_exact_line==='lose'?'lose':p.on_exact_line==='win'?'win':'push'},
   ct:p.contract||null,mode:p.mode==='yes_no'?'yn':'book',listed:+p.price,cost:+(p.price_with_fee??p.price),stake:+p.stake||0,qty:+p.contracts>0?+p.contracts:undefined,mdl:p.model_pick===false?false:true,
   mp:m.prob==null?NaN:+m.prob,fair:m.no_vig??null,edge:m.edge==null?NaN:+m.edge,power:m.power??null,state:p.game_state||'',pre:p.timing==='pregame',src:p.source==='rate_a_line'?'rate':p.source==='other'?'other':p.source==='parlay'?'parlay':p.source==='imported'?'import':'rec',notes:p.notes||''};
+ if(p.market==='total_range'&&p.range)b.rule={m:'rng',p:p.side==='outside'?'out':'in',lo:+p.range.low,hi:+p.range.high,ex:'lose'};
  if(p.player)b.rule={m:'prop',pid:p.player.espn_id||null,pname:p.player.name||'',stat:p.player.stat||'',L:+p.player.line,p:p.player.side==='under'?'u':'o'};
  if(b.rule.m==='parlay')b.rule.legs=(Array.isArray(p.legs)?p.legs:[]).map(l=>{const g=l.game||{},x={label:l.bet||'',sp:l.league||null,gid:g.espn_id||null,gt:g.start||null,away:g.away||'',home:g.home||'',
   rule:l.player?{m:'prop',pid:l.player.espn_id||null,pname:l.player.name||'',stat:l.player.stat||'',L:+l.player.line,p:l.player.side==='under'?'u':'o'}:{m:MKi[l.market]||'other',p:SDi[l.side],L:l.line==null?undefined:+l.line,ex:l.on_exact_line==='lose'?'lose':l.on_exact_line==='win'?'win':'push'}};if(l.result)x.res=l.result;if(l.final)x.fin={as:+l.final.away,hs:+l.final.home};return x});

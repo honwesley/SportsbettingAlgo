@@ -1497,6 +1497,18 @@ button.bk-t:focus-visible{outline:2px solid var(--ev)}
 .hv-tip b{font:700 14px Inter,sans-serif;color:var(--mark)}
 .hv-tip i{font-style:normal;color:var(--mute);font-weight:500}
 .hv-tip[hidden]{display:none}
+/* range picked by dragging across the margin or total chart */
+:root{--rng:light-dark(#7c3aed,#b48cff)}
+.hv-r{fill:var(--rng);fill-opacity:.14;pointer-events:none}
+.hv-re{stroke:var(--rng);stroke-width:2;pointer-events:none}
+#mChart rect[data-v],#tChart rect[data-v]{transition:opacity .12s}
+#mChart rect.hv-out,#tChart rect.hv-out{opacity:.18}
+.hv-tip.rg{border-color:color-mix(in srgb,var(--rng) 55%,var(--line))}
+.hv-tip.rg b{color:var(--rng);white-space:normal;max-width:230px}
+.hv-tip .hv-yes{color:var(--good)}
+.hv-tip .hv-no{color:var(--mute)}
+.hv-tip small{font:500 11px Inter,sans-serif;color:var(--mute);margin-top:2px}
+#mChart,#tChart{user-select:none;-webkit-user-select:none}
 /* bets: the game opens in the lab */
 .bt-go{all:unset;cursor:pointer;color:var(--ink);font-weight:600;border-bottom:1px dashed color-mix(in srgb,var(--ink) 40%,transparent);transition:color .15s,border-color .15s}
 .bt-go:hover{color:var(--mark);border-bottom-color:var(--mark)}
@@ -1504,3 +1516,17 @@ button.bk-t:focus-visible{outline:2px solid var(--ev)}
 .bt-go i{font-style:normal;color:var(--mute)}
 .bt-go.sm{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px;width:max-content}
 .bt-go.busy{color:var(--mute);border-bottom-color:transparent;cursor:progress}
+
+/* Rate a Line, totals: over / inside / under chances */
+.rchips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.rchips.two{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.rc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:2px;background:var(--panel)}
+.rc small{font:500 12px Inter,sans-serif;color:var(--mute)}
+.rc strong{font:700 17px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rc strong i{font:500 12px Inter,sans-serif;font-style:normal;color:var(--mute)}
+.rc.on{border-color:var(--ink)}
+.rc.mid{border-color:color-mix(in srgb,var(--rng) 60%,var(--line));background:color-mix(in srgb,var(--rng) 10%,var(--panel))}
+.rc.mid small,.rc.mid strong{color:var(--rng)}
+.rbar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:8px;background:var(--line);gap:2px}
+.rbar i{background:color-mix(in srgb,var(--mute) 45%,transparent)}.rbar b{background:var(--rng)}
+@media (max-width:520px){.rchips{grid-template-columns:1fr}}

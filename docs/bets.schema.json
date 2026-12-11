@@ -152,6 +152,7 @@
             "moneyline",
             "spread",
             "total",
+            "total_range",
             "player_stat",
             "other",
             "parlay"
@@ -163,8 +164,19 @@
             "away",
             "over",
             "under",
+            "inside",
+            "outside",
             null
           ]
+        },
+        "range": {
+          "type": "object",
+          "description": "For a total_range bet: the total has to land strictly between low and high (inside) or not (outside).",
+          "properties": {
+            "low": {"type": "number"},
+            "high": {"type": "number"}
+          },
+          "required": ["low", "high"]
         },
         "line": {
           "type": [

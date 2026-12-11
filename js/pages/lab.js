@@ -18,9 +18,9 @@ const ppMin=v=>{const x=String(v||'').trim();if(!x)return 2;const n=x.includes('
 // Grey for a team with no name (two shades so the charts still tell them apart)
 const NOCOLOR={away:'#6e7581',home:'#aab1bc'};
 // Empty game: what the page starts with, and what Clear game restores
-const BLANK=sp=>({awayName:'',homeName:'',as:'',hs:'',period:0,clock:'',poss:'0',ytg:'',dd:'',runA:'',runH:'',runMin:'',preSp:'',preTot:'',spLine:'',totLine:'',sdM:SPORTS[sp].sdM,sdT:SPORTS[sp].sdT,awayColor:NOCOLOR.away,homeColor:NOCOLOR.home,rLine:'',rPrice:''});
+const BLANK=sp=>({awayName:'',homeName:'',as:'',hs:'',period:0,clock:'',poss:'0',ytg:'',dd:'',runA:'',runH:'',runMin:'',preSp:'',preTot:'',spLine:'',totLine:'',sdM:SPORTS[sp].sdM,sdT:SPORTS[sp].sdT,awayColor:NOCOLOR.away,homeColor:NOCOLOR.home,rLine:'',rLo:'',rHi:'',rPrice:''});
 const ODDS=['preMLh','preMLa','mlA','mlH','spA','spH','ov','un','rPrice'];
-const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rSide','awayColor','homeColor','dd'];
+const FIELDS=['awayName','homeName','as','hs','period','clock','poss','ytg','runA','runH','runMin','preSp','preTot','spLine','totLine','sdM','sdT','mlTeam','spTeam','rMkt','rPick','rLine','rLo','rHi','rSide','awayColor','homeColor','dd'];
 const SELS=['mlTeam','spTeam','rPick'];
 const PREOFF=['clock','poss','ytg','dd','runA','runH','runMin','hs','as'];
 const fmtLine=v=>v>0?'+'+v:String(v);
@@ -34,7 +34,8 @@ function periods(){const c=SPORTS[st.sport];$('period').innerHTML=['<option valu
 const isHT=()=>$('period').value==='ht',perNum=()=>isHT()?SPORTS[st.sport].per/2:+$('period').value;
 function snap(){const o={};FIELDS.forEach(k=>o[k]=$(k).value);ODDS.forEach(k=>{const p=toProb($(k).value,st.fmt);o[k]=isFinite(p)?p:''});return o}
 function load(o){periods();const D={mlTeam:'h',spTeam:'h',rMkt:'sp',rPick:'h',rLine:o.spLine??'',rSide:'yes',awayColor:'#ff7d63',homeColor:'#7898ff'};
- FIELDS.forEach(k=>{$(k).value=o[k]??D[k]??''});selects();SELS.forEach(k=>{$(k).value=o[k]??D[k]});
+ FIELDS.forEach(k=>{$(k).value=o[k]??D[k]??''});
+ if(o.rLo==null&&o.rHi==null&&o.rMkt==='tot'&&String(o.rLine??'')!=='')$(o.rPick==='u'?'rHi':'rLo').value=o.rLine;selects();SELS.forEach(k=>{$(k).value=o[k]??D[k]});
  if(st.mode!=='yn'&&$('spTeam').value==='a'){flip('spLine');$('spTeam').value='h'}
  ODDS.forEach(k=>{const v=o[k]??(k==='rPrice'?.5:null);$(k).value=v===''||v==null?'':fromProb(+v,st.fmt)})}
 function flip(id){const v=num($(id).value);if(isFinite(v))$(id).value=fmtLine(-v)}
@@ -44,7 +45,7 @@ function selects(){const N=names(),yn=st.mode==='yn',m=$('rMkt').value;
  opts($('spTeam'),[['h',N.h],['a',N.a]]);
  opts($('rPick'),m==='tot'?[['o','Over'],['u','Under']]:m==='ml'?[['h',`${N.h} wins`],['a',`${N.a} wins`]]:[['h',N.h],['a',N.a]]);
  $('l_rPick').textContent=yn?'Contract':'Pick';
- $('w_rLine').style.display=m==='ml'?'none':'';
+ $('w_rLine').style.display=m==='ml'||m==='tot'?'none':'';$('rPick').closest('label').style.display=m==='tot'?'none':'';$('w_rLo').style.display=$('w_rHi').style.display=m==='tot'?'':'none';
  $('l_rLine').textContent=m==='tot'?'Total line':`${$('rPick').value==='a'?N.a:N.h} line`}
 function labels(){const yn=st.mode==='yn',N=names(),T=(id,t)=>{$(id).textContent=t},O=(id,v)=>{$(id).style.order=v};
  T('l_runA',`${N.a} ${unit()}`);T('l_runH',`${N.h} ${unit()}`);T('l_poss',isHK()?'Power play':'Possession');T('l_ytg',isHK()?'PP time left':'Yards to goal');$('ytg').placeholder=isHK()?'2:00':'75';$('ytg').inputMode=isHK()?'text':'numeric';{const PH={nba:['+6.5','224.5','-4.5'],cbb:['+3.5','145.5','-3.5'],nfl:['+3.5','44.5','-3'],cfb:['+7','52.5','-7'],nhl:['+1.5','6.5','-1.5']}[st.sport];$('spLine').placeholder=PH[0];$('totLine').placeholder=$('preTot').placeholder=PH[1];$('preSp').placeholder=PH[2]}T('l_preSp',`${N.h} spread`);T('l_preMLa',`${N.a} moneyline`);T('l_preMLh',`${N.h} moneyline`);
@@ -387,23 +388,34 @@ function ladder(){const{N,r,P,I}=R,mk=P.mk,live=r.src.startsWith('live');
 
 const pill=x=>x>=6?'#5fd394':x<=4?'#ff9a90':'#e3e6ea';
 const pcol=x=>x>=6?'var(--good)':x<=4?'var(--bad)':'var(--mute)';
-function fillRate(lineOnly){const I=R?R.I:read(),m=$('rMkt').value,pk=$('rPick').value,yn=st.mode==='yn',side=$('rSide').value;
+function fillRate(lineOnly){const I=R?R.I:read(),m=$('rMkt').value,yn=st.mode==='yn',side=$('rSide').value;let pk=$('rPick').value;
+ if(m==='tot'){const lo=$('rLo').value.trim(),hi=$('rHi').value.trim();if(lo&&hi)return;pk=hi&&!lo?'u':'o';
+  if(lineOnly&&(lo||hi))return;if(isFinite(I.totLine))$(pk==='u'?'rHi':'rLo').value=String(I.totLine)}
  const homeSide=m==='tot'?pk!=='u':pk!=='a',useHome=yn&&side==='no'?!homeSide:homeSide;
  const line=m==='sp'?(pk==='a'?-I.spLine:I.spLine):m==='tot'?I.totLine:NaN;
- if(isFinite(line))$('rLine').value=m==='sp'?fmtLine(line):String(line);
+ if(isFinite(line)&&m!=='tot')$('rLine').value=m==='sp'?fmtLine(line):String(line);
  if(lineOnly)return;
  const pr=m==='ml'?(useHome?I.mlH:I.mlA):m==='sp'?(useHome?I.spH:I.spA):(useHome?I.ov:I.un);
  if(isFinite(pr))$('rPrice').value=fromProb(pr,st.fmt)}
-function rateOut(){R.rate=null;const{I,N,r}=R,yn=st.mode==='yn',m=$('rMkt').value,pk=$('rPick').value,side=$('rSide').value;
- const line=num($('rLine').value),S={mkt:m,pick:pk,line,side,price:I.rPrice},x=rate(r,S,yn,I.fee);
- const what=m==='ml'?`${pk==='a'?N.a:N.h} wins`:m==='sp'?`${pk==='a'?N.a:N.h} ${isFinite(line)?fmtLine(line).replace('-','−'):''}`:`${pk==='u'?'Under':'Over'} ${isFinite(line)?line:''}`;
- const desc=yn?`${side.toUpperCase()} on “${what}”`:what;
- if(!x){$('rOut').innerHTML=`<p class="cap" style="margin-top:8px">Enter a line to rate ${esc(desc)}.</p>`;return}
- if(!isFinite(x.score)){$('rOut').innerHTML=`<div class="ro"><p class="cap">${esc(desc)}: model ${pct(x.mp)} (${toAm(x.mp)}). Enter your price to get a power score.</p></div>`;return}
+// Totals take an Over number, an Under number, or both. Both make a range: the bet is that the total lands between them.
+function rateOut(){R.rate=null;const{I,N,r}=R,yn=st.mode==='yn',side=$('rSide').value;let m=$('rMkt').value,pk=$('rPick').value,line=num($('rLine').value),lo=NaN,hi=NaN;
+ if(m==='tot'){lo=num($('rLo').value);hi=num($('rHi').value);if(isFinite(lo)&&isFinite(hi))m='rng';else if(isFinite(hi)){pk='u';line=hi}else{pk='o';line=lo}}
+ if(m==='rng'&&!(lo<hi)){$('rOut').innerHTML=`<p class="cap" style="margin-top:8px">The Over number has to be below the Under number to make a range.</p>`;return}
+ const S={mkt:m,pick:pk,line,side,price:I.rPrice,lo,hi},x=rate(r,S,yn,I.fee);
+ const what=m==='ml'?`${pk==='a'?N.a:N.h} wins`:m==='sp'?`${pk==='a'?N.a:N.h} ${isFinite(line)?fmtLine(line).replace('-','−'):''}`:m==='rng'?`Total between ${lo} and ${hi}`:`${pk==='u'?'Under':'Over'} ${isFinite(line)?line:''}`;
+ const desc=yn?`${side.toUpperCase()} on “${what}”`:what,three=rngChips(r,m,pk,line,lo,hi);
+ if(!x){$('rOut').innerHTML=`<p class="cap" style="margin-top:8px">${m==='tot'?'Enter an Over number, an Under number, or both for a range.':`Enter a line to rate ${esc(desc)}.`}</p>`;return}
+ if(!isFinite(x.score)){$('rOut').innerHTML=`${three}<div class="ro"><p class="cap">${esc(desc)}: model ${pct(x.mp)} (${toAm(x.mp)}). Enter your price to get a power score.</p></div>`;return}
  const sc=x.score,on=Math.round(sc),p8=x.mp-.06;
- $('rOut').innerHTML=`<div class="ro"><div class="big">${sc.toFixed(1)}<small>/10</small></div><div><div class="vd" style="color:${pcol(sc)}">${verdict(sc)}</div><div class="pbar">${Array.from({length:10},(_,i)=>`<i style="${i<on?`background:${pcol(sc)}`:''}"></i>`).join('')}</div><small class="cap">${esc(desc)}</small></div>
+ $('rOut').innerHTML=`${three}<div class="ro"><div class="big">${sc.toFixed(1)}<small>/10</small></div><div><div class="vd" style="color:${pcol(sc)}">${verdict(sc)}</div><div class="pbar">${Array.from({length:10},(_,i)=>`<i style="${i<on?`background:${pcol(sc)}`:''}"></i>`).join('')}</div><small class="cap">${esc(desc)}</small></div>
  <div class="kv"><div><small>Model</small><strong>${pct(x.mp)}</strong></div>${I.fee>0?`<div><small>Price with fee</small><strong class="feep">${pct(x.cost)} · ${toAm(x.cost)}</strong></div>`:''}<div><small>Edge vs price</small><strong class="${x.edge>0?'pos':x.edge<0?'neg':''}">${pp(x.edge)} pts</strong></div><div><small>EV per $100</small><strong>${money(x.ev*100)}</strong></div></div>
- ${I.rPrice>I.maxP+1e-9?`<p class="overcap-n">Priced at ${pct(I.rPrice)}, over your ${Math.round(I.maxP*100)}% limit: you don't take lines this expensive.</p>`:''}<p class="cap">Fair price ${pct(x.mp)} (${toAm(x.mp)}).${p8>0?` Scores 8 at ${pct(p8)} (${toAm(p8)}) or better.`:''}${x.push>.005?` Push ${pct(x.push)}.`:''}${x.ev>0&&I.bank>0?` Stake ${money(I.bank*x.kelly*I.kelly)}.`:''}</p><div class="slip-act">${btBtn('logRate','Log this line',desc)}</div></div>`;R.rate={x,desc,m,pk,line,side,yn}}
+ ${I.rPrice>I.maxP+1e-9?`<p class="overcap-n">Priced at ${pct(I.rPrice)}, over your ${Math.round(I.maxP*100)}% limit: you don't take lines this expensive.</p>`:''}<p class="cap">Fair price ${pct(x.mp)} (${toAm(x.mp)}).${p8>0?` Scores 8 at ${pct(p8)} (${toAm(p8)}) or better.`:''}${x.push>.005?` Push ${pct(x.push)}.`:''}${x.ev>0&&I.bank>0?` Stake ${money(I.bank*x.kelly*I.kelly)}.`:''}</p><div class="slip-act">${btBtn('logRate','Log this line',desc)}</div></div>`;R.rate={x,desc,m,pk,line,side,yn,lo,hi}}
+// Over, inside and under chances for a total (the model's view, before any price); the one being rated is highlighted
+function rngChips(r,m,pk,line,lo,hi){if(m!=='tot'&&m!=='rng')return'';const pt=r.D.pt,P=f=>sumIf(pt,f),am=p=>p>.005&&p<.995?` <i>${toAm(p)}</i>`:'';
+ const c=(t,p,on,cls='')=>`<div class="rc ${cls}${on?' on':''}"><small>${t}</small><strong>${pct(p)}${am(p)}</strong></div>`;
+ if(m==='rng')return`<div class="rchips">${c(`Over ${lo}`,P(t=>t>lo),false)}${c('Inside',P(t=>t>lo&&t<hi),true,'mid')}${c(`Under ${hi}`,P(t=>t<hi),false)}</div><div class="rbar"><i style="width:${(P(t=>t<=lo)*100).toFixed(2)}%"></i><b style="width:${(P(t=>t>lo&&t<hi)*100).toFixed(2)}%"></b><i style="flex:1"></i></div>`;
+ if(!isFinite(line))return'';const ps=P(t=>t===line);
+ return`<div class="rchips two">${c(`Over ${line}`,P(t=>t>line),pk!=='u')}${c(`Under ${line}`,P(t=>t<line),pk==='u')}${ps>.005?c('Push',ps,false):''}</div>`}
 function ticks(lo,hi,W){const span=hi-lo,want=W<520?4:8,raw=span/want,s=[1,2,5,10,20,25,50].find(x=>x>=raw)||100;const t=[];for(let v=Math.ceil(lo/s)*s;v<=hi;v+=s)t.push(v);return t}
 function bars(svg,map,line,kind,pre){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const{N}=R;
  const ks=[...map.keys()],mx=Math.max(...map.values());let lo=Math.min(...ks.filter(k=>map.get(k)>=mx*.01)),hi=Math.max(...ks.filter(k=>map.get(k)>=mx*.01));
@@ -412,12 +424,12 @@ function bars(svg,map,line,kind,pre){const W=svg.clientWidth,H=svg.clientHeight;
  let s='';for(let v=lo;v<=hi;v++){const p=map.get(v)||0;if(!p)continue;let c,o=.9;
   if(kind==='m')c=isFinite(line)?(v+line>0?'var(--home)':v+line<0?'var(--away)':'var(--mute)'):(v>0?'var(--home)':v<0?'var(--away)':'var(--mute)');
   else{c=isFinite(line)?(v>line?'var(--ink)':v<line?'var(--mute)':'var(--mark)'):'var(--ink)';if(isFinite(line)&&v<line)o=.45}
-  s+=`<rect x="${(x(v)-bw/2+Math.min(1,bw*.1)).toFixed(1)}" y="${y(p).toFixed(1)}" width="${Math.max(1,bw-Math.min(2,bw*.2)).toFixed(1)}" height="${(m.t+ih-y(p)).toFixed(1)}" fill="${c}" opacity="${o}"/>`}
+  s+=`<rect data-v="${v}" x="${(x(v)-bw/2+Math.min(1,bw*.1)).toFixed(1)}" y="${y(p).toFixed(1)}" width="${Math.max(1,bw-Math.min(2,bw*.2)).toFixed(1)}" height="${(m.t+ih-y(p)).toFixed(1)}" fill="${c}" opacity="${o}"/>`}
  s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="var(--ink)"/>`;
  s+=ticks(lo,hi,W).map(v=>`<text x="${x(v)}" y="${H-6}" text-anchor="middle">${kind==='m'?(v>0?'+':'')+v:v}</text>`).join('');
  if(isFinite(line)){const lx=kind==='m'?x(-line):m.l+(line-lo+.5)*bw;s+=`<line x1="${lx}" x2="${lx}" y1="${m.t-4}" y2="${m.t+ih}" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="${lx+(lx>W*.6?-4:4)}" y="${m.t-6}" text-anchor="${lx>W*.6?'end':'start'}" style="fill:var(--ink)">${kind==='m'?esc(N.h)+' '+sgn(line):'Total '+line}</text>`}
  if(isFinite(pre)){const px=kind==='m'?x(-pre):m.l+(pre-lo+.5)*bw,lx2=isFinite(line)?(kind==='m'?x(-line):m.l+(line-lo+.5)*bw):NaN,right=Math.abs(px-lx2)<2?px>W*.6:isFinite(lx2)?px<lx2:px>W*.6;s+=`<line x1="${px}" x2="${px}" y1="${m.t+10}" y2="${m.t+ih}" stroke="var(--cPre)" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/><text x="${px+(right?-4:4)}" y="${m.t+10}" text-anchor="${right?'end':'start'}" style="fill:var(--cPre)">Pregame ${kind==='m'?esc(N.h)+' '+sgn(+pre.toFixed(1)):+pre.toFixed(1)}</text>`}
- svg.innerHTML=s;svg._g={lo,hi,ml:m.l,mt:m.t,ih,bw,kind,map};if(svg._hv!=null)hvShow(svg,svg._hv)}
+ svg.innerHTML=s;svg._g={lo,hi,ml:m.l,mt:m.t,ih,bw,kind,map};if(svg._rg)rgShow(svg);else if(svg._hv!=null)hvShow(svg,svg._hv)}
 // ---------- hover a margin or total chart: a line at that number and the model's chances either side ----------
 // Totals snap to half points only (223.5), so there is never a push. Margins snap to whole and half points; on a whole number the rest is a push.
 // On the margin chart a number is the home team's spread the other way round (margin 4.5 = home −4.5).
@@ -425,17 +437,50 @@ function hvProbs(map,s){let t=0,up=0,eq=0;for(const[v,p]of map){t+=p;if(v>s+1e-9
 function hvShow(svg,s){const g=svg._g;if(!g||!R)return;const{N}=R,P=hvProbs(g.map,s);if(!P)return;const x=g.ml+(s-g.lo+.5)*g.bw;
  let l=svg.querySelector('.hv-l');if(!l){l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('class','hv-l');svg.appendChild(l)}
  l.setAttribute('x1',x);l.setAttribute('x2',x);l.setAttribute('y1',g.mt-4);l.setAttribute('y2',g.mt+g.ih);
- const fig=svg.parentElement;let tip=fig.querySelector('.hv-tip');if(!tip){tip=document.createElement('div');tip.className='hv-tip';tip.setAttribute('role','status');fig.appendChild(tip)}
+ const tip=hvTip(svg);
  const am=p=>p>1/11&&p<10/11?` <i>${toAm(p)}</i>`:'',push=P.eq>.0005?`<span>Push ${pct(P.eq)}</span>`:'';
  tip.innerHTML=g.kind==='t'?`<b>Total ${s}</b><span>Over ${pct(P.up)}${am(P.up)}</span><span>Under ${pct(P.dn)}${am(P.dn)}</span>${push}`
   :s===0?`<b>Who wins</b><span>${esc(N.h)} ${pct(P.up)}${am(P.up)}</span><span>${esc(N.a)} ${pct(P.dn)}${am(P.dn)}</span>${P.eq>.0005?`<span>Tie ${pct(P.eq)}</span>`:''}`
   :`<b>${esc(N.h)} ${sgn(-s)}</b><span>${esc(N.h)} ${sgn(-s)} covers ${pct(P.up)}${am(P.up)}</span><span>${esc(N.a)} ${sgn(s)} covers ${pct(P.dn)}${am(P.dn)}</span>${push}`;
- tip.hidden=false;const w=fig.clientWidth,tw=tip.offsetWidth,left=x+12+tw>w?x-12-tw:x+12;tip.style.left=Math.max(4,Math.min(w-tw-4,left))+'px';tip.style.top=(g.mt+6)+'px'}
-function hvHide(svg){svg._hv=null;const l=svg.querySelector('.hv-l');if(l)l.remove();const t=svg.parentElement.querySelector('.hv-tip');if(t)t.hidden=true}
-for(const id of['mChart','tChart']){const svg=$(id);
- const at=e=>{const g=svg._g;if(!g)return;const r=svg.getBoundingClientRect(),v=g.lo-.5+(e.clientX-r.left-g.ml)/g.bw;
-  const c=Math.max(g.lo-.5,Math.min(g.hi+.5,v)),s=g.kind==='t'?Math.min(g.hi+.5,Math.round(c-.5)+.5):Math.round(c*2)/2;svg._hv=s;hvShow(svg,s)};
- svg.addEventListener('pointermove',at);svg.addEventListener('pointerdown',at);svg.addEventListener('pointerleave',()=>hvHide(svg))}
+ tip.innerHTML+='<small>Drag across the chart for a range</small>';tip.classList.remove('rg');hvPlace(svg,tip,x+12,x-12)}
+function hvTip(svg){const fig=svg.parentElement;let tip=fig.querySelector('.hv-tip');if(!tip){tip=document.createElement('div');tip.className='hv-tip';tip.setAttribute('role','status');fig.appendChild(tip)}return tip}
+function hvPlace(svg,tip,right,left){const g=svg._g,w=svg.parentElement.clientWidth;tip.hidden=false;const tw=tip.offsetWidth,l=right+tw>w?left-tw:right;tip.style.left=Math.max(4,Math.min(w-tw-4,l))+'px';tip.style.top=(g.mt+6)+'px'}
+function hvHide(svg){svg._hv=null;const l=svg.querySelector('.hv-l');if(l)l.remove();if(svg._rg)return;const t=svg.parentElement.querySelector('.hv-tip');if(t)t.hidden=true}
+// Drag across a chart to pick a range. Its edges sit on half points, so every outcome is either in or out (no pushes).
+// The range stays until a click without dragging, a new drag, or Escape.
+function rgProb(map,a,b){let t=0,in_=0;for(const[v,p]of map){t+=p;if(v>a&&v<b)in_+=p}return t>0?in_/t:NaN}
+function rgLabel(kind,a,b){const lo=a+.5,hi=b-.5,{N}=R;
+ if(kind==='t')return lo===hi?`Total exactly ${lo}`:`Total ${lo} to ${hi}`;
+ const by=(t,x,y)=>x===y?`${esc(t)} by exactly ${x}`:`${esc(t)} by ${x} to ${y}`;
+ if(lo>=1)return by(N.h,lo,hi);if(hi<=-1)return by(N.a,-hi,-lo);if(lo===0&&hi===0)return 'Tie';
+ if(lo===0)return `${esc(N.h)} by up to ${hi}, or a tie`;if(hi===0)return `${esc(N.a)} by up to ${-lo}, or a tie`;
+ return `${esc(N.a)} by up to ${-lo} through ${esc(N.h)} by up to ${hi}`}
+function rgShow(svg){const g=svg._g,rg=svg._rg;if(!g||!rg||!R)return;const X=e=>g.ml+(e-g.lo+.5)*g.bw,x1=X(rg.a),x2=X(rg.b),NS='http://www.w3.org/2000/svg';
+ const l=svg.querySelector('.hv-l');if(l)l.remove();
+ let band=svg.querySelector('.hv-r');if(!band){band=document.createElementNS(NS,'rect');band.setAttribute('class','hv-r');svg.insertBefore(band,svg.firstChild)}
+ band.setAttribute('x',x1);band.setAttribute('width',Math.max(1,x2-x1));band.setAttribute('y',g.mt-4);band.setAttribute('height',g.ih+4);
+ for(const[k,x]of[['a',x1],['b',x2]]){let e=svg.querySelector('.hv-re.'+k);if(!e){e=document.createElementNS(NS,'line');e.setAttribute('class','hv-re '+k);svg.appendChild(e)}e.setAttribute('x1',x);e.setAttribute('x2',x);e.setAttribute('y1',g.mt-4);e.setAttribute('y2',g.mt+g.ih)}
+ svg.querySelectorAll('rect[data-v]').forEach(r=>{const v=+r.dataset.v;r.classList.toggle('hv-out',!(v>rg.a&&v<rg.b))});svg.classList.add('ranging');
+ const p=rgProb(g.map,rg.a,rg.b),am=q=>q>1/11&&q<10/11?` <i>${toAm(q)}</i>`:'',tip=hvTip(svg);
+ tip.innerHTML=`<b>${rgLabel(g.kind,rg.a,rg.b)}</b><span class="hv-yes">Yes, inside ${pct(p)}${am(p)}</span><span class="hv-no">No, outside ${pct(1-p)}${am(1-p)}</span><small>${rg.drag?'Release to keep it':'Click the chart to clear'}</small>`;
+ tip.classList.add('rg');hvPlace(svg,tip,x2+10,x1-10)}
+function rgClear(svg){svg._rg=null;svg.classList.remove('ranging');svg.querySelectorAll('.hv-r,.hv-re').forEach(e=>e.remove());svg.querySelectorAll('.hv-out').forEach(r=>r.classList.remove('hv-out'));const t=svg.parentElement.querySelector('.hv-tip');if(t)t.hidden=true}
+for(const id of['mChart','tChart']){const svg=$(id);let D=null;
+ const val=e=>{const g=svg._g,r=svg.getBoundingClientRect();return Math.max(g.lo-.5,Math.min(g.hi+.5,g.lo-.5+(e.clientX-r.left-g.ml)/g.bw))};
+ const edge=c=>{const g=svg._g;return Math.max(g.lo-.5,Math.min(g.hi+.5,Math.round(c-.5)+.5))};
+ const hover=e=>{const g=svg._g,c=val(e),s=g.kind==='t'?Math.min(g.hi+.5,Math.round(c-.5)+.5):Math.round(c*2)/2;svg._hv=s;hvShow(svg,s)};
+ svg.addEventListener('pointerdown',e=>{if(!svg._g||e.button>0)return;D={x:e.clientX,e0:edge(val(e)),moved:false,had:!!svg._rg};try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+ svg.addEventListener('pointermove',e=>{if(!svg._g)return;
+  if(D){if(!D.moved&&Math.abs(e.clientX-D.x)<5)return;D.moved=true;const c=val(e);let e1=edge(c);
+   // always cover at least one outcome: an edge on the start point steps toward the pointer
+   if(e1===D.e0)e1=D.e0+(c>=D.e0?1:-1);svg._hv=null;svg._rg={a:Math.min(D.e0,e1),b:Math.max(D.e0,e1),drag:true};rgShow(svg);return}
+  if(!svg._rg)hover(e)});
+ const end=e=>{if(!D)return;const d=D;D=null;try{svg.releasePointerCapture(e.pointerId)}catch(_){}
+  if(e.type==='pointercancel'){if(svg._rg&&svg._rg.drag)rgClear(svg);return}
+  if(d.moved){svg._rg.drag=false;rgShow(svg)}else if(d.had){rgClear(svg);hover(e)}else hover(e)};
+ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ svg.addEventListener('pointerleave',()=>{if(!D)hvHide(svg)})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const id of['mChart','tChart'])if($(id)._rg)rgClear($(id))});
 let MAPG=null;
 function drawMap(){const svg=$('map'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!R)return;const{I,N,r}=R,D=r.D;
  const vis=D.cells.filter(c=>c[2]>=D.max*.006);let h0=Math.min(...vis.map(c=>c[0]))-1,h1=Math.max(...vis.map(c=>c[0]))+1,a0=Math.min(...vis.map(c=>c[1]))-1,a1=Math.max(...vis.map(c=>c[1]))+1;
@@ -730,8 +775,8 @@ function btAdd(x,rule,label,ct,src,tk){const I=R.I,N=R.N,now=Date.now(),gid=rule
  BTV.flash={label,t:now,dup};btRender();update();setTimeout(()=>{if(BTV.flash&&BTV.flash.t===now){BTV.flash=null;update()}},5100)}
 $('slip').addEventListener('click',e=>{if(!e.target.closest('#logBet'))return;const b=R.cur,I=R.I;if(!b)return;
  btTicket({...b},BT.ruleFromSide(b.key,b.yes,I.spLine,I.totLine,st.mode==='yn'),b.label,st.mode==='yn'?(b.yes?'yes':'no'):null,'rec')});
-$('rOut').addEventListener('click',e=>{if(!e.target.closest('#logRate')||!R.rate)return;const{x,desc,m,pk,line,side,yn}=R.rate;
- btTicket({...x,listed:R.I.rPrice,power:x.score},BT.ruleFromRate(m,pk,line,side,yn),desc,yn?side:null,'rate')});
+$('rOut').addEventListener('click',e=>{if(!e.target.closest('#logRate')||!R.rate)return;const{x,desc,m,pk,line,side,yn,lo,hi}=R.rate;
+ btTicket({...x,listed:R.I.rPrice,power:x.score},BT.ruleFromRate(m,pk,line,side,yn,lo,hi),desc,yn?side:null,'rate')});
 // ---------- the bet ticket: price, stake and contracts before a bet is logged ----------
 // A contract pays $1 if it wins. Any two of price, stake and contracts set the third: the field you
 // touched longest ago is the one worked out (it's marked "auto").
