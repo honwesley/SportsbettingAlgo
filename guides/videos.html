@@ -39,6 +39,11 @@
 .vmsg{font-size:13px;color:var(--mute);margin-top:8px;min-height:1.3em}
 .vtools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .vcount{font-size:14px;color:var(--mute);margin-top:6px}
+.vsec{margin-top:22px}
+.vsec .vgrid{margin-top:6px}
+.vsec h2{position:sticky;top:var(--gh,58px);z-index:3;background:var(--bg);display:flex;align-items:baseline;gap:10px;padding:10px 0 8px;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.vsec h2 small{font:500 13px Inter,sans-serif;color:var(--mute)}
+.vlen{position:absolute;right:10px;bottom:12px;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.8);color:#fff;font:600 12px Inter,sans-serif;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.vform{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -50,9 +55,9 @@
 <main>
   <p class="kicker">Watch</p>
   <h1>YouTube Videos</h1>
-  <p class="lead">Your list of sports betting videos. Click one to watch it on YouTube in a new tab.</p>
+  <p class="lead">Sports betting videos to learn from, in order: the basics, the math, beating the market, bet sizing, live betting and prediction markets, building a model, then pros talking shop. Click one to watch it on YouTube in a new tab.</p>
   <p class="vcount" id="vCount"></p>
-  <div class="vgrid" id="vGrid"></div>
+  <div id="vGrid"></div>
 
   <section class="vadd" aria-labelledby="vAddT">
     <h2 id="vAddT">Add a Video</h2>
@@ -73,15 +78,20 @@
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// the top bar's height, so section titles stick right under it
+{const t=document.querySelector('.top');if(t&&'ResizeObserver'in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--gh',t.offsetHeight+'px')).observe(t)}
 const KEY='sa-videos';
 const ytId=u=>{const s=String(u||'').trim();const m=s.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(s)?s:null};
 const mine=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
 const saveMine=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}};
 const PLAY='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z" fill="currentColor"/></svg>';
 function card(v,own){const id=ytId(v.url);if(!id)return '';const href='https://www.youtube.com/watch?v='+id;
- return `<article class="vcard"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer"><div class="vthumb"><span class="ph">${esc(v.title||'YouTube video')}</span><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="vplay">${PLAY}Watch on YouTube</span></div><div class="vbody"><b>${esc(v.title||'YouTube video')}</b>${v.by?`<span>${esc(v.by)}</span>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}</div></a>${own?`<span class="vtag">Added here</span><button class="vrm" type="button" data-rm="${esc(id)}" aria-label="Remove ${esc(v.title||'video')}">×</button>`:''}</article>`}
+ return `<article class="vcard"><a href="${esc(href)}" target="_blank" rel="noopener noreferrer"><div class="vthumb"><span class="ph">${esc(v.title||'YouTube video')}</span><img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="vplay">${PLAY}Watch on YouTube</span>${v.len?`<span class="vlen">${esc(v.len)}</span>`:''}</div><div class="vbody"><b>${esc(v.title||'YouTube video')}</b>${v.by?`<span>${esc(v.by)}</span>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}</div></a>${own?`<span class="vtag">Added here</span><button class="vrm" type="button" data-rm="${esc(id)}" aria-label="Remove ${esc(v.title||'video')}">×</button>`:''}</article>`}
 function render(){const base=(typeof VIDEOS!=='undefined'?VIDEOS:[]),ids=new Set(base.map(v=>ytId(v.url))),own=mine().filter(v=>!ids.has(ytId(v.url)));
- $('vGrid').innerHTML=base.map(v=>card(v,false)).join('')+own.map(v=>card(v,true)).join('')||'<p class="lead">No videos yet. Add one below.</p>';
+ // grouped by topic, in the order topics first appear; videos added on this page go last
+ const order=[],by=new Map();for(const v of base){const t=v.topic||'More videos';if(!by.has(t)){by.set(t,[]);order.push(t)}by.get(t).push(v)}
+ const sec=(t,L,own)=>`<section class="vsec"><h2>${esc(t)}<small>${L.length} video${L.length===1?'':'s'}</small></h2><div class="vgrid">${L.map(v=>card(v,own)).join('')}</div></section>`;
+ $('vGrid').innerHTML=order.map(t=>sec(t,by.get(t),false)).join('')+(own.length?sec('Added here',own,true):'')||'<p class="lead">No videos yet. Add one below.</p>';
  const n=base.length+own.length;$('vCount').textContent=`${n} video${n===1?'':'s'}`}
 $('vForm').addEventListener('submit',e=>{e.preventDefault();const url=$('vUrl').value.trim(),id=ytId(url);
  if(!id){$('vMsg').textContent="That doesn't look like a YouTube link.";return}

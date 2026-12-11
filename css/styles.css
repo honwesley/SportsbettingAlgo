@@ -1650,3 +1650,13 @@ body.lab-page .ps-h{position:sticky;top:var(--hh,62px);z-index:3;background:var(
 /* profile: each card's title row */
 .pf-ch{position:sticky;top:var(--hh,62px);z-index:4;background:var(--bg);padding:6px 0;margin-top:-6px}
 @media(max-width:760px){.ld-grp h3{top:var(--hh,62px)}}
+
+/* league headers on the home page: name, count and Game of the Day stay on one line (the chips scroll sideways if they don't fit) */
+.ld-grp h3{flex-wrap:nowrap;min-width:0}
+.ld-grp h3 .lgt,.ld-grp h3 small{flex:none;white-space:nowrap}
+.ld-grp h3 .gotd-h{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;white-space:nowrap}
+.ld-grp h3 .gotd-h::-webkit-scrollbar{display:none}
+.ld-grp h3 .gotd-chip{flex:none}
+
+/* the Menu button is just the icon */
+.menu-btn{padding:0;width:38px;justify-content:center}
