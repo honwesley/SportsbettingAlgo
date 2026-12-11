@@ -419,7 +419,7 @@ function bars(svg,map,line,kind,pre){const W=svg.clientWidth,H=svg.clientHeight;
  if(isFinite(pre)){const px=kind==='m'?x(-pre):m.l+(pre-lo+.5)*bw,lx2=isFinite(line)?(kind==='m'?x(-line):m.l+(line-lo+.5)*bw):NaN,right=Math.abs(px-lx2)<2?px>W*.6:isFinite(lx2)?px<lx2:px>W*.6;s+=`<line x1="${px}" x2="${px}" y1="${m.t+10}" y2="${m.t+ih}" stroke="var(--cPre)" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/><text x="${px+(right?-4:4)}" y="${m.t+10}" text-anchor="${right?'end':'start'}" style="fill:var(--cPre)">Pregame ${kind==='m'?esc(N.h)+' '+sgn(+pre.toFixed(1)):+pre.toFixed(1)}</text>`}
  svg.innerHTML=s;svg._g={lo,hi,ml:m.l,mt:m.t,ih,bw,kind,map};if(svg._hv!=null)hvShow(svg,svg._hv)}
 // ---------- hover a margin or total chart: a line at that number and the model's chances either side ----------
-// The number snaps to whole and half points: Total 223.5 splits over and under; on a whole number the rest is a push.
+// Totals snap to half points only (223.5), so there is never a push. Margins snap to whole and half points; on a whole number the rest is a push.
 // On the margin chart a number is the home team's spread the other way round (margin 4.5 = home −4.5).
 function hvProbs(map,s){let t=0,up=0,eq=0;for(const[v,p]of map){t+=p;if(v>s+1e-9)up+=p;else if(Math.abs(v-s)<1e-9)eq+=p}return t>0?{up:up/t,eq:eq/t,dn:Math.max(0,1-(up+eq)/t)}:null}
 function hvShow(svg,s){const g=svg._g;if(!g||!R)return;const{N}=R,P=hvProbs(g.map,s);if(!P)return;const x=g.ml+(s-g.lo+.5)*g.bw;
@@ -434,7 +434,7 @@ function hvShow(svg,s){const g=svg._g;if(!g||!R)return;const{N}=R,P=hvProbs(g.ma
 function hvHide(svg){svg._hv=null;const l=svg.querySelector('.hv-l');if(l)l.remove();const t=svg.parentElement.querySelector('.hv-tip');if(t)t.hidden=true}
 for(const id of['mChart','tChart']){const svg=$(id);
  const at=e=>{const g=svg._g;if(!g)return;const r=svg.getBoundingClientRect(),v=g.lo-.5+(e.clientX-r.left-g.ml)/g.bw;
-  const s=Math.round(Math.max(g.lo-.5,Math.min(g.hi+.5,v))*2)/2;svg._hv=s;hvShow(svg,s)};
+  const c=Math.max(g.lo-.5,Math.min(g.hi+.5,v)),s=g.kind==='t'?Math.min(g.hi+.5,Math.round(c-.5)+.5):Math.round(c*2)/2;svg._hv=s;hvShow(svg,s)};
  svg.addEventListener('pointermove',at);svg.addEventListener('pointerdown',at);svg.addEventListener('pointerleave',()=>hvHide(svg))}
 let MAPG=null;
 function drawMap(){const svg=$('map'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!R)return;const{I,N,r}=R,D=r.D;
