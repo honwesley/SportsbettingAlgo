@@ -25,7 +25,7 @@ const SELS=['mlTeam','spTeam','rPick'];
 const PREOFF=['clock','poss','ytg','dd','runA','runH','runMin','hs','as'];
 const fmtLine=v=>v>0?'+'+v:String(v);
 const GLOBAL=['mom','thresh','bank','kelly','fee','maxp'];
-const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25',fee:'2',maxp:'75'};
+const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25',fee:'2',maxp:'70'};
 let st={sport:'nba',fmt:'prob',mode:'book',tab:'state',runOn:false,preOn:false,theme:'dark',blowOn:true,hypOn:false,hypTeam:'h',hypPts:7,saved:{}};
 try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&SPORTS[s.sport])st=Object.assign(st,s)}catch(e){}
 
@@ -181,7 +181,7 @@ function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k)
  const pre=$('period').value==='0',ht=isHT(),run=!!st.runOn&&!pre;PREOFF.forEach(k=>{$(k).disabled=pre});if(ht)$('clock').disabled=$('poss').disabled=true;$('runTog').disabled=pre;$('runTog').setAttribute('aria-pressed',!!st.runOn);$('runTxt').textContent=st.runOn?'On':'Off';$('runBox').hidden=!st.runOn;$('preTog').setAttribute('aria-pressed',!!st.preOn);$('preTxt').textContent=st.preOn?'Shown':'Hidden';$('preBox').hidden=!st.preOn;$('preNote').textContent=st.preOn?'':preSummary();const gr=k=>run?z(k):0;$('ytg').disabled=$('dd').disabled=pre||ht||$('poss').value==='0';const dd=parseDD($('dd').value);$('dd').classList.toggle('bad',$('dd').value.trim()!==''&&!dd);const g=k=>pre?0:z(k);
  const I={hs:g('hs'),as:g('as'),period:perNum(),clock:pre||ht?0:parseClock($('clock').value),poss:pre||ht?0:+$('poss').value,ytg:Math.min(99,Math.max(1,n('ytg')||75)),pp:ppMin($('ytg').value),down:dd?dd.down:NaN,dist:dd?dd.dist:NaN,
   runH:gr('runH'),runA:gr('runA'),runMin:gr('runMin'),preSp:n('preSp'),preTot:n('preTot'),spLine:(st.mode==='yn'&&$('spTeam').value==='a'?-1:1)*n('spLine'),totLine:n('totLine'),
-  mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,fee:Math.max(0,isFinite(n('fee'))?n('fee'):2)/100,maxP:(n('maxp')>0&&n('maxp')<100?n('maxp'):75)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
+  mom:z('mom')/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,fee:Math.max(0,isFinite(n('fee'))?n('fee'):2)/100,maxP:(n('maxp')>0&&n('maxp')<100?n('maxp'):70)/100,bank:z('bank'),kelly:+$('kelly').value,sdM:n('sdM')>0?n('sdM'):c.sdM,sdT:n('sdT')>0?n('sdT'):c.sdT};
  ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
   const h=$('h_'+k);if(h)h.textContent=isFinite(I[k])?`${(I[k]*100).toFixed(1)}% · ${toAm(I[k])} · ${(1/I[k]).toFixed(2)}`:$(k).value.trim()?'Not a valid price':''});
  I.blow=st.blowOn!==false;$('blowTog').setAttribute('aria-pressed',I.blow);$('blowTxt').textContent=I.blow?'On':'Off';
@@ -417,7 +417,25 @@ function bars(svg,map,line,kind,pre){const W=svg.clientWidth,H=svg.clientHeight;
  s+=ticks(lo,hi,W).map(v=>`<text x="${x(v)}" y="${H-6}" text-anchor="middle">${kind==='m'?(v>0?'+':'')+v:v}</text>`).join('');
  if(isFinite(line)){const lx=kind==='m'?x(-line):m.l+(line-lo+.5)*bw;s+=`<line x1="${lx}" x2="${lx}" y1="${m.t-4}" y2="${m.t+ih}" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="${lx+(lx>W*.6?-4:4)}" y="${m.t-6}" text-anchor="${lx>W*.6?'end':'start'}" style="fill:var(--ink)">${kind==='m'?esc(N.h)+' '+sgn(line):'Total '+line}</text>`}
  if(isFinite(pre)){const px=kind==='m'?x(-pre):m.l+(pre-lo+.5)*bw,lx2=isFinite(line)?(kind==='m'?x(-line):m.l+(line-lo+.5)*bw):NaN,right=Math.abs(px-lx2)<2?px>W*.6:isFinite(lx2)?px<lx2:px>W*.6;s+=`<line x1="${px}" x2="${px}" y1="${m.t+10}" y2="${m.t+ih}" stroke="var(--cPre)" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/><text x="${px+(right?-4:4)}" y="${m.t+10}" text-anchor="${right?'end':'start'}" style="fill:var(--cPre)">Pregame ${kind==='m'?esc(N.h)+' '+sgn(+pre.toFixed(1)):+pre.toFixed(1)}</text>`}
- svg.innerHTML=s}
+ svg.innerHTML=s;svg._g={lo,hi,ml:m.l,mt:m.t,ih,bw,kind,map};if(svg._hv!=null)hvShow(svg,svg._hv)}
+// ---------- hover a margin or total chart: a line at that number and the model's chances either side ----------
+// The number snaps to whole and half points: Total 223.5 splits over and under; on a whole number the rest is a push.
+// On the margin chart a number is the home team's spread the other way round (margin 4.5 = home −4.5).
+function hvProbs(map,s){let t=0,up=0,eq=0;for(const[v,p]of map){t+=p;if(v>s+1e-9)up+=p;else if(Math.abs(v-s)<1e-9)eq+=p}return t>0?{up:up/t,eq:eq/t,dn:Math.max(0,1-(up+eq)/t)}:null}
+function hvShow(svg,s){const g=svg._g;if(!g||!R)return;const{N}=R,P=hvProbs(g.map,s);if(!P)return;const x=g.ml+(s-g.lo+.5)*g.bw;
+ let l=svg.querySelector('.hv-l');if(!l){l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('class','hv-l');svg.appendChild(l)}
+ l.setAttribute('x1',x);l.setAttribute('x2',x);l.setAttribute('y1',g.mt-4);l.setAttribute('y2',g.mt+g.ih);
+ const fig=svg.parentElement;let tip=fig.querySelector('.hv-tip');if(!tip){tip=document.createElement('div');tip.className='hv-tip';tip.setAttribute('role','status');fig.appendChild(tip)}
+ const am=p=>p>1/11&&p<10/11?` <i>${toAm(p)}</i>`:'',push=P.eq>.0005?`<span>Push ${pct(P.eq)}</span>`:'';
+ tip.innerHTML=g.kind==='t'?`<b>Total ${s}</b><span>Over ${pct(P.up)}${am(P.up)}</span><span>Under ${pct(P.dn)}${am(P.dn)}</span>${push}`
+  :s===0?`<b>Who wins</b><span>${esc(N.h)} ${pct(P.up)}${am(P.up)}</span><span>${esc(N.a)} ${pct(P.dn)}${am(P.dn)}</span>${P.eq>.0005?`<span>Tie ${pct(P.eq)}</span>`:''}`
+  :`<b>${esc(N.h)} ${sgn(-s)}</b><span>${esc(N.h)} ${sgn(-s)} covers ${pct(P.up)}${am(P.up)}</span><span>${esc(N.a)} ${sgn(s)} covers ${pct(P.dn)}${am(P.dn)}</span>${push}`;
+ tip.hidden=false;const w=fig.clientWidth,tw=tip.offsetWidth,left=x+12+tw>w?x-12-tw:x+12;tip.style.left=Math.max(4,Math.min(w-tw-4,left))+'px';tip.style.top=(g.mt+6)+'px'}
+function hvHide(svg){svg._hv=null;const l=svg.querySelector('.hv-l');if(l)l.remove();const t=svg.parentElement.querySelector('.hv-tip');if(t)t.hidden=true}
+for(const id of['mChart','tChart']){const svg=$(id);
+ const at=e=>{const g=svg._g;if(!g)return;const r=svg.getBoundingClientRect(),v=g.lo-.5+(e.clientX-r.left-g.ml)/g.bw;
+  const s=Math.round(Math.max(g.lo-.5,Math.min(g.hi+.5,v))*2)/2;svg._hv=s;hvShow(svg,s)};
+ svg.addEventListener('pointermove',at);svg.addEventListener('pointerdown',at);svg.addEventListener('pointerleave',()=>hvHide(svg))}
 let MAPG=null;
 function drawMap(){const svg=$('map'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H||!R)return;const{I,N,r}=R,D=r.D;
  const vis=D.cells.filter(c=>c[2]>=D.max*.006);let h0=Math.min(...vis.map(c=>c[0]))-1,h1=Math.max(...vis.map(c=>c[0]))+1,a0=Math.min(...vis.map(c=>c[1]))-1,a1=Math.max(...vis.map(c=>c[1]))+1;
@@ -785,11 +803,16 @@ function btRender(){const box=$('btList');if(!box)return;const open=BETS.filter(
    isFinite(mv)?`<span class="${mv>0?'up':mv<0?'dn':''}" title="${b.mk.k==='start'?'Last Kalshi price before the start':'Kalshi price 5 minutes after the bet'}">${b.mk.k==='start'?'At start':'5 min later'} ${pct(b.mk.p)} (${pp(mv)})</span>`:''].join('');
   const act=!res?`<span class="bt-q"><label>Price ¢<input class="bt-in" data-k="p" inputmode="decimal" value="${+(b.cost*100).toFixed(2)}"></label><label>Stake $<input class="bt-in" data-k="s" inputmode="decimal" value="${+b.stake||0}"></label><label>Contracts<input class="bt-in" data-k="c" inputmode="decimal" value="${+q.toFixed(2)}"></label></span><button data-act="win">Won</button><button data-act="loss">Lost</button><button data-act="push">Push</button>`
    :`<span class="cap">${b.fin?`Final ${esc(b.away)} ${b.fin.as}, ${esc(b.home)} ${b.fin.hs}`:'Settled by hand'}</span><button data-act="reopen">Reopen</button>`;
-  const legs=BT.isParlay(b)?`<ol class="bt-legs">${b.rule.legs.map((l,i)=>`<li class="${l.res||''}"><span>${esc(l.label)}<small>${esc(l.away&&l.home?`${l.away} @ ${l.home}`:'')}</small></span><em>${l.res?{win:'Won',loss:'Lost',push:'Push'}[l.res]||l.res:'Open'}</em>${b.res&&!l.res?'':`<span class="bt-lg">${['win','loss','push'].map(r=>`<button type="button" data-act="leg" data-leg="${i}" data-r="${r}" aria-pressed="${l.res===r}" title="Mark this leg ${r==='win'?'won':r==='loss'?'lost':'pushed'}">${r==='win'?'✓':r==='loss'?'✗':'P'}</button>`).join('')}</span>`}</li>`).join('')}</ol>`:'';
-  return `<div class="bt" data-id="${b.id}"><div class="bt-h"><b>${esc(b.label)}</b><button type="button" class="pk${BT.isModel(b)?' on':''}" data-act="pk" aria-pressed="${BT.isModel(b)}" title="${BT.isModel(b)?'Counts toward the model stats. Click if you didn’t go by the model.':'Your own pick: left out of the model stats. Click if you went by the model.'}">${BT.isModel(b)?'Model pick':'Own pick'}</button>${tag}</div><div class="bt-m">${BT.isParlay(b)?`Parlay · ${b.rule.legs.length} legs`:`${(GL.NAME[b.sp]||b.sp).toUpperCase()} · ${esc(b.away)} @ ${esc(b.home)}`} · ${when(b.at)}${b.state?` · ${esc(b.state.split(' · ').slice(1).join(' · '))}`:''}</div>${legs}<div class="bt-k">${k}</div><div class="bt-a">${act}<button class="del${BTV.sure===b.id?' sure':''}" data-act="del">${BTV.sure===b.id?'Remove?':'Remove'}</button></div></div>`}).join('')+(more>0?`<button type="button" class="btn sm bt-more" id="btMore">Show ${Math.min(20,more)} more (${more} left)</button>`:'')}
+  const legs=BT.isParlay(b)?`<ol class="bt-legs">${b.rule.legs.map((l,i)=>`<li class="${l.res||''}"><span>${esc(l.label)}${l.away&&l.home?(l.gid&&l.sp?`<button type="button" class="bt-go sm" data-act="leggame" data-leg="${i}" title="Open this game in the lab">${esc(`${l.away} @ ${l.home}`)} <i aria-hidden="true">›</i></button>`:`<small>${esc(`${l.away} @ ${l.home}`)}</small>`):''}</span><em>${l.res?{win:'Won',loss:'Lost',push:'Push'}[l.res]||l.res:'Open'}</em>${b.res&&!l.res?'':`<span class="bt-lg">${['win','loss','push'].map(r=>`<button type="button" data-act="leg" data-leg="${i}" data-r="${r}" aria-pressed="${l.res===r}" title="Mark this leg ${r==='win'?'won':r==='loss'?'lost':'pushed'}">${r==='win'?'✓':r==='loss'?'✗':'P'}</button>`).join('')}</span>`}</li>`).join('')}</ol>`:'';
+  return `<div class="bt" data-id="${b.id}"><div class="bt-h"><b>${esc(b.label)}</b><button type="button" class="pk${BT.isModel(b)?' on':''}" data-act="pk" aria-pressed="${BT.isModel(b)}" title="${BT.isModel(b)?'Counts toward the model stats. Click if you didn’t go by the model.':'Your own pick: left out of the model stats. Click if you went by the model.'}">${BT.isModel(b)?'Model pick':'Own pick'}</button>${tag}</div><div class="bt-m">${BT.isParlay(b)?`Parlay · ${b.rule.legs.length} legs`:b.gid&&b.sp?`<button type="button" class="bt-go" data-act="game" title="Open this game in the lab">${(GL.NAME[b.sp]||b.sp).toUpperCase()} · ${esc(b.away)} @ ${esc(b.home)} <i aria-hidden="true">›</i></button>`:`${(GL.NAME[b.sp]||b.sp).toUpperCase()} · ${esc(b.away)} @ ${esc(b.home)}`} · ${when(b.at)}${b.state?` · ${esc(b.state.split(' · ').slice(1).join(' · '))}`:''}</div>${legs}<div class="bt-k">${k}</div><div class="bt-a">${act}<button class="del${BTV.sure===b.id?' sure':''}" data-act="del">${BTV.sure===b.id?'Remove?':'Remove'}</button></div></div>`}).join('')+(more>0?`<button type="button" class="btn sm bt-more" id="btMore">Show ${Math.min(20,more)} more (${more} left)</button>`:'')}
 $('btList').addEventListener('click',e=>{if(e.target.closest('#btMore')){BTV.lim+=20;btRender();return}const a=e.target.closest('[data-act]');if(!a)return;const id=a.closest('.bt').dataset.id,b=BETS.find(x=>x.id===id);if(!b)return;const act=a.dataset.act;
  if(act==='del'){if(BTV.sure===id){BETS=BETS.filter(x=>x.id!==id);BTD.push({id,deleted_at:new Date().toISOString()});BTV.sure=null}else{BTV.sure=id;setTimeout(()=>{if(BTV.sure===id){BTV.sure=null;btRender()}},4000)}btSave();return}
- BTV.sure=null;if(act==='leg'){const i=+a.dataset.leg,l=b.rule.legs[i];BT.setLeg(b,i,l&&l.res===a.dataset.r?null:a.dataset.r);btSave();return}if(act==='pk'){b.mdl=!BT.isModel(b);b.mod=new Date().toISOString();btSave();return}if(act==='reopen')BT.reopen(b);else BT.settle(b,act,null);btSave()});
+ BTV.sure=null;
+ // the bet's game (or a parlay leg's): the one already loaded just switches to Current State; another one opens in the lab
+ if(act==='game'||act==='leggame'){const t=act==='game'?b:b.rule&&b.rule.legs[+a.dataset.leg];if(!t||!t.gid)return;
+  if(typeof LF!=='undefined'&&LF.id&&String(LF.id)===String(t.gid)){setTab('state');window.scrollTo({top:0,behavior:'smooth'});return}
+  a.classList.add('busy');a.innerHTML='Opening…';GL.openBet(t);return}
+ if(act==='leg'){const i=+a.dataset.leg,l=b.rule.legs[i];BT.setLeg(b,i,l&&l.res===a.dataset.r?null:a.dataset.r);btSave();return}if(act==='pk'){b.mdl=!BT.isModel(b);b.mod=new Date().toISOString();btSave();return}if(act==='reopen')BT.reopen(b);else BT.settle(b,act,null);btSave()});
 // an open bet's price, stake or contracts: price or stake keeps the price and works out contracts; contracts works out the stake
 $('btList').addEventListener('change',e=>{if(!e.target.classList.contains('bt-in'))return;const b=BETS.find(x=>x.id===e.target.closest('.bt').dataset.id),v=num(e.target.value),k=e.target.dataset.k;if(!b||!isFinite(v)||v<0)return;
  if(k==='p'){if(!(v>0&&v<100))return;const c=v/100;b.cost=c;b.listed=c;if(isFinite(b.mp))b.edge=b.mp-c-(R.I.fee||0);b.qty=(+b.stake||0)/c}
@@ -901,8 +924,8 @@ $('pgList').addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b)r
  const pgIO=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&!PG.seen){PG.seen=true;if(!PG.games.length){PG.sport=st.sport;pgFetch()}pgIO.disconnect()}},{rootMargin:'300px'});pgIO.observe($('pgSec'))}
 st.saved={};st.preOn=true; // every launch starts with an empty game and the pregame lines open
 const g=st.g||GDEF;GLOBAL.forEach(k=>$(k).value=g[k]??GDEF[k]);
-// the max price you take went from 80% to 75% (Dec 2026): move a setting still on the old default
-if(!st.mx75){if(String($('maxp').value).trim()==='80')$('maxp').value='75';st.mx75=true}
+// the max price you take went from 80% to 75%, then 70% (Dec 2026): move a setting still on an old default
+if(!st.mx70){if(['80','75'].includes(String($('maxp').value).trim()))$('maxp').value='70';st.mx75=true;st.mx70=true}
 const TS=tabState();if(TS){st.sport=TS.sport;if(TS.preOn!=null)st.preOn=TS.preOn}
 load(TS?TS.snap:BLANK(st.sport));pressed();setTab(TABS.includes(st.tab)?st.tab:'state');update();btRender();bfInit();setTimeout(btSweep,3000);setInterval(()=>{if(!document.hidden&&BT.openCount())btSweep()},120e3);
 // after a reload: follow the same game again; the feed fetches the newest score straight away

@@ -4,12 +4,12 @@
 // boxes, and returns the model, every priced line and the recommendation. Pure: needs model.js and GL.amP only.
 const SCAN=(()=>{
 // your settings, saved by the lab in localStorage 'lll' (the boxes in Model and Staking, same units as there)
-const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25',fee:'2',maxp:'75'};
+const GDEF={mom:'40',thresh:'3',bank:'1000',kelly:'0.25',fee:'2',maxp:'70'};
 function settings(raw){const s=raw||{},g=Object.assign({},GDEF,s.g||{}),n=k=>num(g[k]);
- // the max price went from 80% to 75% (Dec 2026): a setting still on the old default counts as 75
- const mp=!s.mx75&&String(g.maxp).trim()==='80'?75:n('maxp');
+ // the max price went from 80% to 75%, then 70% (Dec 2026): a setting still on an old default counts as 70
+ const mp=!s.mx70&&['80','75'].includes(String(g.maxp).trim())?70:n('maxp');
  return{mom:(isFinite(n('mom'))?n('mom'):40)/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,fee:Math.max(0,isFinite(n('fee'))?n('fee'):2)/100,
-  maxP:(mp>0&&mp<100?mp:75)/100,bank:isFinite(n('bank'))?n('bank'):1000,kelly:isFinite(n('kelly'))?n('kelly'):.25,mode:s.mode==='yn'?'yn':'book',fmt:s.fmt||'prob'}}
+  maxP:(mp>0&&mp<100?mp:70)/100,bank:isFinite(n('bank'))?n('bank'):1000,kelly:isFinite(n('kelly'))?n('kelly'):.25,mode:s.mode==='yn'?'yn':'book',fmt:s.fmt||'prob'}}
 const P=v=>{const p=GL.amP(v);return isFinite(p)?p:NaN};
 // the lab's inputs for one game. r = LV.parse result, pre / live = {mlH, mlA, spH, spHo, spAo, tot, ov, un}
 function inputs(sp,r,pre,live,S){const c=SPORTS[sp];pre=pre||{};live=live||{};

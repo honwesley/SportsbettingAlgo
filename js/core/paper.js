@@ -15,6 +15,9 @@ function day(k,list=load()){const L=list.filter(b=>dayOf(b)===k),done=L.filter(b
  const pnl=done.reduce((s,b)=>s+(+b.pnl||0),0),risk=open.reduce((s,b)=>s+(+b.stake||0),0);
  return{day:k,n:L.length,open:open.length,w:done.filter(b=>b.res==='win').length,l:done.filter(b=>b.res==='loss').length,p:done.filter(b=>b.res==='push').length,
   pnl,risk,bank:BANK+pnl,cash:Math.max(0,BANK+pnl-risk)}}
+// "Knicks 54, Hornets 50 · 3rd qtr 4:12": the score and where the game is
+const perOf=(sp,r)=>r.half?'Halftime':r.period?`${r.period>SPORTS[sp].per?'OT':SPORTS[sp].lab[r.period-1]||'P'+r.period}${r.clock?' '+r.clock:''}`:'';
+const stateOf=(sp,r,N)=>{const p=perOf(sp,r);return `${N.a} ${r.as}, ${N.h} ${r.hs}${p?' · '+p:''}`};
 const idOf=(sp,gid,label)=>{let h=0;for(const c of String(label))h=(h*31+c.charCodeAt(0))>>>0;return`p-${sp}-${gid}-${h.toString(36)}`};
 // record the suggested lines of one game. o = SCAN.run result, r = live state, N = {a,h} names. Returns how many were new.
 function record(sp,g,o,r,N,mode,list=load(),now=Date.now()){if(!o||!o.picks||!o.picks.length)return 0;
@@ -23,11 +26,11 @@ function record(sp,g,o,r,N,mode,list=load(),now=Date.now()){if(!o||!o.picks||!o.
   const rule=BT.ruleFromSide(x.key,x.yes,o.I.spLine,o.I.totLine,mode==='yn');if(!rule||!(x.cost>0&&x.cost<1))continue;
   // ¼ Kelly of the day's bankroll, never more than the cash not already riding on open paper bets
   const D=day(k,list),stake=Math.round(Math.min(D.cash,Math.max(0,D.bank*(x.kelly||0)*KF))*100)/100;
-  const per=r.half?'Halftime':r.period?`${r.period>SPORTS[sp].per?'OT':SPORTS[sp].lab[r.period-1]||'P'+r.period}${r.clock?' '+r.clock:''}`:'';
+  const per=perOf(sp,r);
   const at=new Date(now).toISOString();
   list.unshift({id,at,mod:at,sp,gid:String(g.id),gt:g.t||null,away:N.a,home:N.h,label:x.label,rule,listed:x.listed,cost:x.cost,mp:x.mp,fair:isFinite(x.fair)?x.fair:null,
    edge:x.edge,power:isFinite(x.power)?Math.round(x.power*10)/10:null,stake,mdl:true,src:'paper',mode:mode==='yn'?'yn':'book',ct:mode==='yn'?(x.yes?'yes':'no'):null,
-   state:`${N.a} ${r.as}, ${N.h} ${r.hs}${per?' · '+per:''}`,pre:false});
+   state:stateOf(sp,r,N),pre:false});
   have.add(id);n++}
  if(n)save(list);return n}
 // a finished game settles its open paper bets
@@ -80,5 +83,5 @@ async function forget(){F.h=null;F.st='none';try{await idb.set('paperFile',null)
 function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(toFile(load()),null,2)+'\n'],{type:'application/json'}));a.download=FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 // follow or unfollow a game on any page: save, so the recorder knows (only if the file is connected and allowed)
 if(typeof window!=='undefined'){let t=null;window.addEventListener('sa-follow',()=>{clearTimeout(t);t=setTimeout(()=>autosave(),2000)})}
-return{mergePaper,mySettings,KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
+return{stateOf,mergePaper,mySettings,KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
 if(typeof module!=='undefined')module.exports={PB};

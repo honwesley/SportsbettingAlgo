@@ -6,9 +6,9 @@ global.GL=require('../js/core/loader.js').GL;
 const {SCAN}=require('../js/core/scan.js');
 // settings: defaults, units, and the 80% -> 75% max price move
 let s=SCAN.settings(null);
-assert.deepStrictEqual([s.thresh,s.fee,s.maxP,s.bank,s.kelly,s.mom],[.03,.02,.75,1000,.25,.4]);
-assert.strictEqual(SCAN.settings({g:{maxp:'80'}}).maxP,.75);
-assert.strictEqual(SCAN.settings({g:{maxp:'80'},mx75:true}).maxP,.8);
+assert.deepStrictEqual([s.thresh,s.fee,s.maxP,s.bank,s.kelly,s.mom],[.03,.02,.7,1000,.25,.4]);
+assert.strictEqual(SCAN.settings({g:{maxp:'80'}}).maxP,.7);assert.strictEqual(SCAN.settings({g:{maxp:'75'},mx75:true}).maxP,.7);
+assert.strictEqual(SCAN.settings({g:{maxp:'80'},mx70:true}).maxP,.8);assert.strictEqual(SCAN.settings({g:{maxp:'72'}}).maxP,.72);
 assert.strictEqual(SCAN.settings({g:{maxp:'70',thresh:'4',fee:'0'}}).thresh,.04);
 assert.strictEqual(SCAN.settings({g:{fee:'0'}}).fee,0);
 // inputs: halftime (basketball), football possession, a hockey power play, live prices from American odds
@@ -29,7 +29,7 @@ for(const x of R.picks){assert.ok(x.edge>=s.thresh&&x.ev>0&&!x.over&&x.pick);ass
 for(let i=1;i<R.picks.length;i++)assert.ok(R.picks[i-1].power>=R.picks[i].power);
 // pricing over the cap is never suggested
 const C=SCAN.run('nba',{period:4,clock:'1:00',hs:90,as:70},{spH:'-3',tot:'214.5',mlH:'-150',mlA:'+130'},{mlH:'-2000',mlA:'+1100',spH:'-18.5',spHo:'-110',spAo:'-110',tot:'175.5',ov:'-110',un:'-110'},s,{h:'H',a:'A'});
-assert.ok(C.picks.every(x=>x.listed<=.75+1e-9));
+assert.ok(C.picks.every(x=>x.listed<=.7+1e-9));
 // special games
 assert.strictEqual(GL.special({note:'CFP Quarterfinal - Rose Bowl Game Presented by Prudential'},'cfb').k,'cfp');
 assert.strictEqual(GL.special({note:'CFP Quarterfinal - Rose Bowl Game Presented by Prudential'},'cfb').short,'CFP Quarterfinal · Rose Bowl Game');

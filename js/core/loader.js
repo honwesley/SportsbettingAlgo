@@ -95,7 +95,8 @@ const GOTD_IC='<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true
 function card(g,sp,opt={}){const lv=opt.live||null,base=g.o||(opt.pre||null),o=base||{},sel=opt.sel===g.id,ph=phase(g,sp);
  const live=g.st==='in',post=g.st==='post',scored=(live||post)&&g.a.score!=null&&g.h.score!=null;
  // the line shown on each team's row: live moneyline while the game is on (DraftKings live, or Kalshi if it was read), the pregame one before
- const L=live&&lv?lv:o,mlA=amTxt(L.mlA),mlH=amTxt(L.mlH),pA=amP(L.mlA),pH=amP(L.mlH),kx=live&&!lv?opt.kx:null;
+ // a moneyline of −1000 or longer says the game is over: both sides show a dash
+ const L=live&&lv?lv:o,gone=num(L.mlA)<=-1000||num(L.mlH)<=-1000,mlA=gone?'—':amTxt(L.mlA),mlH=gone?'—':amTxt(L.mlH),pA=amP(L.mlA),pH=amP(L.mlH),kx=live&&!lv?opt.kx:null;
  const lab={live:'Live',ot:'OT',break:'Break',final:'Final',delay:'Delayed',pre:''}[ph];
  const when=live?`<span class="st st-${ph}"><i class="ldot" aria-hidden="true"></i>${ph==='live'||ph==='ot'?'Live · ':ph==='delay'?'Delayed · ':''}${esc(status(g))}</span>`:post?`<span class="st st-${ph}">${esc(/final/i.test(g.sd)?g.sd:'Final')}</span>`:`<span>${esc(tm(g.t))}</span>`;
  const row=(t,ml,fav,other,kp)=>{const[c1,c2]=colors(t,sp),lead=scored&&t.score>other.score,lose=post&&scored&&t.score<other.score;
@@ -128,7 +129,16 @@ function wireFollow(root,find,onChange){root.addEventListener('click',e=>{const 
 const matches=(g,q)=>!q||[g.a.loc,g.a.name,g.a.abbr,g.h.loc,g.h.name,g.h.abbr].some(x=>String(x).toLowerCase().includes(q));
 // hand-off from the home page to the lab: the chosen game waits in localStorage for a few minutes
 const PENDING='lll-pending';
-const sendToLab=(sp,g,href='lab.html')=>{try{localStorage.setItem(PENDING,JSON.stringify({sp,g,at:Date.now()}))}catch(e){}location.href=href+'#loaded'};
+// (from the lab itself the address only changes its #, which doesn't reload the page: reload it)
+const sendToLab=(sp,g,href='lab.html')=>{try{localStorage.setItem(PENDING,JSON.stringify({sp,g,at:Date.now()}))}catch(e){}
+ let u;try{u=new URL(href+'#loaded',location.href)}catch(e){location.href=href+'#loaded';return}
+ if(u.pathname===location.pathname){if(location.hash!=='#loaded')history.replaceState(null,'',u.href);location.reload()}else location.href=u.href};
+// a logged bet (or parlay leg) → its game in the lab: found on ESPN's schedule for its day (or the day either side),
+// else opened with the teams the bet names. Needs the bet's league and ESPN game id (sp, gid).
+async function openBet(b,href='lab.html'){if(!b||!b.sp||!b.gid)return false;const base=b.gt||b.at,day=typeof ptKey==='function'?ptKey(base):ymd(new Date(base));
+ for(const d of[day,shiftDay(day,-1),shiftDay(day,1)]){try{const r=await fetchDay(b.sp,d);const g=(r.games||[]).find(x=>String(x.id)===String(b.gid));if(g){sendToLab(b.sp,g,href);return true}}catch(e){}}
+ const T=n=>({id:'',loc:n||'',name:n||'',abbr:'',c:'',alt:'',rank:null,score:null,win:false,rec:''});
+ sendToLab(b.sp,{id:String(b.gid),t:b.gt||b.at,st:'pre',sd:'',clock:'',per:0,half:false,a:T(b.away),h:T(b.home),o:null},href);return true}
 const takePending=()=>{try{const v=JSON.parse(localStorage.getItem(PENDING)||'null');localStorage.removeItem(PENDING);if(v&&v.g&&PATH[v.sp]&&Date.now()-v.at<15*60e3)return v}catch(e){}return null};
 const SUMMARY=sp=>ESPN+PATH[sp].split('/scoreboard')[0]+'/summary?event=';
 // conference standings for the pro leagues: abbreviation -> {conf, seed}, from ESPN, kept for 6 hours
@@ -221,5 +231,5 @@ function parseOdds(j){const out={live:null,pre:null};const s=v=>v==null||v===''?
   if(/live/i.test(name)){if(!out.live)out.live=o}else if(!out.pre)out.pre=o}
  return out}
 async function odds(sp,id,signal){if(!CORE[sp])return null;const r=await fetch(`https://sports.core.api.espn.com/v2/sports/${CORE[sp]}/events/${id}/competitions/${id}/odds`,{cache:'no-store',signal});if(!r.ok)throw new Error('HTTP '+r.status);return parseOdds(await r.json())}
-return{rhLink,pmusLink,special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
+return{openBet,rhLink,pmusLink,special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
 if(typeof module!=='undefined')module.exports={GL};

@@ -10,8 +10,10 @@
 //   min_power       alert on every new pick with at least this power score (8 = Strong)
 //   followed_games  also alert on any pick on a game you follow (the stars on the site)
 //   games_of_the_day also alert on any pick on a Game of the Day
+//   min_minutes_between_texts  the list is texted when it changes, at most this often (minutes)
+//   max_in_text     how many lines one text lists (the rest are on Live Picks)
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),{execFile}=require('child_process');
-const DEF={mac:true,text_to:'',phone:true,ntfy_topic:'',ntfy_server:'https://ntfy.sh',min_power:8,followed_games:true,games_of_the_day:true};
+const DEF={mac:true,text_to:'',min_minutes_between_texts:1,max_in_text:12,phone:true,ntfy_topic:'',ntfy_server:'https://ntfy.sh',min_power:8,followed_games:true,games_of_the_day:true};
 function config(file){let c={},fresh=false;try{c=JSON.parse(fs.readFileSync(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw new Error(`Can't read ${file}: ${e.message}`);fresh=true}
  c=Object.assign({},DEF,c);if(!c.ntfy_topic){c.ntfy_topic='sports-algo-'+crypto.randomBytes(8).toString('hex');fresh=true}
  if(fresh){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(c,null,2)+'\n')}
@@ -51,11 +53,32 @@ function block(x){const b=x.b,st=String(b.state||'').split(' · '),pc=(st[1]||''
   `${b.label} · ${(b.listed*100).toFixed(1)}% (${x.am})${b.power!=null?' · power '+b.power.toFixed(1):''}${x.gotd?' · Game of the Day':''}${x.followed?' · Following':''}`,
   x.rh&&x.rh.url?`Robinhood: ${x.rh.url}`:SITE].join('\n')}
 const textOf=L=>[DASH,...L.flatMap(x=>[block(x),DASH])].join('\n');
+// ---------- the list of what's available now, texted whenever it changes ----------
+// Every pass the recorder hands over every line the model suggests right now (entries: {key, lg, b, am, rh, gotd,
+// followed}). When a line shows up or one is gone since the last text, the whole list goes out again, newest
+// marked NEW, with what dropped off underneath. A line keeps its key while its number moves (Under 133.5 → 134.5).
+const BS={sent:new Map(),at:0};
+const ptTime=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});
+function boardText(cur,gone,added,c,now,ended){const n=cur.length,max=Math.max(1,+c.max_in_text||12),A=new Set(added.map(x=>x.key));
+ const head=`Sports Algo · ${ptTime(now)} · ${n?`${n} line${n>1?'s':''} available${added.length?` (${added.length} new)`:''}`:'no lines available right now'}`;
+ const L=[head];if(n){L.push(DASH);for(const x of cur.slice(0,max)){L.push((A.has(x.key)?'NEW · ':'')+block(x));L.push(DASH)}
+  if(n>max)L.push(`+${n-max} more on Live Picks: ${SITE}`)}
+ if(gone.length){L.push('','No longer available:');for(const x of gone)L.push(`✕ ${x.lg} · ${x.b.label} (${x.b.away} vs ${x.b.home})${ended&&ended.has(x.gk)?' · game over':''}`)}
+ return L.join('\n')}
+async function board(c,entries,now=Date.now(),ended=new Set(),send=text){if(!c||!c.text_to)return null;
+ const cur=pick(entries,c).sort((p,q)=>(q.b.power||0)-(p.b.power||0)||String(p.key).localeCompare(String(q.key))),keys=new Set(cur.map(x=>x.key));
+ // keep each texted line's latest number and price, so a line that drops off is named as it last stood
+ for(const x of cur)if(BS.sent.has(x.key))BS.sent.set(x.key,x);
+ const added=cur.filter(x=>!BS.sent.has(x.key)),gone=[...BS.sent.values()].filter(x=>!keys.has(x.key));
+ if(!added.length&&!gone.length)return null;
+ if(now-BS.at<(+c.min_minutes_between_texts||0)*60e3)return{wait:true};
+ const ok=await send(c.text_to,boardText(cur,gone,added,c,now,ended));
+ if(ok===true){BS.sent=new Map(cur.map(x=>[x.key,x]));BS.at=now}
+ return{n:cur.length,added:added.length,gone:gone.length,ok}}
 // send the alerts for this pass; several at once go out as one message so the phone doesn't buzz ten times
 async function send(c,list){const L=pick(list,c);if(!L.length)return 0;const W=L.map(words);
  const strong=L.some(x=>x.b.power>=8),prio=strong?4:3;
- // one text per pass with every pick in it, each with its Robinhood link
- if(c.text_to)await text(c.text_to,textOf(L));
+ // texts are the list (board above); this is the Mac notification (and the ntfy push, if on) for new picks
  let t,b;if(L.length<=2){for(const w of W){if(c.mac)await mac(w.title,w.body);if(c.phone&&c.ntfy_topic)await phone(c,w.title,w.body,prio,w.link||SITE)}return L.length}
  t=`${L.length} new picks`;b=W.map(w=>`${w.title}: ${w.body.split('\n')[1]}`).join('\n');
  if(c.mac)await mac(t,W.map(w=>w.title).join(' · '));if(c.phone&&c.ntfy_topic)await phone(c,t,b,prio,SITE);return L.length}
@@ -64,4 +87,4 @@ async function test(c){const t='Sports Algo test alert',b='Alerts are working. N
 // save a setting into Logs/alerts.json
 function set(file,patch){const{c}=config(file);const n=Object.assign(c,patch);fs.writeFileSync(file,JSON.stringify(n,null,2)+'\n');return n}
 const setup=c=>`Phone alerts: install the free "ntfy" app (App Store or Google Play), tap +, and subscribe to this topic:\n\n    ${c.ntfy_topic}\n\n(server ${c.ntfy_server}). Keep the name private: anyone who has it can read your alerts.`;
-module.exports={textOf,block,config,set,pick,words,send,test,setup,mac,text,textOK,phone,DEF};
+module.exports={board,boardText,BS,textOf,block,config,set,pick,words,send,test,setup,mac,text,textOK,phone,DEF};

@@ -1490,3 +1490,17 @@ button.bk-t:focus-visible{outline:2px solid var(--ev)}
 .lp-pp-s>span{display:block}
 .lp-pp-s small{display:block;margin-bottom:3px}
 .lp-pp-f p{display:block}
+/* lab: hover the margin or total chart */
+#mChart,#tChart{cursor:crosshair;touch-action:pan-y}
+.hv-l{stroke:var(--mark);stroke-width:2;pointer-events:none}
+.hv-tip{position:absolute;z-index:3;display:grid;gap:3px;padding:8px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.35);font:600 12.5px Inter,sans-serif;color:var(--ink);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.hv-tip b{font:700 14px Inter,sans-serif;color:var(--mark)}
+.hv-tip i{font-style:normal;color:var(--mute);font-weight:500}
+.hv-tip[hidden]{display:none}
+/* bets: the game opens in the lab */
+.bt-go{all:unset;cursor:pointer;color:var(--ink);font-weight:600;border-bottom:1px dashed color-mix(in srgb,var(--ink) 40%,transparent);transition:color .15s,border-color .15s}
+.bt-go:hover{color:var(--mark);border-bottom-color:var(--mark)}
+.bt-go:focus-visible{outline:2px solid var(--mark);outline-offset:2px;border-radius:3px}
+.bt-go i{font-style:normal;color:var(--mute)}
+.bt-go.sm{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px;width:max-content}
+.bt-go.busy{color:var(--mute);border-bottom-color:transparent;cursor:progress}

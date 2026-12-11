@@ -220,7 +220,9 @@ function numbers(L){const D=settled(L),avg=f=>{const v=D.map(f).filter(fin);retu
 const pickBtn=b=>`<button type="button" class="pk${BT.isModel(b)?' on':''}" data-pk="${esc(b.id)}" aria-pressed="${BT.isModel(b)}" title="${BT.isModel(b)?'Counts toward the model stats. Click if you didn\'t go by the model.':'Your own pick: left out of the model stats. Click if you went by the model.'}">${BT.isModel(b)?'Model pick':'Own pick'}</button>`;
 document.addEventListener('click',e=>{const k=e.target.closest('.pk[data-pk]');if(!k)return;const b=ALL.find(x=>x.id===k.dataset.pk);if(!b)return;
  b.mdl=!BT.isModel(b);b.mod=new Date().toISOString();saveAll(ALL);render();window.dispatchEvent(new CustomEvent('sa-bets'))});
-const gameTxt=b=>BT.isParlay(b)?`Parlay · ${b.rule.legs.length} legs`:`${esc(b.away)} @ ${esc(b.home)}`;
+// the game, as a link into the lab when the bet knows its ESPN game
+const gameTxt=b=>BT.isParlay(b)?`Parlay · ${b.rule.legs.length} legs`:b.gid&&b.sp?`<button type="button" class="bt-go" data-game="${esc(b.id)}" title="Open this game in the lab">${esc(b.away)} @ ${esc(b.home)} <i aria-hidden="true">›</i></button>`:`${esc(b.away)} @ ${esc(b.home)}`;
+document.addEventListener('click',e=>{const g=e.target.closest('.bt-go[data-game]');if(!g)return;const b=ALL.find(x=>x.id===g.dataset.game);if(!b)return;e.preventDefault();e.stopPropagation();g.classList.add('busy');g.textContent='Opening…';GL.openBet(b)});
 // ---------- bets by day: pick a day, see every bet you made that day ----------
 const dKey=v=>ptKey(v);
 const DY={day:dKey(Date.now())};

@@ -42,6 +42,9 @@ const ORDER=['nfl','nba','nhl','cfb','cbb'];
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const log=(...a)=>console.log(`${hm(Date.now()).padStart(8)}  `+a.join(''));
 let lastSweep=0,quietUntil=0;
+// what the model suggests right now, game by game ('sp:id' → entries), for the texted list. A game whose feed or lines
+// didn't load this pass keeps its last entries, so a hiccup isn't texted as lines going away.
+const BOARD=new Map(),ENDED=new Set();
 // Game of the Day, as the home page picks it: needs a Comp team (ranked in college, top 4 in the pros' conferences)
 const ST={};async function standings(GL){for(const sp of['nba','nfl','nhl'])if(!ST[sp]||Date.now()-ST[sp].at>3*36e5){try{ST[sp]={m:await GL.standings(sp),at:Date.now()}}catch(e){}}}
 function gotdIds(GL,sp,games){const comp=(t,s)=>s==='cbb'||s==='cfb'?!!t.rank:!!(ST[s]&&ST[s].m&&t.abbr&&(ST[s].m.get(t.abbr)||{}).comp);
@@ -64,8 +67,11 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  let i=0,added=0,priced=0;
  const work=async()=>{while(i<live.length){const[sp,g]=live[i++];
   const[sum,od]=await Promise.all([fetch(GL.SUMMARY(sp)+encodeURIComponent(g.id),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),GL.odds(sp,g.id).catch(()=>null)]);
-  const r=sum&&LV.parse(sum,sp);if(!r||r.final||r.state==='post'||!od||!od.live)continue;
+  const r=sum&&LV.parse(sum,sp),gk=sp+':'+g.id;if(r&&(r.final||r.state==='post')){BOARD.delete(gk);continue}if(!r||!od||!od.live)continue;
   const N={h:GL.name(g.h,sp),a:GL.name(g.a,sp)};let o;try{o=SCAN.run(sp,r,g.o||od.pre||{},od.live,S,N)}catch(e){continue}priced++;
+  {const st=PB.stateOf(sp,{...r,hs:o.I.hs,as:o.I.as},N),rh=GL.rhLink(sp,g),gd=gotdIds(GL,sp,games[sp]).has(String(g.id)),fo=!!(F.follow&&F.follow.includes(gk));
+   BOARD.set(gk,o.picks.map(x=>({key:`${gk}:${x.key}${S.mode==='yn'?(x.yes?'+':'-'):''}`,gk,sp,lg:GL.NAME[sp],am:G('toAm')(x.listed),rh,gotd:gd,followed:fo,
+    b:{away:N.a,home:N.h,state:st,label:x.label,listed:x.listed,power:isFinite(x.power)?Math.round(x.power*10)/10:null}})))}
   const have=new Set(PB.load().map(b=>b.id)),n=PB.record(sp,g,o,{...r,hs:o.I.hs,as:o.I.as},N,S.mode);added+=n;
   if(n)for(const x of o.picks)if(!have.has(PB.idOf(sp,g.id,x.label))){const b=PB.load().find(b=>b.id===PB.idOf(sp,g.id,x.label));if(!b)continue;
    log(`new pick ${GL.NAME[sp].padEnd(4)} ${N.a} at ${N.h} (${b.state.split(' · ')[1]||''}): ${b.label} at ${(b.listed*100).toFixed(1)}%, power ${b.power}, stake $${b.stake.toFixed(2)}`);
@@ -74,7 +80,11 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  if(JSON.stringify(PB.load())!==before){
   // the browser may have saved in the meantime: merge once more just before writing
   const again=readFile();writeFile(PB.mergePaper(again.bets,PB.load()),again.settings||F.settings||null,again.follow||F.follow||null)}
- let alerted=0;if(alerts&&fresh.length){try{alerted=await AL.send(alerts,fresh);if(alerted)log(`alert sent for ${alerted} pick${alerted>1?'s':''}`)}catch(e){log('alert failed: '+e.message)}}
+ let alerted=0;if(alerts&&fresh.length){try{alerted=await AL.send(alerts,fresh)}catch(e){log('alert failed: '+e.message)}}
+ // games that are over (or no longer on the scoreboard as live) leave the list
+ const liveKeys=new Set(live.map(([sp,g])=>sp+':'+g.id));for(const k of[...BOARD.keys()])if(!liveKeys.has(k)){BOARD.delete(k);ENDED.add(k)}
+ if(alerts&&alerts.text_to){try{const t=await AL.board(alerts,[...BOARD.values()].flat(),Date.now(),ENDED);if(t&&t.ok===true)ENDED.clear();
+  if(t&&!t.wait)log(t.ok===true?`text sent: ${t.n} line${t.n===1?'':'s'} available (${t.added} new, ${t.gone} gone)`:`text failed: ${t.ok}`)}catch(e){log('text failed: '+e.message)}}
  const T=PB.day(PB.today());
  return{live:live.length,priced,added,fails,soon,today:T,alerted}}
 
