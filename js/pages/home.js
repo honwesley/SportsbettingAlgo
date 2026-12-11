@@ -26,6 +26,8 @@ $('themeBtn').addEventListener('click',()=>{S=write({theme:S.theme==='light'?'da
 pressed();
 // the header's height, for the frozen toolbar and league list
 if('ResizeObserver'in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px')).observe($('top'));
+// the sticky Load a Game bar's height (--lb): league headers stick just under it
+{const lb=document.querySelector('.ld-bar');if(lb&&'ResizeObserver'in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--lb',lb.offsetHeight+'px')).observe(lb)}
 
 // ---- game loader: every league (or one) for a day ----
 const ORDER=['nfl','nba','nhl','cfb','cbb','mma'];

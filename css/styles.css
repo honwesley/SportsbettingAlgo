@@ -1637,3 +1637,16 @@ body.lab-page{padding-top:var(--hh,62px)}
 .chap a:hover .chap-n,.chap a:focus-visible .chap-n{background:#ffd60a;color:#111318}
 .chap a[data-k=work]{grid-column:1/-1;border-color:color-mix(in srgb,#ffd60a 45%,#2c323b)}
 @media(max-width:700px){.chap-g{grid-template-columns:minmax(0,1fr)}.chap a[data-k=work]{grid-column:auto}}
+
+/* ---------- sticky section headers: each stays under the top bar while you scroll through its section ---------- */
+/* lab */
+body.lab-page .band .sec>h2,body.lab-page #pgSec .pg-h{position:sticky;top:var(--hh,62px);z-index:3;background:var(--bg);padding:8px 0 6px;margin-top:0}
+body.lab-page .ps-h{position:sticky;top:var(--hh,62px);z-index:3;background:var(--panel);padding:6px 0 4px;margin-top:-6px}
+/* home: league headers under the Load a Game bar; League Standings */
+.ld-grp h3{position:sticky;top:calc(var(--hh,62px) + var(--lb,0px));z-index:4;background:var(--panel);padding:8px 2px 6px;margin-top:0}
+.sd-h{position:sticky;top:var(--hh,62px);z-index:4;background:var(--bg);padding:8px 0}
+/* Live Picks: each league */
+.lp-lg h2{position:sticky;top:var(--hh,62px);z-index:4;background:var(--panel);padding:8px 2px 6px;margin-top:0}
+/* profile: each card's title row */
+.pf-ch{position:sticky;top:var(--hh,62px);z-index:4;background:var(--bg);padding:6px 0;margin-top:-6px}
+@media(max-width:760px){.ld-grp h3{top:var(--hh,62px)}}

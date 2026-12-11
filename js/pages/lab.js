@@ -1106,9 +1106,9 @@ GP.init({current:()=>LF.id,onPick:(g,sp,date)=>{PG.sport=sp;try{PG.date=date}cat
 const PSV={side:'a'};
 function psRender(){const body=$('psBody');if(!body)return;const here=LF.id&&LF.sp===st.sport,N=names();
  $('psTeam').innerHTML=here?['a','h'].map(k=>`<button type="button" data-side="${k}" aria-pressed="${PSV.side===k}">${esc(k==='a'?N.a:N.h)}</button>`).join(''):'';
- if(!here){$('psSrc').textContent='';body.innerHTML='<p class="cap">Load a game to see its player stats. They update with the live feed.</p>';return}
+ if(!here){$('psSrc').textContent='';body.innerHTML='<p class="cap">No game loaded.</p>';return}
  const P=LF.raw?PS.parse(LF.raw):[];$('psSrc').textContent=P.length?['ESPN box score',LF.st==='final'?'final':LF.last?'updated '+lfAgo():''].filter(Boolean).join(' · '):'';
- if(!P.length){body.innerHTML=`<p class="cap">${LF.st==='pre'||LF.st==='wait'?'Player stats show once the game starts.':'No box score yet. It fills in as the feed updates.'}</p>`;return}
+ if(!P.length){body.innerHTML=`<p class="cap">${LF.st==='pre'||LF.st==='wait'?'The game hasn\u2019t started yet.':'No box score yet.'}</p>`;return}
  const f=PS.fam(st.sport),mine=P.filter(p=>p.side===PSV.side||(!p.side&&PSV.side==='a'));
  const fmt=v=>v==null||v===''||(typeof v==='number'&&!isFinite(v))?'–':typeof v==='number'?String(Math.round(v*10)/10):String(v);
  const raw=(p,cat,key)=>{const c=p.cats[cat]||Object.values(p.cats)[0];if(!c)return '';const i=c.keys.findIndex(k=>k===key||k.split(/[-/]/)[0]===key);return i<0?'':c.stats[i]};

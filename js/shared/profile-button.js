@@ -1,4 +1,6 @@
 // Sports Algo: the profile button in the header, next to the light/dark switch (name, record and P&L from the bet tracker).
+// every page: the header's height as --hh, so sticky section headers sit right under it
+{const top=document.getElementById('top');if(top&&'ResizeObserver'in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',top.offsetHeight+'px')).observe(top)}
 const PCHIP=(()=>{
 const PERSON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6z" fill="currentColor"/></svg>';
 const initials=n=>String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
