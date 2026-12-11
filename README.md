@@ -7,6 +7,7 @@ No build step, no dependencies, no server. Everything runs in the browser. Netwo
 ## Features
 
 - **Home page.** `index.html` opens on today's games in every league (or one league), with a day picker and team search. Click a game and the lab opens with it loaded. It also links to the lab and every guide.
+- **Team pages.** `team.html?sp=nba&id=2`: click any team in League Standings (or find one with the search there, which covers every NFL, NBA, NHL, college football and college basketball team). It shows the record, streak, home/away/conference splits, last 10, points per game and the next game, then the whole season as a list: played games with the score (W/L, OT), games still to come with DraftKings' moneyline, spread and total once they're posted (fetched for the next 8 days), conference games, neutral sites and events like the NBA Cup tagged. Filters for played/upcoming, conference, home and away. Click a game to open it in the lab; click an opponent for their schedule. The league's standings are at the bottom.
 - **MMA.** UFC, PFL and the other events ESPN lists (Cage Warriors, PFL's regional cards). Each fight is a card on the home page: both fighters (red corner on the bottom row, like a home team) with records and countries, the weight class, 3 or 5 rounds, the round and time left while it's on, and how it ended (KO/TKO, submission or decision, with the round and time). Before a fight: DraftKings' moneylines, rounds total and method prices from ESPN. Each card's main event is its Fight of the Day (followed for you). In the lab, MMA swaps the score for *Rounds won* (your own scorecard), adds *Scheduled rounds*, *Winning this round* and a *Goes the distance* price, and shows who wins and how and when the fight ends. Rate a Line has Winner, Total rounds (with ranges) and Goes the distance. Live prices come from Kalshi's fight and go-the-distance markets; the Bet button links Kalshi and Robinhood (Polymarket US isn't linked for fights). Fights are on Live Picks, in paper picks, the recorder and its texts, and settle themselves: rounds totals from the time the fight ended, distance bets from whether it went to the judges. ESPN's MMA clock counts time gone in the round; the site turns it into time left.
 - **Live Picks.** `picks.html` (home page button, or the menu) runs the lab's model on every game on right now, with its DraftKings live lines and your Model and Staking settings, and lists each suggested line with its power score, price, model probability, edge, EV and stake, by league. Switch to *Every line* to see the power score of every listed line, filter to 6+ or 8+, and click a game to open it in the lab. Updates every 20 seconds.
 - **Paper picks.** Live Picks also records every line it suggests, once, at the price when it first shows up, as a paper bet: ¼ Kelly from a $100 bankroll that starts over each day. They settle from the final score and save into their own file, `Logs/sports-algo-paper.json` (press *Save to file* once). *Profile → Paper picks* (`profile.html?paper`) shows all the profile stats for them. Recording happens while a Live Picks tab is open (it can sit in the background), or with no browser at all through the Terminal recorder below. Format: [docs/BETS_FORMAT.md](docs/BETS_FORMAT.md#paper-picks--sports-algo-paperjson). A suggestion is only taken (paper pick, text) once it holds up: the same score on two updates at least 15 seconds apart with the price within 3¢, never in the last minute of a game, never with more than 25 points of edge (that almost always means a stale line or score), and never the other side of a line taken in the last 5 minutes. Live Picks shows what's being held and why.
@@ -46,7 +47,7 @@ npx serve .
 ## Files
 
 ```
-index.html  lab.html  profile.html  picks.html  bracket.html   the pages (kept at the top so their web addresses don't change)
+index.html  lab.html  team.html  profile.html  picks.html  bracket.html   the pages (kept at the top so their web addresses don't change)
 css/styles.css                        every style, light and dark
 js/pages/                             one script per page
 js/core/                              the logic, shared by the pages and the tests
@@ -89,7 +90,7 @@ test/                                 tests (run with node)
 | `tools/alerts.js` | The recorder's Mac notifications, iMessage texts and phone pushes (ntfy) |
 | `tools/record-picks.command` | Double-click in Finder to start the recorder (keeps the Mac awake while it runs) |
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
-| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js`, `mma.test.js` (fixtures in `test/fixtures/`) |
+| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js`, `mma.test.js`, `team.test.js` (fixtures in `test/fixtures/`) |
 
 ## Test the model
 
@@ -102,6 +103,7 @@ node test/paper.test.js
 node test/recorder.test.js
 node test/alerts.test.js
 node test/mma.test.js
+node test/team.test.js
 ```
 
 ## Record paper picks without a browser

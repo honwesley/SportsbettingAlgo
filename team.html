@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Schedule · Sports Algo</title>
+<meta name="claude:search" content="A team's season on Sports Algo: its record, streak, home and away splits, every game played with the score, and every game still to come with its DraftKings moneyline, spread and total. Each game opens in the lab, each opponent opens its own schedule, and the league standings sit at the bottom.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="css/styles.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+</head>
+<body class="home team-page">
+<header class="top" id="top">
+  <a class="brand" href="index.html" aria-label="Sports Algo home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo</span></a>
+  <div class="hnav">
+    <a class="hprof" href="profile.html" id="mprof"><span class="mp-av" id="mpAv" aria-hidden="true"></span><span class="mp-t"><b id="mpName">Profile</b><span class="mp-pl" id="mpPl"></span></span></a>
+    <div class="seg sm" id="themes"><button id="themeBtn" class="icon" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
+    <button type="button" class="hsum" id="hsum" aria-controls="menu" aria-expanded="false"></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="menu" aria-expanded="false" aria-label="Menu" title="Menu"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="menu" id="menu" hidden>
+      <div class="msec"><h3>Odds format</h3><div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob" title="Probability %">Prob %</button><button data-f="am" title="American odds">American</button><button data-f="dec" title="Decimal odds">Decimal</button></div></div>
+      <div class="msec"><h3>Market style</h3><div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div></div>
+      <div class="msec"><h3>League Guides</h3>
+        <details class="guide" id="guideDrop"><summary>Choose a league</summary>
+          <nav class="glist" aria-label="League guides">
+          <a href="guides/cbb.html"><b>CBB</b><span>Men's College Basketball</span></a>
+          <a href="guides/cfb.html"><b>CFB</b><span>College Football</span></a>
+          <a href="guides/nfl.html"><b>NFL</b><span>National Football League</span></a>
+          <a href="guides/nba.html"><b>NBA</b><span>National Basketball Association</span></a>
+          <a href="guides/nhl.html"><b>NHL</b><span>National Hockey League</span></a>
+          </nav>
+        </details>
+        <a class="mguide" href="guides/betting.html"><b>Sports Betting Guide</b><span>Odds, the vig, bet types, EV and staking</span></a>
+        <a class="mguide mg-yt" href="guides/videos.html"><svg class="mg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff3b30" stroke-width="2"/><path d="M10 8.2v7.6l6-3.8z" fill="#ff3b30"/></svg><b>YouTube Videos</b></a>
+      </div>
+      <div class="mlinks"><a class="mlink" href="lab.html">Open the Lab →</a><a class="mlink" href="bracket.html">CFP Bracket →</a><a class="mlink" href="picks.html">Live Picks →</a></div>
+    </div>
+  </div>
+</header>
+
+<main class="tm" id="tm">
+  <nav class="tm-crumbs" aria-label="Breadcrumb"><a href="index.html">Load a Game</a><span aria-hidden="true">›</span><span id="tmCrumb">Team schedule</span></nav>
+  <section class="tm-hero is-loading" id="tmHero" aria-live="polite">
+    <div class="tm-id"><div class="tm-logo"></div><div><p class="tm-lg">&nbsp;</p><h1 class="tm-name">Loading…</h1><p class="tm-stand">&nbsp;</p></div></div>
+  </section>
+  <section class="tm-sched" aria-labelledby="tmSchedT">
+    <div class="tm-bar" id="tmBar">
+      <h2 id="tmSchedT">Schedule</h2>
+      <div class="seg sm tm-f" id="tmF" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="played" aria-pressed="false">Played</button><button type="button" data-f="up" aria-pressed="false">Upcoming</button></div>
+      <div class="seg sm tm-f" id="tmW" aria-label="Where"><button type="button" data-w="conf" aria-pressed="false" title="Conference games only">Conference</button><button type="button" data-w="home" aria-pressed="false">Home</button><button type="button" data-w="away" aria-pressed="false">Away</button></div>
+      <button type="button" class="btn tm-jump" id="tmJump"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 3v13M4.5 10.5 10 16l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>League standings</button>
+    </div>
+    <p class="cap tm-cap" id="tmCap"></p>
+    <ol class="tm-list" id="tmList" aria-describedby="tmCap"></ol>
+  </section>
+  <section class="sd" aria-label="League Standings" id="standings"></section>
+</main>
+<footer class="hm-foot">Statistical Model for Sports Betting, Wesley Hon. Schedules, scores and lines from ESPN and DraftKings.</footer>
+
+<script src="js/shared/tz.js"></script>
+<script src="js/data/teamdata.js"></script>
+<script src="js/data/teams.js"></script>
+<script src="js/core/loader.js"></script>
+<script src="js/core/players.js"></script>
+<script src="js/core/bets.js"></script>
+<script src="js/core/paper.js"></script>
+<script src="js/shared/profile-button.js"></script>
+<script src="js/shared/standings.js"></script>
+<script src="js/pages/team.js"></script>
+</body>
+</html>

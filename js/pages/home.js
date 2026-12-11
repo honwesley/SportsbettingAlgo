@@ -192,20 +192,6 @@ $('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm,.cg,.c2b,.
  b.classList.add('on');const op=b.querySelector('.gm-act')||b.querySelector('.cg-s,.c2s,.gotd-t');if(op)op.textContent='Opening…';write({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});
 fetchAll();loadStandings();if(typeof BT!=='undefined')setTimeout(()=>BT.sweep(),4000);
 
-// ---- League standings at the bottom: every team by conference with its record ----
-const SD={sp:'nfl',run:0};
-const sdHead=sp=>sp==='nhl'?['W-L-OT','PTS']:sp==='nba'||sp==='nfl'?['W-L','Conf']:['W-L','Streak'];
-async function sdLoad(){const sp=SD.sp,run=++SD.run;$('sdMsg').textContent='Loading standings…';$('sdOut').innerHTML='';
- let confs,ap=new Map();try{[confs,ap]=await Promise.all([GL.standingsFull(sp),GL.apRanks(sp).catch(()=>new Map())])}catch(e){if(run===SD.run){$('sdMsg').textContent="Couldn't reach ESPN for standings. Try again in a minute.";}return}
- if(run!==SD.run)return;
- if(!confs.length){$('sdMsg').textContent='No standings yet for this league.';return}
- const col=sp==='cbb'||sp==='cfb',teams=confs.reduce((n,c)=>n+c.rows.length,0),h=sdHead(sp);
- const nComp=col?confs.reduce((n,c)=>n+c.rows.filter(r=>ap.has(r.id)).length,0):confs.reduce((n,c)=>n+c.rows.filter(r=>r.comp).length,0);
- $('sdMsg').innerHTML=`${teams} teams in ${confs.length} conference${confs.length>1?'s':''}. Records from ESPN. <em class="c2c">C</em> Comp: ${col?`ranked in the AP Top 25${ap.size?'':' (rankings unavailable right now)'}`:`top 4 by record in its conference, plus ties with 4th`} (${nComp}). ★ your teams.`;
- const mine=r=>isMyTeam({abbr:r.abbr,loc:r.loc,name:r.name},sp);
- $('sdOut').innerHTML=confs.map(c=>`<div class="sd-c"><h3>${esc(c.name)}</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">${h[0]}</th><th scope="col">${h[1]}</th></tr></thead><tbody>${c.rows.map((r,i)=>{const rk=col?ap.get(r.id):null,cmp=col?!!rk:!!r.comp,hex=GL.teamHex({loc:r.loc,name:r.name,abbr:r.abbr},sp,null);
-  return `<tr class="${mine(r)?'me ':''}${cmp?'cmp':''}"><td>${i+1}</td><td><span class="sd-tn"><i class="sd-sw" style="background:${esc(hex||'var(--line)')}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${rk?`<b class="cg-rk">${rk}</b>`:''}<span class="sd-nm" title="${esc(r.disp)}">${esc(col?r.loc||r.disp:r.disp)}</span>${cmp?`<em class="c2c" title="${col?`Comp: AP #${rk}`:`Comp: top 4 by record in the ${esc(c.name)}${i>=4?' (tied with 4th)':''}`}">C</em>`:''}</span></td><td>${esc(r.rec)}</td><td>${esc(sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`}).join('')}</tbody></table></div>`).join('')}
-$('sdLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;SD.sp=b.dataset.s;[...$('sdLg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));sdLoad()});
-// load the standings when they scroll near (they sit at the bottom of the page)
-(()=>{const el=$('standings');if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();sdLoad()}},{rootMargin:'400px'});io.observe(el)}else sdLoad()})();
+// ---- League standings at the bottom (js/shared/standings.js): every team by conference, a search across all leagues ----
+SDW.mount($('standings'),{sp:'nfl',mine:isMyTeam,lazy:true});
 }

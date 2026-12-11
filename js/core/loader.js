@@ -284,6 +284,40 @@ async function standingsFull(sp){if(!STF[sp])return[];const K='sa-standings-full
  try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<3*36e5&&c.confs.length)return c.confs}catch(e){}
  const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${STF[sp]}/standings`);if(!r.ok)throw new Error('HTTP '+r.status);const confs=parseStandingsFull(await r.json(),sp);
  try{localStorage.setItem(K,JSON.stringify({at:Date.now(),confs}))}catch(e){}return confs}
+// ---------- a team's season: its schedule (played and still to come), for the team page ----------
+// ESPN's schedule feed for one team, the regular season plus any postseason, oldest game first. Each game is from
+// the team's side: us/them scores, W/L/T, home/away/neutral, the opponent (with its AP rank), ESPN's note
+// ("NBA Cup Championship"), TBD times. It has no betting lines: the team page gets those from the day's scoreboard.
+const teamUrl=(sp,id,season)=>`team.html?sp=${encodeURIComponent(sp)}&id=${encodeURIComponent(id)}${season?`&season=${encodeURIComponent(season)}`:''}`;
+function parseSchedule(a,b,sp,id){const T=(a&&a.team)||{},seen=new Set();
+ const evs=[...((a&&a.events)||[]),...((b&&b.events)||[])].filter(e=>e&&e.id&&!seen.has(e.id)&&seen.add(e.id));
+ const sc=x=>{const v=x&&x.score;const n=v==null||v===''?NaN:typeof v==='object'?+v.value:+v;return isFinite(n)?n:null};
+ const rk=x=>{const r=x&&x.curatedRank&&x.curatedRank.current;return r&&r<26?r:null};
+ const games=evs.map(e=>{const c=(e.competitions||[])[0]||{},cs=c.competitors||[],tid=x=>String((x.team&&x.team.id)||x.id||'');
+  const me=cs.find(x=>tid(x)===String(id))||cs[0]||{},op=cs.find(x=>x!==me)||{},ot=op.team||{},s=(c.status&&c.status.type)||((e.status||{}).type)||{};
+  const st=s.state||'pre',us=sc(me),them=sc(op),canc=/postpon|cancel|suspend|forfeit/i.test(`${s.name||''} ${s.detail||''}`);
+  const done=st==='post'&&!canc&&us!=null&&them!=null,nt=[...(c.notes||[]),...(e.notes||[])].find(n=>n&&n.headline);
+  return{id:String(e.id),t:e.date||c.date,st,done,canc,det:s.shortDetail||s.detail||'',tbd:e.timeValid===false,
+   home:me.homeAway==='home',neutral:!!c.neutralSite,rank:rk(me),us,them,
+   res:done?(me.winner?'W':op.winner?'L':us>them?'W':us<them?'L':'T'):null,ot:/\b(OT|SO|\d+OT)\b/.test(`${s.shortDetail||''} ${s.detail||''}`),
+   opp:{id:/^\d+$/.test(tid(op))&&!/^TBD$/i.test(ot.location||ot.displayName||'')?tid(op):'',loc:ot.location||'',name:ot.name||'',nick:ot.nickname||ot.shortDisplayName||'',abbr:ot.abbreviation||'',disp:ot.displayName||'',
+    logo:(ot.logos&&ot.logos[0]&&ot.logos[0].href)||ot.logo||'',rank:rk(op)},
+   note:nt?String(nt.headline):'',post:+((e.seasonType&&e.seasonType.type)||0)===3,week:(e.week&&e.week.text)||'',venue:(c.venue&&c.venue.fullName)||'',
+   conf:c.conferenceCompetition===true?true:c.conferenceCompetition===false?false:null}}).sort((x,y)=>Date.parse(x.t)-Date.parse(y.t));
+ return{sp,id:String(id),team:{id:String(T.id||id),abbr:T.abbreviation||'',loc:T.location||'',name:T.name||'',disp:T.displayName||'',c:T.color||'',
+  logo:T.logo||(T.logos&&T.logos[0]&&T.logos[0].href)||'',rec:T.recordSummary||'',stand:T.standingSummary||'',season:(a&&a.season&&a.season.displayName)||''},games,
+  // ESPN's current season, and the one asked for (a past season keeps the team's current record and standing: don't show those for it)
+  cur:+(a&&a.season&&a.season.year)||0,year:+((a&&a.requestedSeason&&a.requestedSeason.year)||(a&&a.season&&a.season.year))||0,label:(a&&(a.requestedSeason||a.season)&&(a.requestedSeason||a.season).displayName)||''}}
+const TSCH=new Map();
+async function teamSchedule(sp,id,fresh,season){if(!STF[sp]||!id)throw new Error('No schedule for this league');const k=sp+':'+id+':'+(season||''),c=TSCH.get(k);
+ if(!fresh&&c&&Date.now()-c.at<5*60e3)return c.v;
+ const u=t=>{const q=[season?'season='+encodeURIComponent(season):'',t?'seasontype='+t:''].filter(Boolean).join('&');return `${ESPN}${STF[sp]}/teams/${encodeURIComponent(id)}/schedule${q?'?'+q:''}`};
+ const[a,b]=await Promise.all([fetch(u(0),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}),
+  fetch(u(3),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+ const v=parseSchedule(a,b,sp,id);TSCH.set(k,{at:Date.now(),v});return v}
+// every team in the five team leagues (from the standings), for the team search
+async function allTeams(){const out=[];await Promise.all(Object.keys(STF).map(async sp=>{try{const confs=await standingsFull(sp);
+ for(const c of confs)for(const r of c.rows)out.push({sp,id:r.id,abbr:r.abbr,loc:r.loc,name:r.name,disp:r.disp,rec:r.rec,conf:c.name})}catch(e){}}));return out}
 // ---------- where to bet on a game: Robinhood, Polymarket and Kalshi ----------
 // Polymarket's game pages are found through its public search (it allows websites to read it).
 // Kalshi doesn't, so its game page is built from the schedule the way Kalshi names games
@@ -340,5 +374,5 @@ function parseOdds(j){const out={live:null,pre:null};const s=v=>v==null||v===''?
   if(/live/i.test(name)){if(!out.live)out.live=o}else if(!out.pre)out.pre=o}
  return out}
 async function odds(sp,id,signal){if(!CORE[sp])return null;const r=await fetch(`https://sports.core.api.espn.com/v2/sports/${CORE[sp]}/events/${id}/competitions/${id}/odds`,{cache:'no-store',signal});if(!r.ok)throw new Error('HTTP '+r.status);return parseOdds(await r.json())}
-return{mmaLive,MMA_LG,parseMMA,mmaHow,mmaOdds,fetchMMA,mmaFight,kxFights,kxMatch,mmaKalshi,mmaLinks,mmaCode,openBet,rhLink,pmusLink,special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
+return{STF,teamUrl,parseSchedule,teamSchedule,allTeams,mmaLive,MMA_LG,parseMMA,mmaHow,mmaOdds,fetchMMA,mmaFight,kxFights,kxMatch,mmaKalshi,mmaLinks,mmaCode,openBet,rhLink,pmusLink,special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
 if(typeof module!=='undefined')module.exports={GL};
