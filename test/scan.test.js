@@ -47,4 +47,27 @@ out=GL.gotd([G(3,T(1),T(null),['-120','+100']),G(6,T(null),T(18)),G(4,T(null),T(
 out=GL.gotd([G(3,T(1),T(null)),G(6,T(null),T(18))],'cfb',{comp});assert.strictEqual(out.length,2);
 out=GL.gotd([G(3,T(1),T(null)),G(6,T(null),T(18))],'nba',{comp});assert.deepStrictEqual(out.map(x=>x.g.id),[3]);
 assert.deepStrictEqual(GL.gotd([G(4,T(null),T(null))],'nba',{comp}),[]);
+// bet links: addresses checked on Robinhood and Polymarket US, Dec 10 2026 (4:00 PM PT = Dec 10 in New York)
+const tm=(loc,name,abbr)=>({loc,name,abbr}),at=(a,h,t='2026-12-11T00:00:00Z')=>({t,a,h});
+const RH=(sp,g)=>GL.rhLink(sp,g).url.split('/events/')[1];
+assert.strictEqual(RH('nba',at(tm('New York','Knicks','NY'),tm('Charlotte','Hornets','CHA'))),'new-york-vs-charlotte-dec-10-2026/');
+assert.strictEqual(RH('nba',at(tm('Utah','Jazz','UTAH'),tm('Los Angeles','Lakers','LAL'))),'utah-vs-los-angeles-l-dec-10-2026/');
+assert.strictEqual(RH('nba',at(tm('Houston','Rockets','HOU'),tm('LA','Clippers','LAC'))),'houston-vs-los-angeles-c-dec-10-2026/');
+assert.strictEqual(RH('nhl',at(tm('Calgary','Flames','CGY'),tm('New York','Islanders','NYI'))),'calgary-vs-new-york-i-dec-10-2026/');
+assert.strictEqual(RH('nhl',at(tm('St. Louis','Blues','STL'),tm('Utah','Mammoth','UTA'))),'st-louis-vs-utah-dec-10-2026/');
+assert.strictEqual(RH('nfl',at(tm('Denver','Broncos','DEN'),tm('New York','Jets','NYJ'),'2026-12-13T18:00:00Z')),'denver-vs-new-york-j-dec-13-2026/');
+assert.strictEqual(RH('cbb',at(tm('Southern Miss','Golden Eagles','USM'),tm('McNeese','Cowboys','MCN'))),'southern-miss-vs-mcneese-state-dec-10-2026/');
+assert.strictEqual(RH('cbb',at(tm("Mount St. Mary's",'Mountaineers','MSM'),tm('Coppin State','Eagles','COPP'))),'mount-st-marys-vs-coppin-state-dec-10-2026/');
+assert.strictEqual(RH('cfb',at(tm('Texas Tech','Red Raiders','TTU'),tm('Miami','Hurricanes','MIA'),'2026-12-20T00:30:00Z')),'texas-tech-vs-miami-fl-dec-19-2026/');
+assert.strictEqual(RH('cfb',at(tm('Delaware','Blue Hens','DEL'),tm('Miami (OH)','RedHawks','M-OH'),'2026-12-22T20:00:00Z')),'delaware-vs-miami-oh-dec-22-2026/');
+assert.strictEqual(GL.rhLink('nba',at(tm('a','b','A'),tm('c','d','C'))).sure,true);assert.strictEqual(GL.rhLink('cbb',at(tm('a','b','A'),tm('c','d','C'))).sure,false);
+const PM=(sp,g)=>GL.pmusLink(sp,g).url;
+assert.strictEqual(PM('nba',at(tm('New York','Knicks','NY'),tm('Charlotte','Hornets','CHA'))),'https://polymarket.us/sports/nba/nba-ny-cha-2026-12-10');
+assert.strictEqual(PM('nba',at(tm('Oklahoma City','Thunder','OKC'),tm('Phoenix','Suns','PHX'))),'https://polymarket.us/sports/nba/nba-okc-pho-2026-12-10');
+assert.strictEqual(PM('nba',at(tm('Indiana','Pacers','IND'),tm('Washington','Wizards','WSH'))),'https://polymarket.us/sports/nba/nba-ind-was-2026-12-10');
+assert.strictEqual(PM('nhl',at(tm('Vegas','Golden Knights','VGK'),tm('Ottawa','Senators','OTT'))),'https://polymarket.us/sports/nhl/nhl-veg-ott-2026-12-10');
+assert.strictEqual(PM('nhl',at(tm('Nashville','Predators','NSH'),tm('Vancouver','Canucks','VAN'))),'https://polymarket.us/sports/nhl/nhl-nas-van-2026-12-10');
+assert.strictEqual(PM('nfl',at(tm('Minnesota','Vikings','MIN'),tm('New England','Patriots','NE'),'2026-12-11T01:15:00Z')),'https://polymarket.us/sports/nfl/nfl-min-ne-2026-12-10');
+assert.deepStrictEqual(GL.pmusLink('cbb',at(tm('a','b','A'),tm('c','d','C'))),{url:'https://polymarket.us/sports/cbb',game:false});
+const BL=GL.betLinks('nba',at(tm('New York','Knicks','NY'),tm('Charlotte','Hornets','CHA')));assert.ok(BL.robinhood&&BL.polymarket&&BL.kalshi&&/kxnbagame-26dec10nykcha$/.test(BL.kalshi.url));
 console.log('Live Picks and Game of the Day tests passed');

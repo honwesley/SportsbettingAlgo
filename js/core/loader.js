@@ -187,7 +187,28 @@ function kalshiLink(sp,g){if(!KX_SER[sp]||!g||!g.t||!g.a.abbr||!g.h.abbr)return 
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'2-digit',month:'short',day:'2-digit'}).formatToParts(new Date(g.t)).map(x=>[x.type,x.value]));
  const ev=`${KX_SER[sp]}-${p.year}${String(p.month).toUpperCase()}${p.day}${c(g.a.abbr)}${c(g.h.abbr)}`;
  return`https://kalshi.com/markets/${KX_SER[sp].toLowerCase()}/${sp}-game/${ev.toLowerCase()}`}
-async function betLinks(sp,g){const poly=await polyLink(sp,g).catch(()=>null);return{robinhood:null,polymarket:poly,kalshi:kalshiLink(sp,g)}}
+// Robinhood: robinhood.com/us/en/prediction-markets/<league>/events/<away>-vs-<home>-<mon>-<dd>-<yyyy>/ (the page also
+// answers without the random code Robinhood adds at the end). Teams go by city or school; teams sharing a city add
+// their first letter (los-angeles-l = Lakers, new-york-j = Jets). Checked against Robinhood's pages, Dec 2026: NBA, NHL
+// and NFL almost always match; college mostly does (schools Robinhood names differently are in RH_FIX).
+const RH_LG={nba:'mens-pro-basketball',nhl:'mens-pro-hockey',nfl:'pro-football',cbb:'college-basketball',cfb:'college-football'};
+const RH_SHARED={nfl:['New York','Los Angeles'],nba:['Los Angeles'],nhl:['New York']};
+const RH_FIX={all:{'Army':'army-west-point','UConn':'connecticut','McNeese':'mcneese-state','St. Thomas':'st-thomas-mn','SE Louisiana':'southeastern-louisiana'},
+ cfb:{'Miami':'miami-fl','Montana State':'montana-st','South Carolina State':'south-carolina-st','Youngstown State':'youngstown-st','South Dakota State':'south-dakota-st','Tarleton State':'tarleton-st'}};
+const slugRH=s=>String(s||'').toLowerCase().replace(/&/g,'').replace(/\./g,'').replace(/[()']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const etParts=t=>Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'short',day:'2-digit'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));
+function rhTeam(sp,t){const loc=t.loc==='LA'?'Los Angeles':t.loc,f=(RH_FIX[sp]||{})[loc]||RH_FIX.all[loc];if(f)return f;
+ return slugRH(loc)+((RH_SHARED[sp]||[]).includes(loc)?'-'+String(t.name||'').charAt(0).toLowerCase():'')}
+// {url, sure}: sure = a pro game (checked); college pages are a best guess (small schools often aren't listed)
+function rhLink(sp,g){if(!RH_LG[sp]||!g||!g.t||!g.a||!g.h||!g.a.loc||!g.h.loc)return null;const p=etParts(g.t);
+ return{url:`https://robinhood.com/us/en/prediction-markets/${RH_LG[sp]}/events/${rhTeam(sp,g.a)}-vs-${rhTeam(sp,g.h)}-${String(p.month).toLowerCase()}-${p.day}-${p.year}/`,sure:sp==='nba'||sp==='nhl'||sp==='nfl'}}
+// Polymarket US (polymarket.us, the CFTC-regulated one for US traders): polymarket.us/sports/nba/nba-ny-cha-2026-12-10,
+// ESPN's team codes in lower case except the few below. College codes are its own, so college links go to the day's list.
+const PMUS_FIX={nba:{WSH:'was',PHX:'pho',UTAH:'uta'},nhl:{VGK:'veg',MTL:'mon',NSH:'nas',WSH:'was'},nfl:{WSH:'was'}};
+function pmusLink(sp,g){if(!g||!g.t)return null;
+ if((sp==='nba'||sp==='nhl'||sp==='nfl')&&g.a&&g.h&&g.a.abbr&&g.h.abbr){const f=PMUS_FIX[sp]||{},c=a=>(f[a]||a).toLowerCase();return{url:`https://polymarket.us/sports/${sp}/${sp}-${c(g.a.abbr)}-${c(g.h.abbr)}-${etDay(g.t)}`,game:true}}
+ if(sp==='cbb'||sp==='cfb')return{url:`https://polymarket.us/sports/${sp}`,game:false};return null}
+function betLinks(sp,g){const r=rhLink(sp,g),p=pmusLink(sp,g),k=kalshiLink(sp,g);return{robinhood:r,polymarket:p,kalshi:k?{url:k,sure:true}:null}}
 async function standings(sp){if(!ST_PATH[sp])return null;const K='sa-standings3-'+sp;
  try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<6*36e5&&c.rows.length)return new Map(c.rows)}catch(e){}
  const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${ST_PATH[sp]}/standings`);if(!r.ok)throw new Error('HTTP '+r.status);const m=parseStandings(await r.json(),sp);
@@ -200,5 +221,5 @@ function parseOdds(j){const out={live:null,pre:null};const s=v=>v==null||v===''?
   if(/live/i.test(name)){if(!out.live)out.live=o}else if(!out.pre)out.pre=o}
  return out}
 async function odds(sp,id,signal){if(!CORE[sp])return null;const r=await fetch(`https://sports.core.api.espn.com/v2/sports/${CORE[sp]}/events/${id}/competitions/${id}/odds`,{cache:'no-store',signal});if(!r.ok)throw new Error('HTTP '+r.status);return parseOdds(await r.json())}
-return{special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
+return{rhLink,pmusLink,special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
 if(typeof module!=='undefined')module.exports={GL};

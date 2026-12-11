@@ -69,7 +69,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
   const have=new Set(PB.load().map(b=>b.id)),n=PB.record(sp,g,o,{...r,hs:o.I.hs,as:o.I.as},N,S.mode);added+=n;
   if(n)for(const x of o.picks)if(!have.has(PB.idOf(sp,g.id,x.label))){const b=PB.load().find(b=>b.id===PB.idOf(sp,g.id,x.label));if(!b)continue;
    log(`new pick ${GL.NAME[sp].padEnd(4)} ${N.a} at ${N.h} (${b.state.split(' · ')[1]||''}): ${b.label} at ${(b.listed*100).toFixed(1)}%, power ${b.power}, stake $${b.stake.toFixed(2)}`);
-   fresh.push({sp,lg:GL.NAME[sp],b,am:G('toAm')(b.listed),gotd:gotdIds(GL,sp,games[sp]).has(String(g.id)),followed:!!(F.follow&&F.follow.includes(sp+':'+g.id))})}}};
+   fresh.push({sp,lg:GL.NAME[sp],b,am:G('toAm')(b.listed),rh:GL.rhLink(sp,g),gotd:gotdIds(GL,sp,games[sp]).has(String(g.id)),followed:!!(F.follow&&F.follow.includes(sp+':'+g.id))})}}};
  await Promise.all(Array.from({length:Math.min(6,live.length)},work));
  if(JSON.stringify(PB.load())!==before){
   // the browser may have saved in the meantime: merge once more just before writing

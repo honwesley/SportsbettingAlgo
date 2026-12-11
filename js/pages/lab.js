@@ -570,16 +570,19 @@ const LIVENAME={as:'Away score',hs:'Home score',period:'Period',clock:'Clock',po
 const KS={on:true,ev:null,tried:false,busy:false,timer:null,last:0,fails:0,st:'',info:'',prev:{},got:null};
 // ---------- Bet on this game: Robinhood, Polymarket and Kalshi, from a button beside the score ----------
 // All three rows are always there; a site whose game page can't be found is grayed out with a dash.
-const BLK_SITES=[['robinhood','Robinhood','robinhood.com'],['polymarket','Polymarket','polymarket.com'],['kalshi','Kalshi','kalshi.com']];
+const BLK_SITES=[['robinhood','Robinhood','robinhood.com'],['polymarket','Polymarket US','polymarket.us'],['kalshi','Kalshi','kalshi.com']];
 const blk={got:false,run:0,links:null,busy:false,open:false,t:null};
 function blkReset(){blk.got=false;blk.links=null;blk.busy=false;blk.run++;blkUI()}
 async function blkFind(){if(typeof LF==='undefined'||!LF.id||!LF.game)return;const run=++blk.run,sp=LF.sp,g={t:LF.game.t||LF.t,a:LF.game.a,h:LF.game.h};
- blk.got=true;blk.busy=true;blk.links={robinhood:null,polymarket:null,kalshi:GL.kalshiLink(sp,g)};blkUI();
- const p=await GL.polyLink(sp,g).catch(()=>null);if(run!==blk.run)return;blk.links.polymarket=p;blk.busy=false;blkUI()}
+ // built from the teams and the date (no lookups, so nothing for a browser blocker to stop)
+ blk.got=true;blk.busy=false;blk.links=GL.betLinks(sp,g);blkUI()}
 function blkUI(){const box=$('blk');if(!box)return;const has=typeof LF!=='undefined'&&!!LF.id;box.hidden=!has;if(!has){blkShow(false);return}
  const L=blk.links||{},fav=d=>`<img class="blk-i" src="https://www.google.com/s2/favicons?domain=${d}&amp;sz=64" alt="" width="20" height="20" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'blk-i blk-l',textContent:'${d[0].toUpperCase()}'}))">`;
- const why={robinhood:"Robinhood doesn't let other websites look up its game pages, so this can't link to the game.",polymarket:blk.busy?'Looking for this game on Polymarket…':"Polymarket doesn't list this game (yet).",kalshi:'Kalshi game pages are linked for NBA, NFL and NHL games.'};
- $('blkList').innerHTML=BLK_SITES.map(([k,n,d])=>L[k]?`<a class="blk-r" href="${esc(L[k])}" target="_blank" rel="noopener noreferrer">${fav(d)}<span class="blk-n">${n}</span><span class="blk-u">Open ↗</span></a>`:`<span class="blk-r off" aria-disabled="true" title="${esc(why[k])}">${fav(d)}<span class="blk-n">${n}</span><span class="blk-u">${k==='polymarket'&&blk.busy?'…':'—'}</span></span>`).join('');
+ const why={robinhood:'Robinhood game pages are linked for NBA, NHL, NFL and college games.',polymarket:'Polymarket US is linked for NBA, NHL, NFL and college games.',kalshi:'Kalshi game pages are linked for NBA, NFL and NHL games.'};
+ // what the link opens: the game, a best guess at the game (college on Robinhood), or the day's list (college on Polymarket US)
+ const how=(k,x)=>k==='robinhood'&&!x.sure?['Open (best guess) ↗',"Built from the school names. If Robinhood says page not found, it doesn't list this game or names a school differently."]:k==='polymarket'&&!x.game?["Today's games ↗","Polymarket US names college teams its own way, so this opens its list of today's games."]:['Open ↗',''];
+ $('blkList').innerHTML=BLK_SITES.map(([k,n,d])=>{const x=L[k];if(!x)return `<span class="blk-r off" aria-disabled="true" title="${esc(why[k])}">${fav(d)}<span class="blk-n">${n}</span><span class="blk-u">—</span></span>`;
+  const[u,t]=how(k,x);return `<a class="blk-r" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer"${t?` title="${esc(t)}"`:''}>${fav(d)}<span class="blk-n">${n}</span><span class="blk-u">${u}</span></a>`}).join('');
  const n=BLK_SITES.filter(([k])=>L[k]).length;$('blkBtn').dataset.n=n;$('blkBtn').title=n?`Bet on this game: ${n} of 3 sites found`:'Bet on this game'}
 function blkShow(o){if(o===blk.open)return;blk.open=o;$('blkPop').hidden=!o;$('blkBtn').setAttribute('aria-expanded',o)}
 {const box=$('blk'),hov=matchMedia('(hover:hover)');

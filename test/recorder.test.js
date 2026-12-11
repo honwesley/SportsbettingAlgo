@@ -25,7 +25,9 @@ const AL=require('../tools/alerts.js');
  let s=await R.cycle(c);
  // the test game's picks are strong (power 10): one phone push each (or one for several), none on a non-Mac
  assert.ok(s.alerted>0&&sent.length>0);assert.strictEqual(sent[0].topic,c.ntfy_topic);assert.ok(/^10\.0 · .+ \(CBB\)$/.test(sent[0].title),sent[0].title);
- assert.ok(/Michigan 40, Rutgers 38/.test(sent[0].message)&&/model/.test(sent[0].message)&&sent[0].priority===4&&/picks\.html$/.test(sent[0].click));
+ assert.ok(/Michigan 40, Rutgers 38/.test(sent[0].message)&&/model/.test(sent[0].message)&&sent[0].priority===4);
+ // the alert links the game's Robinhood page
+ assert.ok(/robinhood\.com\/us\/en\/prediction-markets\/college-basketball\/events\/michigan-vs-rutgers-/.test(sent[0].click),sent[0].click);
  // which picks get an alert
  const B=p=>({b:{power:p}});assert.strictEqual(AL.pick([B(9),B(7.5),{...B(6.1),gotd:true},{...B(6.5),followed:true}],c).length,3);
  assert.strictEqual(AL.pick([B(7.9)],{...c,min_power:8}).length,0);assert.strictEqual(AL.pick([{...B(6),gotd:true}],{...c,games_of_the_day:false}).length,0);

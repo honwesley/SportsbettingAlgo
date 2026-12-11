@@ -19,9 +19,9 @@ function config(file){let c={},fresh=false;try{c=JSON.parse(fs.readFileSync(file
 // which new picks to alert on: power, a followed game, a Game of the Day
 function pick(list,c){return list.filter(x=>(isFinite(x.b.power)&&x.b.power>=c.min_power)||(c.followed_games&&x.followed)||(c.games_of_the_day&&x.gotd))}
 const why=x=>[x.b.power>=8?'Strong':'',x.gotd?'Game of the Day':'',x.followed?'Following':''].filter(Boolean).join(' · ');
-// one alert's words. x = {lg, b (the paper bet), am (American price), gotd, followed}
+// one alert's words. x = {lg, b (the paper bet), am (American price), gotd, followed, rh (Robinhood link)}
 function words(x){const b=x.b,st=b.state.split(' · ');
- return{title:`${b.power!=null?b.power.toFixed(1)+' · ':''}${b.label} (${x.lg})`,
+ return{link:x.rh&&x.rh.url||'',title:`${b.power!=null?b.power.toFixed(1)+' · ':''}${b.label} (${x.lg})`,
   body:`${st[0]}${st[1]?' · '+st[1]:''}\n${(b.listed*100).toFixed(1)}% (${x.am}) · model ${(b.mp*100).toFixed(1)}% · edge +${(b.edge*100).toFixed(1)}${why(x)?'\n'+why(x):''}`}}
 function mac(title,body){return new Promise(res=>{if(process.platform!=='darwin')return res(false);
  // arguments, not text pasted into the script, so team names can't break it
@@ -40,9 +40,10 @@ const SITE='https://honwesley.github.io/SportsbettingAlgo/picks.html';
 // send the alerts for this pass; several at once go out as one message so the phone doesn't buzz ten times
 async function send(c,list){const L=pick(list,c);if(!L.length)return 0;const W=L.map(words);
  const strong=L.some(x=>x.b.power>=8),prio=strong?4:3;
- let t,b;if(L.length<=2){for(const w of W){if(c.mac)await mac(w.title,w.body);if(c.text_to)await text(c.text_to,`Sports Algo · ${w.title}\n${w.body}\n${SITE}`);if(c.phone&&c.ntfy_topic)await phone(c,w.title,w.body,prio,SITE)}return L.length}
+ // texts carry the game's Robinhood page, so a tap opens it (the Live Picks page when there's none)
+ let t,b;if(L.length<=2){for(const w of W){if(c.mac)await mac(w.title,w.body);if(c.text_to)await text(c.text_to,`Sports Algo · ${w.title}\n${w.body}\n${w.link?'Robinhood: '+w.link:SITE}`);if(c.phone&&c.ntfy_topic)await phone(c,w.title,w.body,prio,w.link||SITE)}return L.length}
  t=`${L.length} new picks`;b=W.map(w=>`${w.title}: ${w.body.split('\n')[1]}`).join('\n');
- if(c.mac)await mac(t,W.map(w=>w.title).join(' · '));if(c.text_to)await text(c.text_to,`Sports Algo · ${t}\n${b}\n${SITE}`);if(c.phone&&c.ntfy_topic)await phone(c,t,b,prio,SITE);return L.length}
+ if(c.mac)await mac(t,W.map(w=>w.title).join(' · '));if(c.text_to)await text(c.text_to,`Sports Algo · ${t}\n${W.map(w=>`${w.title}: ${w.body.split('\n')[1]}${w.link?'\n'+w.link:''}`).join('\n')}`);if(c.phone&&c.ntfy_topic)await phone(c,t,b,prio,SITE);return L.length}
 async function test(c){const t='Sports Algo test alert',b='Alerts are working. New picks with power '+c.min_power+'+ will show up like this.';
  const m=c.mac?await mac(t,b):null,x=c.text_to?await text(c.text_to,`${t}\n${b}`):null,p=c.phone&&c.ntfy_topic?await phone(c,t,b,3,SITE):null;return{mac:m,text:x,phone:p}}
 // save a setting into Logs/alerts.json
