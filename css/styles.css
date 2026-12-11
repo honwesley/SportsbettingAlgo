@@ -1572,3 +1572,4 @@ body.is-mma .dash{grid-template-areas:"l map" "e e"}
 @media(max-width:1200px){body.is-mma .dash{grid-template-areas:"l l" "map map" "e e"}}
 @media(max-width:900px){body.is-mma .dash{grid-template-areas:"l" "map" "e"}}
 body.is-mma .possrow{grid-template-columns:minmax(0,1fr)}
+.gm-l .gm-betn{margin-left:0;display:inline-flex;align-items:center;height:18px;line-height:1;padding:0 8px}
