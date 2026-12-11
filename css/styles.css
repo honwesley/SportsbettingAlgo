@@ -1625,3 +1625,15 @@ body.lab-page{padding-top:var(--hh,62px)}
 .uc-head .tabs{margin-bottom:0}.uc-head .line-sw{margin:8px 0 0}
 @media(max-width:900px){.uc-head{position:static;box-shadow:none}}
 .uc-head .tabs{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* chapters as blocks, like the site's panels: two columns, numbered */
+.chap{width:min(470px,calc(100vw - 16px));padding:10px}
+.chap-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chap a{position:relative;display:grid;gap:2px;align-content:start;min-height:66px;padding:10px 12px 10px 38px;border:1px solid #2c323b;border-radius:12px;background:#1b1f25;transition:background .12s,border-color .12s}
+.chap a b{font:600 17px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.chap a span{font:500 11.5px/1.3 Inter,sans-serif}
+.chap-n{position:absolute;left:11px;top:11px;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;font:700 11px Inter,sans-serif;font-style:normal;background:#2a2f37;color:#c3c9d2}
+.chap a:hover,.chap a:focus-visible{background:#232831;border-color:#ffd60a}
+.chap a:hover .chap-n,.chap a:focus-visible .chap-n{background:#ffd60a;color:#111318}
+.chap a[data-k=work]{grid-column:1/-1;border-color:color-mix(in srgb,#ffd60a 45%,#2c323b)}
+@media(max-width:700px){.chap-g{grid-template-columns:minmax(0,1fr)}.chap a[data-k=work]{grid-column:auto}}

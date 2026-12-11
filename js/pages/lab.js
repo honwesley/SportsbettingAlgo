@@ -606,7 +606,7 @@ function setTab(t){if(t==='line')t=st.line==='other'?'other':'rate';if(t==='mode
 
 // ---------- chapters: hover the scoreboard (tap on a phone) for a list of the lab's sections ----------
 {const w=$('sbw'),nav=$('chap'),hov=matchMedia('(hover:hover)');let t=0;
- const show=o=>{clearTimeout(t);if(o){nav.querySelectorAll('a').forEach(a=>{const el=$(a.dataset.k);a.hidden=!el||el.offsetParent===null&&a.dataset.k!=='work'});nav.hidden=false}else nav.hidden=true;$('sb').setAttribute('aria-expanded',o)};
+ const show=o=>{clearTimeout(t);if(o){nav.querySelectorAll('a').forEach(a=>{const el=$(a.dataset.k);a.hidden=!el||el.offsetParent===null&&a.dataset.k!=='work'});let n=0;nav.querySelectorAll('a:not([hidden]) .chap-n').forEach(x=>{x.textContent=++n});nav.hidden=false}else nav.hidden=true;$('sb').setAttribute('aria-expanded',o)};
  w.addEventListener('mouseenter',()=>{if(hov.matches)show(true)});
  w.addEventListener('mouseleave',()=>{if(hov.matches){clearTimeout(t);t=setTimeout(()=>show(false),220)}});
  $('sb').addEventListener('click',e=>{if(!hov.matches)show(nav.hidden)});
