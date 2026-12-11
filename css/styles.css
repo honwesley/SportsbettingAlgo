@@ -1619,3 +1619,9 @@ body.lab-page{padding-top:var(--hh,62px)}
 /* Player Stats minimized */
 .ps-min{margin-left:auto}
 .psband.min .ps-card{padding-bottom:10px}
+
+/* User Controls: the title, tabs and Line switch stay put while the panel scrolls */
+.uc-head{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:8px;margin-bottom:2px;box-shadow:0 8px 10px -8px rgba(0,0,0,.45)}
+.uc-head .tabs{margin-bottom:0}.uc-head .line-sw{margin:8px 0 0}
+@media(max-width:900px){.uc-head{position:static;box-shadow:none}}
+.uc-head .tabs{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}
