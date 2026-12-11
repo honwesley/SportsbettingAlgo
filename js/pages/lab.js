@@ -747,14 +747,16 @@ function blkShow(o){if(o===blk.open)return;blk.open=o;$('blkPop').hidden=!o;$('b
  box.addEventListener('keydown',e=>{if(e.key==='Escape'){blkShow(false);$('blkBtn').focus()}})}
 const LF={sp:null,id:null,t:null,on:false,timer:null,busy:false,last:0,fails:0,held:new Set(),st:'',info:'',snap:null,note:''};
 const LIVEP=['mlA','mlH','spA','spH','ov','un','dsY','dsN'],lfPrices=()=>LIVEP.map(k=>$(k).value).join('|');
-function lfSet(sp,id,t,on){clearTimeout(LF.timer);setTimeout(()=>{try{btRender()}catch(e){}},0);LF.timer=null;kxReset();Object.assign(LF,{raw:null,sp,id:id||null,t:t||null,on:!!(id&&on),last:0,fails:0,st:id?'wait':'',info:'',snap:id?lfPrices():null,note:'',fin:null,settled:0,game:null});blkReset();try{psRender();otPlayers();plPicks()}catch(e){}LF.held.clear();lfUI();if(LF.on)lfPoll()}
+function lfSet(sp,id,t,on){clearTimeout(LF.timer);LF.gen=(LF.gen||0)+1;LF.busy=false;KS.busy=false;setTimeout(()=>{try{btRender()}catch(e){}},0);LF.timer=null;kxReset();Object.assign(LF,{raw:null,sp,id:id||null,t:t||null,on:!!(id&&on),last:0,fails:0,st:id?'wait':'',info:'',snap:id?lfPrices():null,note:'',fin:null,settled:0,game:null});blkReset();try{psRender();otPlayers();plPicks()}catch(e){}LF.held.clear();lfUI();if(LF.on)lfPoll()}
 function lfLater(ms){clearTimeout(LF.timer);LF.timer=LF.on?setTimeout(lfPoll,ms):null}
 async function lfPoll(){if(!LF.on||!LF.id)return;if(document.hidden){lfLater(5000);return}if(LF.busy)return;
- LF.busy=true;let r=null;
+ // each request belongs to one game: if you load another game while it's out, its answer is thrown away
+ const gen=LF.gen;LF.busy=true;let r=null;
  try{if(LF.sp==='mma'){const f=await GL.mmaFight(LF.id,LF.t);if(!f)throw new Error('fight not found');LF.raw=null;
    r={state:f.state,final:f.final,period:f.period,clock:f.clock,between:f.between,rounds:f.rounds,as:f.as,hs:f.hs,x:f.x,mma:true,date:LF.t,teams:{a:{abbr:f.teams.a.abbr,loc:f.teams.a.loc,name:f.teams.a.name,rec:f.teams.a.rec},h:{abbr:f.teams.h.abbr,loc:f.teams.h.loc,name:f.teams.h.name,rec:f.teams.h.rec}}};LF.fails=0}
   else{const res=await fetch(GL.SUMMARY(LF.sp)+encodeURIComponent(LF.id),{cache:'no-store'});if(!res.ok)throw new Error('HTTP '+res.status);const J=await res.json();LF.raw=J;try{psRender();otPlayers()}catch(x){}r=LV.parse(J,LF.sp,{runMin:+$('runMin').value||4});LF.fails=0}}
  catch(e){LF.fails++}
+ if(gen!==LF.gen)return;
  LF.busy=false;if(!LF.on)return;
  if(!r){if(LF.fails>=3){LF.on=false;LF.st='off';LF.info="Can't reach ESPN's game feed. The published preview can't go online; open the site from your folder or GitHub Pages."}else LF.st='err';lfUI();lfLater(20000);return}
  LF.last=Date.now();LF.st=r.final?'final':r.state==='pre'?'pre':'live';
@@ -863,7 +865,7 @@ function kxUI(){const box=$('kx');if(!box)return;box.hidden=!LF.id;if(!LF.id)ret
  else if(KS.st==='off')t=KS.info;
  else if(KS.st==='find'||!KS.st)t='Looking for live prices…';
  else if(KS.st==='err')t=`${dk?'ESPN':'Kalshi'} didn’t answer. Retrying…`;
- else if(KS.st==='shut')t=LF.sp==='mma'&&!KS.ev?'Kalshi doesn’t list this fight, so type the prices in.':dk?'No DraftKings odds for this game right now, so type the prices in.':'Kalshi has stopped trading this game.';
+ else if(KS.st==='shut')t=LF.sp==='mma'&&!KS.ev?'Kalshi doesn’t list this fight, so type the prices in.':dk?'':'Kalshi has stopped trading this game.';
  else if(KS.st==='live'&&b)t=''; // working: no description, just the prices in Live Lines
  else t='Connecting…';
  if(LF.sp!==st.sport)t='Paused while another league is showing.';
@@ -1076,6 +1078,12 @@ function pgLoad(g,sp=PG.sport){const o=g.o||{};
   preMLa:P(o.mlA),preMLh:P(o.mlH),mlA:P(o.mlA),mlH:P(o.mlH),
   preSp:isFinite(sh)?fmtLine(sh):'',spLine:isFinite(sh)?fmtLine(sh):'',spH:P(o.spHo),spA:P(o.spAo),
   preTot:isFinite(tot)?String(tot):'',totLine:isFinite(tot)?String(tot):'',ov:P(o.ov),un:P(o.un)};
+ // where the game is now, from the card (the live feed takes over within a second or two)
+ if(g.st!=='pre'&&g.a&&g.h&&g.a.score!=null&&g.h.score!=null){const c=SPORTS[sp];N.as=String(g.a.score);N.hs=String(g.h.score);
+  if(sp==='mlb'){N.period=g.st==='post'?'99':String(Math.min(15,Math.max(1,g.per||1)));const sd=String(g.sd||'');N.half=/^(bot|end)/i.test(sd)?'bot':'top';
+   if(g.sit){N.outs=String(g.sit.outs||0);N.bases=String(g.sit.b||0)}if(/^(mid|end)/i.test(sd))N.outs='3'}
+  else if(g.st==='post'){N.period=String(c.per);N.clock='0:00'}
+  else{N.period=g.half&&c.per%2===0?'ht':String(Math.min(Math.max(1,g.per||1),c.per+1));N.clock=g.half?'':String(g.clock||'')}}
  st.preOn=true;st.runOn=false;load(N);update();$('quick').value=quickNow();
  PG.sel=g.id;if(PG.sport===sp)pgRender();
  // a bracket game ESPN hasn't listed yet (id x-…) has no live feed to follow
