@@ -1946,7 +1946,7 @@ body.is-mlb .nomlb{display:none!important}
 .sa-leave body>main,.sa-leave body>section,.sa-leave body>.hm-foot{opacity:0!important;transform:translateY(-6px)!important;transition:opacity .16s ease-in,transform .16s ease-in!important}
 /* cards and sections ease in the first time they show up (a short stagger) */
 @keyframes saIn{from{opacity:0;transform:translateY(10px) scale(.99)}}
-.sa-in{animation:saIn .42s var(--ease-out) both;animation-delay:var(--sa-d,0ms)}
+.sa-in{animation:saIn .3s var(--ease-out) both;animation-delay:var(--sa-d,0ms)}
 /* panels, popups and dropdowns that open */
 @keyframes saPop{from{opacity:0;transform:translateY(-6px) scale(.985)}}
 .sa-pop{animation:saPop .24s var(--ease-out) both}
@@ -2054,9 +2054,9 @@ html.sa-m:not(.sa-calm){scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){.h-live-dot::after{animation:none}}
 /* entrances: a soft fade for what's on screen at first; a scroll reveal for the rest */
 @keyframes saFade{from{opacity:0}}
-.sa-fade{animation:saFade .55s ease both;animation-delay:var(--sa-d,0ms)}
+.sa-fade{animation:saFade .32s ease-out both;animation-delay:var(--sa-d,0ms)}
 .sa-rv{opacity:0;transform:translateY(36px) scale(.97);filter:blur(2px)}
-.sa-rv.sa-rv-in{opacity:1;transform:none;filter:none;transition:opacity .6s ease,transform .75s var(--ease-out),filter .6s ease;transition-delay:var(--sa-d,0ms)}
+.sa-rv.sa-rv-in{opacity:1;transform:none;filter:none;transition:opacity .38s ease-out,transform .48s var(--ease-out),filter .38s ease-out;transition-delay:var(--sa-d,0ms)}
 .sd-grid .sd-c{animation:none}
 @media(prefers-reduced-motion:reduce){.sa-fade{animation:none}.sa-rv{opacity:1;transform:none;filter:none}}
 

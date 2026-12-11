@@ -23,14 +23,14 @@ const keyOf=el=>{const c=el.querySelector&&el.querySelector('[data-id]'),id=el.d
 const AT=new Map(); // key → when its entrance started and its delay
 const ST=new Map(); // key → 'wait' (below the fold, not shown yet) or 'done'
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>{let k=0;es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left).forEach(e=>{const el=e.target;io.unobserve(el);
-  const d=Math.min(k++,8)*60;el.style.setProperty('--sa-d',d+'ms');el.classList.add('sa-rv-in');const key=keyOf(el);if(key){ST.set(key,'done');AT.set(key,{t:performance.now(),d})}})},{rootMargin:'0px 0px -8% 0px',threshold:.08}):null;
+  const d=Math.min(k++,8)*40;el.style.setProperty('--sa-d',d+'ms');el.classList.add('sa-rv-in');const key=keyOf(el);if(key){ST.set(key,'done');AT.set(key,{t:performance.now(),d})}})},{rootMargin:'0px 0px -8% 0px',threshold:.08}):null;
 function intro(el){if(calm||el.__saSeen||el.closest(SKIP))return;el.__saSeen=1;const k=keyOf(el);
  // the same card redrawn (a data refresh): keep whatever state the old one was in
  if(k&&gone.has(k)){if(ST.get(k)==='wait'&&io){el.classList.add('sa-rv');io.observe(el);return}
   // redrawn while its entrance is still playing: carry on from where it was
-  const a=AT.get(k),now=performance.now();if(a&&now-a.t<a.d+650){el.style.setProperty('--sa-d',(a.d-(now-a.t))+'ms');el.classList.add('sa-fade')}return}
+  const a=AT.get(k),now=performance.now();if(a&&now-a.t<a.d+400){el.style.setProperty('--sa-d',(a.d-(now-a.t))+'ms');el.classList.add('sa-fade')}return}
  const r=el.getBoundingClientRect(),inView=r.top<innerHeight-20&&r.bottom>0;
- if(inView||!io){const now=performance.now();if(now-t0>400){n=0;t0=now}el.style.setProperty('--sa-d',Math.min(n++,14)*35+'ms');el.classList.remove('sa-fade');void el.offsetWidth;el.classList.add('sa-fade');if(k){ST.set(k,'done');AT.set(k,{t:now,d:(Math.min(n-1,14))*35})}}
+ if(inView||!io){const now=performance.now();if(now-t0>400){n=0;t0=now}el.style.setProperty('--sa-d',Math.min(n++,14)*20+'ms');el.classList.remove('sa-fade');void el.offsetWidth;el.classList.add('sa-fade');if(k){ST.set(k,'done');AT.set(k,{t:now,d:(Math.min(n-1,14))*20})}}
  else{el.classList.add('sa-rv');io.observe(el);if(k)ST.set(k,'wait')}}
 const scan=root=>{if(root.nodeType!==1)return;if(root.matches&&root.matches(SEL))intro(root);root.querySelectorAll&&root.querySelectorAll(SEL).forEach(intro)};
 // ---------- things that open: fade up ----------
