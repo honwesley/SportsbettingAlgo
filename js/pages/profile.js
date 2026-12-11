@@ -154,18 +154,43 @@ function calib(L){const svg=$('calib'),wrap=svg.parentNode,tip=$('calibTip'),C=B
  svg.querySelectorAll('.cdot').forEach(el=>{const c=C[+el.dataset.i];el.addEventListener('mouseenter',()=>tipAt(tip,wrap,+el.getAttribute('cx'),+el.getAttribute('cy'),`<b>Model said ${c.name}</b><span>${c.n} bet${c.n===1?'':'s'} · model avg ${pct(c.model)}</span><span class="${c.actual>=c.model?'pos':'neg'}">Won ${pct(c.actual)}</span>`));el.addEventListener('mouseleave',()=>tip.hidden=true)})}
 
 // ---------- P&L calendar ----------
-function calendar(L){const D=settled(L),by=new Map();for(const b of D){const k=BT.dayOf(b);const x=by.get(k)||{p:0,n:0,w:0,l:0};x.p+=+b.pnl||0;x.n++;if(b.res==='win')x.w++;if(b.res==='loss')x.l++;by.set(k,x)}
+function calendar(L){const D=settled(L),by=new Map();for(const b of D){const k=BT.dayOf(b);const x=by.get(k)||{p:0,n:0,w:0,l:0,u:0,s:0};x.p+=+b.pnl||0;x.n++;x.s+=+b.stake||0;if(b.res==='win')x.w++;else if(b.res==='loss')x.l++;else x.u++;by.set(k,x)}
  if(!V.mo){const t=ptKey(Date.now()).split('-').map(Number);V.mo=[t[0],t[1]-1]} // opens on this month, with today picked
  const[y,mo]=V.mo,first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate(),lead=first.getDay(),today=day(new Date().toISOString());
  $('calMo').textContent=first.toLocaleDateString([],{month:'long',year:'numeric'});
  const inMo=[...by].filter(([k])=>k.startsWith(`${y}-${String(mo+1).padStart(2,'0')}`)),mx=Math.max(1,...inMo.map(([,x])=>Math.abs(x.p)));
- let h=['S','M','T','W','T','F','S'].map(d=>`<b class="dw">${d}</b>`).join('')+'<i></i>'.repeat(lead);
+ // each row ends with a week box: that Sunday-to-Saturday week's P&L (days in the next or last month count too)
+ const kOf=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`,rows=Math.ceil((lead+days)/7);V.wk=[];
+ const wkBox=r=>{const ks=Array.from({length:7},(_,j)=>kOf(new Date(y,mo,1-lead+7*r+j))),xs=ks.map(k=>by.get(k)||null),z=xs.filter(Boolean),W={ks,xs,p:0,n:0,w:0,l:0,u:0,s:0};
+  for(const x of z)for(const f of['p','n','w','l','u','s'])W[f]+=x[f];V.wk[r]=W;const col=W.p>0?'var(--win)':W.p<0?'var(--loss)':null;
+  return W.n?`<button type="button" class="wk" data-w="${r}" aria-expanded="false" aria-label="Week of ${fdate(ks[0]+'T20:00:00Z',{month:'long',day:'numeric'})}: ${W.n} bets, ${smoney(W.p)}. Show the summary"${col?` style="--wc:${col}"`:''}><span>Wk</span><b>${short(W.p)||'$0'}</b></button>`:`<div class="wk none" aria-hidden="true"><span>Wk</span><b>—</b></div>`};
+ let h=['S','M','T','W','T','F','S'].map(d=>`<b class="dw">${d}</b>`).join('')+'<b class="dw">Week</b>'+'<i></i>'.repeat(lead);
  for(let d=1;d<=days;d++){const k=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=by.get(k);
   const t=x?Math.min(1,Math.abs(x.p)/mx):0,col=x&&x.p>0?'var(--win)':x&&x.p<0?'var(--loss)':null;
-  h+=`<div class="cd${x?' has':''}${k===today?' today':''}${k===DY.day?' sel':''}" data-k="${k}" role="button" tabindex="0" aria-pressed="${k===DY.day}" aria-label="${fdate(k+'T20:00:00Z',{weekday:'long',month:'long',day:'numeric'})}${x?`: ${x.n} settled, ${smoney(x.p)}`:''}"${col?` style="background:color-mix(in srgb,${col} ${Math.round(18+t*62)}%,var(--panel))"`:''}${x?` title="${fdate(k+'T20:00:00Z')}: ${x.n} bet${x.n>1?'s':''}, ${x.w}–${x.l}, ${smoney(x.p)}"`:''}><span>${d}</span>${x?`<b>${short(x.p)||'$0'}</b>`:''}</div>`}
- $('cal').innerHTML=h;
+  h+=`<div class="cd${x?' has':''}${k===today?' today':''}${k===DY.day?' sel':''}" data-k="${k}" role="button" tabindex="0" aria-pressed="${k===DY.day}" aria-label="${fdate(k+'T20:00:00Z',{weekday:'long',month:'long',day:'numeric'})}${x?`: ${x.n} settled, ${smoney(x.p)}`:''}"${col?` style="background:color-mix(in srgb,${col} ${Math.round(18+t*62)}%,var(--panel))"`:''}${x?` title="${fdate(k+'T20:00:00Z')}: ${x.n} bet${x.n>1?'s':''}, ${x.w}–${x.l}, ${smoney(x.p)}"`:''}><span>${d}</span>${x?`<b>${short(x.p)||'$0'}</b>`:''}</div>`;if((lead+d)%7===0)h+=wkBox((lead+d)/7-1)}
+ if((lead+days)%7)h+='<i></i>'.repeat(7-(lead+days)%7)+wkBox(rows-1);
+ $('cal').innerHTML=h+'<div class="wk-pop" id="wkPop" role="dialog" aria-label="Week summary" hidden></div>';
  const tot=inMo.reduce((s,[,x])=>s+x.p,0),nb=inMo.reduce((s,[,x])=>s+x.n,0),up=inMo.filter(([,x])=>x.p>0).length,dn=inMo.filter(([,x])=>x.p<0).length,best=inMo.slice().sort((a,b)=>b[1].p-a[1].p)[0];
  $('calSum').innerHTML=nb?`${first.toLocaleDateString([],{month:'long'})}: <b class="${cls(tot)}">${smoney(tot)}</b> on ${nb} bet${nb>1?'s':''} · ${up} up day${up===1?'':'s'}, ${dn} down${best&&best[1].p>0?` · best ${fdate(best[0]+'T20:00:00Z')} ${smoney(best[1].p)}`:''}`:'No settled bets this month.'}
+// ---------- week summary popup ----------
+function wkOpen(btn){const W=V.wk[+btn.dataset.w],pop=$('wkPop');if(!W||!pop)return;
+ if(!pop.hidden&&pop.dataset.w===btn.dataset.w)return wkClose();
+ const done=W.w+W.l,roi=W.s>0?W.p/W.s:NaN,on=W.xs.map((x,i)=>x?[W.ks[i],x]:null).filter(Boolean),up=on.filter(([,x])=>x.p>0).length,dn=on.filter(([,x])=>x.p<0).length;
+ const best=on.slice().sort((a,b)=>b[1].p-a[1].p)[0],worst=on.slice().sort((a,b)=>a[1].p-b[1].p)[0],mx=Math.max(1,...on.map(([,x])=>Math.abs(x.p))),d=k=>fdate(k+'T20:00:00Z');
+ const strip=W.ks.map((k,i)=>{const x=W.xs[i],h=x?Math.max(8,Math.abs(x.p)/mx*100):0;return`<div class="wk-d" title="${d(k)}${x?`: ${smoney(x.p)}`:''}"><div class="wk-bar">${x?`<i class="${x.p>=0?'up':'dn'}" style="height:${h.toFixed(0)}%"></i>`:''}</div><small>${'SMTWTFS'[i]}</small></div>`}).join('');
+ pop.innerHTML=`<div class="wk-h"><b>Week of ${d(W.ks[0])} – ${d(W.ks[6])}</b><button type="button" class="wk-x" aria-label="Close">×</button></div>
+  <div class="wk-big ${cls(W.p)}">${smoney(W.p)}</div>
+  <div class="wk-strip">${strip}</div>
+  <dl class="wk-kv"><dt>Bets</dt><dd>${W.n}</dd><dt>Record</dt><dd>${W.w}–${W.l}${W.u?`–${W.u}`:''}${done?` <i>(${pct(W.w/done)} won)</i>`:''}</dd>
+  <dt>Staked</dt><dd>${money(W.s)}</dd><dt>ROI</dt><dd class="${cls(roi)}">${fin(roi)?(roi>0?'+':roi<0?'−':'')+pct(Math.abs(roi)):'—'}</dd>
+  <dt>Days</dt><dd>${up} up, ${dn} down</dd>${best&&best[1].p>0?`<dt>Best day</dt><dd>${d(best[0])} <span class="pos">${smoney(best[1].p)}</span></dd>`:''}${worst&&worst[1].p<0?`<dt>Worst day</dt><dd>${d(worst[0])} <span class="neg">${smoney(worst[1].p)}</span></dd>`:''}</dl>`;
+ pop.dataset.w=btn.dataset.w;pop.hidden=false;$('cal').querySelectorAll('.wk[aria-expanded]').forEach(b=>{const o=b===btn;b.setAttribute('aria-expanded',o);b.classList.toggle('open',o)});
+ // to the left of the week column, level with the row; kept inside the calendar
+ const g=$('cal'),gh=g.clientHeight,ph=pop.offsetHeight;pop.style.right=(g.clientWidth-btn.offsetLeft+8)+'px';pop.style.top=Math.max(0,Math.min(btn.offsetTop,gh-ph))+'px'}
+function wkClose(){const pop=$('wkPop');if(!pop||pop.hidden)return;pop.hidden=true;const b=$('cal').querySelector('.wk.open');if(b){b.classList.remove('open');b.setAttribute('aria-expanded','false');b.focus()}}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('.wk[data-w]');if(b){e.stopPropagation();wkOpen(b);return}if(e.target.closest('.wk-x'))wkClose()});
+document.addEventListener('click',e=>{if(!e.target.closest('#wkPop,.wk[data-w]'))wkClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')wkClose()});
 $('calPrev').addEventListener('click',()=>{let[y,m]=V.mo;m--;if(m<0){m=11;y--}V.mo=[y,m];calendar(sel())});
 $('calNext').addEventListener('click',()=>{let[y,m]=V.mo;m++;if(m>11){m=0;y++}V.mo=[y,m];calendar(sel())});
 
