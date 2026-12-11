@@ -11,7 +11,9 @@ const tell=()=>{try{window.dispatchEvent(new CustomEvent('sa-paper'))}catch(e){}
 const dayOf=b=>BT.dayOf(b);
 const today=()=>typeof ptKey==='function'?ptKey(Date.now()):new Date().toISOString().slice(0,10);
 // the day's bankroll: $100 plus what that day's settled paper bets made; cash = bankroll minus open stakes
-function day(k,list=load()){const L=list.filter(b=>dayOf(b)===k),done=L.filter(b=>b.res),open=L.filter(b=>!b.res);
+// picks taken out by the stale-feed rules (drop: why) stay in storage, so a merge can't bring them back, but count nowhere
+const shown=L=>L.filter(b=>!b.drop);
+function day(k,list=load()){const L=list.filter(b=>dayOf(b)===k&&!b.drop),done=L.filter(b=>b.res),open=L.filter(b=>!b.res);
  const pnl=done.reduce((s,b)=>s+(+b.pnl||0),0),risk=open.reduce((s,b)=>s+(+b.stake||0),0);
  return{day:k,n:L.length,open:open.length,w:done.filter(b=>b.res==='win').length,l:done.filter(b=>b.res==='loss').length,p:done.filter(b=>b.res==='push').length,
   pnl,risk,bank:BANK+pnl,cash:Math.max(0,BANK+pnl-risk)}}
@@ -35,7 +37,7 @@ function record(sp,g,o,r,N,mode,list=load(),now=Date.now()){if(!o||!o.picks||!o.
  if(n)save(list);return n}
 // a finished game settles its open paper bets
 function settleGame(sp,gid,as,hs,x){if(!gid||!isFinite(as)||!isFinite(hs))return 0;const L=load();let n=0;
- for(const b of L){if(b.res||b.sp!==sp||String(b.gid)!==String(gid))continue;const r=BT.outcome(b.rule,+as,+hs,x);if(r){BT.settle(b,r,{as:+as,hs:+hs,x});b.auto=true;n++}}
+ for(const b of L){if(b.res||b.drop||b.sp!==sp||String(b.gid)!==String(gid))continue;const r=BT.outcome(b.rule,+as,+hs,x);if(r){BT.settle(b,r,{as:+as,hs:+hs,x});b.auto=true;n++}}
  if(n)save(L);return n}
 // games that ended while no page was watching: look them up and settle them
 let busy=false;
@@ -44,6 +46,35 @@ async function sweep(){if(busy||typeof fetch!=='function')return 0;busy=true;let
   for(const g of games){try{if(g.sp==='mma'){const f=await GL.mmaFight(g.gid,g.gt||g.at);if(f&&f.final)n+=settleGame('mma',g.gid,f.as,f.hs,f.x);continue}
    const r=await fetch(GL.SUMMARY(g.sp)+encodeURIComponent(g.gid),{cache:'no-store'});if(!r.ok)continue;const f=BT.finalFrom(await r.json());if(f)n+=settleGame(g.sp,g.gid,f.as,f.hs)}catch(e){}}}
  finally{busy=false}return n}
+// ---------- the stale-feed rules, applied to picks already recorded ----------
+// Live Picks and the recorder now only take a pick that holds up across two updates, not in the last minute, not
+// over 25 pts of edge, and not the other side of a line taken in the last 5 minutes (SCAN.guard). guardFix applies
+// what can be checked after the fact (the update-to-update check can't: only the first update was kept) and then
+// replays each day's stakes as they'd have been without the removed picks: same ¼ Kelly share of the bankroll each
+// pick got, the bankroll = $100 + what had settled by then, never more than the cash not riding on open picks.
+const lateOf=b=>{if(b.sp==='mma')return false;const c=SPORTS[b.sp];if(!c)return false;const m=String(b.state||'').match(/·\s*(.+?)\s+(\d+):(\d{2})\s*$/);if(!m)return false;
+ const last=c.lab[c.per-1];return(m[1]===last||m[1]==='OT')&&(+m[2])*60+(+m[3])<60};
+function replay(list){const out=new Map(),days=new Map();for(const b of list){const k=dayOf(b);if(!days.has(k))days.set(k,[]);days.get(k).push(b)}
+ for(const L of days.values()){L.sort((x,y)=>String(x.at).localeCompare(String(y.at)));const done=[];
+  for(const b of L){const t=String(b.at),settled=done.filter(z=>z.res&&String(z.setAt||z.mod||'')<=t),bank=BANK+settled.reduce((s,z)=>s+(+z.pnl||0),0);
+   const risk=done.filter(z=>!z.res||String(z.setAt||z.mod||'')>t).reduce((s,z)=>s+(+z.stake||0),0);out.set(b.id,{bank,cash:Math.max(0,bank-risk)});done.push(b)}}
+ return out}
+function guardFix(list,now=new Date().toISOString(),G={maxEdge:.25,flipMs:5*60e3}){
+ const L=list.map(b=>Object.assign({},b)),why=new Map(),last=new Map();
+ for(const b of[...L].sort((x,y)=>String(x.at).localeCompare(String(y.at)))){if(b.drop)continue;
+  if(lateOf(b))why.set(b.id,'last minute of the game');else if(+b.edge>G.maxEdge)why.set(b.id,'over 25 pts of edge');
+  else{const g=`${b.sp}:${b.gid}:${b.rule&&b.rule.m}`,p=last.get(g);
+   if(p&&p.side!==(b.rule&&b.rule.p)&&Date.parse(b.at)-p.t<G.flipMs)why.set(b.id,'the other side of a line taken in the last 5 min');else last.set(g,{side:b.rule&&b.rule.p,t:Date.parse(b.at)})}}
+ // the Kelly share each pick got, from the bankroll it was staked from
+ const before=replay(L.filter(b=>!b.drop)),share=new Map();for(const b of L){const x=before.get(b.id);if(x)share.set(b.id,x.bank>0?(+b.stake||0)/x.bank:0)}
+ for(const b of L)if(why.has(b.id)){b.drop=why.get(b.id);b.res='void';b.pnl=0;b.notes=`Removed by the stale-feed rules: ${b.drop}`;b.rev=1;b.mod=now}
+ // replay the kept picks day by day, in order: stakes first, then each result at the new stake
+ const keep=L.filter(b=>!b.drop).sort((x,y)=>String(x.at).localeCompare(String(y.at))),days=new Map();for(const b of keep){const k=dayOf(b);if(!days.has(k))days.set(k,[]);days.get(k).push(b)}
+ for(const D of days.values()){const done=[];for(const b of D){const t=String(b.at),bank=BANK+done.filter(z=>z.res&&String(z.setAt||z.mod||'')<=t).reduce((s,z)=>s+(+z.pnl||0),0);
+   const risk=done.filter(z=>!z.res||String(z.setAt||z.mod||'')>t).reduce((s,z)=>s+(+z.stake||0),0),cash=Math.max(0,bank-risk);
+   const st=Math.round(Math.min(cash,Math.max(0,bank*(share.get(b.id)||0)))*100)/100;
+   if(Math.abs(st-(+b.stake||0))>.004){b.stake=st;if(b.res)b.pnl=+BT.pnl(b.res,st,b.cost).toFixed(2);b.rev=1;b.mod=now}done.push(b)}}
+ return{list:L,dropped:L.filter(b=>why.has(b.id)),changed:L.filter(b=>b.rev===1&&!why.has(b.id)).length}}
 // ---------- the file: Logs/sports-algo-paper.json, picked once, then saved into whenever the browser allows ----------
 // your Model and Staking settings go in the file too, so the Terminal recorder (tools/record-picks.js) prices the same way
 const mySettings=()=>{try{if(typeof SCAN==='undefined'||typeof localStorage==='undefined')return null;const raw=JSON.parse(localStorage.getItem('lll')||'null');if(!raw)return null;const S=SCAN.settings(raw);return{thresh:S.thresh,fee:S.fee,maxP:S.maxP,mom:S.mom,mode:S.mode}}catch(e){return null}};
@@ -51,10 +82,12 @@ const mySettings=()=>{try{if(typeof SCAN==='undefined'||typeof localStorage==='u
 const myFollows=()=>{try{if(typeof GL==='undefined'||typeof window==='undefined')return null;return GL.followed().map(f=>f.k)}catch(e){return null}};
 const toFile=(list,settings,follow)=>{const st=settings||mySettings(),fo=myFollows()||follow||null;return Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'},settings:st||undefined,follow:fo||undefined})};
 // two copies of the same pick (this browser, the file, the recorder): keep the one recorded first, at its price,
-// and take a result from whichever copy has one
+// and take a result from whichever copy has one. A rewritten copy (higher rev: the stale-feed rules applied after the
+// fact, with stakes replayed) wins over older ones, and a pick taken out (drop) stays out whatever the other copy says.
 function mergePaper(a,b){const by=new Map();
  for(const x of[...a,...b]){const y=by.get(x.id);if(!y){by.set(x.id,x);continue}
-  const[first,later]=String(x.at)<String(y.at)?[x,y]:[y,x],keep=Object.assign({},first);
+  const rx=x.rev||0,ry=y.rev||0,[first,later]=rx!==ry?(rx>ry?[x,y]:[y,x]):String(x.at)<String(y.at)?[x,y]:[y,x],keep=Object.assign({},first);
+  if(first.drop||later.drop){const d=first.drop?first:later;Object.assign(keep,{drop:d.drop,res:'void',pnl:0,notes:d.notes||keep.notes,rev:Math.max(rx,ry)});by.set(x.id,keep);continue}
   const done=[first,later].filter(z=>z.res).sort((p,q)=>String(q.mod||q.setAt||'').localeCompare(String(p.mod||p.setAt||'')))[0];
   if(done){if(done!==first||!first.res){BT.settle(keep,done.res,done.fin);keep.auto=done.auto;keep.setAt=done.setAt||keep.setAt;keep.mod=done.mod||keep.mod}}
   else if(first.res==null)delete keep.res;
@@ -84,5 +117,5 @@ async function forget(){F.h=null;F.st='none';try{await idb.set('paperFile',null)
 function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(toFile(load()),null,2)+'\n'],{type:'application/json'}));a.download=FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 // follow or unfollow a game on any page: save, so the recorder knows (only if the file is connected and allowed)
 if(typeof window!=='undefined'){let t=null;window.addEventListener('sa-follow',()=>{clearTimeout(t);t=setTimeout(()=>autosave(),2000)})}
-return{stateOf,mergePaper,mySettings,KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
+return{shown,guardFix,stateOf,mergePaper,mySettings,KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
 if(typeof module!=='undefined')module.exports={PB};

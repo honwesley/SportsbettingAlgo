@@ -41,13 +41,14 @@ pressed();
 // ---------- the data: this browser's copy, combined with sports-algo-bets.json when it's connected ----------
 // profile.html?paper shows the paper picks Live Picks records (paper.js) instead of your real bets
 const PAPER=typeof PB!=='undefined'&&/[?&]paper\b/.test(location.search);
-const loadAll=()=>PAPER?PB.load():BT.load(),saveAll=L=>PAPER?PB.save(L):BT.save(L);
+// paper picks taken out by the stale-feed rules stay stored (so merges keep them out) but aren't shown or counted
+const loadAll=()=>PAPER?PB.shown(PB.load()):BT.load(),saveAll=L=>PAPER?PB.save([...L,...PB.load().filter(b=>b.drop)]):BT.save(L);
 let ALL=loadAll(),DEL=PAPER?[]:BT.loadDel();
 const F={dir:null,h:null,st:'local'};
 const FS=BT.canFolder;
 const kv=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}})();
-function take(o){if(PAPER){PB.take(o);ALL=PB.load();return}const M=BT.merge(ALL,DEL,o.bets,o.deleted);ALL=M.bets;DEL=M.deleted;BT.save(ALL);BT.saveDel(DEL);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name})}
+function take(o){if(PAPER){PB.take(o);ALL=PB.shown(PB.load());return}const M=BT.merge(ALL,DEL,o.bets,o.deleted);ALL=M.bets;DEL=M.deleted;BT.save(ALL);BT.saveDel(DEL);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name})}
 async function fileSync(){try{const t=await(await F.h.getFile()).text();if(t.trim())take(BT.fromFile(t));
   const w=await F.h.createWritable();await w.write(JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n');await w.close();F.st='file'}catch(e){F.st=e&&e.name==='NotAllowedError'?'reconnect':'local'}
  srcUI();render()}
@@ -65,7 +66,7 @@ $('pfIn').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
  try{take(BT.fromFile(await f.text()));if(PAPER)PB.autosave().then(srcUI);if(F.h&&!PAPER)await fileSync();srcUI();profileUI();render()}catch(x){$('pfSrc').innerHTML=`<span class="pf-dot bad"></span>${esc(x instanceof SyntaxError?`${f.name} isn't valid JSON, so it can't be read.`:x.message||"That isn't a Sports Algo bet file.")}`}});
 $('pfDl').addEventListener('click',()=>{if(PAPER){PB.download();return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n'],{type:'application/json'}));a.download=BT.FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 window.addEventListener('storage',e=>{if(e.key===(PAPER?PB.KEY:BT.KEY)){ALL=loadAll();if(!PAPER)DEL=BT.loadDel();srcUI();render()}});
-if(PAPER)window.addEventListener('sa-paper',()=>{ALL=PB.load();srcUI();render()});
+if(PAPER)window.addEventListener('sa-paper',()=>{ALL=PB.shown(PB.load());srcUI();render()});
 // the paper file's status (paper.js saves it)
 function paperSrc(){const n=ALL.length,F=PB.F,f=`<b>${esc(F.h&&F.h.name||PB.FILE)}</b>`;
  $('pfSrc').innerHTML=`${n} paper pick${n===1?'':'s'} from Live Picks: every suggested line at the price it first showed up, ¼ Kelly from $${PB.BANK} a day. `+

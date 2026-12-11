@@ -129,7 +129,7 @@ $('lpOut').addEventListener('click',e=>{const b=e.target.closest('.lp-gh');if(!b
 addEventListener('storage',e=>{if(e.key==='lll'){ST=Object.assign(ST,readS());pressed();compute();render()}});
 // ---------- paper picks panel ----------
 let psT=null;const paperSave=()=>{clearTimeout(psT);psT=setTimeout(()=>PB.autosave().then(paperUI),1500)};
-function paperUI(){const el=$('lpPaper');if(!el)return;const L=PB.load(),T=PB.day(PB.today(),L),done=L.filter(b=>b.res&&b.res!=='void'),w=done.filter(b=>b.res==='win').length,l=done.filter(b=>b.res==='loss').length,
+function paperUI(){const el=$('lpPaper');if(!el)return;const L=PB.shown(PB.load()),T=PB.day(PB.today(),L),done=L.filter(b=>b.res&&b.res!=='void'),w=done.filter(b=>b.res==='win').length,l=done.filter(b=>b.res==='loss').length,
   pnl=done.reduce((t,b)=>t+(+b.pnl||0),0),days=new Set(L.map(b=>BT.dayOf(b))).size,F=PB.F;
  const sg=v=>(v>0?'+':v<0?'−':'')+'$'+Math.abs(v).toFixed(2);
  const file=!PB.canFile?`<span class="pf-dot"></span>${esc(BT.FRAMED?'This preview can\'t save files.':BT.browserName+' can\'t save into a file by itself.')} <b>Download</b> saves a copy of <b>${PB.FILE}</b>.`

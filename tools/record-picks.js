@@ -124,4 +124,4 @@ Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the inte
 // anything unexpected is logged, and the loop keeps going (record-picks.command restarts it if it ever quits)
 process.on('unhandledRejection',e=>log('error: '+(e&&e.message||e)));
 if(require.main===module)main();
-module.exports={boot,cycle,main,readFile,settingsOf,FILE};
+module.exports={boot,cycle,main,readFile,writeFile,settingsOf,FILE};

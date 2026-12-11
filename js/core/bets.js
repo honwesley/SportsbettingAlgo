@@ -97,7 +97,7 @@ function toPublic(b){const r=b.rule||{};return{
  result:b.res?{outcome:b.res,final:b.fin?Object.assign({away:b.fin.as,home:b.fin.hs},b.fin.how?{ended:b.fin.how,rounds:r4(b.fin.end),decision:!!b.fin.dec}:{}):null,settled_at:b.setAt||null,settled_by:b.auto?'auto':'manual',profit:r2(b.pnl||0)}:null,
  player:r.m==='prop'?{espn_id:r.pid||null,name:r.pname||'',stat:r.stat||'',line:r4(r.L),side:r.p==='u'?'under':'over'}:undefined,
  legs:isParlay(b)?b.rule.legs.map(l=>({bet:l.label,league:l.sp||null,game:{espn_id:l.gid||null,start:l.gt||null,away:l.away||'',home:l.home||''},market:MK[l.rule&&l.rule.m]||'other',side:SD[l.rule&&l.rule.p]||null,line:l.rule&&l.rule.m!=='ml'&&l.rule.L!=null?r4(l.rule.L):null,on_exact_line:EX[l.rule&&l.rule.ex]||'push',player:l.rule&&l.rule.m==='prop'?{espn_id:l.rule.pid||null,name:l.rule.pname||'',stat:l.rule.stat||'',line:r4(l.rule.L),side:l.rule.p==='u'?'under':'over'}:undefined,result:l.res||null,final:l.fin?{away:l.fin.as,home:l.fin.hs}:null})):undefined,
- notes:b.notes||''}}
+ notes:b.notes||'',removed:b.drop||undefined,revision:b.rev||undefined}}
 function fromPublic(p){if(!p||!p.id)return null;const g=p.game||{},m=p.model||{},R=p.result||null,ma=p.market_after||null;
  const b={id:String(p.id),at:p.placed_at,mod:p.updated_at||p.placed_at,sp:p.league,gid:g.espn_id||null,gt:g.start||null,away:g.away||'Away',home:g.home||'Home',label:p.bet||'',
   rule:{m:MKi[p.market],p:SDi[p.side],L:p.line==null?undefined:+p.line,ex:p.on_exact_line==='lose'?'lose':p.on_exact_line==='win'?'win':'push'},
@@ -108,6 +108,7 @@ function fromPublic(p){if(!p||!p.id)return null;const g=p.game||{},m=p.model||{}
  if(p.player)b.rule={m:'prop',pid:p.player.espn_id||null,pname:p.player.name||'',stat:p.player.stat||'',L:+p.player.line,p:p.player.side==='under'?'u':'o'};
  if(b.rule.m==='parlay')b.rule.legs=(Array.isArray(p.legs)?p.legs:[]).map(l=>{const g=l.game||{},x={label:l.bet||'',sp:l.league||null,gid:g.espn_id||null,gt:g.start||null,away:g.away||'',home:g.home||'',
   rule:l.player?{m:'prop',pid:l.player.espn_id||null,pname:l.player.name||'',stat:l.player.stat||'',L:+l.player.line,p:l.player.side==='under'?'u':'o'}:{m:MKi[l.market]||'other',p:SDi[l.side],L:l.line==null?undefined:+l.line,ex:l.on_exact_line==='lose'?'lose':l.on_exact_line==='win'?'win':'push'}};if(l.result)x.res=l.result;if(l.final)x.fin={as:+l.final.away,hs:+l.final.home};return x});
+ if(p.removed){b.drop=String(p.removed);b.res='void'}if(p.revision)b.rev=+p.revision;
  if(ma&&isFinite(ma.price))b.mk={p:+ma.price,at:ma.at,k:ma.when==='last_before_start'?'start':'5m'};
  if(R&&R.outcome){b.res=R.outcome;b.fin=R.final?Object.assign({as:+R.final.away,hs:+R.final.home},R.final.ended?{how:R.final.ended,end:+R.final.rounds,dec:!!R.final.decision}:{}):null;b.setAt=R.settled_at||null;b.auto=R.settled_by==='auto';b.pnl=isFinite(R.profit)?+R.profit:+pnl(R.outcome,b.stake,b.cost,b.qty).toFixed(2)}
  return b}
