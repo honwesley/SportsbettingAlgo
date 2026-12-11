@@ -28,7 +28,7 @@ $('themeBtn').addEventListener('click',()=>{ST=writeS({theme:ST.theme==='light'?
 pressed();
 
 // ---------- state ----------
-const ORDER=['nfl','nba','nhl','cfb','cbb'];
+const ORDER=['nfl','nba','nhl','cfb','cbb','mma'];
 const V=(()=>{let v={};try{v=JSON.parse(localStorage.getItem('sa-picks-view')||'{}')||{}}catch(e){}return Object.assign({lg:'all',show:'picks',min:0},v)})();
 const saveV=()=>{try{localStorage.setItem('sa-picks-view',JSON.stringify({lg:V.lg,show:V.show,min:V.min}))}catch(e){}};
 // D.games: sp -> scoreboard games today; D.g: 'sp:id' -> {sp,g,r (feed),lo (odds),out (model)}
@@ -43,12 +43,13 @@ async function load(){if(D.busy)return;D.busy=true;const day=GL.today();
  await Promise.all(ORDER.map(async sp=>{try{const r=await GL.fetchDay(sp,day,undefined,!D.first);D.games[sp]=r.games;D.err[sp]=r.src!=='live'}catch(e){D.games[sp]=D.games[sp]||[];D.err[sp]=true}}));
  D.first=false;
  // finished games settle their paper picks
- {const open=new Set(PB.load().filter(b=>!b.res).map(b=>b.sp+':'+b.gid));let n=0;for(const sp of ORDER)for(const g of D.games[sp]||[])if(g.st==='post'&&open.has(key(sp,g.id))&&g.a.score!=null&&g.h.score!=null)n+=PB.settleGame(sp,g.id,g.a.score,g.h.score);if(n)paperSave()}
+ {const open=new Set(PB.load().filter(b=>!b.res).map(b=>b.sp+':'+b.gid));let n=0;for(const sp of ORDER)for(const g of D.games[sp]||[])if(g.st==='post'&&open.has(key(sp,g.id))&&g.a.score!=null&&g.h.score!=null)n+=PB.settleGame(sp,g.id,g.a.score,g.h.score,g.mma&&g.mma.x);if(n)paperSave()}
  const live=[];for(const sp of ORDER)for(const g of D.games[sp]||[])if(g.st==='in')live.push([sp,g]);
  // games that ended or haven't started drop off
  const want=new Set(live.map(([sp,g])=>key(sp,g.id)));for(const k of[...D.g.keys()])if(!want.has(k))D.g.delete(k);
  render();
  await pool(live,6,async([sp,g])=>{const k=key(sp,g.id),x=D.g.get(k)||{sp,g};x.g=g;
+  if(sp==='mma'){const f=await GL.mmaLive(g,!x.at||Date.now()-x.at>25e3).catch(()=>null);if(f){x.r=f.r;if(f.lo)x.lo=f.lo}x.at=Date.now();D.g.set(k,x);return}
   const [sum,od]=await Promise.all([
    fetch(GL.SUMMARY(sp)+encodeURIComponent(g.id),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
    GL.odds(sp,g.id).catch(()=>null)]);
@@ -79,11 +80,11 @@ function lineRow(x,s){const over=x.over;return `<div class="lp-ln${x.pick?' is-p
  <span role="cell" class="${x.ev>0?'pos':x.ev<0?'neg':''}"><small>EV / $100</small>${isFinite(x.ev)?money(x.ev*100):'—'}</span>
  <span role="cell"><small>Stake</small>${x.pick&&x.stake>0?money(x.stake):'—'}</span></div>`}
 function gameCard(x,s){const{sp,g}=x,r=x.r||{},o=x.out,ph=GL.phase(g,sp),a=nameOf(g.a,sp),h=nameOf(g.h,sp);
- const as=isFinite(r.as)?r.as:g.a.score,hs=isFinite(r.hs)?r.hs:g.h.score;
+ const mm=sp==='mma',as=mm?'':isFinite(r.as)?r.as:g.a.score,hs=mm?'':isFinite(r.hs)?r.hs:g.h.score;
  const st=r.half?'Halftime':r.detail?GL.status({sd:r.detail}):GL.status(g);
  let body='',L=[];
  if(!x.lo&&!x.at)body='<p class="lp-why">Loading the live lines…</p>';
- else if(!o)body=`<p class="lp-why">${esc(x.why||(x.lo&&!x.lo.live?'No DraftKings live lines for this game right now.':'Live lines unavailable right now.'))}</p>`;
+ else if(!o)body=`<p class="lp-why">${esc(x.why||(x.lo&&!x.lo.live?'No DraftKings live lines for this game right now.':mm?'Kalshi doesn\u2019t list this fight, so there are no live prices.':'Live lines unavailable right now.'))}</p>`;
  else{L=V.show==='all'?[...o.lines].sort((p,q)=>(q.power||0)-(p.power||0)):o.picks;L=L.filter(z=>!(V.min>0)||z.power>=V.min);
   body=L.length?`<div class="lp-lns" role="table" aria-label="${esc(a)} at ${esc(h)} lines">${L.map(z=>lineRow(z,s)).join('')}</div>`:
    `<p class="lp-why">${V.show==='all'?`No line with a power of ${V.min} or more.`:o.capped.length?`${esc(o.capped[0].label)} has ${pts(o.capped[0].edge)} pts of edge but costs ${pct(o.capped[0].listed)}, over your ${Math.round(s.maxP*100)}% limit.`:`Pass: no line beats the model by ${(s.thresh*100).toFixed(1)} pts with positive EV${V.min>0?` and a power of ${V.min}+`:''}.${o.near?` Closest: ${esc(o.near.label)} at ${pts(o.near.edge)} pts.`:''}`}</p>`}

@@ -38,16 +38,19 @@ function writeFile(list,settings,follow){fs.mkdirSync(path.dirname(FILE),{recurs
 function settingsOf(fileSettings){const S=G('SCAN').settings(null);if(fileSettings)for(const k of['thresh','fee','maxP','mom','mode'])if(fileSettings[k]!=null)S[k]=fileSettings[k];return S}
 
 // ---------- one pass ----------
-const ORDER=['nfl','nba','nhl','cfb','cbb'];
+const ORDER=['nfl','nba','nhl','cfb','cbb','mma'];
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const log=(...a)=>console.log(`${hm(Date.now()).padStart(8)}  `+a.join(''));
 let lastSweep=0,quietUntil=0;
+// the Robinhood page for a game (a fight's comes from Kalshi's listing, looked up in this pass)
+const rhOf=(GL,sp,g)=>sp==='mma'?(GL.betLinks('mma',g).robinhood||null):GL.rhLink(sp,g);
 // what the model suggests right now, game by game ('sp:id' → entries), for the texted list. A game whose feed or lines
 // didn't load this pass keeps its last entries, so a hiccup isn't texted as lines going away.
 const BOARD=new Map(),ENDED=new Set();
 // Game of the Day, as the home page picks it: needs a Comp team (ranked in college, top 4 in the pros' conferences)
 const ST={};async function standings(GL){for(const sp of['nba','nfl','nhl'])if(!ST[sp]||Date.now()-ST[sp].at>3*36e5){try{ST[sp]={m:await GL.standings(sp),at:Date.now()}}catch(e){}}}
-function gotdIds(GL,sp,games){const comp=(t,s)=>s==='cbb'||s==='cfb'?!!t.rank:!!(ST[s]&&ST[s].m&&t.abbr&&(ST[s].m.get(t.abbr)||{}).comp);
+function gotdIds(GL,sp,games){if(sp==='mma')return new Set((games||[]).filter(g=>g.mma&&g.mma.main).map(g=>String(g.id))); // a card's main event
+ const comp=(t,s)=>s==='cbb'||s==='cfb'?!!t.rank:!!(ST[s]&&ST[s].m&&t.abbr&&(ST[s].m.get(t.abbr)||{}).comp);
  const place=(t,s)=>{const x=ST[s]&&ST[s].m&&t.abbr?ST[s].m.get(t.abbr):null;return x&&x.comp?x.seed:null};
  return new Set(GL.gotd(games||[],sp,{comp,place}).map(x=>String(x.g.id)))}
 async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB'),BT=G('BT');
@@ -58,7 +61,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  // finished games settle their picks
  const open=new Set(PB.load().filter(b=>!b.res).map(b=>b.sp+':'+b.gid));
  for(const sp of ORDER)for(const g of games[sp]){
-  if(g.st==='post'&&open.has(sp+':'+g.id)&&g.a.score!=null&&g.h.score!=null){const n=PB.settleGame(sp,g.id,g.a.score,g.h.score);
+  if(g.st==='post'&&open.has(sp+':'+g.id)&&g.a.score!=null&&g.h.score!=null){const n=PB.settleGame(sp,g.id,g.a.score,g.h.score,g.mma&&g.mma.x);
    if(n)for(const b of PB.load().filter(b=>b.sp===sp&&String(b.gid)===String(g.id)&&b.res))log(`settled  ${GL.NAME[sp].padEnd(4)} ${b.label}: ${b.res}${b.pnl?` (${b.pnl>0?'+':'−'}$${Math.abs(b.pnl).toFixed(2)})`:''}`)}
   if(g.st==='in')live.push([sp,g]);else if(g.st==='pre')soon=Math.min(soon,Date.parse(g.t))}
  // older open picks (games that ended while the recorder was off)
@@ -66,16 +69,19 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  // every live game: the feed and the live lines, then the model
  let i=0,added=0,priced=0;
  const work=async()=>{while(i<live.length){const[sp,g]=live[i++];
-  const[sum,od]=await Promise.all([fetch(GL.SUMMARY(sp)+encodeURIComponent(g.id),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),GL.odds(sp,g.id).catch(()=>null)]);
-  const r=sum&&LV.parse(sum,sp),gk=sp+':'+g.id;if(r&&(r.final||r.state==='post')){BOARD.delete(gk);continue}if(!r||!od||!od.live)continue;
+  let sum=null,od=null,r=null;
+  // a fight: the round and clock from the scoreboard, Kalshi's prices as the live lines
+  if(sp==='mma'){const f=await GL.mmaLive(g,true).catch(()=>null);if(f){r=f.r;od=f.lo}}
+  else{[sum,od]=await Promise.all([fetch(GL.SUMMARY(sp)+encodeURIComponent(g.id),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),GL.odds(sp,g.id).catch(()=>null)]);r=sum&&LV.parse(sum,sp)}
+  const gk=sp+':'+g.id;if(r&&(r.final||r.state==='post')){BOARD.delete(gk);continue}if(!r||!od||!od.live)continue;
   const N={h:GL.name(g.h,sp),a:GL.name(g.a,sp)};let o;try{o=SCAN.run(sp,r,g.o||od.pre||{},od.live,S,N)}catch(e){continue}priced++;
-  {const st=PB.stateOf(sp,{...r,hs:o.I.hs,as:o.I.as},N),rh=GL.rhLink(sp,g),gd=gotdIds(GL,sp,games[sp]).has(String(g.id)),fo=!!(F.follow&&F.follow.includes(gk));
-   BOARD.set(gk,o.picks.map(x=>({key:`${gk}:${x.key}${S.mode==='yn'?(x.yes?'+':'-'):''}`,gk,sp,lg:GL.NAME[sp],am:G('toAm')(x.listed),rh,gotd:gd,followed:fo,
+  {const st=PB.stateOf(sp,{...r,hs:o.I.hs,as:o.I.as},N),rh=rhOf(GL,sp,g),gd=gotdIds(GL,sp,games[sp]).has(String(g.id)),fo=!!(F.follow&&F.follow.includes(gk));
+   BOARD.set(gk,o.picks.map(x=>({key:`${gk}:${x.key}${S.mode==='yn'?(x.yes?'+':'-'):''}`,gk,sp,lg:sp==='mma'&&g.mma?g.mma.lg:GL.NAME[sp],am:G('toAm')(x.listed),rh,gotd:gd,followed:fo,
     b:{away:N.a,home:N.h,state:st,label:x.label,listed:x.listed,power:isFinite(x.power)?Math.round(x.power*10)/10:null}})))}
   const have=new Set(PB.load().map(b=>b.id)),n=PB.record(sp,g,o,{...r,hs:o.I.hs,as:o.I.as},N,S.mode);added+=n;
   if(n)for(const x of o.picks)if(!have.has(PB.idOf(sp,g.id,x.label))){const b=PB.load().find(b=>b.id===PB.idOf(sp,g.id,x.label));if(!b)continue;
    log(`new pick ${GL.NAME[sp].padEnd(4)} ${N.a} at ${N.h} (${b.state.split(' · ')[1]||''}): ${b.label} at ${(b.listed*100).toFixed(1)}%, power ${b.power}, stake $${b.stake.toFixed(2)}`);
-   fresh.push({sp,lg:GL.NAME[sp],b,am:G('toAm')(b.listed),rh:GL.rhLink(sp,g),gotd:gotdIds(GL,sp,games[sp]).has(String(g.id)),followed:!!(F.follow&&F.follow.includes(sp+':'+g.id))})}}};
+   fresh.push({sp,lg:GL.NAME[sp],b,am:G('toAm')(b.listed),rh:rhOf(GL,sp,g),gotd:gotdIds(GL,sp,games[sp]).has(String(g.id)),followed:!!(F.follow&&F.follow.includes(sp+':'+g.id))})}}};
  await Promise.all(Array.from({length:Math.min(6,live.length)},work));
  if(JSON.stringify(PB.load())!==before){
   // the browser may have saved in the meantime: merge once more just before writing

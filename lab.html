@@ -29,7 +29,7 @@
       <div class="hg-pop" id="hgPop" role="dialog" aria-label="Load a game" hidden>
         <div class="hg-top"><label class="vh" for="hgFind">Search teams</label><input type="search" id="hgFind" placeholder="Search teams" autocomplete="off">
           <div class="hg-day"><button type="button" id="hgPrev" aria-label="Previous day">‹</button><span id="hgDay"></span><button type="button" id="hgNext" aria-label="Next day">›</button></div></div>
-        <div class="hg-lg" id="hgLg" role="group" aria-label="League"><button type="button" data-s="all" aria-pressed="true">All</button><button type="button" data-s="nfl">NFL</button><button type="button" data-s="nba">NBA</button><button type="button" data-s="nhl">NHL</button><button type="button" data-s="cfb">CFB</button><button type="button" data-s="cbb">CBB</button></div>
+        <div class="hg-lg" id="hgLg" role="group" aria-label="League"><button type="button" data-s="all" aria-pressed="true">All</button><button type="button" data-s="nfl">NFL</button><button type="button" data-s="nba">NBA</button><button type="button" data-s="nhl">NHL</button><button type="button" data-s="cfb">CFB</button><button type="button" data-s="cbb">CBB</button><button type="button" data-s="mma">MMA</button></div>
         <div class="hg-lg hg-x" role="group" aria-label="Your views"><button type="button" data-s="mine"><span class="star">★</span>My Teams</button><button type="button" data-s="comp"><svg class="cup" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Comp</button></div>
         <div class="hg-list" id="hgList" aria-live="polite"></div>
       </div>
@@ -64,20 +64,22 @@
     <div class="lcol">
     <div class="slip" id="slip"></div>
     <div class="stats" id="stats"></div>
-    <div class="panel momc">
+    <div class="panel momc nomma">
       <div class="gw"><svg viewBox="0 0 220 124" aria-hidden="true"><path d="M18 112A92 92 0 0 1 110 20" fill="none" stroke="var(--away)" stroke-width="18" opacity=".85"/><path d="M110 20A92 92 0 0 1 202 112" fill="none" stroke="var(--home)" stroke-width="18" opacity=".85"/><g class="needle" id="needle" style="transform-origin:110px 112px"><path d="M106 112L110 30L114 112Z" fill="var(--ink)"/></g><circle cx="110" cy="112" r="9" fill="var(--ink)"/></svg>
         <div class="gl"><span id="gA">Away</span><span id="gH">Home</span></div></div>
       <div id="momC"></div>
     </div>
     </div>
-    <div class="panel mapbox">
+    <div class="panel mapbox nomma">
       <h3 id="mapT">Where the Final Score Lands</h3>
       <div class="leg"><span><i class="sw" style="background:var(--home)"></i><span id="lgH">Home</span> wins</span><span><i class="sw" style="background:var(--away)"></i><span id="lgA">Away</span> wins</span><span>Dashed: spread</span><span>Dotted: total</span><span>Ring: most likely</span></div>
       <div class="fig" id="mapFig"><svg id="map" role="img" aria-label="Heat map of final score probabilities"></svg><div class="mbadge" id="mapBadge" aria-live="polite"></div></div>
       <div class="quad" id="quad"></div>
     </div>
-    <div class="panel chart cm"><h3 id="mT">Final Margin</h3><p class="cap" id="mL"></p><div class="fig"><svg id="mChart" role="img" aria-label="Final margin distribution"></svg></div></div>
-    <div class="panel chart ct"><h3 id="tT">Final Total</h3><p class="cap" id="tL"></p><div class="fig"><svg id="tChart" role="img" aria-label="Final total distribution"></svg></div></div>
+    <div class="panel mmwin mmaonly"><h3 id="mwT">Who Wins and How</h3><p class="cap" id="mwL"></p><div class="fig"><svg id="mwChart" role="img" aria-label="Chance of each way the fight can end"></svg></div><div class="mw-key" id="mwKey"></div></div>
+    <div class="panel mmend mmaonly"><h3 id="meT">When It Ends</h3><p class="cap" id="meL"></p><div class="fig"><svg id="meChart" role="img" aria-label="Chance the fight ends in each round"></svg></div></div>
+    <div class="panel chart cm nomma"><h3 id="mT">Final Margin</h3><p class="cap" id="mL"></p><div class="fig"><svg id="mChart" role="img" aria-label="Final margin distribution"></svg></div></div>
+    <div class="panel chart ct nomma"><h3 id="tT">Final Total</h3><p class="cap" id="tL"></p><div class="fig"><svg id="tChart" role="img" aria-label="Final total distribution"></svg></div></div>
   </section>
 
   <aside class="inputs" id="inputs">
@@ -97,19 +99,23 @@
       <p class="lf-hold" id="lfHold" hidden>You changed <b id="lfHeld"></b>, so the feed leaves those alone. <button type="button" class="btn sm" id="lfResume">Follow the feed again</button></p>
     </div>
     <div class="card">
-      <div class="gs-h"><h3>Game State</h3><div class="seg sm gs-lg" id="sports" role="group" aria-label="League (sets the model for this game)" title="League: loading a game sets this for you"><button type="button" data-s="cbb">CBB</button><button type="button" data-s="cfb">CFB</button><button type="button" data-s="nfl">NFL</button><button type="button" data-s="nba">NBA</button><button type="button" data-s="nhl">NHL</button></div></div>
-      <div class="score"><label><span><i class="dotA"></i>Away team</span><input id="awayName" autocomplete="off" placeholder="Away team"></label><label>Color<input type="color" id="awayColor" aria-label="Away team color"></label><label>Score<input id="as" class="pts" inputmode="numeric" placeholder="0"></label></div>
-      <div class="score"><label><span><i class="dotH"></i>Home team</span><input id="homeName" autocomplete="off" placeholder="Home team"></label><label>Color<input type="color" id="homeColor" aria-label="Home team color"></label><label>Score<input id="hs" class="pts" inputmode="numeric" placeholder="0"></label></div>
+      <div class="gs-h"><h3>Game State</h3><div class="seg sm gs-lg" id="sports" role="group" aria-label="League (sets the model for this game)" title="League: loading a game sets this for you"><button type="button" data-s="cbb">CBB</button><button type="button" data-s="cfb">CFB</button><button type="button" data-s="nfl">NFL</button><button type="button" data-s="nba">NBA</button><button type="button" data-s="nhl">NHL</button><button type="button" data-s="mma">MMA</button></div></div>
+      <div class="score"><label><span><i class="dotA"></i>Away team</span><input id="awayName" autocomplete="off" placeholder="Away team"></label><label>Color<input type="color" id="awayColor" aria-label="Away team color"></label><label><span class="l_sc">Score</span><input id="as" class="pts" inputmode="numeric" placeholder="0"></label></div>
+      <div class="score"><label><span><i class="dotH"></i>Home team</span><input id="homeName" autocomplete="off" placeholder="Home team"></label><label>Color<input type="color" id="homeColor" aria-label="Home team color"></label><label><span class="l_sc">Score</span><input id="hs" class="pts" inputmode="numeric" placeholder="0"></label></div>
       <div class="grid2">
         <label>Period<select id="period"></select></label>
-        <label>Clock left in period<input id="clock" inputmode="decimal" placeholder="mm:ss"></label>
+        <label><span id="l_clock">Clock left in period</span><input id="clock" inputmode="decimal" placeholder="mm:ss"></label>
+      </div>
+      <div class="grid2 mmaonly">
+        <label>Scheduled rounds<select id="rounds"><option value="3">3 rounds</option><option value="5">5 rounds (main event or title)</option></select></label>
+        <p class="cap mma-note">Rounds won is your own scorecard of the finished rounds. Leave it at 0 if you aren't sure.</p>
       </div>
       <div class="grid3 possrow">
         <label><span id="l_poss">Possession</span><select id="poss"><option value="0">Neither</option><option value="-1">Away</option><option value="1">Home</option></select></label>
         <label class="fbonly hkalso"><span id="l_ytg">Yards to goal</span><input id="ytg" inputmode="numeric" placeholder="75"></label>
         <label class="fbonly">Down, yards<input id="dd" inputmode="text" placeholder="3, 7"></label>
       </div>
-      <div class="runh"><span class="sub">Recent Run</span><button type="button" class="tog" id="runTog" aria-pressed="false"><i></i><span id="runTxt">Off</span></button></div>
+      <div class="runh nomma"><span class="sub">Recent Run</span><button type="button" class="tog" id="runTog" aria-pressed="false"><i></i><span id="runTxt">Off</span></button></div>
       <div class="grid3" id="runBox" hidden>
         <label><span id="l_runA">Away pts</span><input id="runA" inputmode="numeric"></label>
         <label><span id="l_runH">Home pts</span><input id="runH" inputmode="numeric"></label>
@@ -124,26 +130,31 @@
         <label id="w_mlA"><span id="l_mlA">Away</span><input id="mlA" inputmode="decimal"><span class="hint" id="h_mlA"></span></label>
         <label id="w_mlH"><span id="l_mlH">Home</span><input id="mlH" inputmode="decimal"><span class="hint" id="h_mlH"></span></label>
       </div>
-      <p class="sub">Spread</p>
-      <label class="ynonly ctr">Contract team<select id="spTeam"></select></label>
-      <div class="grid3">
+      <p class="sub nomma">Spread</p>
+      <label class="ynonly ctr nomma">Contract team<select id="spTeam"></select></label>
+      <div class="grid3 nomma">
         <label><span id="l_spLine">Home line</span><input id="spLine" inputmode="decimal" placeholder="+6.5"></label>
         <label id="w_spA"><span id="l_spA">Away price</span><input id="spA" inputmode="decimal"><span class="hint" id="h_spA"></span></label>
         <label id="w_spH"><span id="l_spH">Home price</span><input id="spH" inputmode="decimal"><span class="hint" id="h_spH"></span></label>
       </div>
-      <p class="sub">Total</p>
+      <p class="sub" id="l_totH">Total</p>
       <div class="grid3">
         <label><span id="l_totLine">Line</span><input id="totLine" inputmode="decimal" placeholder="47.5"></label>
         <label><span id="l_ov">Over price</span><input id="ov" inputmode="decimal"><span class="hint" id="h_ov"></span></label>
         <label><span id="l_un">Under price</span><input id="un" inputmode="decimal"><span class="hint" id="h_un"></span></label>
+      </div>
+      <p class="sub mmaonly">Goes the distance</p>
+      <div class="grid2 mmaonly">
+        <label><span>Yes price</span><input id="dsY" inputmode="decimal"><span class="hint" id="h_dsY"></span></label>
+        <label><span>No price</span><input id="dsN" inputmode="decimal"><span class="hint" id="h_dsN"></span></label>
       </div>
     </div>
     <div class="card">
       <div class="runh" style="margin:0 0 6px"><h3 style="margin:0">Original Pregame Lines</h3><button type="button" class="tog" id="preTog" aria-pressed="false" aria-controls="preBox"><i></i><span id="preTxt">Hidden</span></button></div>
       <p class="cap" id="preNote"></p>
       <div class="grid2" id="preBox" hidden>
-        <label><span id="l_preSp">Home spread</span><input id="preSp" inputmode="decimal" placeholder="-4.5"></label>
-        <label>Total<input id="preTot" inputmode="decimal" placeholder="47.5"></label>
+        <label class="nomma"><span id="l_preSp">Home spread</span><input id="preSp" inputmode="decimal" placeholder="-4.5"></label>
+        <label><span id="l_preTot">Total</span><input id="preTot" inputmode="decimal" placeholder="47.5"></label>
         <label><span id="l_preMLa">Away moneyline</span><input id="preMLa" inputmode="decimal"><span class="hint" id="h_preMLa"></span></label>
         <label><span id="l_preMLh">Home moneyline</span><input id="preMLh" inputmode="decimal"><span class="hint" id="h_preMLh"></span></label>
       </div>
@@ -239,7 +250,7 @@
   </aside>
 </main>
 
-<section class="psband" aria-labelledby="psT" id="psBand">
+<section class="psband nomma" aria-labelledby="psT" id="psBand">
   <div class="ps-card">
     <div class="ps-h"><h3 id="psT">Player Stats</h3><div class="ps-tabs" id="psTeam" role="group" aria-label="Team"></div><span class="cap" id="psSrc"></span></div>
     <div class="ps-body" id="psBody"><p class="cap">Load a game to see its player stats. They update with the live feed.</p></div>
@@ -253,12 +264,12 @@
     <p class="lead">No-vig is the market's probability with the bookmaker margin removed. Edge is the model minus the price you pay (the listed price plus the fee per contract, shown in gold), in percentage points. Pushes are left out of probabilities and refund the stake in EV.</p>
     <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Bet</th><th>Listed</th><th>No-vig</th><th>Model</th><th>Edge</th><th>Power</th><th>EV per $100</th><th>Stake</th></tr></thead><tbody></tbody></table></div>
   </div>
-  <div class="sec" id="checksSec">
+  <div class="sec nomma" id="checksSec">
     <h2>Line Checks</h2>
     <p class="lead">Lines that disagree with the model, with each other, or with the game so far.</p>
     <ul class="checks" id="checks"></ul>
   </div>
-  <div class="two">
+  <div class="two nomma">
     <div class="sec">
       <h2>Original vs Live vs Model</h2>
       <p class="lead">Where the game started, where the market is now, and where the model disagrees. The yellow gap between the live market and the model is your edge. Click a key to show or hide it; hover or tap a marker for details.</p>
@@ -272,6 +283,7 @@
   </div>
   <details class="how">
     <summary>How the Model Works</summary>
+    <p class="mmaonly"><b>MMA.</b> A fight ends in a finish (KO/TKO or submission) or goes to the judges. Finishes come at a steady rate per minute, a bit higher in round 1, set from the go-the-distance price, the rounds total and its prices, or the pregame rounds line (taken as 50/50), else a typical rate. The favorite (from the pregame moneyline, or the live one) wins finishes a bit more often than decisions. A decision is won round by round: the rounds you scored in <i>Rounds won</i> are banked, and <i>Winning this round</i> tilts the round in progress (and who finishes it) toward that fighter. The red corner is shown as the home side.</p>
     <p><b>Baseline.</b> The pregame spread sets the expected margin (the pregame moneyline if no spread is entered) and the pregame total sets the scoring rate, both spread evenly over the game clock. If no pregame lines are entered, the baseline is backed out of the live spread (or moneyline) and live total, so the model starts from the market and edges come from momentum, possession, key numbers and disagreements between markets.</p>
     <p><b>Live projection.</b> Expected final margin = current margin + pregame margin rate × minutes left + momentum shift + possession value. The final total works the same way with scoring pace. Uncertainty is the full-game SD × √(fraction of game left).</p>
     <p><b>Momentum.</b> How far each team is running ahead of its pregame expectation, and the recent run, are shrunk toward zero (game flow by elapsed ÷ (elapsed + game length), runs much harder) and scaled by the momentum slider. Research finds in-game runs carry little predictive signal, so the default is modest; pace carries more and is shrunk less.</p>
@@ -306,7 +318,7 @@
     <div class="pg-done" id="pgMsg" aria-live="polite" hidden></div>
     <div class="pg">
       <div class="pg-bar">
-        <div class="seg sm" id="pgSports" aria-label="League"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button><button data-s="nhl">NHL</button></div>
+        <div class="seg sm" id="pgSports" aria-label="League"><button data-s="cbb">CBB</button><button data-s="cfb">CFB</button><button data-s="nfl">NFL</button><button data-s="nba">NBA</button><button data-s="nhl">NHL</button><button data-s="mma">MMA</button></div>
         <div class="pg-date">
           <button type="button" id="pgPrev" aria-label="Previous day"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <label class="vh" for="pgDate">Day</label><input type="date" id="pgDate">
@@ -321,7 +333,7 @@
   </div>
 </section>
 
-<section class="qband qband-end" aria-label="Quick entry">
+<section class="qband qband-end nomma" aria-label="Quick entry">
   <div class="quick">
     <h3>Quick Entry</h3>
     <form class="qrow" id="qForm" autocomplete="off"><input id="quick" spellcheck="false" autocapitalize="off" aria-label="Quick entry: whole game state on one line" aria-describedby="qMsg"><button class="btn" type="submit">Apply</button><button class="btn" type="button" id="qUndo" disabled title="Put back the state from just before the last Apply">Undo last apply</button></form>

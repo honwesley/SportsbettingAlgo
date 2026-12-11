@@ -1551,3 +1551,24 @@ button.bk-t:focus-visible{outline:2px solid var(--ev)}
 .wk-kv dt{color:var(--mute)}.wk-kv dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.wk-kv dd i{font-style:normal;color:var(--mute);font-weight:500}
 .wk-kv .pos{color:var(--good)}.wk-kv .neg{color:var(--bad)}
 @media(prefers-reduced-motion:reduce){.wk-pop{animation:none}}
+
+/* P&L Calendar: won–lost beside the date; Bets by Day: percent gain */
+.pf-cal .cd-h{display:flex;justify-content:space-between;align-items:baseline;gap:3px;min-width:0}
+.pf-cal .cd-h em{font:600 10.5px Inter,sans-serif;font-style:normal;color:var(--ink);opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.pf-cal .cd-h em{font-size:9px}}
+.dy-pct{font-weight:600}.dy-pct.pos{color:var(--good)}.dy-pct.neg{color:var(--bad)}
+
+/* MMA in the lab: fight-only pieces show, team-sport pieces hide */
+body:not(.is-mma) .mmaonly{display:none!important}
+body.is-mma .nomma{display:none!important}
+body.is-mma .dash{grid-template-areas:"l map" "e e"}
+.mmwin{grid-area:map;display:flex;flex-direction:column;min-height:0}.mmend{grid-area:e;display:flex;flex-direction:column;min-height:0}
+.mmwin .fig,.mmend .fig{position:relative;flex:1;min-height:150px}
+.mmwin svg,.mmend svg{width:100%;height:100%;display:block}
+.mw-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:6px}.mw-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.mmwin text,.mmend text{fill:var(--mute);font:500 11px Inter,sans-serif}.mmwin text.v,.mmend text.v{fill:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.mma-note{margin:0;align-self:end}
+.gm.mma .chip.mma-c i{border-radius:2px}
+@media(max-width:1200px){body.is-mma .dash{grid-template-areas:"l l" "map map" "e e"}}
+@media(max-width:900px){body.is-mma .dash{grid-template-areas:"l" "map" "e"}}
+body.is-mma .possrow{grid-template-columns:minmax(0,1fr)}

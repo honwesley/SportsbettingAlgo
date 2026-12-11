@@ -28,7 +28,7 @@ pressed();
 if('ResizeObserver'in window)new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px')).observe($('top'));
 
 // ---- game loader: every league (or one) for a day ----
-const ORDER=['nfl','nba','nhl','cfb','cbb'];
+const ORDER=['nfl','nba','nhl','cfb','cbb','mma'];
 const D={cal:(()=>{try{return localStorage.getItem('sa-cal')==='1'}catch(e){return false}})(),lg:'all',date:GL.today(),res:{},run:0,ctl:null,lo:{},loOk:false,st:{},stErr:false};
 const VIEWS=['all','live','follow','bets','mine','comp'];
 // the CFP bracket link shows next to CFB from December through January
@@ -54,11 +54,12 @@ const isComp=(g,sp)=>isCompTeam(g.a,sp)||isCompTeam(g.h,sp);
 const tagOf=(t,sp)=>{const x=seedOf(t,sp);return x?`${x.conf} #${x.seed}`:''};
 // Game of the Day for a league: id → 'both' (two Comp teams) or 'one'
 const placeOf=(t,sp)=>{const x=seedOf(t,sp);return x?x.seed:null};
-function gotdMap(sp){const r=D.res[sp];if(!r||r.err)return new Map();return new Map(GL.gotd(r.games,sp,{comp:isCompTeam,place:placeOf}).map(x=>[String(x.g.id),x.both?'both':'one']))}
-const cardOpt=(sp,g,G)=>{const lo=D.lo[sp]&&D.lo[sp][g.id];return{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:isMyTeam,tag:tagOf,comp:isCompTeam,bet:betCount,gotd:(G||gotdMap(sp)).get(String(g.id))||null}};
+// MMA: each card's main event is its Fight of the Day
+function gotdMap(sp){const r=D.res[sp];if(!r||r.err)return new Map();if(sp==='mma')return new Map(r.games.filter(g=>g.mma&&g.mma.main).map(g=>[String(g.id),'one']));return new Map(GL.gotd(r.games,sp,{comp:isCompTeam,place:placeOf}).map(x=>[String(x.g.id),x.both?'both':'one']))}
+const cardOpt=(sp,g,G)=>{const lo=D.lo[sp]&&D.lo[sp][g.id],T=sp!=='mma';return{action:'Open in lab',live:lo&&lo.live,pre:lo&&lo.pre,fmt:S.fmt,mine:T?isMyTeam:null,tag:T?tagOf:null,comp:T?isCompTeam:null,bet:betCount,gotd:(G||gotdMap(sp)).get(String(g.id))||null}};
 const abbrRk=(t,sp)=>`${t.rank?`<b>${t.rank}</b>`:''}${esc(t.abbr||GL.name(t,sp))}`;
 function gotdHead(sp,G){const r=D.res[sp];if(!G.size||!r)return '';const L=[...G].map(([id,k])=>[r.games.find(g=>String(g.id)===id),k]).filter(x=>x[0]);
- return `<span class="gotd-h"><span class="gotd-lb">${GL.GOTD_IC}Game of the Day</span>${L.map(([g,k])=>`<button type="button" class="gotd-chip${k==='both'?' both':''}" data-s="${sp}" data-id="${esc(g.id)}" title="Open ${esc(GL.name(g.a,sp))} at ${esc(GL.name(g.h,sp))} in the lab${k==='both'?' · both teams are Comp':''}">${abbrRk(g.a,sp)}<i>@</i>${abbrRk(g.h,sp)}<span class="gotd-t">${g.st==='in'?esc(GL.status(g)):g.st==='post'?'Final':esc(GL.tm(g.t))}</span></button>`).join('')}</span>`}
+ return `<span class="gotd-h"><span class="gotd-lb">${GL.GOTD_IC}${sp==='mma'?'Fight':'Game'} of the Day</span>${L.map(([g,k])=>`<button type="button" class="gotd-chip${k==='both'?' both':''}" data-s="${sp}" data-id="${esc(g.id)}" title="Open ${esc(GL.name(g.a,sp))} ${sp==='mma'?'vs':'at'} ${esc(GL.name(g.h,sp))} in the lab${k==='both'?' · both teams are Comp':''}">${sp==='mma'?esc(g.a.short||g.a.loc):abbrRk(g.a,sp)}<i>${sp==='mma'?'vs':'@'}</i>${sp==='mma'?esc(g.h.short||g.h.loc):abbrRk(g.h,sp)}<span class="gotd-t">${g.st==='in'?esc(GL.status(g)):g.st==='post'?'Final':esc(GL.tm(g.t))}</span></button>`).join('')}</span>`}
 async function loadStandings(){let bad=false;await Promise.all(['nba','nfl','nhl'].map(async sp=>{try{D.st[sp]=await GL.standings(sp)}catch(e){bad=true}}));D.stErr=bad;D.stDone=true;render();autoFollow()}
 // every Game of the Day is followed for you, once. Unfollow one and it stays unfollowed (its key is remembered).
 // Pro leagues wait for the standings, since Comp (top 4) decides the pick.
@@ -95,7 +96,7 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
   if(!list.length)continue;
   list.forEach(g=>cal.push([sp,g]));
   const wl=pool.filter(g=>g.o).length,G=gotdMap(sp);
-  out.push(`<section class="ld-grp" data-lg="${sp}"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} game${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small>${sp==='cfb'&&cfpSeason()?'<a class="cfp-link" href="bracket.html">CFP bracket ›</a>':''}${gotdHead(sp,G)}</h3><div class="pg-list ld-list">${list.map(g=>GL.card(g,sp,cardOpt(sp,g,G))).join('')}</div></section>`)}
+  out.push(`<section class="ld-grp" data-lg="${sp}"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} ${sp==='mma'?'fight':'game'}${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small>${sp==='cfb'&&cfpSeason()?'<a class="cfp-link" href="bracket.html">CFP bracket ›</a>':''}${gotdHead(sp,G)}</h3><div class="pg-list ld-list">${list.map(g=>GL.card(g,sp,cardOpt(sp,g,G))).join('')}</div></section>`)}
  const done=lgs.every(sp=>D.res[sp]);
  if(done&&multi){if(fails===lgs.length)out.push(`<div class="pg-empty">${esc(GL.offline())}</div>`);else if(!total)out.push(`<div class="pg-empty">${D.lg==='mine'?(MY.length?'None of your teams play on this day.':'Add a team above to follow it.'):D.lg==='comp'?'No games with a ranked or top-4 team on this day.':D.lg==='live'?'No games are on right now.':D.lg==='follow'?'You aren\'t following any games on this day. Tap the ☆ next to a game\'s time to follow it.':D.lg==='bets'?'You haven\'t logged a bet on any game on this day.':'No games in any league on this day.'}</div>`);}
  if(D.lg==='comp')sum.push(D.stErr?"Pro standings couldn't be loaded, so only ranked college teams count":'Ranked college teams and the top 4 in each NBA, NFL and NHL conference');
@@ -110,7 +111,7 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
 // ---- calendar view: leagues across, start times (Pacific) down, for whatever is picked on the left ----
 // ---- calendar view: a timeline. Leagues across, the day down in 30-minute rows (Pacific), each game a block that
 // runs as long as a game usually lasts. Games at the same time sit side by side.
-const DUR={nba:150,nhl:150,cbb:120,nfl:195,cfb:210}; // minutes
+const DUR={nba:150,nhl:150,cbb:120,nfl:195,cfb:210,mma:30}; // minutes
 const ptMin=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return(+p.hour)*60+(+p.minute)};
 const hm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mm=m%60;return`${h%12||12}:${String(mm).padStart(2,'0')}${h<12?' AM':' PM'}`};
 function calGrid(list){const RH=26,L=ORDER.filter(sp=>list.some(x=>x[0]===sp)),GM=Object.fromEntries(L.map(sp=>[sp,gotdMap(sp)]));
@@ -163,7 +164,7 @@ async function fetchAll(){$('ldDate').value=D.date;$('ldDay').textContent=GL.day
  await Promise.all(lgs.map(async sp=>{try{const r=await GL.fetchDay(sp,D.date,ctl.signal);if(D.ctl!==ctl)return;D.res[sp]=r}catch(e){if(ctl.signal.aborted)return;D.res[sp]={err:true,games:[]}}if(D.ctl===ctl)render()}));
  if(D.ctl===ctl){settleFinals();oddsLive();autoFollow()}}
 // finished games settle any open bets logged on them (bet tracker, bets.js)
-function settleFinals(){if(typeof BT==='undefined'||!BT.openCount())return;for(const sp of ORDER){const r=D.res[sp];if(!r||!r.games||r.src!=='live')continue;for(const g of r.games)if(g.st==='post'&&g.a.score!=null&&g.h.score!=null)BT.settleGame(sp,g.id,g.a.score,g.h.score)}}
+function settleFinals(){if(typeof BT==='undefined'||!BT.openCount())return;for(const sp of ORDER){const r=D.res[sp];if(!r||!r.games||r.src!=='live')continue;for(const g of r.games)if(g.st==='post'&&g.a.score!=null&&g.h.score!=null)BT.settleGame(sp,g.id,g.a.score,g.h.score,null,g.mma&&g.mma.x)}}
 // live games: DraftKings live odds from ESPN for every game in progress (Kalshi doesn't let websites read its prices)
 async function oddsLive(){const jobs=[];for(const sp of ORDER){const r=D.res[sp];if(!r||!r.games)continue;for(const g of r.games)if(g.st==='in')jobs.push([sp,g])}
  if(!jobs.length)return;let i=0,ok=0;

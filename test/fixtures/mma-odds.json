@@ -1,0 +1,3 @@
+{"count":1,"items":[{"provider":{"id":"100","name":"DraftKings","priority":1},"details":"C. Oliveira -155","overUnder":2.5,"spread":-5.5,"overOdds":-110,"underOdds":-120,
+"awayAthleteOdds":{"favorite":false,"underdog":true,"moneyLine":130,"athlete":{"$ref":"http://sports.core.api.espn.com/v2/sports/mma/athletes/4881999?lang=en&region=us"},"current":{"victoryMethod":{"koTkoDq":{"american":"+275"},"submission":{"american":"+900"},"points":{"american":"+650"}}}},
+"homeAthleteOdds":{"favorite":true,"underdog":false,"moneyLine":-155,"athlete":{"$ref":"http://sports.core.api.espn.com/v2/sports/mma/athletes/2504169?lang=en&region=us"},"current":{"victoryMethod":{"koTkoDq":{"american":"+350"},"submission":{"american":"+300"},"points":{"american":"+380"}}}}}]}

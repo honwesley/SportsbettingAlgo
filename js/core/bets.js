@@ -24,17 +24,25 @@ function ruleFromSide(key,yes,s,t,yn){
  if(key==='spA')return{m:'sp',p:'a',L:-s,ex};
  if(key==='ov')return{m:'tot',p:'o',L:t,ex};
  if(key==='un')return{m:'tot',p:'u',L:t,ex};
+ // MMA: the fight goes the distance (y) or ends inside it (n)
+ if(key==='dsY')return{m:'dist',p:'y',ex:'lose'};
+ if(key==='dsN')return{m:'dist',p:'n',ex:'lose'};
  return null}
 // from Rate a Line: market, the pick, its line (from the pick's side), and YES/NO in Yes/No mode
 // a range (mkt 'rng') wins when the total lands strictly between lo and hi; NO in Yes/No mode wins outside it
 function ruleFromRate(mkt,pick,line,side,yn,lo,hi){const no=yn&&side==='no';
  if(mkt==='rng')return{m:'rng',p:no?'out':'in',lo,hi,ex:'lose'};
+ if(mkt==='dist')return{m:'dist',p:(pick==='n')!==no?'n':'y',ex:'lose'};
  if(mkt==='ml')return{m:'ml',p:no?other(pick):pick,ex:'push'};
  const ex=yn?(no?'win':'lose'):'push';
  if(mkt==='sp')return{m:'sp',p:no?other(pick):pick,L:no?-line:line,ex};
  return{m:'tot',p:no?other(pick):pick,L:line,ex}}
-// win / loss / push from the final score
-function outcome(r,as,hs){if(!r||!['ml','sp','tot','rng'].includes(r.m)||!isFinite(as)||!isFinite(hs))return null;let v; // Other bets and parlays aren't settled from one score
+// win / loss / push from the final score. For a fight, as/hs are 1 for the winner (0 and 0 for a draw or no contest)
+// and x says how it ended: {end: rounds elapsed when it ended (2.37 = 1:51 into round 3), dec: went to the judges, nc}
+function outcome(r,as,hs,x){if(!r||!['ml','sp','tot','rng','dist'].includes(r.m)||!isFinite(as)||!isFinite(hs))return null;let v; // Other bets and parlays aren't settled from one score
+ if(x&&x.nc)return 'push'; // a no contest voids every bet on the fight
+ if(r.m==='dist'){if(!x||typeof x.dec!=='boolean')return null;return(r.p==='n')!==x.dec?'win':'loss'}
+ if(r.m==='tot'&&x&&isFinite(x.end)){v=(x.end-r.L)*(r.p==='o'?1:-1);return Math.abs(v)<1e-9?(r.ex==='push'?'push':r.ex==='win'?'win':'loss'):v>0?'win':'loss'}
  if(r.m==='rng'){const t=as+hs,inside=t>r.lo&&t<r.hi;return(r.p==='out')!==inside?'win':'loss'}
  if(r.m==='tot')v=(as+hs-r.L)*(r.p==='o'?1:-1);
  else{const m=r.p==='h'?hs-as:as-hs;v=r.m==='sp'?m+r.L:m}
@@ -44,7 +52,7 @@ function outcome(r,as,hs){if(!r||!['ml','sp','tot','rng'].includes(r.m)||!isFini
 // rounding included); without it, the stake is assumed to buy stake ÷ price contracts
 const qtyOf=b=>+b.qty>0?+b.qty:b.cost>0?(+b.stake||0)/b.cost:0;
 const pnl=(res,stake,cost,qty)=>res==='win'?(+qty>0?qty-stake:stake*(1-cost)/cost):res==='loss'?-stake:0;
-function settle(b,res,fin){b.mod=new Date().toISOString();b.res=res;b.fin=fin||null;b.setAt=new Date().toISOString();b.pnl=+pnl(res,+b.stake||0,b.cost,+b.qty).toFixed(2);return b}
+function settle(b,res,fin){if(fin&&fin.x){fin=Object.assign({as:fin.as,hs:fin.hs},fin.x)}b.mod=new Date().toISOString();b.res=res;b.fin=fin||null;b.setAt=new Date().toISOString();b.pnl=+pnl(res,+b.stake||0,b.cost,+b.qty).toFixed(2);return b}
 function reopen(b){b.mod=new Date().toISOString();delete b.res;delete b.fin;delete b.setAt;delete b.pnl;return b}
 // a model pick: you went by the model when you logged it. Your own picks count for money (P&L, record, ROI)
 // but are left out of everything that grades the model (edge, Power, model expected, Model vs Results).
@@ -72,7 +80,7 @@ function csv(list){const cols=['logged','league','away','home','bet','game_state
  return[cols.join(','),...list.map(b=>[b.at,b.sp,b.away,b.home,b.label,b.state,f(b.listed),f(b.cost),f(b.mp),f(b.fair),f(b.edge),isFinite(b.power)?b.power.toFixed(1):'',isModel(b)?'yes':'no',b.stake,Math.round(qtyOf(b)*100)/100,b.mk?f(b.mk.p):'',b.res||'open',b.fin?`${b.fin.as}-${b.fin.hs}`:'',b.pnl??''].map(q).join(','))].join('\n')}
 // ---------- the bet file: sports-algo-bets.json (format described in docs/BETS_FORMAT.md) ----------
 const FILE='sports-algo-bets.json',FORMAT='sports-algo-bets',VERSION=1;
-const MK={ml:'moneyline',sp:'spread',tot:'total',rng:'total_range',other:'other',parlay:'parlay',prop:'player_stat'},SD={h:'home',a:'away',o:'over',u:'under',in:'inside',out:'outside'},EX={push:'push',win:'win',lose:'lose'};
+const MK={ml:'moneyline',sp:'spread',tot:'total',rng:'total_range',dist:'distance',other:'other',parlay:'parlay',prop:'player_stat'},SD={h:'home',a:'away',o:'over',u:'under',in:'inside',out:'outside',y:'goes_distance',n:'inside_distance'},EX={push:'push',win:'win',lose:'lose'};
 const inv=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[v,k]));const MKi=inv(MK),SDi=inv(SD);
 const r4=v=>isFinite(v)&&v!==null?Math.round(v*1e4)/1e4:null,r2=v=>isFinite(v)&&v!==null?Math.round(v*100)/100:null;
 const amer=p=>!(p>0&&p<1)?null:p>=.5?String(Math.round(-100*p/(1-p))):'+'+Math.round(100*(1-p)/p);
@@ -80,13 +88,13 @@ const rr=c=>c>0&&c<1?(1-c)/c:NaN; // reward to risk: profit per $1 staked if it 
 function toPublic(b){const r=b.rule||{};return{
  id:b.id,placed_at:b.at,updated_at:b.mod||b.setAt||b.at,league:b.sp,
  game:{espn_id:b.gid||null,start:b.gt||null,away:b.away,home:b.home},
- bet:b.label,market:MK[r.m]||null,side:SD[r.p]||null,line:r.m==='ml'||r.m==='rng'?null:r4(r.L),range:r.m==='rng'?{low:r4(r.lo),high:r4(r.hi)}:undefined,on_exact_line:EX[r.ex]||'push',
+ bet:b.label,market:MK[r.m]||null,side:SD[r.p]||null,line:r.m==='ml'||r.m==='rng'||r.m==='dist'?null:r4(r.L),range:r.m==='rng'?{low:r4(r.lo),high:r4(r.hi)}:undefined,on_exact_line:EX[r.ex]||'push',
  contract:b.ct||null,mode:b.mode==='yn'?'yes_no':'sportsbook',
  price:r4(b.listed),price_with_fee:r4(b.cost),american_with_fee:amer(b.cost),stake:r2(+b.stake||0),contracts:r4(qtyOf(b)),to_win:r2(qtyOf(b)-(+b.stake||0)),reward_to_risk:r4(rr(b.cost)),
  model_pick:isModel(b),model:{prob:r4(b.mp),no_vig:r4(b.fair),edge:r4(b.edge),power:isFinite(b.power)&&b.power!==null?Math.round(b.power*10)/10:null},
  game_state:b.state||'',timing:b.pre?'pregame':'live',source:b.src==='rate'?'rate_a_line':b.src==='other'?'other':b.src==='parlay'?'parlay':b.src==='import'?'imported':'recommended',
  market_after:b.mk&&isFinite(b.mk.p)?{price:r4(b.mk.p),at:b.mk.at,when:b.mk.k==='start'?'last_before_start':'5_min_after'}:null,
- result:b.res?{outcome:b.res,final:b.fin?{away:b.fin.as,home:b.fin.hs}:null,settled_at:b.setAt||null,settled_by:b.auto?'auto':'manual',profit:r2(b.pnl||0)}:null,
+ result:b.res?{outcome:b.res,final:b.fin?Object.assign({away:b.fin.as,home:b.fin.hs},b.fin.how?{ended:b.fin.how,rounds:r4(b.fin.end),decision:!!b.fin.dec}:{}):null,settled_at:b.setAt||null,settled_by:b.auto?'auto':'manual',profit:r2(b.pnl||0)}:null,
  player:r.m==='prop'?{espn_id:r.pid||null,name:r.pname||'',stat:r.stat||'',line:r4(r.L),side:r.p==='u'?'under':'over'}:undefined,
  legs:isParlay(b)?b.rule.legs.map(l=>({bet:l.label,league:l.sp||null,game:{espn_id:l.gid||null,start:l.gt||null,away:l.away||'',home:l.home||''},market:MK[l.rule&&l.rule.m]||'other',side:SD[l.rule&&l.rule.p]||null,line:l.rule&&l.rule.m!=='ml'&&l.rule.L!=null?r4(l.rule.L):null,on_exact_line:EX[l.rule&&l.rule.ex]||'push',player:l.rule&&l.rule.m==='prop'?{espn_id:l.rule.pid||null,name:l.rule.pname||'',stat:l.rule.stat||'',line:r4(l.rule.L),side:l.rule.p==='u'?'under':'over'}:undefined,result:l.res||null,final:l.fin?{away:l.fin.as,home:l.fin.hs}:null})):undefined,
  notes:b.notes||''}}
@@ -95,12 +103,13 @@ function fromPublic(p){if(!p||!p.id)return null;const g=p.game||{},m=p.model||{}
   rule:{m:MKi[p.market],p:SDi[p.side],L:p.line==null?undefined:+p.line,ex:p.on_exact_line==='lose'?'lose':p.on_exact_line==='win'?'win':'push'},
   ct:p.contract||null,mode:p.mode==='yes_no'?'yn':'book',listed:+p.price,cost:+(p.price_with_fee??p.price),stake:+p.stake||0,qty:+p.contracts>0?+p.contracts:undefined,mdl:p.model_pick===false?false:true,
   mp:m.prob==null?NaN:+m.prob,fair:m.no_vig??null,edge:m.edge==null?NaN:+m.edge,power:m.power??null,state:p.game_state||'',pre:p.timing==='pregame',src:p.source==='rate_a_line'?'rate':p.source==='other'?'other':p.source==='parlay'?'parlay':p.source==='imported'?'import':'rec',notes:p.notes||''};
+ if(p.market==='distance')b.rule={m:'dist',p:p.side==='inside_distance'?'n':'y',ex:'lose'};
  if(p.market==='total_range'&&p.range)b.rule={m:'rng',p:p.side==='outside'?'out':'in',lo:+p.range.low,hi:+p.range.high,ex:'lose'};
  if(p.player)b.rule={m:'prop',pid:p.player.espn_id||null,pname:p.player.name||'',stat:p.player.stat||'',L:+p.player.line,p:p.player.side==='under'?'u':'o'};
  if(b.rule.m==='parlay')b.rule.legs=(Array.isArray(p.legs)?p.legs:[]).map(l=>{const g=l.game||{},x={label:l.bet||'',sp:l.league||null,gid:g.espn_id||null,gt:g.start||null,away:g.away||'',home:g.home||'',
   rule:l.player?{m:'prop',pid:l.player.espn_id||null,pname:l.player.name||'',stat:l.player.stat||'',L:+l.player.line,p:l.player.side==='under'?'u':'o'}:{m:MKi[l.market]||'other',p:SDi[l.side],L:l.line==null?undefined:+l.line,ex:l.on_exact_line==='lose'?'lose':l.on_exact_line==='win'?'win':'push'}};if(l.result)x.res=l.result;if(l.final)x.fin={as:+l.final.away,hs:+l.final.home};return x});
  if(ma&&isFinite(ma.price))b.mk={p:+ma.price,at:ma.at,k:ma.when==='last_before_start'?'start':'5m'};
- if(R&&R.outcome){b.res=R.outcome;b.fin=R.final?{as:+R.final.away,hs:+R.final.home}:null;b.setAt=R.settled_at||null;b.auto=R.settled_by==='auto';b.pnl=isFinite(R.profit)?+R.profit:+pnl(R.outcome,b.stake,b.cost,b.qty).toFixed(2)}
+ if(R&&R.outcome){b.res=R.outcome;b.fin=R.final?Object.assign({as:+R.final.away,hs:+R.final.home},R.final.ended?{how:R.final.ended,end:+R.final.rounds,dec:!!R.final.decision}:{}):null;b.setAt=R.settled_at||null;b.auto=R.settled_by==='auto';b.pnl=isFinite(R.profit)?+R.profit:+pnl(R.outcome,b.stake,b.cost,b.qty).toFixed(2)}
  return b}
 // everything worth knowing about a record of bets
 function stats(list){const S=summary(list),done=list.filter(b=>b.res&&b.res!=='void'),wl=done.filter(b=>b.res!=='push');
@@ -126,7 +135,7 @@ function merge(a,da,b,db){const del=new Map();for(const d of[...(da||[]),...(db|
  const bets=[...by.values()].filter(x=>{const t=del.get(x.id);return!t||String(x.mod||x.at)>String(t)}).sort((x,y)=>String(y.at).localeCompare(String(x.at)));
  return{bets,deleted:[...del].map(([id,deleted_at])=>({id,deleted_at}))}}
 // ---------- settling: once ESPN calls a game final, every open bet on it is settled (any page can do this) ----------
-const ESPN_PATH={nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl',cbb:'basketball/mens-college-basketball',cfb:'football/college-football'};
+const ESPN_PATH={mma:'mma',nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl',cbb:'basketball/mens-college-basketball',cfb:'football/college-football'};
 const tell=d=>{try{window.dispatchEvent(new CustomEvent('sa-bets',{detail:d}))}catch(e){}};
 // settle the open bets on one finished game; returns how many were settled
 // a parlay: every leg has to win. A lost leg loses it; pushed legs drop out (all pushed = push)
@@ -137,11 +146,12 @@ function parlayCheck(b){if(!isParlay(b)||b.res)return false;const L=b.rule.legs;
 function setLeg(b,i,res){const l=isParlay(b)&&b.rule.legs[i];if(!l)return false;if(res)l.res=res;else delete l.res;b.mod=new Date().toISOString();
  if(b.res)reopen(b);return parlayCheck(b)}
 const propOut=(rule,j)=>rule&&rule.m==='prop'&&j&&typeof PS!=='undefined'?PS.outcome(rule,j):null;
-function settleGame(sp,gid,as,hs,j){if(!gid||!isFinite(as)||!isFinite(hs))return 0;const L=load();let n=0;
+// x: how a fight ended (see outcome); null for team games
+function settleGame(sp,gid,as,hs,j,x){if(!gid||!isFinite(as)||!isFinite(hs))return 0;const L=load();let n=0;
  for(const b of L){if(b.res)continue;
-  if(isParlay(b)){let hit=false;for(const l of b.rule.legs)if(!l.res&&String(l.gid)===String(gid)&&l.sp===sp){const r=l.rule&&l.rule.m==='prop'?propOut(l.rule,j):outcome(l.rule,+as,+hs);if(r){l.res=r==='void'?'push':r;l.fin={as:+as,hs:+hs};hit=true}}
+  if(isParlay(b)){let hit=false;for(const l of b.rule.legs)if(!l.res&&String(l.gid)===String(gid)&&l.sp===sp){const r=l.rule&&l.rule.m==='prop'?propOut(l.rule,j):outcome(l.rule,+as,+hs,x);if(r){l.res=r==='void'?'push':r;l.fin=Object.assign({as:+as,hs:+hs},x||{});hit=true}}
    if(hit){b.mod=new Date().toISOString();if(parlayCheck(b))b.auto=true;n++}continue}
-  if(String(b.gid)===String(gid)&&b.sp===sp){const r=b.rule&&b.rule.m==='prop'?propOut(b.rule,j):outcome(b.rule,+as,+hs);if(r){settle(b,r,{as:+as,hs:+hs});b.auto=true;n++}}}
+  if(String(b.gid)===String(gid)&&b.sp===sp){const r=b.rule&&b.rule.m==='prop'?propOut(b.rule,j):outcome(b.rule,+as,+hs,x);if(r){settle(b,r,{as:+as,hs:+hs,x});b.auto=true;n++}}}
  if(n){save(L);tell({settled:n,sp,gid})}return n}
 // the final score from ESPN's game summary, or null while the game isn't over
 function finalFrom(j){const c=j&&j.header&&j.header.competitions&&j.header.competitions[0];if(!c)return null;const t=(c.status&&c.status.type)||{};
@@ -152,7 +162,8 @@ let sweeping=false;
 async function sweep(){if(sweeping||typeof fetch!=='function')return 0;sweeping=true;let n=0;
  try{const open=load().filter(b=>!b.res).flatMap(b=>isParlay(b)?b.rule.legs.filter(l=>!l.res&&l.gid&&l.rule&&l.rule.m!=='other').map(l=>({sp:l.sp,gid:l.gid,gt:l.gt,at:b.at})):[b]).filter(b=>b.gid&&ESPN_PATH[b.sp]&&Date.now()>Date.parse(b.gt||b.at)-36e5);
   const games=[...new Map(open.map(b=>[b.sp+'|'+b.gid,b])).values()].slice(0,12);
-  for(const g of games){try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_PATH[g.sp]}/summary?event=${encodeURIComponent(g.gid)}`,{cache:'no-store'});if(!r.ok)continue;
+  for(const g of games){try{if(g.sp==='mma'){const f=typeof GL!=='undefined'&&GL.mmaFight?await GL.mmaFight(g.gid,g.gt||g.at):null;if(f&&f.final)n+=settleGame('mma',g.gid,f.as,f.hs,null,f.x);continue}
+   const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_PATH[g.sp]}/summary?event=${encodeURIComponent(g.gid)}`,{cache:'no-store'});if(!r.ok)continue;
    const j=await r.json(),f=finalFrom(j);if(f)n+=settleGame(g.sp,g.gid,f.as,f.hs,j)}catch(e){}}}
  finally{sweeping=false}return n}
 const openCount=()=>load().filter(b=>!b.res&&(b.gid||isParlay(b))).length;

@@ -10,9 +10,15 @@ function settings(raw){const s=raw||{},g=Object.assign({},GDEF,s.g||{}),n=k=>num
  const mp=!s.mx70&&['80','75'].includes(String(g.maxp).trim())?70:n('maxp');
  return{mom:(isFinite(n('mom'))?n('mom'):40)/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,fee:Math.max(0,isFinite(n('fee'))?n('fee'):2)/100,
   maxP:(mp>0&&mp<100?mp:70)/100,bank:isFinite(n('bank'))?n('bank'):1000,kelly:isFinite(n('kelly'))?n('kelly'):.25,mode:s.mode==='yn'?'yn':'book',fmt:s.fmt||'prob'}}
-const P=v=>{const p=GL.amP(v);return isFinite(p)?p:NaN};
+// a price: American odds text (DraftKings via ESPN) or already a probability (Kalshi)
+const P=v=>{if(typeof v==='number'&&v>0&&v<1)return v;const p=GL.amP(v);return isFinite(p)?p:NaN};
 // the lab's inputs for one game. r = LV.parse result, pre / live = {mlH, mlA, spH, spHo, spAo, tot, ov, un}
 function inputs(sp,r,pre,live,S){const c=SPORTS[sp];pre=pre||{};live=live||{};
+ // a fight: round, time left in it, scheduled rounds; no scorecard (that's yours to enter in the lab)
+ if(sp==='mma'){const R=r.rounds===5?5:3,per=r.final?R+1:Math.min(Math.max(1,r.period||1),R);
+  return{rounds:R,hs:0,as:0,period:per,clock:r.between||r.final?0:parseClock(r.clock),poss:0,preTot:num(pre.tot),preMLh:P(pre.mlH),preMLa:P(pre.mlA),
+   mlH:P(live.mlH),mlA:P(live.mlA),totLine:num(live.tot),ov:P(live.ov),un:P(live.un),dsY:P(live.dsY),dsN:P(live.dsN),spLine:NaN,
+   mom:S.mom,thresh:S.thresh,fee:S.fee,maxP:S.maxP,bank:S.bank,kelly:S.kelly,sdM:1,sdT:1}}
  const ht=!!r.half&&c.per%2===0,period=ht?c.per/2:Math.min(Math.max(1,r.period||1),c.per+1);
  const clock=ht||r.final||r.endPer?0:parseClock(r.clock);
  let poss=0,ytg=75,down=NaN,dist=NaN,pp=2;

@@ -2,7 +2,7 @@
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NAME={nfl:'NFL',nba:'NBA',nhl:'NHL',cfb:'CFB',cbb:'CBB'};
+const NAME={nfl:'NFL',nba:'NBA',nhl:'NHL',cfb:'CFB',cbb:'CBB',mma:'MMA'};
 const fin=v=>typeof v==='number'&&isFinite(v);
 const money=v=>fin(v)?(v<0?'−$':'$')+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:Math.abs(v)<1000?2:0,maximumFractionDigits:Math.abs(v)<1000?2:0}):'—';
 const smoney=v=>fin(v)?(v>0?'+':'')+money(v):'—';
@@ -98,6 +98,12 @@ function kpis(L){const S=BT.stats(L),done=S.wins+S.losses+S.pushes,P=BT.profile(
  const T=[
   {k:'P&amp;L',v:done?smoney(S.profit):'—',c:cls(S.profit),s:done?`ROI ${fin(S.roi)?pts(S.roi)+'%':'—'} on ${money(S.staked)} staked`:'Nothing settled yet',hero:1},
   {k:'Win rate',v:pct(wr),c:fin(wr)&&fin(be)?cls(wr-be):'',s:`${S.wins}–${S.losses}${S.pushes?'–'+S.pushes:''}${fin(be)?` · break-even ${pct(be)}`:''}`,x:track},
+  (()=>{// every win and loss counts by its stake: a $50 bet moves this five times as much as a $10 one
+   const D=settled(L).filter(b=>b.res==='win'||b.res==='loss'),st=b=>Math.max(0,+b.stake||0),T=D.reduce((s,b)=>s+st(b),0),W=D.filter(b=>b.res==='win').reduce((s,b)=>s+st(b),0);
+   const pc=D.filter(b=>b.cost>0),PT=pc.reduce((s,b)=>s+st(b),0),bw=PT>0?pc.reduce((s,b)=>s+st(b)*b.cost,0)/PT:NaN,w=T>0?W/T:NaN;
+   return{k:'Win rate by stake',v:pct(w),c:fin(w)&&fin(bw)?cls(w-bw):'',s:T>0?`${money(W)} of ${money(T)} won${fin(bw)?` · break-even ${pct(bw)}`:''}`:'Nothing settled yet',
+    x:fin(w)&&fin(bw)?`<span class="pf-track" title="Stake-weighted win rate against the stake-weighted break-even"><i class="be" style="left:${bw*100}%"></i><i class="wr ${w>=bw?'pos':'neg'}" style="left:${w*100}%"></i></span>`:'',
+    t:'Win rate where each bet counts by how much you staked: money staked on winners divided by money staked on winners and losers (pushes left out). Break-even is your average price, weighted the same way.'}})(),
   {k:'Reward : Risk',v:fin(S.avg_reward_to_risk)?S.avg_reward_to_risk.toFixed(2)+' : 1':'—',s:`profit factor ${fin(S.profit_factor)?S.profit_factor.toFixed(2):S.profit_factor===Infinity?'∞':'—'}`,t:'Average profit per $1 staked when a bet wins. Profit factor is money won divided by money lost; above 1 makes money.'},
   {k:'Model expected',v:fin(S.expected_profit)?smoney(S.expected_profit):'—',c:cls(S.expected_profit),s:fin(S.expected_profit)&&done?(S.profit>=S.expected_profit?`actual ${money(S.profit-S.expected_profit)} above`:`actual ${money(S.expected_profit-S.profit)} below`):'—',t:'What the model expected these bets to make at the prices you paid.'},
   {k:'Max drawdown',v:done?(S.max_drawdown>0?money(-S.max_drawdown):'$0'):'—',c:S.max_drawdown>0?'neg':'',s:done?`high point ${smoney(peak)}`:'—',t:'The biggest drop in running profit from a high point.'},
@@ -167,7 +173,7 @@ function calendar(L){const D=settled(L),by=new Map();for(const b of D){const k=B
  let h=['S','M','T','W','T','F','S'].map(d=>`<b class="dw">${d}</b>`).join('')+'<b class="dw">Week</b>'+'<i></i>'.repeat(lead);
  for(let d=1;d<=days;d++){const k=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,x=by.get(k);
   const t=x?Math.min(1,Math.abs(x.p)/mx):0,col=x&&x.p>0?'var(--win)':x&&x.p<0?'var(--loss)':null;
-  h+=`<div class="cd${x?' has':''}${k===today?' today':''}${k===DY.day?' sel':''}" data-k="${k}" role="button" tabindex="0" aria-pressed="${k===DY.day}" aria-label="${fdate(k+'T20:00:00Z',{weekday:'long',month:'long',day:'numeric'})}${x?`: ${x.n} settled, ${smoney(x.p)}`:''}"${col?` style="background:color-mix(in srgb,${col} ${Math.round(18+t*62)}%,var(--panel))"`:''}${x?` title="${fdate(k+'T20:00:00Z')}: ${x.n} bet${x.n>1?'s':''}, ${x.w}–${x.l}, ${smoney(x.p)}"`:''}><span>${d}</span>${x?`<b>${short(x.p)||'$0'}</b>`:''}</div>`;if((lead+d)%7===0)h+=wkBox((lead+d)/7-1)}
+  h+=`<div class="cd${x?' has':''}${k===today?' today':''}${k===DY.day?' sel':''}" data-k="${k}" role="button" tabindex="0" aria-pressed="${k===DY.day}" aria-label="${fdate(k+'T20:00:00Z',{weekday:'long',month:'long',day:'numeric'})}${x?`: ${x.n} settled, ${smoney(x.p)}`:''}"${col?` style="background:color-mix(in srgb,${col} ${Math.round(18+t*62)}%,var(--panel))"`:''}${x?` title="${fdate(k+'T20:00:00Z')}: ${x.n} bet${x.n>1?'s':''}, ${x.w}–${x.l}, ${smoney(x.p)}"`:''}><div class="cd-h"><span>${d}</span>${x&&x.w+x.l?`<em title="Won–lost">${x.w}–${x.l}</em>`:''}</div>${x?`<b>${short(x.p)||'$0'}</b>`:''}</div>`;if((lead+d)%7===0)h+=wkBox((lead+d)/7-1)}
  if((lead+days)%7)h+='<i></i>'.repeat(7-(lead+days)%7)+wkBox(rows-1);
  $('cal').innerHTML=h+'<div class="wk-pop" id="wkPop" role="dialog" aria-label="Week summary" hidden></div>';
  const tot=inMo.reduce((s,[,x])=>s+x.p,0),nb=inMo.reduce((s,[,x])=>s+x.n,0),up=inMo.filter(([,x])=>x.p>0).length,dn=inMo.filter(([,x])=>x.p<0).length,best=inMo.slice().sort((a,b)=>b[1].p-a[1].p)[0];
@@ -256,9 +262,9 @@ function byDay(){const today=dKey(Date.now()),k=DY.day,L=ALL.filter(b=>BT.dayOf(
  if(document.activeElement!==$('dyDate'))$('dyDate').value=k;$('dyNext').disabled=k>=today;$('dyToday').hidden=k===today;
  const lab=new Date(k+'T20:00Z').toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});$('dyDay').textContent=(k===today?'Today, ':'')+lab;
  const S=BT.stats(L),done=S.wins+S.losses+S.pushes,st=L.reduce((t,b)=>t+(+b.stake||0),0);
- $('dySum').innerHTML=L.length?`<b>${L.length} bet${L.length===1?'':'s'}</b> · ${money(st)} staked${done?` · ${S.wins}–${S.losses}${S.pushes?'–'+S.pushes:''} · <b class="${cls(S.profit)}">${smoney(S.profit)}</b>`:''}${S.open?` · ${S.open} open`:''}`:'';
+ $('dySum').innerHTML=L.length?`<b>${L.length} bet${L.length===1?'':'s'}</b> · ${money(st)} staked${done?` · ${S.wins}–${S.losses}${S.pushes?'–'+S.pushes:''} · <b class="${cls(S.profit)}">${smoney(S.profit)}</b>${S.staked>0?` <span class="dy-pct ${cls(S.profit)}" title="Profit as a share of what was staked on the settled bets">(${S.profit>0?'+':S.profit<0?'−':''}${(Math.abs(S.profit)/S.staked*100).toFixed(1)}%)</span>`:''}`:''}${S.open?` · ${S.open} open`:''}`:'';
  $('dyList').innerHTML=L.length?L.map(b=>{const q=BT.qtyOf(b),res=!b.res?'<span class="bt-r">Open</span>':b.res==='void'?'<span class="bt-r">Void</span>':`<span class="bt-r ${b.res}">${b.res==='win'?'Won':b.res==='loss'?'Lost':'Push'} ${smoney(+b.pnl||0)}</span>`;
-  return `<div class="dy-r"><span class="dy-t">${esc(new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span><div class="dy-m"><b>${esc(b.label)}${pickBtn(b)}</b><small>${esc(NAME[b.sp]||b.sp)} · ${gameTxt(b)}${b.state?` · ${esc(b.state.split(' · ').slice(1).join(' · '))}`:''}</small></div><div class="dy-k"><span>Price <b>${pct(b.cost)}</b></span><span>Stake <b>${money(+b.stake||0)}</b></span><span>Contracts <b>${+q.toFixed(2)}</b></span><span>Edge <b class="${cls(b.edge)}">${pts(b.edge)}</b></span></div><div class="dy-res">${res}${b.fin?`<small>Final ${b.fin.as}–${b.fin.hs}</small>`:''}</div></div>`}).join('')
+  return `<div class="dy-r"><span class="dy-t">${esc(new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}</span><div class="dy-m"><b>${esc(b.label)}${pickBtn(b)}</b><small>${esc(NAME[b.sp]||b.sp)} · ${gameTxt(b)}${b.state?` · ${esc(b.state.split(' · ').slice(1).join(' · '))}`:''}</small></div><div class="dy-k"><span>Price <b>${pct(b.cost)}</b></span><span>Stake <b>${money(+b.stake||0)}</b></span><span>Contracts <b>${+q.toFixed(2)}</b></span><span>Edge <b class="${cls(b.edge)}">${pts(b.edge)}</b></span></div><div class="dy-res">${res}${b.fin?`<small>${b.fin.how?esc(b.fin.how):`Final ${b.fin.as}–${b.fin.hs}`}</small>`:''}</div></div>`}).join('')
   :`<p class="pf-none">No bets on ${esc(lab)}.</p>`}
 function dySet(k){DY.day=k;const[ky,km]=k.split('-').map(Number);if(V.mo&&(V.mo[0]!==ky||V.mo[1]!==km-1)){V.mo=[ky,km-1];render()}else{byDay();$('cal').querySelectorAll('.cd').forEach(c=>{const on=c.dataset.k===k;c.classList.toggle('sel',on);c.setAttribute('aria-pressed',on)})}}
 $('cal').addEventListener('click',e=>{const c=e.target.closest('.cd[data-k]');if(c&&c.dataset.k<=dKey(Date.now()))dySet(c.dataset.k)});

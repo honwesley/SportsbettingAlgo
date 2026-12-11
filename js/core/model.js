@@ -7,7 +7,10 @@ const SPORTS={
  cfb:{blow:{start:17,full:30,cut:.35},name:'CFB',per:4,len:15,ot:8,lab:['1st qtr','2nd qtr','3rd qtr','4th qtr'],sdM:16,sdT:16.5,T:55,poss:'fb',key:{1:1.2,3:1.6,4:1.1,7:1.35,10:1.15,14:1.15}},
  // Hockey: goals one at a time (Poisson-style), no ties (overtime or a shootout adds one goal for the winner).
  // 'poss' here is the power play. mk scales momentum down: hockey scoring is streaky but mostly noise.
- nhl:{blow:{start:3,full:5,cut:.15},name:'NHL',per:3,len:20,ot:5,lab:['1st period','2nd period','3rd period'],sdM:2.45,sdT:2.45,T:6.1,poss:'hk',key:null,mk:.5}
+ nhl:{blow:{start:3,full:5,cut:.15},name:'NHL',per:3,len:20,ot:5,lab:['1st period','2nd period','3rd period'],sdM:2.45,sdT:2.45,T:6.1,poss:'hk',key:null,mk:.5},
+ // MMA: one fight, 3 or 5 rounds of 5 minutes (I.rounds). No score: it ends in a finish or goes to the judges.
+ // per/lab are for a 5-round fight; a 3-round fight uses the first three.
+ mma:{blow:null,name:'MMA',per:5,len:5,ot:0,lab:['Round 1','Round 2','Round 3','Round 4','Round 5'],sdM:1,sdT:1,T:2.5,poss:'mma',key:null,mk:0}
 };
 const cdf=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804*Math.exp(-0.5*x*x),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
 const inv=p=>{p=Math.min(.998,Math.max(.002,p));const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],c=[-0.00778489400243029,-0.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],d=[0.00778469570904146,0.32246712907004,2.445134137143,3.75440866190742],pl=0.02425;let q,r;
@@ -60,7 +63,7 @@ function hkBase(I,cfg,tRem,L,curM,curT){
    else{dr=hkBackM(curM,curT,Tr,m=>m,ml.fa);src='live moneyline'}
    d=dr/reg*L}}
  return{mu0:d,src,T0:T,tsrc}}
-function model(I,cfg){
+function model(I,cfg){if(cfg.poss==='mma')return mmaModel(I,cfg);
  const L=cfg.per*cfg.len,ck=Math.max(0,I.clock);let tRem,el;
  if(I.period<=0){tRem=L;el=0}
  else if(I.period<=cfg.per){const c=Math.min(ck,cfg.len);tRem=(cfg.per-I.period)*cfg.len+c;el=L-tRem}
@@ -101,6 +104,58 @@ function model(I,cfg){
   priorM:curM+rP*tRem+pm,priorT:curT+pP*tRem+pt,meanM:curM+muM,meanT:curT+muT,obsPace:el>0?curT/el:pP};
  r.D=dist(I,cfg,r);return r;
 }
+
+// ---------- MMA ----------
+// A fight ends in a finish (KO/TKO or submission) at some moment, or goes to the judges after the last round.
+// Finishes come at a steady rate per minute, a bit higher in round 1 and lower late (MMA_W). The rate is backed
+// out of a market: the go-the-distance price, the rounds total and its prices, or the pregame rounds line
+// (taken as 50/50); with none of those, a typical rate. Who wins a finish follows the moneyline, a bit more
+// lopsided than who wins on the cards. A decision is won round by round: rounds you scored (the Rounds won boxes)
+// are banked, the rest go to each fighter at the per-round chance that matches the moneyline.
+// Outcomes: pm has +1 (home, the red corner, wins) and −1 (away wins); pt has when the fight ends, in rounds
+// (2.37 = 1:51 into round 3; a decision is exactly the number of rounds), so "Over 2.5 rounds" is pt > 2.5.
+const MMA_W=[1.2,1,.9,.85,.85],MMA_LAM={3:.05,5:.04},MMA_K=1.25;
+const mmaW=(t,R)=>{let w=0;for(let i=0;i<R&&i<t;i++)w+=5*MMA_W[i]*Math.min(1,t-i);return w}; // weighted minutes from the start to t rounds
+const lgt=p=>Math.log(p/(1-p)),sig=x=>1/(1+Math.exp(-x)),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+// chance of winning at least `need` of the rounds, each won with its own chance
+function pbin(ps,need){let d=[1];for(const p of ps){const n=new Array(d.length+1).fill(0);d.forEach((v,k)=>{n[k]+=v*(1-p);n[k+1]+=v*p});d=n}return d.reduce((s,v,k)=>s+(k>=need?v:0),0)}
+function mmaModel(I,cfg){
+ const R=I.rounds===5?5:3,L=R*5,n=Math.max(0,Math.min(R+1,I.period|0)),left=Math.min(5,Math.max(0,I.clock||0));
+ // e = rounds elapsed; after the last round (or a fight over) nothing is left
+ const e=n===0?0:n>R?R:Math.min(R,(n-1)+(5-left)/5),tRem=(R-e)*5;
+ // finish rate: from a market quote (P of no finish between now and line t), else the pregame line, else typical
+ const fromQ=(p,t)=>{const w=mmaW(t,R)-mmaW(e,R);return p>0&&p<1&&w>0?-Math.log(p)/w:NaN};
+ let lam=NaN,tsrc='typical';const dp=pair(I.dsY,I.dsN),tp=pair(I.ov,I.un);
+ if(dp&&isFinite(fromQ(dp.fa,R))){lam=fromQ(dp.fa,R);tsrc='distance'}
+ else if(tp&&isFinite(I.totLine)&&I.totLine>e&&I.totLine<R&&isFinite(fromQ(tp.fa,I.totLine))){lam=fromQ(tp.fa,I.totLine);tsrc='live total'}
+ else if(isFinite(I.preTot)&&I.preTot>0&&I.preTot<R){lam=-Math.log(.5)/mmaW(I.preTot,R);tsrc='pregame'}
+ if(!isFinite(lam)||lam<=0)lam=MMA_LAM[R];lam=clamp(lam,.003,.6);
+ const F0=1-Math.exp(-lam*mmaW(R,R)); // pregame chance of a finish
+ // banked rounds (your scorecard) and who's winning the round in progress (the This round box)
+ const done=n>0?Math.min(R,n-1):0,bh=Math.min(done,Math.max(0,I.hs|0)),ba=Math.min(done-bh,Math.max(0,I.as|0)),unk=done-bh-ba,lean=n>=1&&n<=R?Math.sign(I.poss||0):0,need=Math.floor(R/2)+1;
+ function run(pH0){pH0=clamp(pH0,.01,.99);
+  const pHf=sig(MMA_K*lgt(pH0)),pHd=clamp((pH0-F0*pHf)/Math.max(.05,1-F0),.02,.98);
+  let lo=.01,hi=.99;for(let i=0;i<40;i++){const q=(lo+hi)/2;pbin(new Array(R).fill(q),need)<pHd?lo=q:hi=q}const q=(lo+hi)/2;
+  const qc=lean>0?Math.max(q,.8):lean<0?Math.min(q,.2):q,fc=lean?sig(lgt(pHf)+1.2*lean):pHf;
+  const ps=[...new Array(unk).fill(q),...(n>=1&&n<=R?[qc]:[]),...new Array(Math.max(0,R-Math.max(n,done))).fill(q)];
+  const decH=n===0?pbin(new Array(R).fill(q),need):pbin(ps,Math.max(0,need-bh));
+  const pm=new Map(),pt=new Map(),fin=Array.from({length:R},()=>({h:0,a:0}));let S=1,mT=0;
+  for(let t0=e;t0<R-1e-9;){const t1=Math.min(R,Math.floor(t0*10+1e-6)/10+.1),ri=Math.min(R-1,Math.floor(t0+1e-9)),H=lam*MMA_W[ri]*(t1-t0)*5,pf=S*(1-Math.exp(-H));S-=pf;
+   const ph=ri===n-1?fc:pHf,k=Math.round((t0+t1)/2*1000)/1000;fin[ri].h+=pf*ph;fin[ri].a+=pf*(1-ph);pt.set(k,(pt.get(k)||0)+pf);mT+=k*pf;t0=t1}
+  const fH=fin.reduce((s,x)=>s+x.h,0),fA=fin.reduce((s,x)=>s+x.a,0),wH=fH+S*decH;
+  pm.set(1,wH);pm.set(-1,1-wH);pt.set(R,(pt.get(R)||0)+S);mT+=R*S;
+  let v=0;for(const[k,p]of pt)v+=p*(k-mT)**2;
+  return{pH0,pHf,pHd,q,qc,fc,decH,S,fin,fH,fA,wH,pm,pt,mT,sT:Math.sqrt(v)}}
+ // who's favored: the pregame moneyline, else the live one (before the fight, or backed out of it during)
+ const pre=pair(I.preMLh,I.preMLa),ml=pair(I.mlH,I.mlA);let src='none',x;
+ if(pre){x=run(pre.fa);src='moneyline'}
+ else if(ml&&n===0){x=run(ml.fa);src='moneyline'}
+ else if(ml){x=run(bisect(p=>run(p).wH,.01,.99,ml.fa));src='live moneyline'}
+ else x=run(.5);
+ const over=n>R||(n>0&&tRem<=0);
+ const r={mma:true,R,n,e,L,tRem:over?0:tRem,el:e*5,f:tRem/L,lam,F0,tsrc,src,bh,ba,lean,...x,pFin:1-x.S,pDec:x.S,
+  curM:0,curT:e,meanM:2*x.wH-1,meanT:x.mT,sM:1,mu0:0,T0:I.preTot,rP:0,pP:0,z:0,rz:0,run:false,momIdx:0,shM:0,shT:0,shRun:0,shGame:0,pm:0,muM:0,muT:0,blow:0,slow:1,sdM:1,sdT:1,pre,obsPace:0,priorM:0,priorT:0};
+ r.D={pm:x.pm,pt:x.pt,cells:[],max:0,best:[0,0],ot:0,pOT:NaN};return r}
 // Football: points only come from scoring drives. Each remaining drive either scores or not; a score is a
 // field goal (3) or a touchdown (7, sometimes 6 after a missed kick or 8 after a two-point try). No safeties.
 // Drives per team per full game and the share of scores that are touchdowns are approximate league averages.
@@ -212,9 +267,12 @@ function price(I,r,names,o={}){
   else{add('spA','sp',`${names.a} ${sg(-s)}`,I.spA,sp?.fb,aw,pu,false);add('spH','sp',`${names.h} ${sg(s)}`,I.spH,sp?.fa,hw,pu,true)}}
  const tp=pair(I.ov,I.un),t=I.totLine;
  if(isFinite(t)){const ow=sumIf(pt,x=>x>t),pu=sumIf(pt,x=>x===t);
-  if(yn){add('ov','tot',`YES · Over ${t}`,I.ov,tp?.fa,ow,0,true);add('un','tot',`NO · Over ${t}`,I.un,tp?.fb,1-ow,0,false)}
-  else{add('ov','tot',`Over ${t}`,I.ov,tp?.fa,ow,pu,true);add('un','tot',`Under ${t}`,I.un,tp?.fb,1-ow-pu,pu,false)}}
- if(yn){const g={ml:0,sp:1,tot:2};sides.sort((a,b)=>g[a.grp]-g[b.grp]||b.yes-a.yes)}
+  const u=r.mma?' rounds':'';
+  if(yn){add('ov','tot',`YES · Over ${t}${u}`,I.ov,tp?.fa,ow,0,true);add('un','tot',`NO · Over ${t}${u}`,I.un,tp?.fb,1-ow,0,false)}
+  else{add('ov','tot',`Over ${t}${u}`,I.ov,tp?.fa,ow,pu,true);add('un','tot',`Under ${t}${u}`,I.un,tp?.fb,1-ow-pu,pu,false)}}
+ // MMA: will it go the distance (to the judges)? YES and NO are two contracts, no pushes
+ if(r.mma&&(isFinite(I.dsY)||isFinite(I.dsN))){const dp=pair(I.dsY,I.dsN);add('dsY','dist',yn?'YES · Goes the distance':'Goes the distance',I.dsY,dp?.fa,r.pDec,0,true);add('dsN','dist',yn?'NO · Goes the distance':'Ends inside the distance',I.dsN,dp?.fb,1-r.pDec,0,false)}
+ if(yn){const g={ml:0,sp:1,tot:2,dist:3};sides.sort((a,b)=>g[a.grp]-g[b.grp]||b.yes-a.yes)}
  const mk={ml,sp,tp};
  mk.mML=ml?r.sM*inv(ml.fa):NaN;
  mk.mSP=hasS&&sp?r.sM*inv(sp.fa)-s:hasS?-s:NaN;
@@ -229,6 +287,8 @@ function rate(r,S,yn,fee=0){
  else if(S.mkt==='sp'){if(!isFinite(S.line))return null;const d=S.pick==='a'?-1:1;w=sumIf(pm,m=>d*m+S.line>0);pu=sumIf(pm,m=>d*m+S.line===0)}
  // range: the total lands strictly between lo and hi (a total on either number is outside; no pushes)
  else if(S.mkt==='rng'){if(!(S.lo<S.hi))return null;w=sumIf(pt,t=>t>S.lo&&t<S.hi)}
+ // MMA: goes the distance (pick 'y') or ends inside it ('n')
+ else if(S.mkt==='dist'){if(!r.mma)return null;w=S.pick==='n'?1-r.pDec:r.pDec}
  else{if(!isFinite(S.line))return null;const ov=S.pick!=='u';w=sumIf(pt,t=>ov?t>S.line:t<S.line);pu=sumIf(pt,t=>t===S.line)}
  if(yn){if(S.side==='no')w=1-w;pu=0}
  const l=Math.max(0,1-w-pu),mp=w+l>0?w/(w+l):0,out={w,push:pu,mp};
@@ -246,4 +306,4 @@ function recommend(P,I){
  return{best:good[0]||null,others:good.slice(1),near,capped,cap,count:ok.length};
 }
 
-if(typeof module!=='undefined')module.exports={hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};
+if(typeof module!=='undefined')module.exports={mmaModel,mmaW,pbin,MMA_W,hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};

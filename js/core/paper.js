@@ -17,7 +17,7 @@ function day(k,list=load()){const L=list.filter(b=>dayOf(b)===k),done=L.filter(b
   pnl,risk,bank:BANK+pnl,cash:Math.max(0,BANK+pnl-risk)}}
 // "Knicks 54, Hornets 50 · 3rd qtr 4:12": the score and where the game is
 const perOf=(sp,r)=>r.half?'Halftime':r.period?`${r.period>SPORTS[sp].per?'OT':SPORTS[sp].lab[r.period-1]||'P'+r.period}${r.clock?' '+r.clock:''}`:'';
-const stateOf=(sp,r,N)=>{const p=perOf(sp,r);return `${N.a} ${r.as}, ${N.h} ${r.hs}${p?' · '+p:''}`};
+const stateOf=(sp,r,N)=>{if(sp==='mma')return `${N.a} vs ${N.h} · ${r.between?`End of round ${r.period}`:`Round ${r.period||1}`}${r.clock&&!r.between?` · ${r.clock} left`:''}`;const p=perOf(sp,r);return `${N.a} ${r.as}, ${N.h} ${r.hs}${p?' · '+p:''}`};
 const idOf=(sp,gid,label)=>{let h=0;for(const c of String(label))h=(h*31+c.charCodeAt(0))>>>0;return`p-${sp}-${gid}-${h.toString(36)}`};
 // record the suggested lines of one game. o = SCAN.run result, r = live state, N = {a,h} names. Returns how many were new.
 function record(sp,g,o,r,N,mode,list=load(),now=Date.now()){if(!o||!o.picks||!o.picks.length)return 0;
@@ -34,14 +34,15 @@ function record(sp,g,o,r,N,mode,list=load(),now=Date.now()){if(!o||!o.picks||!o.
   have.add(id);n++}
  if(n)save(list);return n}
 // a finished game settles its open paper bets
-function settleGame(sp,gid,as,hs){if(!gid||!isFinite(as)||!isFinite(hs))return 0;const L=load();let n=0;
- for(const b of L){if(b.res||b.sp!==sp||String(b.gid)!==String(gid))continue;const r=BT.outcome(b.rule,+as,+hs);if(r){BT.settle(b,r,{as:+as,hs:+hs});b.auto=true;n++}}
+function settleGame(sp,gid,as,hs,x){if(!gid||!isFinite(as)||!isFinite(hs))return 0;const L=load();let n=0;
+ for(const b of L){if(b.res||b.sp!==sp||String(b.gid)!==String(gid))continue;const r=BT.outcome(b.rule,+as,+hs,x);if(r){BT.settle(b,r,{as:+as,hs:+hs,x});b.auto=true;n++}}
  if(n)save(L);return n}
 // games that ended while no page was watching: look them up and settle them
 let busy=false;
 async function sweep(){if(busy||typeof fetch!=='function')return 0;busy=true;let n=0;
  try{const open=load().filter(b=>!b.res&&b.gid&&Date.now()>Date.parse(b.gt||b.at)+60*60e3);const games=[...new Map(open.map(b=>[b.sp+'|'+b.gid,b])).values()].slice(0,25);
-  for(const g of games){try{const r=await fetch(GL.SUMMARY(g.sp)+encodeURIComponent(g.gid),{cache:'no-store'});if(!r.ok)continue;const f=BT.finalFrom(await r.json());if(f)n+=settleGame(g.sp,g.gid,f.as,f.hs)}catch(e){}}}
+  for(const g of games){try{if(g.sp==='mma'){const f=await GL.mmaFight(g.gid,g.gt||g.at);if(f&&f.final)n+=settleGame('mma',g.gid,f.as,f.hs,f.x);continue}
+   const r=await fetch(GL.SUMMARY(g.sp)+encodeURIComponent(g.gid),{cache:'no-store'});if(!r.ok)continue;const f=BT.finalFrom(await r.json());if(f)n+=settleGame(g.sp,g.gid,f.as,f.hs)}catch(e){}}}
  finally{busy=false}return n}
 // ---------- the file: Logs/sports-algo-paper.json, picked once, then saved into whenever the browser allows ----------
 // your Model and Staking settings go in the file too, so the Terminal recorder (tools/record-picks.js) prices the same way

@@ -7,6 +7,7 @@ No build step, no dependencies, no server. Everything runs in the browser. Netwo
 ## Features
 
 - **Home page.** `index.html` opens on today's games in every league (or one league), with a day picker and team search. Click a game and the lab opens with it loaded. It also links to the lab and every guide.
+- **MMA.** UFC, PFL and the other events ESPN lists (Cage Warriors, PFL's regional cards). Each fight is a card on the home page: both fighters (red corner on the bottom row, like a home team) with records and countries, the weight class, 3 or 5 rounds, the round and time left while it's on, and how it ended (KO/TKO, submission or decision, with the round and time). Before a fight: DraftKings' moneylines, rounds total and method prices from ESPN. Each card's main event is its Fight of the Day (followed for you). In the lab, MMA swaps the score for *Rounds won* (your own scorecard), adds *Scheduled rounds*, *Winning this round* and a *Goes the distance* price, and shows who wins and how and when the fight ends. Rate a Line has Winner, Total rounds (with ranges) and Goes the distance. Live prices come from Kalshi's fight and go-the-distance markets; the Bet button links Kalshi and Robinhood (Polymarket US isn't linked for fights). Fights are on Live Picks, in paper picks, the recorder and its texts, and settle themselves: rounds totals from the time the fight ended, distance bets from whether it went to the judges. ESPN's MMA clock counts time gone in the round; the site turns it into time left.
 - **Live Picks.** `picks.html` (home page button, or the menu) runs the lab's model on every game on right now, with its DraftKings live lines and your Model and Staking settings, and lists each suggested line with its power score, price, model probability, edge, EV and stake, by league. Switch to *Every line* to see the power score of every listed line, filter to 6+ or 8+, and click a game to open it in the lab. Updates every 20 seconds.
 - **Paper picks.** Live Picks also records every line it suggests, once, at the price when it first shows up, as a paper bet: ¼ Kelly from a $100 bankroll that starts over each day. They settle from the final score and save into their own file, `Logs/sports-algo-paper.json` (press *Save to file* once). *Profile → Paper picks* (`profile.html?paper`) shows all the profile stats for them. Recording happens while a Live Picks tab is open (it can sit in the background), or with no browser at all through the Terminal recorder below. Format: [docs/BETS_FORMAT.md](docs/BETS_FORMAT.md#paper-picks--sports-algo-paperjson).
 - **Game of the Day.** Each league's most competitive game (it needs a Comp team; stronger teams and a closer line rank higher) is highlighted on the home page, the calendar and the Load game picker, and followed for you. College gets up to two; a game with two Comp teams always counts.
@@ -88,7 +89,7 @@ test/                                 tests (run with node)
 | `tools/alerts.js` | The recorder's Mac notifications, iMessage texts and phone pushes (ntfy) |
 | `tools/record-picks.command` | Double-click in Finder to start the recorder (keeps the Mac awake while it runs) |
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
-| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js` |
+| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js`, `mma.test.js` (fixtures in `test/fixtures/`) |
 
 ## Test the model
 
@@ -100,6 +101,7 @@ node test/scan.test.js
 node test/paper.test.js
 node test/recorder.test.js
 node test/alerts.test.js
+node test/mma.test.js
 ```
 
 ## Record paper picks without a browser
@@ -128,6 +130,7 @@ To host it for free, turn on GitHub Pages in the repository settings (Settings �
 
 ## How the model works
 
+- **MMA.** A fight ends in a finish or goes to the judges. Finishes come at a steady rate per minute, a bit higher in round 1, backed out of the go-the-distance price, the rounds total and its prices, or the pregame rounds line (taken as 50/50); otherwise a typical rate. The favorite (pregame moneyline, or the live one) wins finishes a bit more often than decisions. A decision is won round by round: rounds you scored are banked, *Winning this round* tilts the round in progress.
 - **Baseline.** The pregame spread sets the expected margin (the pregame moneyline if no spread is entered) and the pregame total sets the scoring rate, both spread evenly over the game clock. If none are entered, the baseline is backed out of the live spread and total, so the model starts from the market.
 - **Live projection.** Expected final margin = current margin + pregame margin rate × minutes left + momentum shift + possession value. The final total works the same way with scoring pace. Uncertainty is the full-game standard deviation × √(fraction of game left).
 - **Momentum.** How far each team is running ahead of its pregame expectation, and any recent run, are shrunk toward zero and scaled by the momentum slider (default 40%). Research finds runs predict little, so they are shrunk hard. Scoring pace is shrunk less.

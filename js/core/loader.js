@@ -3,10 +3,10 @@
 // {id, t, st, sd, a:{loc,name,abbr,c,alt,rank}, h:{...}, o:{prov,mlH,mlA,spH,spHo,spAo,tot,ov,un}, neutral}.
 // Needs teams.js (team colors) and, optionally, slate.js (a saved day used when ESPN can't be reached).
 const GL=(()=>{
-const LEAGUES=[['cbb','CBB',"Men's College Basketball"],['cfb','CFB','College Football'],['nfl','NFL','NFL'],['nba','NBA','NBA'],['nhl','NHL','NHL']];
+const LEAGUES=[['cbb','CBB',"Men's College Basketball"],['cfb','CFB','College Football'],['nfl','NFL','NFL'],['nba','NBA','NBA'],['nhl','NHL','NHL'],['mma','MMA','MMA: UFC, PFL and more']];
 const NAME=Object.fromEntries(LEAGUES.map(([k,a])=>[k,a]));
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/';
-const PATH={nba:'basketball/nba/scoreboard?',nfl:'football/nfl/scoreboard?',nhl:'hockey/nhl/scoreboard?',cbb:'basketball/mens-college-basketball/scoreboard?groups=50&limit=400&',cfb:'football/college-football/scoreboard?groups=80&limit=300&'};
+const PATH={nba:'basketball/nba/scoreboard?',nfl:'football/nfl/scoreboard?',nhl:'hockey/nhl/scoreboard?',cbb:'basketball/mens-college-basketball/scoreboard?groups=50&limit=400&',cfb:'football/college-football/scoreboard?groups=80&limit=300&',mma:'mma/ufc/scoreboard?'}; // MMA reads three feeds (MMA_LG), see fetchMMA
 const PROS=['nba','nfl','nhl'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const x=parseFloat(String(v??'').replace('−','-').replace(/^\+/,''));return isFinite(x)?x:NaN};
@@ -66,19 +66,104 @@ function gotd(games,sp,o={}){const comp=o.comp||(()=>false),place=o.place||(()=>
 const name=(t,sp)=>PROS.includes(sp)?(t.name||t.loc):(t.loc||t.name);
 const sub=(t,sp)=>PROS.includes(sp)?t.loc:t.name;
 // both colors for the chip: the stored team colors first, ESPN's colors from the schedule otherwise
-function colors(t,sp){const f=typeof findTeam==='function'?findTeam(name(t,sp),sp)||findTeam(`${t.loc} ${t.name}`,sp):null;
+function colors(t,sp){if(sp==='mma'){const hx=v=>v&&/^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():'#6e7581';return[hx(t.c),hx(t.alt)]}const f=typeof findTeam==='function'?findTeam(name(t,sp),sp)||findTeam(`${t.loc} ${t.name}`,sp):null;
  const hx=v=>v&&/^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():null;return f?[f.p,f.s]:[hx(t.c)||'#6e7581',hx(t.alt)||hx(t.c)||'#6e7581']}
 // the color the lab should use for a team (dark colors swapped like teamColor does)
 function teamHex(t,sp,other){const tc=typeof teamColor==='function'?(teamColor(name(t,sp),other,sp)||teamColor(`${t.loc} ${t.name}`,other,sp)):null;return tc||colors(t,sp)[0]}
 const tm=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+
+// ---------- MMA ----------
+// ESPN files fights under ufc, pfl and other (Cage Warriors, PFL's regional shows…). Each event is a card of fights;
+// each fight becomes one "game": id "<feed>-<event id>-<fight id>", h = the red corner (ESPN's order 1), a = blue.
+// A fighter is {loc: full name, name: country, abbr: last-name code}. score is 1 for the winner once it's over
+// (0 and 0 for a draw or no contest); x says how it ended: {end: rounds elapsed (2.37 = 1:51 into round 3),
+// dec: went to the judges, nc: no contest, how: "KO/TKO · R2 1:51"}. ESPN's clock is time elapsed in the round.
+const MMA_LG=['ufc','pfl','other'],MMA_RED='c8102e',MMA_BLUE='1f4fd8';
+const strip=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const mmaCode=n=>{const w=strip(n).toUpperCase().replace(/[^A-Z ]/g,'').trim().split(/\s+/);return(w[w.length-1]||'').slice(0,3)};
+const mmaLeft=sec=>{const l=Math.max(0,300-(+sec||0));return`${Math.floor(l/60)}:${String(Math.round(l%60)).padStart(2,'0')}`};
+function mmaHow(c,R){const st=(c.status&&c.status.type)||{},per=+(c.status&&c.status.period)||0,sec=+(c.status&&c.status.clock)||0,dc=String(c.status&&c.status.displayClock||'');
+ const T=(c.details||[]).map(d=>String(d.type&&d.type.text||'')),w=T.find(t=>/winner/i.test(t))||'',txt=`${w} ${st.description||''} ${st.detail||''}`;
+ const nc=/no contest|overturned/i.test(txt),draw=/\bdraw\b/i.test(txt);
+ const m=/kotko|ko\/tko|\bko\b|\btko\b/i.test(w)?'KO/TKO':/submission/i.test(w)?'Submission':/decision/i.test(w)?'Decision':/disqualif|\bdq\b/i.test(w)?'DQ':nc?'No contest':draw?'Draw':'';
+ const dec=m==='Decision'||(m===''||m==='Draw')&&per>=R&&sec>=299,end=dec?R:Math.max(0,per-1)+Math.min(300,sec)/300;
+ return{end,dec,nc,draw,method:m||(dec?'Decision':''),how:dec?'Decision':`${m||'Finish'} · R${per} ${dc}`}}
+function parseMMA(j,feed){const out=[];
+ for(const e of j.events||[]){const comps=e.competitions||[];
+  comps.forEach((c,i)=>{const st=(c.status&&c.status.type)||{},R=+(c.format&&c.format.regulation&&c.format.regulation.periods)||3,post=st.state==='post';
+   const f=o=>{const x=(c.competitors||[]).find(k=>+k.order===o)||(c.competitors||[])[o-1]||{},a=x.athlete||{};
+    return{id:x.id!=null?String(x.id):'',loc:a.displayName||a.fullName||'',name:(a.flag&&a.flag.alt)||'',abbr:mmaCode(a.displayName||a.fullName),short:a.shortName||'',c:o===1?MMA_RED:MMA_BLUE,alt:o===1?MMA_RED:MMA_BLUE,rank:null,score:post?(x.winner?1:0):null,win:!!x.winner,rec:recOf(x)}};
+   const lg=feed==='ufc'?'UFC':feed==='pfl'||/^pfl\b/i.test(e.name||'')?'PFL':/^cage warriors/i.test(e.name||'')?'Cage Warriors':'MMA';
+   const per=+(c.status&&c.status.period)||0,sec=+(c.status&&c.status.clock)||0,x=post?mmaHow(c,R):null,live=st.state==='in';
+   out.push({id:`${feed}-${e.id}-${c.id}`,t:c.date||c.startDate||e.date,st:st.state||'pre',sd:live?`R${per} · ${mmaLeft(sec)} left`:post?(x&&x.how?`Final · ${x.how}`:'Final'):st.shortDetail||'',
+    clock:live?mmaLeft(sec):'',per,half:/end of round|between rounds/i.test(String(st.detail||st.description||'')),a:f(2),h:f(1),o:null,neutral:false,
+    note:e.name||'',ssn:0,venue:(c.venue&&c.venue.fullName)||'',mma:{feed,ev:String(e.id),cid:String(c.id),lg,R,wc:(c.type&&c.type.abbreviation)||'',slot:i,n:comps.length,main:i===comps.length-1,co:i===comps.length-2,x}})})}
+ return out}
+// DraftKings' fight odds from ESPN: moneylines, the rounds total and how each fighter wins
+const MO=new Map();
+async function mmaOdds(g,signal){const m=g&&g.mma;if(!m)return null;const k=m.cid,c=MO.get(k);if(c&&Date.now()-c.at<10*60e3)return c.o;
+ const r=await fetch(`https://sports.core.api.espn.com/v2/sports/mma/leagues/${m.feed}/events/${m.ev}/competitions/${m.cid}/odds`,{signal});if(!r.ok)throw new Error('HTTP '+r.status);
+ const j=await r.json(),i=((j&&j.items)||[]).find(x=>!/live/i.test(String(x.provider&&x.provider.name||'')))||((j&&j.items)||[])[0];let o=null;
+ if(i){const idOf=x=>String((x&&x.athlete&&x.athlete.$ref||'').match(/athletes\/(\d+)/)?.[1]||''),H=i.homeAthleteOdds||{},A=i.awayAthleteOdds||{},s=v=>v==null||v===''?null:String(v);
+  // ESPN's home and away don't always follow the corners: line them up by fighter id
+  const flip=idOf(H)&&idOf(H)===g.a.id,hh=flip?A:H,aa=flip?H:A,vm=x=>{const v=(x.current||x.close||x.open||{}).victoryMethod||{},am=k=>v[k]&&s(v[k].american);return{ko:am('koTkoDq'),sub:am('submission'),dec:am('points')}};
+  o={prov:String(i.provider&&i.provider.name||'DraftKings').replace('Draft Kings','DraftKings'),mlH:s(hh.moneyLine),mlA:s(aa.moneyLine),tot:s(i.overUnder),ov:s(i.overOdds),un:s(i.underOdds),vmH:vm(hh),vmA:vm(aa)}}
+ MO.set(k,{at:Date.now(),o});return o}
+async function fetchMMA(date,signal){const[y,mo,d]=date.split('-').map(Number),D=n=>{const t=new Date(Date.UTC(y,mo-1,d+n));return`${t.getUTCFullYear()}${String(t.getUTCMonth()+1).padStart(2,'0')}${String(t.getUTCDate()).padStart(2,'0')}`};
+ const day=iso=>typeof ptKey==='function'?ptKey(iso):ymd(new Date(iso));let ok=0;
+ const lists=await Promise.all(MMA_LG.map(async f=>{try{const r=await fetch(`${ESPN}mma/${f}/scoreboard?dates=${D(-1)}-${D(1)}`,{signal});if(!r.ok)return[];ok++;return parseMMA(await r.json(),f)}catch(e){if(signal&&signal.aborted)throw e;return[]}}));
+ if(!ok)throw new Error('ESPN MMA feeds unreachable');
+ const seen=new Set(),games=lists.flat().filter(g=>day(g.t)===date&&!seen.has(g.mma.cid)&&seen.add(g.mma.cid));
+ // odds for each fight, a few at a time
+ let k=0;await Promise.all(Array.from({length:6},async()=>{while(k<games.length){const g=games[k++];try{g.o=await mmaOdds(g,signal)}catch(e){if(signal&&signal.aborted)throw e}}}));
+ return games}
+// one fight's state now: {state, final, period, clock (left in the round), as, hs, x, rounds, teams}; null if not found
+async function mmaFight(id,t){const[feed,ev,cid]=String(id).split('-');if(!cid)return null;const base=Date.parse(t)||Date.now();
+ const d=n=>{const x=new Date(base+n*864e5);return`${x.getUTCFullYear()}${String(x.getUTCMonth()+1).padStart(2,'0')}${String(x.getUTCDate()).padStart(2,'0')}`};
+ const r=await fetch(`${ESPN}mma/${feed}/scoreboard?dates=${d(-1)}-${d(1)}`,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+ const g=parseMMA(await r.json(),feed).find(x=>x.mma.cid===cid);if(!g)return null;const fin=g.st==='post'&&!/postpon|cancel/i.test(g.sd);
+ return{g,state:g.st,final:fin,period:g.per,clock:g.clock,as:fin?(g.a.win?1:0):NaN,hs:fin?(g.h.win?1:0):NaN,x:fin?g.mma.x:null,rounds:g.mma.R,between:g.half,teams:{a:g.a,h:g.h}}}
+// ---------- Kalshi fight markets (Robinhood lists the same ones) ----------
+// Kalshi names fights by its own spelling of the fighters (often longer: "Alex Sandro Silva Pereira"), so a fight is
+// matched by last names, within a day of the fight. The event's title gives Robinhood's page name.
+const KXF={at:0,list:null,busy:null},KAPI='https://api.elections.kalshi.com/trade-api/v2';
+const toks=n=>strip(n).toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(w=>w.length>1);
+const fScore=(espn,kal)=>{const a=toks(espn),b=new Set(toks(kal));if(!a.length)return 0;return(b.has(a[a.length-1])?2:0)+(a.length>1&&b.has(a[0])?1:0)};
+async function kxFights(fresh){if(!fresh&&KXF.list&&Date.now()-KXF.at<5*60e3)return KXF.list;if(KXF.busy)return KXF.busy;
+ KXF.busy=(async()=>{const all=[],dist=new Map();for(const ser of['KXUFCFIGHT','KXMMAFIGHT','KXUFCDISTANCE','KXMMADISTANCE']){const isD=/DISTANCE/.test(ser);let cur='';for(let i=0;i<4;i++){try{const r=await fetch(`${KAPI}/events?series_ticker=${ser}&status=open&with_nested_markets=true&limit=200${cur?'&cursor='+encodeURIComponent(cur):''}`);if(!r.ok)break;const j=await r.json();
+   for(const e of j.events||[]){const mk=(e.markets||[]).map(m=>({ticker:m.ticker,name:m.yes_sub_title||'',ask:+m.yes_ask_dollars||(+m.yes_ask>0?m.yes_ask/100:NaN),bid:+m.yes_bid_dollars||(+m.yes_bid>0?m.yes_bid/100:NaN),no:+m.no_ask_dollars||(+m.no_ask>0?m.no_ask/100:NaN)}));
+    // go-the-distance events share the fight's code: KXUFCDISTANCE-26DEC12OLILOP ↔ KXUFCFIGHT-26DEC12OLILOP
+    if(isD){if(mk[0])dist.set(e.event_ticker.split('-').slice(1).join('-'),mk[0])}else all.push({ser,ev:e.event_ticker,title:e.title||'',sub:e.sub_title||'',markets:mk})}cur=j.cursor;if(!cur)break}catch(e){break}}}
+  for(const f of all)f.dist=dist.get(f.ev.split('-').slice(1).join('-'))||null;
+  KXF.list=all;KXF.at=Date.now();KXF.busy=null;return all})();return KXF.busy}
+const MON3=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const kxDay=(iso,n)=>{const p=etParts(Date.parse(iso)+n*864e5);return String(p.year).slice(2)+String(p.month).toUpperCase().slice(0,3)+p.day};
+// {ser, ev, title, h:{ticker,name,ask,bid}, a:{...}} for a fight, or null
+function kxMatch(list,g){if(!list||!g||!g.t)return null;const days=[0,-1,1].map(n=>kxDay(g.t,n));let best=null,bs=0;
+ for(const e of list){const d=e.ev.split('-')[1]||'';if(!days.some(x=>d.startsWith(x)))continue;let hm=null,am=null,hs=0,as=0;
+  for(const m of e.markets){const h=fScore(g.h.loc,m.name),a=fScore(g.a.loc,m.name);if(h>hs){hs=h;hm=m}if(a>as){as=a;am=m}}
+  if(hm&&am&&hm!==am&&hs>=2&&as>=2&&hs+as>bs){bs=hs+as;best={ser:e.ser,ev:e.ev,title:e.title,h:hm,a:am,dist:e.dist||null}}}
+ return best}
+async function mmaKalshi(g,fresh){try{return kxMatch(await kxFights(fresh),g)}catch(e){return null}}
+const mmaKxCached=g=>KXF.list?kxMatch(KXF.list,g):null;
+// a live fight for Live Picks and the recorder: its state the way SCAN reads it, and Kalshi's prices to buy now
+// (each fighter's YES, go the distance YES and NO) as the live lines; pre = DraftKings' pregame odds from ESPN
+async function mmaLive(g,fresh){const r={state:g.st,final:g.st==='post',period:g.per,clock:g.clock,between:g.half,rounds:g.mma&&g.mma.R||3,hs:0,as:0,mma:true};
+ const k=await mmaKalshi(g,fresh),ok=p=>p>0&&p<1?p:NaN;if(!k)return{r,lo:null};
+ const live={prov:'Kalshi',mlH:ok(k.h.ask),mlA:ok(k.a.ask),dsY:k.dist?ok(k.dist.ask):NaN,dsN:k.dist?ok(k.dist.no):NaN};
+ return{r,lo:{pre:g.o||null,live:isFinite(live.mlH)||isFinite(live.mlA)?live:null},k}}
+function mmaLinks(g){const k=mmaKxCached(g);if(!k)return{robinhood:null,polymarket:null,kalshi:{url:`https://kalshi.com/markets/${String(g.mma&&g.mma.feed==='ufc'?'KXUFCFIGHT':'KXMMAFIGHT').toLowerCase()}`,sure:false}};
+ const p=etParts(g.t),slug=slugRH(k.title);
+ return{robinhood:{url:`https://robinhood.com/us/en/prediction-markets/mma/events/${slug}-${String(p.month).toLowerCase()}-${p.day}-${p.year}/`,sure:true},polymarket:null,
+  kalshi:{url:`https://kalshi.com/markets/${k.ser.toLowerCase()}/${slug||'fight'}/${k.ev.toLowerCase()}`,sure:true}}}
 const cache=new Map();
 // one league and day; falls back to the saved slate for its day; throws when nothing is available
 async function fetchDay(sp,date,signal,fresh){const key=sp+date;if(!fresh&&cache.has(key))return cache.get(key);
  let games,src;
- try{const r=await fetch(ESPN+PATH[sp]+'dates='+date.replace(/-/g,''),{signal});if(!r.ok)throw new Error('HTTP '+r.status);games=parse(await r.json());src='live'}
+ try{if(sp==='mma')games=await fetchMMA(date,signal);else{const r=await fetch(ESPN+PATH[sp]+'dates='+date.replace(/-/g,''),{signal});if(!r.ok)throw new Error('HTTP '+r.status);games=parse(await r.json())}src='live'}
  catch(e){if(signal&&signal.aborted)throw e;
   if(typeof SLATE!=='undefined'&&SLATE.date===date&&SLATE[sp]){games=SLATE[sp];src='saved'}else throw e}
- const rk={in:0,pre:1,post:2};games=[...games].sort((x,y)=>(rk[x.st]??1)-(rk[y.st]??1)||String(x.t).localeCompare(String(y.t)));
+ const rk={in:0,pre:1,post:2};games=[...games].sort((x,y)=>(rk[x.st]??1)-(rk[y.st]??1)||String(x.t).localeCompare(String(y.t))||(y.mma?y.mma.slot:0)-(x.mma?x.mma.slot:0));
  const out={games,src};cache.set(key,out);return out}
 const srcText=src=>src==='live'?'Live from ESPN · lines from DraftKings':`Saved copy from ${typeof SLATE!=='undefined'?new Date(SLATE.saved).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'earlier'}: the live schedule can't be reached here`;
 const offline=()=>`Couldn't reach ESPN's schedule. The published preview can't go online, so open the site from your folder to load live games${typeof SLATE!=='undefined'?`, or pick ${new Date(SLATE.date+'T20:00Z').toLocaleDateString([],{month:'short',day:'numeric'})} to see a saved slate`:''}.`;
@@ -92,7 +177,7 @@ function status(g){const sd=String(g.sd||'');if(g.half)return 'Halftime';if(/^en
 function fmtP(p,f){if(!(p>0&&p<1))return '';if(f==='am')return p>=.5?'−'+Math.round(100*p/(1-p)):'+'+Math.round(100*(1-p)/p);if(f==='dec')return(1/p).toFixed(2);return Math.round(p*100)+'¢'}
 // a flame: Game of the Day
 const GOTD_IC='<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M10 18c3.6 0 6-2.4 6-5.6 0-3.3-2.4-5.2-3.4-8.4-.3 2-1.3 3.2-2.3 3.8C10 5.5 8.6 3.3 6.6 2c.4 3-1 4.6-2 6.3A6 6 0 0 0 4 12.4C4 15.6 6.4 18 10 18z" fill="currentColor"/></svg>';
-function card(g,sp,opt={}){const lv=opt.live||null,base=g.o||(opt.pre||null),o=base||{},sel=opt.sel===g.id,ph=phase(g,sp);
+function card(g,sp,opt={}){if(sp==='mma')return cardMMA(g,opt);const lv=opt.live||null,base=g.o||(opt.pre||null),o=base||{},sel=opt.sel===g.id,ph=phase(g,sp);
  const live=g.st==='in',post=g.st==='post',scored=(live||post)&&g.a.score!=null&&g.h.score!=null;
  // the line shown on each team's row: live moneyline while the game is on (DraftKings live, or Kalshi if it was read), the pregame one before
  // a moneyline of −1000 or longer says the game is over: both sides show a dash
@@ -118,6 +203,28 @@ function card(g,sp,opt={}){const lv=opt.live||null,base=g.o||(opt.pre||null),o=b
  const act=opt.action||(sel?'Loaded':'Load');
  const fol=isFollowed(sp,g.id),bet=opt.bet&&opt.bet(sp,g.id);
  return `<div class="gm-w"><button type="button" class="gm ph-${ph}${opt.gotd?' gotd':''}${sel?' on':''}${live?' is-live':''}${fol?' fol':''}" data-id="${esc(g.id)}" data-s="${sp}" aria-label="Load ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}${scored?`, ${g.a.score} to ${g.h.score}`:''}${lab?`, ${lab}`:''}"><div class="gm-top"><span class="gm-tl">${when}${opt.gotd?`<em class="gm-gotd" title="Game of the Day: the most competitive ${NAME[sp]} game${opt.gotd==='both'?' (both teams are Comp)':''}. Followed for you; tap the star to unfollow.">${GOTD_IC}<span>Game of the Day</span></em>`:''}${evTag(g,sp)}${bet?`<em class="gm-betn" title="You have ${bet} bet${bet>1?'s':''} on this game">${bet} bet${bet>1?'s':''}</em>`:''}</span><span class="gm-act">${opt.league?`<em class="lg">${NAME[sp]}</em> `:''}${esc(act)} ›</span></div>${row(g.a,mlA,pA>pH,g.h,kx&&kx.a)}${row(g.h,mlH,pH>pA,g.a,kx&&kx.h)}${rows.join('')}</button><button type="button" class="gm-fol" data-fol="${sp}:${esc(g.id)}" aria-pressed="${fol}" aria-label="${fol?'Unfollow':'Follow'} ${esc(name(g.a,sp))} at ${esc(name(g.h,sp))}" title="${fol?'Following: click to unfollow':'Follow this game'}">${fol?'★':'☆'}</button></div>`}
+
+// a fight's card: the two fighters (red corner below, like a home team), the round and clock while it's on, how it
+// ended once it's over, and DraftKings' moneylines, rounds total and method prices before it
+function cardMMA(g,opt={}){const sp='mma',m=g.mma||{},o=g.o||{},sel=opt.sel===g.id,ph=phase(g,sp),live=g.st==='in',post=g.st==='post',lv=opt.live||null;
+ const L=live&&lv?lv:o,gone=num(L.mlA)<=-1000||num(L.mlH)<=-1000,mlA=gone?'—':amTxt(L.mlA),mlH=gone?'—':amTxt(L.mlH),pA=amP(L.mlA),pH=amP(L.mlH),kx=live&&!lv?opt.kx:null;
+ const lab={live:'Live',ot:'Live',break:'Between rounds',final:'Final',delay:'Delayed',pre:''}[ph];
+ const when=live?`<span class="st st-${ph}"><i class="ldot" aria-hidden="true"></i>${g.half?'Between rounds':`Live · ${esc(g.sd)}`}</span>`:post?`<span class="st st-final">Final</span>`:`<span>${esc(tm(g.t))}</span>`;
+ const slot=m.main?'Main event':m.co?'Co-main':'';
+ const row=(t,ml,fav,kp)=>{const won=post&&t.win,lost=post&&!t.win&&(g.a.win||g.h.win);
+  const price=post?'':live?(ml?`<span class="gm-ml gm-lv ${fav?'fav':'dog'}" title="Live moneyline">${esc(ml)}</span>`:kp?`<span class="gm-ml gm-lv ${kp>=.5?'fav':'dog'}" title="Kalshi price to buy now">${esc(fmtP(kp,opt.fmt))}</span>`:'<span class="gm-ml"></span>'):`<span class="gm-ml ${fav?'fav':'dog'}">${esc(ml||'')}</span>`;
+  return `<div class="gm-t${post?' sc':''}${lost?' lose':''}"><span class="chip mma-c"><i style="background:#${t.c}"></i><i style="background:#${t.c}"></i></span><span class="gm-n">${opt.mine&&opt.mine(t,sp)?'<i class="gm-star" title="One of your fighters">★</i>':''}${esc(t.loc)}${t.rec?`<span class="gm-rec">${esc(t.rec)}</span>`:''}<small>${esc(t.name||'')}</small></span>${price}${post?`<span class="gm-sc${won?' lead':''}">${won?'W':g.a.win||g.h.win?'L':'—'}</span>`:''}</div>`};
+ const J=b=>b.join('<span aria-hidden="true">·</span>'),pb=[];
+ if(post&&m.x)pb.push(`<span class="pre">Result</span><span><b>${esc(g.h.win?g.h.loc:g.a.win?g.a.loc:m.x.method||'No winner')}</b>${g.h.win||g.a.win?` by ${esc(m.x.method==='Decision'?'decision':m.x.how)}`:''}</span>`);
+ if(!post||!m.x){if(post&&(amTxt(o.mlA)||amTxt(o.mlH)))pb.push(`<span class="pre">Pregame</span>`);
+  if(isFinite(num(o.tot)))pb.push(`<span>Rounds <b>${esc(String(num(o.tot)))}</b>${amTxt(o.ov)&&!live?` (o ${esc(amTxt(o.ov))} / u ${esc(amTxt(o.un))})`:''}</span>`);
+  const vm=(t,v)=>v&&(v.ko||v.sub||v.dec)?`<span>${esc(t.short||t.loc)}: ${[['KO',v.ko],['Sub',v.sub],['Dec',v.dec]].filter(x=>x[1]).map(([k,x])=>`${k} <b>${esc(amTxt(x)||x)}</b>`).join(' ')}</span>`:'';
+  if(!live&&!post){const a=vm(g.h,o.vmH),b=vm(g.a,o.vmA);if(a)pb.push(a);if(b)pb.push(b)}
+  if(!g.o)pb.push(`<span>No lines posted yet</span>`);else if(o.prov&&!live&&!post)pb.push(`<span>${esc(o.prov)}</span>`)}
+ if(kx)pb.push('<span class="kxs">Live prices: Kalshi</span>');
+ const info=[m.lg,slot,m.wc,m.R?`${m.R} rounds`:''].filter(Boolean);
+ const act=opt.action||(sel?'Loaded':'Load'),fol=isFollowed(sp,g.id),bet=opt.bet&&opt.bet(sp,g.id);
+ return `<div class="gm-w"><button type="button" class="gm mma ph-${ph}${opt.gotd?' gotd':''}${sel?' on':''}${live?' is-live':''}${fol?' fol':''}" data-id="${esc(g.id)}" data-s="${sp}" aria-label="Load ${esc(g.a.loc)} vs ${esc(g.h.loc)}${lab?`, ${lab}`:''}"><div class="gm-top"><span class="gm-tl">${when}${opt.gotd?`<em class="gm-gotd" title="Fight of the Day: the main event. Followed for you; tap the star to unfollow.">${GOTD_IC}<span>Fight of the Day</span></em>`:''}${bet?`<em class="gm-betn" title="You have ${bet} bet${bet>1?'s':''} on this fight">${bet} bet${bet>1?'s':''}</em>`:''}</span><span class="gm-act">${opt.league?`<em class="lg">${esc(m.lg||'MMA')}</em> `:''}${esc(act)} ›</span></div><div class="gm-l mma-info">${J(info.map(x=>`<span>${esc(x)}</span>`))}</div>${row(g.a,mlA,pA>pH,kx&&kx.a)}${row(g.h,mlH,pH>pA,kx&&kx.h)}<div class="gm-l">${J(pb)}</div></button><button type="button" class="gm-fol" data-fol="${sp}:${esc(g.id)}" aria-pressed="${fol}" aria-label="${fol?'Unfollow':'Follow'} ${esc(g.a.loc)} vs ${esc(g.h.loc)}" title="${fol?'Following: click to unfollow':'Follow this fight'}">${fol?'★':'☆'}</button></div>`}
 // ---------- following games: a star next to the time, kept in this browser ----------
 const FKEY='sa-follow';
 const followed=()=>{try{const v=JSON.parse(localStorage.getItem(FKEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
@@ -218,7 +325,7 @@ const PMUS_FIX={nba:{WSH:'was',PHX:'pho',UTAH:'uta'},nhl:{VGK:'veg',MTL:'mon',NS
 function pmusLink(sp,g){if(!g||!g.t)return null;
  if((sp==='nba'||sp==='nhl'||sp==='nfl')&&g.a&&g.h&&g.a.abbr&&g.h.abbr){const f=PMUS_FIX[sp]||{},c=a=>(f[a]||a).toLowerCase();return{url:`https://polymarket.us/sports/${sp}/${sp}-${c(g.a.abbr)}-${c(g.h.abbr)}-${etDay(g.t)}`,game:true}}
  if(sp==='cbb'||sp==='cfb')return{url:`https://polymarket.us/sports/${sp}`,game:false};return null}
-function betLinks(sp,g){const r=rhLink(sp,g),p=pmusLink(sp,g),k=kalshiLink(sp,g);return{robinhood:r,polymarket:p,kalshi:k?{url:k,sure:true}:null}}
+function betLinks(sp,g){if(sp==='mma')return mmaLinks(g);const r=rhLink(sp,g),p=pmusLink(sp,g),k=kalshiLink(sp,g);return{robinhood:r,polymarket:p,kalshi:k?{url:k,sure:true}:null}}
 async function standings(sp){if(!ST_PATH[sp])return null;const K='sa-standings3-'+sp;
  try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<6*36e5&&c.rows.length)return new Map(c.rows)}catch(e){}
  const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${ST_PATH[sp]}/standings`);if(!r.ok)throw new Error('HTTP '+r.status);const m=parseStandings(await r.json(),sp);
@@ -231,5 +338,5 @@ function parseOdds(j){const out={live:null,pre:null};const s=v=>v==null||v===''?
   if(/live/i.test(name)){if(!out.live)out.live=o}else if(!out.pre)out.pre=o}
  return out}
 async function odds(sp,id,signal){if(!CORE[sp])return null;const r=await fetch(`https://sports.core.api.espn.com/v2/sports/${CORE[sp]}/events/${id}/competitions/${id}/odds`,{cache:'no-store',signal});if(!r.ok)throw new Error('HTTP '+r.status);return parseOdds(await r.json())}
-return{openBet,rhLink,pmusLink,special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
+return{mmaLive,MMA_LG,parseMMA,mmaHow,mmaOdds,fetchMMA,mmaFight,kxFights,kxMatch,mmaKalshi,mmaLinks,mmaCode,openBet,rhLink,pmusLink,special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
 if(typeof module!=='undefined')module.exports={GL};
