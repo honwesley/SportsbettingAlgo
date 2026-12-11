@@ -2079,3 +2079,28 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 .h-live{background-image:linear-gradient(180deg,color-mix(in srgb,var(--bad) 14%,transparent),transparent)}
 /* the big title: a soft white-to-silver fade */
 .hm-title h1{background:linear-gradient(180deg,var(--ink) 35%,color-mix(in srgb,var(--ink) 62%,var(--mute)));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* profile: P&L by month (the calendar card takes over the Bets by Day spot) */
+.pf-calh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.pf-mtog{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px 0 6px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
+.pf-mtog i{position:relative;width:30px;height:18px;border-radius:99px;background:var(--line);transition:background .2s}
+.pf-mtog i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .25s var(--ease,ease)}
+.pf-mtog[aria-pressed=true]{border-color:var(--mark)}
+.pf-mtog[aria-pressed=true] i{background:var(--mark)}.pf-mtog[aria-pressed=true] i::after{transform:translateX(12px);background:#111318}
+.pf-two>.pf-card.pf-wide{grid-column:1/-1}
+.pf-card.pf-sliding{transition:width .46s var(--ease-out,ease);overflow:hidden}
+#byDay{transition:opacity .25s ease,transform .3s var(--ease-out,ease)}
+#byDay.pf-out{opacity:0;transform:translateX(24px) scale(.98);pointer-events:none}
+.pf-yr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;animation:saPop .35s var(--ease-out,ease) both}
+.pf-wide .pf-yr{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pf-mt{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;min-height:96px;padding:10px 12px;border-radius:12px;background:var(--panel);cursor:pointer;border:1px solid transparent;transition:transform .2s var(--ease,ease),border-color .18s,box-shadow .2s;animation:saIn .4s var(--ease-out,ease) both;animation-delay:calc(var(--i)*30ms)}
+.pf-mt:hover{transform:translateY(-2px);border-color:var(--mute);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.pf-mt:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.pf-mt.now{box-shadow:inset 0 0 0 2px var(--mark)}
+.pf-mt-h{display:flex;justify-content:space-between;align-items:baseline}
+.pf-mt-h b{font:700 15px Inter,sans-serif;color:var(--ink)}.pf-mt:not(.has) .pf-mt-h b{color:var(--mute)}
+.pf-mt-h em{font:600 11px Inter,sans-serif;font-style:normal;color:var(--ink);opacity:.85}
+.pf-mt strong{margin-top:auto;font:700 clamp(18px,2vw,26px)/1 "Barlow Condensed",sans-serif;color:var(--ink);text-align:right}
+.pf-mt:not(.has) strong{color:var(--line)}
+.pf-mt small{font-size:11.5px;color:var(--mute);text-align:right}
+.pf-mt.has small{color:var(--ink);opacity:.8}
+@media(max-width:600px){.pf-yr,.pf-wide .pf-yr{grid-template-columns:repeat(3,minmax(0,1fr))}}

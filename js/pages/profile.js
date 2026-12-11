@@ -198,8 +198,28 @@ function wkClose(){const pop=$('wkPop');if(!pop||pop.hidden)return;pop.hidden=tr
 $('cal').addEventListener('click',e=>{const b=e.target.closest('.wk[data-w]');if(b){e.stopPropagation();wkOpen(b);return}if(e.target.closest('.wk-x'))wkClose()});
 document.addEventListener('click',e=>{if(!e.target.closest('#wkPop,.wk[data-w]'))wkClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')wkClose()});
-$('calPrev').addEventListener('click',()=>{let[y,m]=V.mo;m--;if(m<0){m=11;y--}V.mo=[y,m];calendar(sel())});
-$('calNext').addEventListener('click',()=>{let[y,m]=V.mo;m++;if(m>11){m=0;y++}V.mo=[y,m];calendar(sel())});
+$('calPrev').addEventListener('click',()=>{if(V.byMo){V.ym--;months(sel());return}let[y,m]=V.mo;m--;if(m<0){m=11;y--}V.mo=[y,m];calendar(sel())});
+$('calNext').addEventListener('click',()=>{if(V.byMo){V.ym++;months(sel());return}let[y,m]=V.mo;m++;if(m>11){m=0;y++}V.mo=[y,m];calendar(sel())});
+// ---------- P&L by month: a year of months. The calendar card takes over the Bets by Day spot (animated) ----------
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function months(L){if(!V.ym)V.ym=(V.mo||[new Date().getFullYear()])[0];const y=V.ym,by=Array.from({length:12},()=>({p:0,n:0,w:0,l:0,s:0}));
+ for(const b of settled(L)){const k=BT.dayOf(b);if(!k||+k.slice(0,4)!==y)continue;const x=by[+k.slice(5,7)-1];x.p+=+b.pnl||0;x.n++;x.s+=+b.stake||0;if(b.res==='win')x.w++;else if(b.res==='loss')x.l++}
+ const mx=Math.max(1,...by.map(x=>Math.abs(x.p))),t=ptKey(Date.now()).split('-').map(Number);$('calMo').textContent=String(y);
+ $('calYr').innerHTML=by.map((x,i)=>{const col=x.p>0?'var(--win)':x.p<0?'var(--loss)':null,a=x.n?Math.min(1,Math.abs(x.p)/mx):0;
+  return `<button type="button" class="pf-mt${x.n?' has':''}${y===t[0]&&i===t[1]-1?' now':''}" data-m="${i}" style="--i:${i}${col?`;background:color-mix(in srgb,${col} ${Math.round(16+a*58)}%,var(--panel))`:''}" title="${x.n?`${x.n} bets, ${x.w}–${x.l}, ${smoney(x.p)}. Open this month`:'Open this month'}">
+   <span class="pf-mt-h"><b>${MON[i]}</b>${x.w+x.l?`<em>${x.w}–${x.l}</em>`:''}</span><strong>${x.n?(short(x.p)||'$0'):'—'}</strong><small>${x.n?`${x.n} bet${x.n>1?'s':''} · ${x.s?((x.p/x.s>=0?'+':'')+(x.p/x.s*100).toFixed(1)+'%'):'0%'}`:'No bets'}</small></button>`}).join('');
+ const tot=by.reduce((s,x)=>s+x.p,0),nb=by.reduce((s,x)=>s+x.n,0),up=by.filter(x=>x.p>0).length,dn=by.filter(x=>x.p<0).length,bi=by.reduce((b,x,i)=>x.n&&(b<0||x.p>by[b].p)?i:b,-1);
+ $('calSum').innerHTML=nb?`${y}: <b class="${cls(tot)}">${smoney(tot)}</b> on ${nb} bet${nb>1?'s':''} · ${up} up month${up===1?'':'s'}, ${dn} down${bi>=0&&by[bi].p>0?` · best ${MON[bi]} ${smoney(by[bi].p)}`:''}`:`No settled bets in ${y}.`}
+function setByMo(on){if(!!V.byMo===on)return;V.byMo=on;const card=$('cal').closest('.pf-card'),dy=$('byDay'),two=card.parentNode,T=$('calMoTog');
+ T.setAttribute('aria-pressed',on);$('calCap').textContent=on?'Profit by month, by the day each game was played. Click a month to open it.':'Profit by the day each game was played.';$('calPrev').setAttribute('aria-label',on?'Previous year':'Previous month');$('calNext').setAttribute('aria-label',on?'Next year':'Next month');
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,side=getComputedStyle(two).gridTemplateColumns.split(' ').length>1&&!calm;
+ const swap=()=>{$('cal').hidden=on;$('calYr').hidden=!on;if(on){V.ym=V.mo[0];months(sel())}else calendar(sel())};
+ const slide=(w0,done)=>{const w1=card.getBoundingClientRect().width;card.style.width=w0+'px';void card.offsetWidth;card.classList.add('pf-sliding');card.style.width=w1+'px';
+  setTimeout(()=>{card.classList.remove('pf-sliding');card.style.width='';done&&done()},480)};
+ if(on){dy.classList.add('pf-out');setTimeout(()=>{const w0=card.getBoundingClientRect().width;dy.hidden=true;card.classList.add('pf-wide');swap();if(side)slide(w0)},side?260:200)}
+ else{const w0=card.getBoundingClientRect().width;card.classList.remove('pf-wide');dy.hidden=false;swap();if(side)slide(w0,()=>dy.classList.remove('pf-out'));else requestAnimationFrame(()=>dy.classList.remove('pf-out'))}}
+$('calMoTog').addEventListener('click',()=>setByMo(!V.byMo));
+$('calYr').addEventListener('click',e=>{const b=e.target.closest('.pf-mt');if(!b)return;V.mo=[V.ym,+b.dataset.m];setByMo(false)});
 
 // ---------- P&L table ----------
 const GROUPS={
@@ -307,7 +327,7 @@ function render(){try{byDay()}catch(e){}const L=sel();
  const empty=!ALL.length;$('pfEmpty').hidden=!empty;$('pfBody').hidden=empty;
  if(empty&&PAPER){$('pfEmpty').innerHTML=`<h2>No paper picks yet</h2><p>Open <a href="picks.html">Live Picks</a> while games are on. Every line it suggests is recorded here as a paper bet at that moment's price (¼ Kelly from $${PB.BANK} a day), and they settle from the final score.</p><p>Have a <b>${PB.FILE}</b> already? Use <b>Load file</b> above.</p>`;return}
  if(empty){$('pfEmpty').innerHTML=`<h2>No bets yet</h2><p>Open the <a href="lab.html">lab</a>, then press <b>Log this bet</b> on the Recommended Bet or <b>Log this line</b> in Rate a Line. Bets settle themselves from the final score, and everything adds up here.</p><p>Already have a <b>${BT.FILE}</b>? Use <b>Load file</b> above.</p>`;return}
- kpis(L);draw();calendar(L);table(L);streaks(L);history_()}
+ kpis(L);draw();if(V.byMo)months(L);else calendar(L);table(L);streaks(L);history_()}
 let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(draw)}).observe($('pfBody'));
 document.querySelectorAll('#pfMode a').forEach(x=>{if((x.dataset.m==='paper')===PAPER)x.setAttribute('aria-current','page')});{const bk=$('pfBank').closest('.pf-bank');if(bk)bk.hidden=PAPER}document.body.classList.toggle('pf-paper',PAPER);
 profileUI();srcUI();render();fileInit();
