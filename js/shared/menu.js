@@ -65,6 +65,10 @@ const sv=$('mmSave');
 if(sv){if(typeof PCHIP==='undefined'||!PCHIP.ask)sv.hidden=true;else{
  const label=()=>PCHIP.remembered().then(r=>{const t=$('mmSaveTxt');if(t&&r)t.textContent='Connected: '+PCHIP.fileLabel(r)}).catch(()=>{});label();
  sv.addEventListener('click',()=>{if(mb&&mb.getAttribute('aria-expanded')==='true')mb.click();setTimeout(()=>PCHIP.ask(),150)})}}
+// Live Picks, in the header on every page (it folds away with the rest while the menu is open)
+{const nav=document.querySelector('.top .hnav');if(nav&&!document.getElementById('hLive')){const a=document.createElement('a');a.id='hLive';a.className='h-live';a.href='picks.html';
+ a.innerHTML='<i class="h-live-dot" aria-hidden="true"></i><span>Live Picks</span>';a.title='Every live line the model likes';if(page==='picks.html')a.setAttribute('aria-current','page');
+ const first=nav.querySelector('#mprof')||nav.firstElementChild;nav.insertBefore(a,first)}}
 // Schedules: every team in the five leagues (the standings feeds), best matches first
 const inp=$('mmFind'),res=$('mmRes');let ALL=null,sel=0,list=[];
 const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();

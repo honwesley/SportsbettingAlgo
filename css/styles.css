@@ -2042,3 +2042,40 @@ html.sa-m:not(.sa-calm){scroll-behavior:smooth}
 .av-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .mp-av.photo{box-shadow:0 0 0 2px var(--mark)}
 .pf-av.photo{box-shadow:0 0 0 3px var(--mark)}
+/* header: Live Picks */
+.h-live{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:99px;border:1px solid color-mix(in srgb,var(--bad) 55%,#3a404a);background:color-mix(in srgb,var(--bad) 10%,#1d2128);color:#f3f4f6;font:600 14px Inter,sans-serif;text-decoration:none;white-space:nowrap;transition:background .18s ease,border-color .18s ease,transform .16s ease}
+.h-live:hover{background:color-mix(in srgb,var(--bad) 20%,#1d2128);border-color:var(--bad)}
+.h-live:active{transform:scale(.97)}
+.h-live[aria-current=page]{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.h-live-dot{position:relative;width:8px;height:8px;border-radius:50%;background:#ff5a4f}
+.h-live-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ff5a4f;opacity:0;animation:hLive 1.8s ease-out infinite}
+@keyframes hLive{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.4);opacity:0}}
+@media(max-width:700px){.h-live span{display:none}.h-live{padding:0 12px}}
+@media(prefers-reduced-motion:reduce){.h-live-dot::after{animation:none}}
+/* entrances: a soft fade for what's on screen at first; a scroll reveal for the rest */
+@keyframes saFade{from{opacity:0}}
+.sa-fade{animation:saFade .55s ease both;animation-delay:var(--sa-d,0ms)}
+.sa-rv{opacity:0;transform:translateY(36px) scale(.97);filter:blur(2px)}
+.sa-rv.sa-rv-in{opacity:1;transform:none;filter:none;transition:opacity .6s ease,transform .75s var(--ease-out),filter .6s ease;transition-delay:var(--sa-d,0ms)}
+.sd-grid .sd-c{animation:none}
+@media(prefers-reduced-motion:reduce){.sa-fade{animation:none}.sa-rv{opacity:1;transform:none;filter:none}}
+
+/* ===================== gradients: light touches, so surfaces read as lit from above ===================== */
+:root{--sheen:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.035));--sheen2:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.02))}
+/* the page: a faint yellow glow at the top */
+body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in srgb,var(--mark) 8%,transparent),transparent 70%);background-repeat:no-repeat}
+/* the header: a little lighter at the top edge */
+.top{background-image:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0))}
+/* cards and panels: a top sheen over their own color */
+.panel,.card,.ld,.stat,.lp-g,.pf-card,.pf-hero,.go-card,.sd-c,.gm,.mt,.tm-sched .tm-empty,.sd-side button[aria-pressed=true],#ldLeagues button[aria-pressed=true]{background-image:linear-gradient(180deg,var(--sheen),transparent 55%)}
+.gm:hover{background-image:linear-gradient(180deg,var(--sheen),transparent 70%)}
+.mm-sec,.mm-card,.mm-prof{background-image:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 60%)}
+/* the recommended bet: a hint of highlighter in the corner */
+.slip{background-image:linear-gradient(135deg,color-mix(in srgb,var(--mark) 9%,transparent),transparent 45%),linear-gradient(180deg,var(--sheen),transparent 55%)}
+/* yellow things: a slight top-lit gradient */
+.sd-lg button[aria-pressed=true],.mm-save-i,.sl-c:not(.zero):not(.off),.tm-g.nx::after,.lp-n{background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 60%)}
+/* win-chance bar and the Live Picks button */
+.wp i{background-image:linear-gradient(90deg,color-mix(in srgb,var(--home) 70%,#fff 0%),var(--home))}
+.h-live{background-image:linear-gradient(180deg,color-mix(in srgb,var(--bad) 14%,transparent),transparent)}
+/* the big title: a soft white-to-silver fade */
+.hm-title h1{background:linear-gradient(180deg,var(--ink) 35%,color-mix(in srgb,var(--ink) 62%,var(--mute)));-webkit-background-clip:text;background-clip:text;color:transparent}

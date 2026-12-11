@@ -15,15 +15,23 @@ if(!VT&&!calm){
   if(u.origin!==location.origin||u.pathname===location.pathname&&u.search===location.search)return; // other sites and #links: as usual
   e.preventDefault();R.classList.add('sa-leave');setTimeout(()=>{location.href=u.href},170)});}
 // the header keeps its place while the page under it changes
-// ---------- cards and rows: ease in the first time each one shows up ----------
-const SEL='.gm,.go-card,.panel,.pf-card,.hm-hero,.ld,.sd';
+// ---------- cards and sections: on screen when the page opens → a soft fade; further down → revealed as you scroll ----------
+const SEL='.gm-w,.go-card,.panel,.hm-hero,.sd-c,.mt-card,.tm-hero';
+const SKIP='.sa-noanim,.cal-pop,.hg-pop,.menu';
 let n=0,t0=0,gone=new Set();
-const keyOf=el=>{const id=el.dataset.id||el.dataset.gid||el.id;return id?el.className.split(' ')[0]+':'+id:null};
-// a card swapped for a fresh copy of itself (the page refreshing its data) stays still; anything new eases in
-const live=new Map(); // key → when its entrance started and its delay, so a redraw mid-animation carries on smoothly
-function intro(el){if(calm||el.closest('.sa-noanim'))return;if(el.__saSeen)return;const k=keyOf(el),now=performance.now();
- if(k&&gone.has(k)){const a=live.get(k);if(!a||now-a.t>a.d+450)return;el.__saSeen=1;el.style.setProperty('--sa-d',(a.d-(now-a.t))+'ms');el.classList.add('sa-in');return}
- el.__saSeen=1;if(now-t0>400){n=0;t0=now}const d=Math.min(n++,14)*28;el.style.setProperty('--sa-d',d+'ms');if(k)live.set(k,{t:now,d});el.classList.remove('sa-in');void el.offsetWidth;el.classList.add('sa-in')}
+const keyOf=el=>{const c=el.querySelector&&el.querySelector('[data-id]'),id=el.dataset.id||el.dataset.gid||(c&&c.dataset.id)||el.id;return id?el.className.split(' ')[0]+':'+id:null};
+const AT=new Map(); // key → when its entrance started and its delay
+const ST=new Map(); // key → 'wait' (below the fold, not shown yet) or 'done'
+const io='IntersectionObserver'in window?new IntersectionObserver(es=>{let k=0;es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left).forEach(e=>{const el=e.target;io.unobserve(el);
+  const d=Math.min(k++,8)*60;el.style.setProperty('--sa-d',d+'ms');el.classList.add('sa-rv-in');const key=keyOf(el);if(key){ST.set(key,'done');AT.set(key,{t:performance.now(),d})}})},{rootMargin:'0px 0px -8% 0px',threshold:.08}):null;
+function intro(el){if(calm||el.__saSeen||el.closest(SKIP))return;el.__saSeen=1;const k=keyOf(el);
+ // the same card redrawn (a data refresh): keep whatever state the old one was in
+ if(k&&gone.has(k)){if(ST.get(k)==='wait'&&io){el.classList.add('sa-rv');io.observe(el);return}
+  // redrawn while its entrance is still playing: carry on from where it was
+  const a=AT.get(k),now=performance.now();if(a&&now-a.t<a.d+650){el.style.setProperty('--sa-d',(a.d-(now-a.t))+'ms');el.classList.add('sa-fade')}return}
+ const r=el.getBoundingClientRect(),inView=r.top<innerHeight-20&&r.bottom>0;
+ if(inView||!io){const now=performance.now();if(now-t0>400){n=0;t0=now}el.style.setProperty('--sa-d',Math.min(n++,14)*35+'ms');el.classList.remove('sa-fade');void el.offsetWidth;el.classList.add('sa-fade');if(k){ST.set(k,'done');AT.set(k,{t:now,d:(Math.min(n-1,14))*35})}}
+ else{el.classList.add('sa-rv');io.observe(el);if(k)ST.set(k,'wait')}}
 const scan=root=>{if(root.nodeType!==1)return;if(root.matches&&root.matches(SEL))intro(root);root.querySelectorAll&&root.querySelectorAll(SEL).forEach(intro)};
 // ---------- things that open: fade up ----------
 const POP='.menu,.cal-pop,.sd-res,.mm-res,.hg-pop,.lf,.kx,#runBox,#preBox,[role=tabpanel],.tabp,.ld-out,.lp-out,.mt';
@@ -38,7 +46,7 @@ glow.m=new Map();
 const keysIn=(nodes)=>{const K=new Set();nodes.forEach(x=>{if(x.nodeType!==1)return;const L=x.matches&&x.matches(SEL)?[x]:[];if(x.querySelectorAll)L.push(...x.querySelectorAll(SEL));L.forEach(e=>{const k=keyOf(e);if(k)K.add(k)})});return K};
 new MutationObserver(ms=>{const rem=keysIn(ms.flatMap(m=>[...m.removedNodes])),add=keysIn(ms.flatMap(m=>[...m.addedNodes]));
  // the same cards redrawn (a data refresh): keep them still. A different set (another league, day or filter): animate
- gone=rem.size&&rem.size===add.size&&[...add].every(k=>rem.has(k))?rem:new Set();
+ gone=rem.size&&rem.size===add.size&&[...add].every(k=>rem.has(k))?rem:new Set();if(!gone.size)add.forEach(k=>ST.delete(k));
  for(const m of ms){
   if(m.type==='attributes'){if(m.attributeName==='hidden'&&!m.target.hidden)pop(m.target);if(m.attributeName==='open'&&m.target.open&&m.target.tagName==='DETAILS'){m.target.classList.remove('sa-open');void m.target.offsetWidth;m.target.classList.add('sa-open')}continue}
   m.addedNodes.forEach(x=>{if(x.nodeType===1){scan(x);if(!x.hidden)pop(x)}});if(m.target&&m.target.nodeType===1)glow(m.target)}})
