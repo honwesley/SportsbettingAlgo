@@ -71,3 +71,16 @@ assert.strictEqual(PM('nfl',at(tm('Minnesota','Vikings','MIN'),tm('New England',
 assert.deepStrictEqual(GL.pmusLink('cbb',at(tm('a','b','A'),tm('c','d','C'))),{url:'https://polymarket.us/sports/cbb',game:false});
 const BL=GL.betLinks('nba',at(tm('New York','Knicks','NY'),tm('Charlotte','Hornets','CHA')));assert.ok(BL.robinhood&&BL.polymarket&&BL.kalshi&&/kxnbagame-26dec10nykcha$/.test(BL.kalshi.url));
 console.log('Live Picks and Game of the Day tests passed');
+// stale-feed guards: a pick counts only after it holds up on two updates 15 s+ apart, never in the last minute,
+// never over 25 pts of edge, and never flipping sides within 5 minutes
+{const mem=new Map(),pk=(key,grp,listed,edge,yes=true)=>({key,grp,listed,edge,yes,power:8}),mk=(hs,as,period,tRem,picks)=>({I:{hs,as,period},m:{tRem},picks:picks.map(x=>({...x}))});
+ let o=SCAN.guard(mem,'nba:1','nba',mk(50,48,3,20,[pk('spH','sp',.52,.06)]),0);assert.strictEqual(o.picks.length,0);assert.strictEqual(o.held[0].why,'confirm');
+ o=SCAN.guard(mem,'nba:1','nba',mk(50,48,3,20,[pk('spH','sp',.53,.06)]),5e3);assert.strictEqual(o.picks.length,0); // too soon
+ o=SCAN.guard(mem,'nba:1','nba',mk(50,48,3,20,[pk('spH','sp',.53,.06)]),20e3);assert.strictEqual(o.picks.length,1); // held up
+ o=SCAN.guard(mem,'nba:1','nba',mk(52,48,3,19,[pk('spA','sp',.5,.06,false)]),40e3);assert.strictEqual(o.held[0].why,'flip');
+ o=SCAN.guard(mem,'nba:2','nba',mk(50,48,3,20,[pk('ov','tot',.5,.3)]),0);assert.strictEqual(o.held[0].why,'edge');
+ o=SCAN.guard(mem,'nba:3','nba',mk(100,98,4,.5,[pk('ov','tot',.5,.05)]),0);assert.strictEqual(o.held[0].why,'late');
+ // a score change resets the confirmation
+ SCAN.guard(mem,'nba:4','nba',mk(10,8,1,40,[pk('mlH','ml',.6,.05)]),0);o=SCAN.guard(mem,'nba:4','nba',mk(12,8,1,39,[pk('mlH','ml',.6,.05)]),20e3);assert.strictEqual(o.picks.length,0);
+ assert.ok(/waiting/.test(SCAN.heldText(o.held)))}
+console.log('scan guard tests ok');

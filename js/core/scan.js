@@ -37,5 +37,36 @@ function run(sp,r,pre,live,S,names){const c=SPORTS[sp],I=inputs(sp,r,pre,live,S)
  const lines=Pr.sides.filter(x=>isFinite(x.listed)).map(x=>Object.assign(x,{stake:stake(x),pick:Rc.best===x||Rc.others.includes(x)}));
  const picks=[Rc.best,...Rc.others].filter(Boolean);
  return{I,m,lines,picks,near:Rc.near,capped:Rc.capped,cap:Rc.cap,priced:lines.length}}
-return{settings,inputs,run,GDEF}})();
+// ---------- guards against a stale feed ----------
+// ESPN's score and DraftKings' live lines update on their own schedules, so for a few seconds one can lag the other
+// and the model sees an edge that isn't there (Dec 2026: on 85 of 112 game lines with paper picks, both sides got
+// picked at some point). A suggested line is only taken (paper pick, text) once it holds up:
+//  · confirm: the same score and period on two updates at least 15 s apart (within 3 min), the line priced within 3¢
+//    both times. Score corrections and one-off lags drop out.
+//  · not in the last minute of the game: lines lag the clock there (most 0:00 picks were already decided).
+//  · no edge over 25 points: that size almost always means a stale line or score, not a real price.
+//  · no flip-flops: once a side of a line is taken, the other side isn't for 5 minutes.
+// mem: a Map kept by the caller across updates (key = 'sp:id'). Returns o with picks = the confirmed ones and
+// held = [{x, why}] for the ones waiting or blocked.
+const GUARD={minLeft:1,maxEdge:.25,confirmMs:15e3,windowMs:180e3,drift:.03,flipMs:5*60e3};
+function guard(mem,gk,sp,o,now=Date.now()){if(!o||!o.picks)return o;
+ for(const[k,v]of mem)if(now-v.at>30*60e3)mem.delete(k);
+ const c=SPORTS[sp],I=o.I,m=o.m,state=`${I.hs}-${I.as}-${I.period}`,prev=mem.get(gk),id=x=>x.key+(x.yes?'+':'-');
+ const cur={state,at:now,px:{},side:prev?prev.side:{}},held=[],ok=[];
+ const late=sp!=='mma'&&I.period>=c.per&&m.tRem<GUARD.minLeft;
+ for(const x of o.picks){
+  if(late){held.push({x,why:'late'});continue}
+  if(x.edge>GUARD.maxEdge){held.push({x,why:'edge'});continue}
+  cur.px[id(x)]=x.listed;
+  const t=cur.side[x.grp];if(t&&t.id!==id(x)&&now-t.at<GUARD.flipMs){held.push({x,why:'flip'});continue}
+  const p=prev&&prev.state===state&&now-prev.at>=GUARD.confirmMs&&now-prev.at<=GUARD.windowMs?prev.px[id(x)]:NaN;
+  if(isFinite(p)&&Math.abs(p-x.listed)<=GUARD.drift){ok.push(x);cur.side[x.grp]={id:id(x),at:now}}else held.push({x,why:'confirm'})}
+ // a pass inside 15 s of the last one keeps the older snapshot, so the next one still compares 15 s+ apart
+ if(!(prev&&prev.state===state&&now-prev.at<GUARD.confirmMs))mem.set(gk,cur);else prev.side=cur.side;
+ for(const x of o.picks)x.pick=ok.includes(x);
+ o.picks=ok;o.held=held;return o}
+const heldText=h=>{if(!h||!h.length)return '';const n=w=>h.filter(z=>z.why===w).length,L=[];
+ if(n('late'))L.push('last minute: lines lag the clock, so no picks');if(n('edge'))L.push(`${n('edge')} with over 25 pts of edge skipped as a likely stale line or score`);
+ if(n('confirm'))L.push(`${n('confirm')} waiting for one more update to confirm the price`);if(n('flip'))L.push(`${n('flip')} on the other side of a line taken in the last 5 min`);return L.join(' · ')};
+return{settings,inputs,run,guard,heldText,GUARD,GDEF}})();
 if(typeof module!=='undefined')module.exports={SCAN};

@@ -33,6 +33,8 @@ const V=(()=>{let v={};try{v=JSON.parse(localStorage.getItem('sa-picks-view')||'
 const saveV=()=>{try{localStorage.setItem('sa-picks-view',JSON.stringify({lg:V.lg,show:V.show,min:V.min}))}catch(e){}};
 // D.games: sp -> scoreboard games today; D.g: 'sp:id' -> {sp,g,r (feed),lo (odds),out (model)}
 const D={games:{},err:{},g:new Map(),last:0,busy:false,first:true};
+// stale-feed guards (SCAN.guard): a suggestion counts once it holds up across two updates
+const GUARDS=new Map();
 const S=()=>SCAN.settings(readS());
 const key=(sp,id)=>sp+':'+id;
 const nameOf=(t,sp)=>GL.name(t,sp);
@@ -61,7 +63,7 @@ function compute(){const s=S();for(const x of D.g.values()){x.out=null;const liv
  if(r.final||r.state==='post'){x.done=true;continue}
  if(!live)continue;
  const N={h:nameOf(x.g.h,x.sp),a:nameOf(x.g.a,x.sp)};
- try{x.out=SCAN.run(x.sp,r,x.g.o||(x.lo&&x.lo.pre)||{},live,s,N)}catch(e){x.out=null;x.why='The model couldn\'t price this game.'}
+ try{x.out=SCAN.guard(GUARDS,key(x.sp,x.g.id),x.sp,SCAN.run(x.sp,r,x.g.o||(x.lo&&x.lo.pre)||{},live,s,N),x.at||Date.now())}catch(e){x.out=null;x.why='The model couldn\'t price this game.'}
  // paper picks: every suggested line, once, at this price
  if(x.out&&x.out.picks.length&&PB.record(x.sp,x.g,x.out,{...r,hs:x.out.I.hs,as:x.out.I.as},N,s.mode))paperSave()}}
 
@@ -87,7 +89,7 @@ function gameCard(x,s){const{sp,g}=x,r=x.r||{},o=x.out,ph=GL.phase(g,sp),a=nameO
  else if(!o)body=`<p class="lp-why">${esc(x.why||(x.lo&&!x.lo.live?'No DraftKings live lines for this game right now.':mm?'Kalshi doesn\u2019t list this fight, so there are no live prices.':'Live lines unavailable right now.'))}</p>`;
  else{L=V.show==='all'?[...o.lines].sort((p,q)=>(q.power||0)-(p.power||0)):o.picks;L=L.filter(z=>!(V.min>0)||z.power>=V.min);
   body=L.length?`<div class="lp-lns" role="table" aria-label="${esc(a)} at ${esc(h)} lines">${L.map(z=>lineRow(z,s)).join('')}</div>`:
-   `<p class="lp-why">${V.show==='all'?`No line with a power of ${V.min} or more.`:o.capped.length?`${esc(o.capped[0].label)} has ${pts(o.capped[0].edge)} pts of edge but costs ${pct(o.capped[0].listed)}, over your ${Math.round(s.maxP*100)}% limit.`:`Pass: no line beats the model by ${(s.thresh*100).toFixed(1)} pts with positive EV${V.min>0?` and a power of ${V.min}+`:''}.${o.near?` Closest: ${esc(o.near.label)} at ${pts(o.near.edge)} pts.`:''}`}</p>`}
+   `<p class="lp-why">${V.show==='all'?`No line with a power of ${V.min} or more.`:o.capped.length?`${esc(o.capped[0].label)} has ${pts(o.capped[0].edge)} pts of edge but costs ${pct(o.capped[0].listed)}, over your ${Math.round(s.maxP*100)}% limit.`:o.held&&o.held.length?`Holding: ${esc(SCAN.heldText(o.held))}.`:`Pass: no line beats the model by ${(s.thresh*100).toFixed(1)} pts with positive EV${V.min>0?` and a power of ${V.min}+`:''}.${o.near?` Closest: ${esc(o.near.label)} at ${pts(o.near.edge)} pts.`:''}`}</p>`}
  const best=o&&o.picks[0];
  return `<article class="lp-g ph-${ph}${best?' has':''}" data-k="${esc(key(sp,g.id))}">
   <button type="button" class="lp-gh" data-s="${sp}" data-id="${esc(g.id)}" aria-label="Open ${esc(a)} at ${esc(h)} in the lab">

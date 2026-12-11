@@ -22,7 +22,10 @@ const AL=require('../tools/alerts.js');
  // alert settings: made on the first run with a private random topic
  const{c,fresh}=AL.config(path.join(dir,'Logs','alerts.json'));assert.ok(fresh&&/^sports-algo-[0-9a-f]{16}$/.test(c.ntfy_topic)&&c.min_power===8);
  assert.strictEqual(AL.config(path.join(dir,'Logs','alerts.json')).c.ntfy_topic,c.ntfy_topic);
- let s=await R.cycle(c);
+ // first update: suggestions wait for a second one (stale-feed guard), so nothing is taken yet
+ const now0=Date.now;let skew=0;Date.now=()=>now0()+skew;
+ let s=await R.cycle(c);assert.strictEqual(s.added,0);assert.strictEqual(sent.length,0);
+ skew=20e3;s=await R.cycle(c);
  // the test game's picks are strong (power 10): one phone push each (or one for several), none on a non-Mac
  assert.ok(s.alerted>0&&sent.length>0);assert.strictEqual(sent[0].topic,c.ntfy_topic);assert.ok(/^10\.0 · .+ \(CBB\)$/.test(sent[0].title),sent[0].title);
  assert.ok(/Michigan 40, Rutgers 38/.test(sent[0].message)&&/model/.test(sent[0].message)&&sent[0].priority===4);

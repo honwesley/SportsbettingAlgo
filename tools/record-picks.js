@@ -47,6 +47,8 @@ const rhOf=(GL,sp,g)=>sp==='mma'?(GL.betLinks('mma',g).robinhood||null):GL.rhLin
 // what the model suggests right now, game by game ('sp:id' → entries), for the texted list. A game whose feed or lines
 // didn't load this pass keeps its last entries, so a hiccup isn't texted as lines going away.
 const BOARD=new Map(),ENDED=new Set();
+// stale-feed guards (SCAN.guard): what each game's last update looked like
+const GUARDS=new Map();
 // Game of the Day, as the home page picks it: needs a Comp team (ranked in college, top 4 in the pros' conferences)
 const ST={};async function standings(GL){for(const sp of['nba','nfl','nhl'])if(!ST[sp]||Date.now()-ST[sp].at>3*36e5){try{ST[sp]={m:await GL.standings(sp),at:Date.now()}}catch(e){}}}
 function gotdIds(GL,sp,games){if(sp==='mma')return new Set((games||[]).filter(g=>g.mma&&g.mma.main).map(g=>String(g.id))); // a card's main event
@@ -74,7 +76,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
   if(sp==='mma'){const f=await GL.mmaLive(g,true).catch(()=>null);if(f){r=f.r;od=f.lo}}
   else{[sum,od]=await Promise.all([fetch(GL.SUMMARY(sp)+encodeURIComponent(g.id),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),GL.odds(sp,g.id).catch(()=>null)]);r=sum&&LV.parse(sum,sp)}
   const gk=sp+':'+g.id;if(r&&(r.final||r.state==='post')){BOARD.delete(gk);continue}if(!r||!od||!od.live)continue;
-  const N={h:GL.name(g.h,sp),a:GL.name(g.a,sp)};let o;try{o=SCAN.run(sp,r,g.o||od.pre||{},od.live,S,N)}catch(e){continue}priced++;
+  const N={h:GL.name(g.h,sp),a:GL.name(g.a,sp)};let o;try{o=SCAN.guard(GUARDS,gk,sp,SCAN.run(sp,r,g.o||od.pre||{},od.live,S,N))}catch(e){continue}priced++;
   {const st=PB.stateOf(sp,{...r,hs:o.I.hs,as:o.I.as},N),rh=rhOf(GL,sp,g),gd=gotdIds(GL,sp,games[sp]).has(String(g.id)),fo=!!(F.follow&&F.follow.includes(gk));
    BOARD.set(gk,o.picks.map(x=>({key:`${gk}:${x.key}${S.mode==='yn'?(x.yes?'+':'-'):''}`,gk,sp,lg:sp==='mma'&&g.mma?g.mma.lg:GL.NAME[sp],am:G('toAm')(x.listed),rh,gotd:gd,followed:fo,
     b:{away:N.a,home:N.h,state:st,label:x.label,listed:x.listed,power:isFinite(x.power)?Math.round(x.power*10)/10:null}})))}
