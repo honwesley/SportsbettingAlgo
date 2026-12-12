@@ -2,6 +2,8 @@
 
 Versions follow `vMAJOR.MINOR`. A new major number marks a significant update to the site, and a minor number marks a smaller release in between. Each version is a git tag on the commit shown (`git tag -l` lists them). Newest first. Dates are Pacific time.
 
+What's planned for v5 and later is in [ROADMAP.md](ROADMAP.md).
+
 - **v4**: live odds data for the model, playoff brackets and college rankings (now)
 - **v3**: Live Picks, the paper-pick recorder, MMA, profiles as a Logs folder, F1 and the standings work
 - **v2**: Sports Algo, a betting site on ESPN data, with Kalshi and DraftKings prices, a bet tracker and a profile

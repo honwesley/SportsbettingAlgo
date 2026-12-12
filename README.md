@@ -4,7 +4,7 @@ An in-browser tool for live betting on college basketball (CBB), college footbal
 
 No build step, no dependencies, no server. Everything runs in the browser. Network calls go to ESPN's public schedule, game feed, odds and standings.
 
-What changed in each version: [CHANGELOG.md](CHANGELOG.md).
+What changed in each version: [CHANGELOG.md](CHANGELOG.md). What's planned next (v5 to v10, including the model work): [ROADMAP.md](ROADMAP.md).
 
 ## Features
 

@@ -1,0 +1,259 @@
+# Roadmap
+
+Where Sports Algo should end up, and how to get there from v4. The first half is the **north star**: what the ideal site and model look like when they're done. The second half turns that into **v5 to v10**, ordered so each version stands on the last. You can't tune a model before you can measure it, and you shouldn't build a phone site or accounts until the desktop site has settled. Items move to [CHANGELOG.md](CHANGELOG.md) when they ship. Nothing here is fixed.
+
+---
+
+## Where it stands (v4.0)
+
+**What's strong**
+- Live feeds for seven leagues and F1.
+- A model for every sport:
+  - a normal margin/total model with time-scaled spreads for basketball and football (football works drive by drive)
+  - Poisson goals with power plays and the pulled goalie for hockey
+  - a base-out Markov chain for baseball
+  - a round-by-round finish model for MMA
+- Live DraftKings and Kalshi prices.
+- Live Picks with stale-feed guards, a paper-pick recorder with alerts, and a real bet tracker.
+- New in v4: a log of every live line move.
+
+**What's lacking (honestly)**
+- **The model is mostly market-anchored.** It starts from the pregame line and leans toward the live line. Its "edge" is mostly where its time-and-score math disagrees with the book. That's a reasonable start, but nothing yet says whether those disagreements win. There's no backtest, no calibration check, no closing line value, and the spreads and weights were set by hand.
+- **No team or player strength of its own.** No ratings, lineups, injuries, rest, travel or weather. Everything a book already prices, the model only sees through the line.
+- **The UI grew feature by feature.** It's rich but dense:
+  - the lab is a long page of cards
+  - styles live in one 200 KB CSS file with many one-off rules
+  - there's no shared set of components, spacing, type sizes or chart style
+  - it's desktop-first with a phone layout bolted on
+- **Data lives in files on one Mac.** The recorder stops when the Mac sleeps, and there's no history beyond what the recorder saw.
+
+---
+
+## North star: the model
+
+The ideal model is a **calibrated, tested, live win-probability engine** for each sport. It prices every market (side, total, team total, period lines, props) from one simulation of the rest of the game, and it knows how much to trust itself.
+
+### 1. Measure everything first
+- **A backtest harness is the core.** Every model change is replayed over every logged game minute and scored before it ships. Scores to track:
+  - **Calibration**: reliability curves; when it says 60%, it should happen 60% of the time.
+  - **Brier score / log loss** against the market's own probability (de-vigged), so you see whether you beat the book, not just whether you're right.
+  - **Closing line value (CLV)**: did the market move toward your side after you bet? This is the most reliable sign of real edge long before results converge. A few hundred bets of results is noise; CLV shows up much sooner.
+  - **ROI by edge bucket, sport, period, game state and price.**
+- **Results are noisy, so test with enough games and the right statistics.** Use bootstrap confidence intervals, and treat any "edge" under a few hundred bets as unproven.
+- **Model versions with a scorecard each**, so a change can be rolled back.
+
+### 2. The market as a prior, not the answer
+- **Pregame market as the best prior.** De-vig the closing pregame spread, total and moneyline into team strength and expected pace. Books' closing lines are very hard to beat, so start there.
+- **Live line as evidence.** Treat the live line as a noisy measurement and blend it with the model by how reliable each has been at that game state, learned from the log. That replaces the hand-set momentum weight.
+- **Where an edge can come from**: the book being slow after a run, after a key injury mid-game, after foul trouble, at end-of-period quirks, or in markets the book prices loosely (team totals, period lines, small-conference college games).
+
+### 3. Sport-by-sport simulation (the ideal engines)
+- **Basketball (NBA, college)**: a possession-level simulation.
+  - Inputs: pace and points per possession per team (offense and defense), adjusted for who's on the floor; foul trouble and bonus state; timeouts.
+  - End-game logic: intentional fouling, the two-for-one, three-point-heavy comebacks, garbage time when starters sit.
+  - College differences: 20-minute halves, the bonus, 30-second shot clock and far bigger talent gaps.
+- **Football (NFL, college)**: a drive- and play-level simulation using field position, down and distance, timeouts and the clock.
+  - Decisions: fourth-down choices that teams actually make (more aggressive now than a few years ago), two-point tries, kneel-downs, end-of-half drives.
+  - Built on an expected-points and win-probability model fit on play-by-play (the approach behind nflfastR's public models).
+- **Hockey**: shot and goal rates by strength state (5v5, power play, penalty kill, empty net).
+  - Goalie quality, score effects (trailing teams press), and pull timing.
+- **Baseball**: a plate-appearance Markov chain, as now, but with the actual batter versus pitcher.
+  - Batter and pitcher event rates, pitch count and times through the order, bullpen quality, park and weather (wind, temperature).
+- **MMA**: per-fighter striking and grappling rates, finish rates by method, and round-by-round damage.
+  - Fit on past fights rather than a fixed 62/38 KO/submission split.
+
+### 4. Ratings that learn
+- **Bayesian team ratings** updated after every game (Elo or Glicko as a start, then a state-space model). They carry uncertainty, so early-season numbers are humble.
+- **Player ratings** (plus/minus style for basketball and hockey, expected points added for football, batter and pitcher rates for baseball). These let the model react to who is actually playing.
+- **Context**: injuries and who's out, rest days and back-to-backs, travel and time zones, altitude, weather for outdoor games, referee and umpire tendencies.
+
+### 5. Fit on your own data, then ensemble
+- A **live win-probability model fit directly** on the snapshots and live odds log: gradient-boosted trees or logistic models on game state, plus the pregame line, plus the live line. It works alongside the simulation engines.
+- **Ensemble** the simulation, the fitted model and the market, with weights learned per sport and game state, then a **calibration layer** (isotonic or Platt) on top.
+- Ship only what beats the previous version in the backtest *and* on CLV.
+
+### 6. Betting decisions, not just probabilities
+- **Bet sizing** by fractional Kelly with the model's uncertainty built in: shrink stakes when the model is unsure or the sample is thin.
+- **Portfolio view**: correlated bets on the same game (side plus total, live plus pregame) are sized together, not as independent bets.
+- **Risk rules**: daily and weekly loss limits, maximum exposure per game, and a drawdown circuit breaker.
+- **Price awareness**: the best available price across books, fees on exchanges like Kalshi, and how much a bet moves the price.
+
+### Honest limits
+- **Free data is the ceiling.** ESPN's public feeds give scores, play-by-play, box scores, injuries (partly) and DraftKings lines.
+  - Player tracking, lineups by possession, historical odds across many books and fast odds updates mostly cost money (paid odds APIs, Sportradar-type feeds).
+  - The log you started in v4 is the cheapest way to build your own odds history: every day it runs is data you can't get back later.
+- **Live betting is a speed game.** Books have faster data than ESPN's scoreboard. A slower feed means some "edges" are just stale scores. The stale-feed guards help, and CLV will show which edges are real.
+- **Books limit winning accounts.** Prediction markets (Kalshi, Polymarket) are friendlier to winners, but their liquidity is thinner.
+- **Sample sizes are small for one person.** It takes a season or more of tracked bets to know your edge. CLV gets you there faster.
+
+---
+
+## North star: the website
+
+The ideal site feels like **one calm, fast instrument panel**. It answers "what should I bet right now and why" in a glance, and it lets you drill all the way down when you want to.
+
+### 1. A design system
+- **Design tokens**: one set of colors (with light and dark from the start), a type scale, a spacing scale, radii, shadows and motion timings. These replace hundreds of one-off values.
+- **Components** built once and used everywhere:
+  - game card, team chip, price pill, edge badge, sparkline, stat tile, table, tabs, segmented switch, drawer, toast and empty state
+  - each with hover, focus, loading and error states
+- **One chart style**: consistent axes, colors for home/away, model/market and win/loss, and tooltips.
+- **CSS split by component**, so the one big file goes away. Still plain CSS with no build step, or a tiny optional build if it earns its keep.
+
+### 2. Information hierarchy
+- **Home becomes a "Now" dashboard**:
+  - live games with the model's best edges at the top
+  - your open bets and how they're doing
+  - today's slate below
+  - standings and guides moved off the home page into their own pages
+- **Every number has a "why"**: hovering an edge shows the model's probability, the market's, the price, and what moved it (score run, clock, injury).
+- **Progressive disclosure**: simple by default, with details one click away instead of every card always open.
+
+### 3. The lab, redesigned
+- **A three-zone layout**:
+  - left: the game (score, clock, win-probability chart with line movement, play-by-play)
+  - center: markets (every line with model vs market, edge, confidence and a one-click "log bet")
+  - right: context (injuries, foul trouble, players on the floor, period scores)
+- **A win-probability chart** with the model's line, the market's de-vigged line and your bets marked on it, scrubbable through the game.
+- **What-if controls**: "if they score next", "if the star fouls out", "if the pace slows", recomputed instantly.
+- **Keyboard shortcuts** for next game, refresh, log bet and switching markets.
+
+### 4. Dashboards
+- **Bets**: bankroll chart, CLV per bet, ROI by sport, market, edge and month, streaks, and a calibration plot of *your* bets.
+- **Model**: the backtest scorecards, calibration curves and CLV trend, compared version by version.
+- **Market**: line movement explorer across your logged games: how fast books react to runs, where they lag.
+
+### 5. Phone
+- **A separate, installable phone app** (a PWA) designed for one hand:
+  - Now (live edges)
+  - My bets
+  - Quick log
+  - one-game view
+- **Push notifications** for picks, big line moves and bet results.
+
+### 6. Accessibility and motion
+- Color is never the only signal: win/loss also uses icons or text, and yellow passes contrast checks on both themes.
+- Full keyboard use, screen reader labels on charts (a table fallback for each), and reduced-motion respected everywhere.
+- **Motion with a purpose**: numbers tick when they change, cards grow from where you clicked, and a page change shows where you came from. No decorative motion that slows reading.
+
+### 7. Performance
+- **First paint under a second**: show cached data instantly, then refresh. Load only the page's own scripts, lazy-load charts, and keep animations cheap (transforms and opacity only).
+- **Smarter polling**: fast only for live games you're watching, slow for the rest, and paused when the tab is hidden.
+
+---
+
+## North star: data and infrastructure
+
+- **One event log**: every game state, line move and model output, timestamped, append-only and compressed. v4's LiveOdds and snapshots are the start.
+- **A small database** (SQLite locally, or a hosted Postgres or serverless store once there's a backend) for:
+  - games, teams, players
+  - odds history
+  - bets
+  - model versions and their scorecards
+- **A cloud recorder** that runs on a schedule (a small always-on server or serverless jobs), so logging doesn't depend on the Mac being awake.
+- **Backups and export**: everything exportable to CSV/JSON, and nightly backups.
+- **Tests on every change**: unit tests for models, snapshot tests for UI components, and backtest regression tests so a model change can't quietly get worse.
+
+## North star: accounts and sharing
+
+- **Real accounts** with proper authentication (an auth provider, not the scrambled file password). Your bets sync between desktop and phone.
+- **Friends**: separate bankrolls, an optional shared paper-pick leaderboard, and shareable bet slips.
+- **Privacy by default**: your bets are private unless you share them.
+
+## North star: risk and bankroll
+
+- Bankroll as a first-class thing: deposits and withdrawals per book, unit size, and Kelly fraction.
+- **Exposure** per game, sport and day, shown live in the header when bets are open.
+- **Guardrails**:
+  - loss limits that lock logging for the day
+  - a cool-down after a bad run
+  - a "would you take this bet tomorrow?" check on stakes far above your unit
+- **Tax-ready export**: wins and losses by year and book.
+
+---
+
+## The plan: v5 to v10
+
+### v5: Measure (data and backtesting)
+*Know how good the current model really is before changing it.*
+- **Game archive**: save each finished game's ESPN feed (play-by-play, period scores, closing pregame lines) next to the live odds log.
+- **Backtest runner** (`tools/backtest.js`): replay archived games through the current model against the logged live lines.
+- **Scorecards**: calibration, Brier / log loss against the de-vigged market, CLV, and ROI by edge bucket, sport, period and price, with confidence intervals.
+- **Model page** on the site that reads `LiveOdds/` and snapshots through the folder picker:
+  - charts of calibration, CLV and ROI
+  - line movement for any logged game
+- **CLV on every bet** in the tracker: the price you got versus the closing price.
+- **Recorder health line**: games logged, gaps, lines per game. Plus LiveOdds export to CSV.
+- **Design tokens** (colors, type, spacing, motion), introduced quietly so later UI work has a base.
+
+### v6: Learn (ratings and a better model)
+*Fit the model to what v5 measured, and keep only what the backtest says helps.*
+- **Fitted spreads (SDs)** per sport, period and margin; pace and scoring rate by period for totals.
+- **Market prior done right**: de-vig closing lines into strength and pace, and blend the live line by its measured reliability (in place of the hand-set momentum weight).
+- **Team ratings** (Elo or Glicko with uncertainty) for every league, updated nightly by the recorder.
+- **End-of-game effects**: fouling, timeouts, kneel-downs, pulled goalies, bullpens.
+- **Context inputs from ESPN**: injuries and who's out, starting pitchers and goalies, rest days, weather.
+- **MMA fit** on past fights.
+- **Calibration layer** per sport. **Model versioning**: a parameters file with a version number, and a backtest scorecard for each version in the changelog.
+- Re-tune the stale-feed guards, the edge cap and the max price from the CLV data.
+
+### v7: See (the UI rebuild)
+*The site as one calm instrument panel.*
+- **Component library** on the v5 tokens; the CSS is split by component; light and dark mode are both first-class.
+- **Home as "Now"**: best live edges, your open bets, today's slate. Standings, guides and videos move to their own pages.
+- **The lab in three zones** (game, markets, context) with a win-probability chart (model vs market, your bets marked), line movement and what-if controls.
+- **Line movement sparklines** on game cards, and a **best-edges strip**.
+- **Dashboards**: bankroll, CLV and calibration of your bets, plus the model scorecards from v5 and v6.
+- **Accessibility pass** (contrast, keyboard, chart tables, reduced motion) and **performance pass** (cache-first paint, lazy charts, smarter polling).
+
+### v8: Simulate (sport engines)
+*Replace the generic time-and-score model with a real simulation per sport, one sport at a time, each shipped only when it beats v6 in the backtest.*
+- **Basketball**: a possession simulation with lineups on the floor, foul trouble and end-game strategy.
+- **Football**: a drive and play simulation with an expected-points base, fourth-down decisions and the clock.
+- **Hockey**: goal rates by strength state, goalie quality, score effects and pull timing.
+- **Baseball**: batter versus pitcher event rates, times through the order, bullpen, park and weather.
+- **Player ratings** feeding all four, and **player props** priced from the same simulations.
+- **Ensemble**: simulation, a fitted live win-probability model (trained on your logs) and the market, with learned weights per sport and game state.
+
+### v9: Go anywhere (phone and the cloud)
+*Take the site off one Mac.*
+- **The phone app** (installable PWA): Now, My bets, Quick log, one-game view, with push notifications.
+- **Cloud recorder and database**: logging runs on a schedule even when the Mac is off; Logs data moves into the database, with export kept.
+- **Real accounts and sync** between desktop and phone, replacing the file-based password.
+
+### v10: Scale (more markets, friends, risk)
+*Grow what the model can price and who can use it.*
+- **New leagues** where feeds and odds exist: soccer (EPL, MLS, Champions League), WNBA, tennis; **F1 betting** if a free odds source appears.
+- **Correlated parlays and same-game parlays** priced from the simulations.
+- **More books**: best price across books (needs a paid or freemium odds API; the free route is limited).
+- **Friends**: separate accounts, a shared paper-pick leaderboard and shareable slips.
+- **Full risk tools**: exposure in the header, loss limits, cool-downs and tax export.
+- **Automated paper trading** that runs the full loop and reports weekly. Any real-money step stays manual with a confirmation.
+
+---
+
+## Potential changes and ideas (backlog)
+Smaller or speculative things to slot in anywhere.
+
+**Model and data**
+- A "why did the model change" log per game: each big swing explained (score run, clock, line move).
+- Referee and umpire tendencies (foul rates, strike zone) where public data exists.
+- Track how fast each book reacts to scoring runs, to find the slowest markets.
+- Kalshi order book depth, to size bets without moving the price.
+- Opening-to-closing line movement for pregame bets, for pregame CLV.
+- Simulated "what would v6 have bet" replays on old seasons once the archive is big enough.
+
+**Site**
+- Playoff brackets beyond three seasons back; past College Football Playoff years on the bracket page.
+- Head-to-head on team pages: recent meetings, against-the-spread and over/under records.
+- ATS and over/under records in League Standings.
+- Saved lab setups (model and staking presets).
+- A weekly recap text or email: P&L, best and worst bets, calibration.
+- A component gallery page that renders every card with sample data, to catch layout breaks before pushing.
+- Command palette (⌘K) to jump to any game, team or page.
+- A print and share view for a day's picks.
+
+**Infrastructure**
+- Move ESPN calls behind one small proxy with caching, to stay under rate limits as polling grows.
+- Error reporting: a log of failed ESPN calls and page errors, shown in a hidden debug panel.
+- Recorder watchdog that texts you if logging stops during live games.
