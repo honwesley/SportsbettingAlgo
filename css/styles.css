@@ -2384,3 +2384,47 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 .f1x-sp{display:block;margin-top:8px;max-width:100%;height:auto}
 .f1s-src{margin-top:8px}
 @media (prefers-reduced-motion:reduce){.f1x-w,.f1x,.f1s li{transition:none!important}}
+
+/* F1 in League Standings */
+.sd-f1{grid-column:1/-1}.sd-f1 .f1-stand{margin-top:0}
+
+/* ---- lab: Game by period ---- */
+.qpband{padding-top:0}
+.qp-lines{display:flex;flex-wrap:wrap;gap:8px 12px;margin:0 0 10px}
+.qp-ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:13.5px}
+.qp-ln b{font-weight:700}.qp-ln span{color:var(--mute)}.qp-ln em{font-style:normal;font-weight:700}
+.qp-wrap{overflow-x:auto}
+table.qp-t{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;min-width:100%}
+.qp-t th,.qp-t td{padding:5px 9px;text-align:center;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);white-space:nowrap}
+.qp-t thead th{font:600 11px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.qp-t th[scope=row],.qp-t thead th:first-child{text-align:left}
+.qp-t td.qp-t,.qp-t th:last-child{font-weight:700;border-left:1px solid var(--line)}
+.qp-tm{display:inline-flex;align-items:center;gap:7px}.qp-tm img{width:20px;height:20px;object-fit:contain}
+.qp-tm small{color:var(--mute);font-weight:500;font-size:11.5px}
+.qp-x th[scope=row]{font:600 11px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.qp-x td{font-size:12.5px}
+.qp-a{color:var(--away)}.qp-h{color:var(--home)}
+tr.qp-a td,tr.qp-h td,tr.qp-a th,tr.qp-h th{color:inherit}
+.qp-ov{color:var(--good)}.qp-un{color:var(--bad)}
+.qp-ln em.qp-a{color:var(--away)}.qp-ln em.qp-h{color:var(--home)}
+.qp-ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:12px}
+.qp-p h4,.qp-sc h4{margin:0 0 4px;font:700 15px "Barlow Condensed",sans-serif}.qp-p h4 small{color:var(--mute);font:500 11.5px Inter,sans-serif;margin-left:4px}
+.qp-pt td.qp-0{color:var(--mute);opacity:.5}
+.qp-sc{margin-top:12px}.qp-sg{margin-bottom:8px}.qp-sg>b{font:700 13px "Barlow Condensed",sans-serif;color:var(--mute)}
+.qp-sg ul{list-style:none;margin:2px 0 0;padding:0}
+.qp-sg li{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:13px;color:var(--ink)}
+.qp-sg li b{min-width:34px}.qp-sg li.qp-a b{color:var(--away)}.qp-sg li.qp-h b{color:var(--home)}
+.qp-sg li em{font-style:normal;font-size:11px;color:var(--mute);min-width:24px}
+.qp-c{color:var(--mute);min-width:40px;font-variant-numeric:tabular-nums}.qp-tx{flex:1}.qp-s{font-weight:700;font-variant-numeric:tabular-nums}
+.qpband.min .ps-card{padding-bottom:10px}
+
+.pf-imp{margin:6px 0 0}.pf-imp.bad{color:var(--bad)}
+
+/* the hover card is the row itself, grown: one block, one color, no second name or record */
+.sd-c tr.sd-row:hover td,.sd-c tr.sd-row:focus-within td,.sd-c tr.sd-row:has(+tr.sd-xr:hover) td{border-bottom-color:transparent}
+.sd-c tr.sd-row:hover td:first-child,.sd-c tr.sd-row:focus-within td:first-child,.sd-c tr.sd-row:has(+tr.sd-xr:hover) td:first-child{box-shadow:inset 3px 0 0 var(--tc);border-top-left-radius:10px}
+.sd-c tr.sd-row:hover td:last-child,.sd-c tr.sd-row:focus-within td:last-child,.sd-c tr.sd-row:has(+tr.sd-xr:hover) td:last-child{border-top-right-radius:10px}
+.sd-x{margin:0 0 4px;border-radius:0 0 10px 10px;border-left:3px solid var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);padding:4px 12px 12px 14px;transform:translateY(-4px);transform-origin:top}
+.sd-xs{margin:0 0 6px}
+.f1s li:hover,.f1s li:focus-within{background:color-mix(in srgb,var(--tc,var(--mark)) 14%,var(--panel));box-shadow:inset 3px 0 0 var(--tc,var(--mark))}
+.f1x{margin:0;border-left:0;background:none;border-radius:0 0 8px 8px;padding:2px 12px 12px 40px;transform:translateY(-4px);transform-origin:top}

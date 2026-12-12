@@ -112,7 +112,7 @@
     <div class="pf-ch"><div><h2>Bet History</h2><p class="cap" id="hiCap"></p></div>
       <div class="pf-hf"><label class="pg-find"><span class="vh">Find a bet</span><input type="search" id="hiFind" placeholder="Find a team or bet" autocomplete="off"></label>
       <div class="pf-seg pk-seg" id="hiPk" role="group" aria-label="Pick"><button type="button" data-pk="model" aria-pressed="false">Model picks</button><button type="button" data-pk="own" aria-pressed="false">Own picks</button></div>
-      <div class="pf-seg" id="hiRes" aria-label="Result"><button data-x="all">All</button><button data-x="open">Open</button><button data-x="win">Won</button><button data-x="loss">Lost</button></div><button class="btn sm" id="hiCsv" type="button">Export CSV</button></div></div>
+      <div class="pf-seg" id="hiRes" aria-label="Result"><button data-x="all">All</button><button data-x="open">Open</button><button data-x="win">Won</button><button data-x="loss">Lost</button></div><button class="btn sm" id="hiCsv" type="button" title="Downloads a CSV of these bets to your Downloads folder">Export CSV</button><button class="btn sm" id="hiImp" type="button" title="Adds the bets in a CSV to your profile (your Logs folder)">Import CSV</button><input type="file" id="hiImpF" accept=".csv,text/csv" hidden></div><p class="cap pf-imp" id="hiImpMsg" role="status" hidden></p></div>
     <div class="pf-tw"><table class="pf-t pf-hist" id="hiT"></table></div>
     <div class="pf-pg" id="hiPg"></div>
   </section>
@@ -124,7 +124,7 @@
   </section>
 </main>
 <footer class="hm-foot">Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
-<script src="js/shared/tz.js"></script>
+<script src="js/shared/netcache.js"></script><script src="js/shared/tz.js"></script>
 <script src="js/data/teamdata.js"></script>
 <script src="js/data/teams.js"></script>
 <script src="js/core/loader.js"></script>

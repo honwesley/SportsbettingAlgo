@@ -4,7 +4,9 @@
 // SDW.mount(sectionElement, {sp, season, hl: team id to highlight, mine: (row, sp) => bool, lazy: true}) → {load, setLeague, setSeason}
 const SDW=(()=>{
 const esc=GL.esc;
-const LG=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['mlb','MLB'],['cfb','CFB'],['cbb','CBB']];
+const LG=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['mlb','MLB'],['cfb','CFB'],['cbb','CBB'],['f1','F1']];
+// F1 runs by calendar year (the season ends in December); its standings come from js/core/f1.js
+const SNOW=sp=>{if(sp!=='f1')return GL.seasonNow(sp);const d=new Date();return d.getMonth()>=1?d.getFullYear():d.getFullYear()-1},SLAB=(sp,y)=>sp==='f1'?String(y):GL.seasonLabel(sp,y);
 const head=sp=>sp==='mlb'?['W-L','GB']:sp==='nhl'?['W-L-OT','PTS']:sp==='nba'||sp==='nfl'?['W-L','Conf']:['W-L','Streak'];
 const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const ICON='<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -28,7 +30,7 @@ function card(r,sp,c,i,rk,hex,season){const col=sp==='cbb'||sp==='cfb',sc=sp==='
  const sub=[`${ord(i+1)} in ${/^(Eastern|Western)$/.test(c.name)?'the '+c.name+' Conference':c.name}`,rk?`AP #${rk}`:'',cl].filter(Boolean).map(esc).join(' · ');
  return `<tr class="sd-xr" aria-hidden="true" data-id="${esc(r.id)}" style="--tc:${esc(hex||'var(--mark)')}"><td colspan="4"><div class="sd-xw"><div><div class="sd-x">
   ${r.logo?`<img class="sd-xl" src="${esc(r.logo)}" alt="" width="46" height="46" loading="lazy" onerror="this.remove()">`:`<i class="sd-xl sd-xl0"></i>`}
-  <div class="sd-xm"><div class="sd-xt"><b>${esc(r.disp||r.loc)}</b><span class="sd-xrec">${esc(r.rec)}</span></div><p class="sd-xs">${sub}</p>
+  <div class="sd-xm"><p class="sd-xs">${sub}</p>
   ${st.length?`<dl class="sd-xd">${st.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
   ${season||!r.id?'':`<p class="sd-xg" data-sp="${esc(sp)}"></p>`}</div></div></div></div></td></tr>`}
 // a card that can't be drawn must never stop the standings from showing
@@ -46,16 +48,17 @@ function gameLine(sp,id,el){if(!el||el.dataset.done)return;el.dataset.done='1';
 function mount(root,o={}){
  const S={sp:o.sp&&LG.some(x=>x[0]===o.sp)?o.sp:'nfl',run:0,hl:o.hl?String(o.hl):null,sel:-1,res:[],back:0};
  // the season as how many back from this one (0, 1 or 2), so switching leagues keeps "last season"
- if(o.season){const b=GL.seasonNow(S.sp)-(+o.season);if(b>0&&b<=2)S.back=b}
- const yr=()=>GL.seasonNow(S.sp)-S.back,sea=()=>S.back?yr():undefined;
+ if(o.season){const b=SNOW(S.sp)-(+o.season);if(b>0&&b<=2)S.back=b}
+ const yr=()=>SNOW(S.sp)-S.back,sea=()=>S.back?yr():undefined;
  root.innerHTML=`<div class="sd-h"><h2>League Standings</h2>
   <div class="sd-find">${ICON}<input type="search" placeholder="Find any team: NFL, NBA, NHL, MLB, CFB, CBB" autocomplete="off" spellcheck="false" aria-label="Find a team in any league" aria-expanded="false" role="combobox" aria-autocomplete="list"><div class="sd-res" role="listbox" hidden></div></div>
   <nav class="sd-lg" aria-label="Standings league">${LG.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===S.sp}">${n}</button>`).join('')}</nav></div>
   <div class="sd-body"><nav class="sd-side" aria-label="Season"></nav><div class="sd-main"><p class="cap sd-msg" aria-live="polite"></p><div class="sd-grid"></div></div></div>`;
  const q=s=>root.querySelector(s),msg=q('.sd-msg'),out=q('.sd-grid'),inp=q('.sd-find input'),box=q('.sd-res'),nav=q('.sd-lg'),side=q('.sd-side');
- const sideHTML=()=>{const now=GL.seasonNow(S.sp),nm=GL.NAME[S.sp]||S.sp.toUpperCase();side.innerHTML=`<p class="sd-st">${esc(nm)} seasons</p>`+[0,1,2].map(b=>`<button type="button" data-b="${b}" aria-pressed="${b===S.back}"><b>${esc(GL.seasonLabel(S.sp,now-b))}</b><span>${b?'Final standings':'This season'}</span></button>`).join('')};
+ const sideHTML=()=>{const now=SNOW(S.sp),nm=S.sp==='f1'?'F1':GL.NAME[S.sp]||S.sp.toUpperCase();side.innerHTML=`<p class="sd-st">${esc(nm)} seasons</p>`+[0,1,2].map(b=>`<button type="button" data-b="${b}" aria-pressed="${b===S.back}"><b>${esc(SLAB(S.sp,now-b))}</b><span>${b?'Final standings':'This season'}</span></button>`).join('')};
 
- async function load(){sideHTML();const sp=S.sp,run=++S.run,season=sea(),label=GL.seasonLabel(sp,yr());msg.textContent='Loading standings…';out.innerHTML='<div class="sd-skel"></div><div class="sd-skel"></div>';
+ async function load(){sideHTML();const sp=S.sp,run=++S.run,season=sea(),label=SLAB(sp,yr());msg.textContent='Loading standings…';out.innerHTML='<div class="sd-skel"></div><div class="sd-skel"></div>';
+  if(sp==='f1'){loadF1(run,season,label);return}
   let confs,ap=new Map();try{[confs,ap]=await Promise.all([GL.standingsFull(sp,season),GL.apRanks(sp,season).catch(()=>new Map())])}catch(e){if(run===S.run){msg.textContent="Couldn't reach ESPN for standings. Try again in a minute.";out.innerHTML=''}return}
   if(run!==S.run)return;
   if(!confs.length){msg.textContent='No standings yet for this league.';out.innerHTML='';return}
@@ -67,8 +70,14 @@ function mount(root,o={}){
   const list=S.hl?[...confs].sort((a,b)=>(b.rows.some(r=>r.id===S.hl)?1:0)-(a.rows.some(r=>r.id===S.hl)?1:0)):confs;
   out.innerHTML=list.map((c,ci)=>`<div class="sd-c" style="--i:${Math.min(ci,8)}"><h3>${esc(c.name)}</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">${h[0]}</th><th scope="col">${h[1]}</th></tr></thead><tbody>${c.rows.map((r,i)=>{const rk=col?ap.get(r.id):null,cmp=col?!!rk:!!r.comp,hex=GL.teamHex({loc:r.loc,name:r.name,abbr:r.abbr},sp,null),me=S.hl&&r.id===S.hl;
    return `<tr class="sd-row ${mine(r)?'me ':''}${cmp?'cmp ':''}${me?'hl':''}" style="--tc:${esc(hex||'var(--mark)')}" data-id="${esc(r.id)}"${me?' aria-current="true"':''}><td>${i+1}</td><td><span class="sd-tn"><i class="sd-sw" style="background:${esc(hex||'var(--line)')}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${rk?`<b class="cg-rk">${rk}</b>`:''}${r.id?`<a class="sd-nm" href="${esc(GL.teamUrl(sp,r.id,season))}" title="${esc(r.disp)}: ${esc(label)} schedule">${esc(col?r.loc||r.disp:r.disp)}</a>`:`<span class="sd-nm">${esc(col?r.loc||r.disp:r.disp)}</span>`}${cmp?`<em class="c2c" title="${col?`Comp: AP #${rk}`:`Comp: top 4 by record in the ${esc(c.name)}${i>=4?' (tied with 4th)':''}`}">C</em>`:''}</span></td><td>${esc(r.rec)}</td><td>${esc(sp==='mlb'?(r.gb==='-'||r.gb===''||r.gb==='0'?'—':r.gb):sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`+safeCard(r,sp,c,i,rk,hex,season)}).join('')}</tbody></table></div>`).join('')}
+ // F1: drivers and constructors with their hover cards (js/core/f1.js)
+ async function loadF1(run,season,label){if(typeof F1==='undefined'){msg.textContent='F1 standings aren\'t on this page.';out.innerHTML='';return}
+  let s;try{s=await F1.standings(season)}catch(e){if(run===S.run){msg.textContent="Couldn't reach ESPN for F1 standings. Try again in a minute.";out.innerHTML=''}return}
+  if(run!==S.run)return;if(!s||!s.drivers||!s.drivers.length){msg.textContent='No F1 standings for this season.';out.innerHTML='';return}
+  msg.innerHTML=`<b class="sd-sl">${esc(label)}${F1.final(s)?' final':''}</b> ${s.drivers.length} drivers and ${s.teams.length} constructors${F1.final(s)?'':`, after ${s.done} of ${s.total} races`}. Points from ESPN${s.ext?'; teams, wins and podiums from Jolpica, photos from OpenF1':''}. Rest the pointer on a driver or team for their card.`;
+  out.innerHTML=`<div class="sd-f1">${F1.standingsHTML(s,{bare:true})}</div>`}
  function setLeague(sp){S.sp=sp;[...nav.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===sp));load()}
- function setSeason(year){const b=GL.seasonNow(S.sp)-(+year||GL.seasonNow(S.sp));S.back=b>0&&b<=2?b:0;load()}
+ function setSeason(year){const b=SNOW(S.sp)-(+year||SNOW(S.sp));S.back=b>0&&b<=2?b:0;load()}
  nav.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)setLeague(b.dataset.s)});
  let ht=0;const rest=e=>{const tr=e.target.closest&&e.target.closest('tr.sd-row,tr.sd-xr');clearTimeout(ht);if(!tr||!tr.dataset.id)return;
   ht=setTimeout(()=>{const x=tr.classList.contains('sd-xr')?tr:tr.nextElementSibling,el=x&&x.querySelector('.sd-xg');if(el)gameLine(el.dataset.sp,tr.dataset.id,el)},180)};

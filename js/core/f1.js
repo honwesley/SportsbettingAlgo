@@ -59,15 +59,16 @@ function parseStandings(j){const kids=j&&j.children||[],pts=e=>{const s=(e.stats
  const D=grab('driver').map(e=>({rank:rank(e),id:e.athlete&&e.athlete.id||'',ab:e.athlete&&e.athlete.abbreviation||'',best:best(e),rp:rp(e),name:e.athlete&&e.athlete.displayName||'',flag:e.athlete&&e.athlete.flag&&e.athlete.flag.href||'',country:e.athlete&&e.athlete.flag&&e.athlete.flag.alt||'',pts:pts(e)})).sort((a,b)=>a.rank-b.rank);
  const C=grab('constructor').map(e=>({rank:rank(e),rp:rp(e),name:e.team&&(e.team.displayName||e.team.name)||'',color:e.team&&e.team.color||'',pts:pts(e)})).sort((a,b)=>a.rank-b.rank);
  const R=races((grab('driver')[0])||{}),ran=new Set();grab('driver').forEach(e=>races(e).forEach(x=>{if(x.played)ran.add(x.id)}));const done=ran.size;
- const yr=(j.seasons||[]).map(x=>x.year).filter(Boolean).sort().slice(-1)[0]||null;
+ const k0=kids[0]&&kids[0].standings,yr=+(k0&&k0.season)||(j.seasons||[]).map(x=>x.year).filter(Boolean).sort().slice(-1)[0]||null;
  return{drivers:D,teams:C,done,total:R.length,year:yr}}
-async function standings(){const K='sa-f1-standings2';try{const c=JSON.parse(sessionStorage.getItem(K)||'null');if(c&&Date.now()-c.at<36e5)return c.s}catch(e){}
- const r=await fetch(ST_URL);if(!r.ok)throw new Error('HTTP '+r.status);const s=parseStandings(await r.json());if(s.year){try{const ev=await season(s.year);s.over=ev.length>0&&!ev.some(x=>Date.parse(x.end)+3*36e5>Date.now())}catch(e){}try{s.ext=await extras(s.year)}catch(e){}}try{sessionStorage.setItem(K,JSON.stringify({at:Date.now(),s}))}catch(e){}return s}
+// year: a past season (League Standings' season list); left out, the season ESPN is on
+async function standings(year){const K='sa-f1-standings2'+(year?'-'+year:'');try{const c=JSON.parse(sessionStorage.getItem(K)||'null');if(c&&Date.now()-c.at<36e5)return c.s}catch(e){}
+ const r=await fetch(ST_URL+(year?'?season='+encodeURIComponent(year):''));if(!r.ok)throw new Error('HTTP '+r.status);const s=parseStandings(await r.json());if(s.year){try{const ev=await season(s.year);s.over=ev.length>0&&!ev.some(x=>Date.parse(x.end)+3*36e5>Date.now())}catch(e){}try{s.ext=await extras(s.year,s.year<new Date().getFullYear()-(new Date().getMonth()<1?1:0))}catch(e){}}try{sessionStorage.setItem(K,JSON.stringify({at:Date.now(),s}))}catch(e){}return s}
 // teams, wins, podiums and headshots: ESPN's standings have none of these. Jolpica (the open F1 results database,
 // formerly Ergast) has each driver's team, wins and every race's top 3; OpenF1 has driver photos and team colors.
 const JOL='https://api.jolpi.ca/ergast/f1/',OF1='https://api.openf1.org/v1/drivers?session_key=latest';
 const getJ=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-function parseExtras(ds,cs,pods,of){const L=x=>x&&x.MRData&&x.MRData.StandingsTable&&x.MRData.StandingsTable.StandingsLists&&x.MRData.StandingsTable.StandingsLists[0]||{};
+function parseExtras(ds,cs,pods,of,past){const L=x=>x&&x.MRData&&x.MRData.StandingsTable&&x.MRData.StandingsTable.StandingsLists&&x.MRData.StandingsTable.StandingsLists[0]||{};
  const d={},c=[],cw={},cp={};
  (L(ds).DriverStandings||[]).forEach(x=>{const D=x.Driver||{},T=(x.Constructors||[]).slice(-1)[0]||{};const k=(D.code||D.familyName||'').toUpperCase();
   d[k]={team:T.name||'',tid:T.constructorId||'',num:D.permanentNumber||'',nat:D.nationality||'',wins:+x.wins||0,pod:0,fam:D.familyName||''}});
@@ -75,18 +76,19 @@ function parseExtras(ds,cs,pods,of){const L=x=>x&&x.MRData&&x.MRData.StandingsTa
  pods.forEach(p=>((p&&p.MRData&&p.MRData.RaceTable&&p.MRData.RaceTable.Races)||[]).forEach(R=>(R.Results||[]).forEach(r=>{const k=((r.Driver||{}).code||(r.Driver||{}).familyName||'').toUpperCase();
   if(d[k])d[k].pod++;const t=c.find(y=>y.id===(r.Constructor||{}).constructorId);if(t)t.pod++})));
  (Array.isArray(of)?of:[]).forEach(x=>{const k=String(x.name_acronym||'').toUpperCase();if(!k)return;d[k]=d[k]||{wins:0,pod:0};
-  Object.assign(d[k],{head:x.headshot_url||'',color:x.team_colour||'',num:d[k].num||String(x.driver_number||''),team:x.team_name||d[k].team||'',ofTeam:x.team_name||''})});
+  // a past season: OpenF1 is today's grid, so only the photo
+  Object.assign(d[k],past?{head:x.headshot_url||''}:{head:x.headshot_url||'',color:x.team_colour||'',num:d[k].num||String(x.driver_number||''),team:x.team_name||d[k].team||'',ofTeam:x.team_name||''})});
  return{d,c}}
-async function extras(year){const K='sa-f1-extra-'+year;try{const c=JSON.parse(sessionStorage.getItem(K)||'null');if(c&&Date.now()-c.at<36e5)return c.x}catch(e){}
+async function extras(year,past){const K='sa-f1-extra-'+year;try{const c=JSON.parse(sessionStorage.getItem(K)||'null');if(c&&Date.now()-c.at<36e5)return c.x}catch(e){}
  const[ds,cs,of]=await Promise.all([getJ(`${JOL}${year}/driverStandings.json`),getJ(`${JOL}${year}/constructorStandings.json`),getJ(OF1)]);
  const pods=await Promise.all([1,2,3].map(n=>getJ(`${JOL}${year}/results/${n}.json?limit=100`)));
- if(!ds&&!of)throw new Error('no extras');const x=parseExtras(ds,cs,pods,of);try{sessionStorage.setItem(K,JSON.stringify({at:Date.now(),x}))}catch(e){}return x}
+ if(!ds&&!of)throw new Error('no extras');const x=parseExtras(ds,cs,pods,of,past);try{sessionStorage.setItem(K,JSON.stringify({at:Date.now(),x}))}catch(e){}return x}
 // a strip of points per race (the hover cards)
 function spark(rp,col){const R=(rp||[]).filter(x=>x.on);if(!R.length)return '';const mx=Math.max(1,...R.map(x=>x.v)),w=6,g=2,h=34;
  return `<svg class="f1x-sp" viewBox="0 0 ${R.length*(w+g)} ${h}" width="${R.length*(w+g)}" height="${h}" role="img" aria-label="Points each race">${R.map((x,i)=>{const bh=Math.max(1.5,x.v/mx*h);return `<rect x="${i*(w+g)}" y="${h-bh}" width="${w}" height="${bh}" rx="1.5" fill="${x.v?col:'var(--line)'}"><title>${esc(x.ab)}: ${x.v} pts</title></rect>`}).join('')}</svg>`}
 const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 const tkey=n=>String(n||'').toLowerCase().replace(/f1 team|racing|team|scuderia|formula 1|[^a-z]/g,'');
-function standingsHTML(s){if(!s||!s.drivers||!s.drivers.length)return '';const fin=s.over||(s.total&&s.done>=s.total),lead=k=>s[k][0]?s[k][0].pts:0;
+function standingsHTML(s,o={}){if(!s||!s.drivers||!s.drivers.length)return '';const fin=s.over||(s.total&&s.done>=s.total),lead=k=>s[k][0]?s[k][0].pts:0;
  const X=s.ext||{d:{},c:[]},gap=(x,k)=>x.rank===1?'':`<small>−${lead(k)-x.pts}</small>`,ran=Math.max(1,s.done||0);
  // ESPN's team ↔ Jolpica's: same points, else same place, else the name
  const jt=t=>X.c.find(y=>y.pts===t.pts&&y.rank===t.rank)||X.c.find(y=>y.rank===t.rank)||X.c.find(y=>tkey(y.name)&&(tkey(y.name).includes(tkey(t.name))||tkey(t.name).includes(tkey(y.name))));
@@ -110,10 +112,10 @@ function standingsHTML(s){if(!s||!s.drivers||!s.drivers.length)return '';const f
    ${ds.length?`<div class="f1x-ds">${ds.map(x=>{const e=teamOf(x).e;return `<span>${e.head?`<img src="${esc(e.head)}" alt="" width="34" height="34" loading="lazy" onerror="this.remove()">`:''}<b>${esc(x.name)}</b><small>${ord(x.rank)} · ${x.pts} pts</small></span>`}).join('')}</div>`:''}
    ${dl([['Points',t.pts],['Gap',t.rank===1?(s.teams[1]?`+${t.pts-s.teams[1].pts} lead`:'Leader'):`−${lead('teams')-t.pts}`],['Wins',j.wins!=null?j.wins:''],['Podiums',j.id?j.pod:''],['Pts / race',(t.pts/ran).toFixed(1)],['Best weekend',bw.v>0?`${bw.v} <small>${esc(bw.ab)}</small>`:''],['Last race',lastRace(t.rp)]])}
    ${spark(t.rp,col)}</div></div></div></div>`};
- const drow=x=>`<li tabindex="0"><div class="f1s-row"><span class="f1s-r">${x.rank}</span>${x.flag?`<img class="f1-flag" src="${esc(x.flag)}" alt="${esc(x.country)}" title="${esc(x.country)}" width="18" height="12" loading="lazy" onerror="this.remove()">`:''}<b>${esc(x.name)}</b><span class="f1s-p">${x.pts}${gap(x,'drivers')}</span></div>${dcard(x)}</li>`;
- const trow=x=>`<li tabindex="0"><div class="f1s-row"><span class="f1s-r">${x.rank}</span><i class="f1s-c" style="background:#${esc(x.color||'888')}"></i><b>${esc(x.name)}</b><span class="f1s-p">${x.pts}${gap(x,'teams')}</span></div>${tcard(x)}</li>`;
- return `<section class="f1-stand" aria-label="Formula 1 standings"><h3><span class="lgt">F1 Standings</span><small>${s.year?esc(s.year)+' · ':''}${fin?'final':`after ${s.done} of ${s.total} races`}</small></h3>
+ const drow=x=>`<li tabindex="0" style="--tc:${esc((({e,t})=>hexOf(e,t))(teamOf(x)))}"><div class="f1s-row"><span class="f1s-r">${x.rank}</span>${x.flag?`<img class="f1-flag" src="${esc(x.flag)}" alt="${esc(x.country)}" title="${esc(x.country)}" width="18" height="12" loading="lazy" onerror="this.remove()">`:''}<b>${esc(x.name)}</b><span class="f1s-p">${x.pts}${gap(x,'drivers')}</span></div>${dcard(x)}</li>`;
+ const trow=x=>`<li tabindex="0" style="--tc:#${esc(String(x.color||'888').replace('#',''))}"><div class="f1s-row"><span class="f1s-r">${x.rank}</span><i class="f1s-c" style="background:#${esc(x.color||'888')}"></i><b>${esc(x.name)}</b><span class="f1s-p">${x.pts}${gap(x,'teams')}</span></div>${tcard(x)}</li>`;
+ return `<section class="f1-stand" aria-label="Formula 1 standings">${o.bare?'':`<h3><span class="lgt">F1 Standings</span><small>${s.year?esc(s.year)+' · ':''}${fin?'final':`after ${s.done} of ${s.total} races`}</small></h3>`}
   <div class="f1s-g"><div><h4>Drivers</h4><ol class="f1s">${s.drivers.slice(0,10).map(drow).join('')}</ol>${s.drivers.length>10?`<details class="f1-more"><summary>All ${s.drivers.length} drivers</summary><ol class="f1s">${s.drivers.slice(10).map(drow).join('')}</ol></details>`:''}</div>
-  <div><h4>Constructors</h4><ol class="f1s">${s.teams.map(trow).join('')}</ol></div></div>${s.ext?`<p class="cap f1s-src">Teams, wins and podiums from Jolpica; photos from OpenF1.</p>`:''}</section>`}
-return{BASE,LOGO,SES,sesName,parse,day,season,next,dayHTML,nextHTML,ptDay,parseStandings,standings,standingsHTML,parseExtras,extras}})();
+  <div><h4>Constructors</h4><ol class="f1s">${s.teams.map(trow).join('')}</ol></div></div>${s.ext&&!o.bare?`<p class="cap f1s-src">Teams, wins and podiums from Jolpica; photos from OpenF1.</p>`:''}</section>`}
+return{BASE,LOGO,SES,sesName,parse,day,season,next,dayHTML,nextHTML,ptDay,parseStandings,standings,standingsHTML,parseExtras,extras,final:s=>!!(s&&(s.over||(s.total&&s.done>=s.total)))}})();
 if(typeof module!=='undefined')module.exports={F1};

@@ -84,10 +84,28 @@ function summary(list){const S={n:list.length,open:0,w:0,l:0,p:0,v:0,staked:0,pr
 const BANDS=[[0,.5,'Under 50%'],[.5,.6,'50–60%'],[.6,.7,'60–70%'],[.7,.8,'70–80%'],[.8,1.01,'80%+']];
 function calibration(list){return BANDS.map(([lo,hi,name])=>{const g=list.filter(b=>isModel(b)&&(b.res==='win'||b.res==='loss')&&b.mp>=lo&&b.mp<hi);
  const n=g.length,won=g.filter(b=>b.res==='win').length;return{name,n,model:n?g.reduce((s,b)=>s+b.mp,0)/n:NaN,actual:n?won/n:NaN}}).filter(x=>x.n)}
-function csv(list){const cols=['logged','league','away','home','bet','game_state','price','price_with_fee','model','no_vig','edge','power','model_pick','stake','contracts','market_later','result','final','profit'];
+// the CSV has a column per field for spreadsheets, plus id and data (the bet itself, as in the bet file) so it imports back exactly
+function csv(list){const cols=['logged','league','away','home','bet','game_state','price','price_with_fee','model','no_vig','edge','power','model_pick','stake','contracts','market_later','result','final','profit','id','data'];
  const q=v=>{const s=v==null?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
  const f=v=>isFinite(v)?(+v).toFixed(4):'';
- return[cols.join(','),...list.map(b=>[b.at,b.sp,b.away,b.home,b.label,b.state,f(b.listed),f(b.cost),f(b.mp),f(b.fair),f(b.edge),isFinite(b.power)?b.power.toFixed(1):'',isModel(b)?'yes':'no',b.stake,Math.round(qtyOf(b)*100)/100,b.mk?f(b.mk.p):'',b.res||'open',b.fin?`${b.fin.as}-${b.fin.hs}`:'',b.pnl??''].map(q).join(','))].join('\n')}
+ return[cols.join(','),...list.map(b=>[b.at,b.sp,b.away,b.home,b.label,b.state,f(b.listed),f(b.cost),f(b.mp),f(b.fair),f(b.edge),isFinite(b.power)?b.power.toFixed(1):'',isModel(b)?'yes':'no',b.stake,Math.round(qtyOf(b)*100)/100,b.mk?f(b.mk.p):'',b.res||'open',b.fin?`${b.fin.as}-${b.fin.hs}`:'',b.pnl??'',b.id||'',JSON.stringify(toPublic(b))].map(q).join(','))].join('\n')}
+// reading a CSV back: rows → bets. A row with the data column comes back exactly; any other row (a spreadsheet of
+// your own) needs at least league, bet, price (0-1 or American odds like -110/+150) and stake. Returns {bets, skipped}.
+function parseCsv(t){const rows=[];let row=[],f='',q=false;t=String(t||'').replace(/^﻿/,'');
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.length>1||row[0]!=='')rows.push(row);row=[]}else f+=c}
+ if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+const priceOf=v=>{const s=String(v??'').trim();if(!s)return NaN;const n=+s.replace(/^\+/,'');if(!isFinite(n))return NaN;if(n>0&&n<1)return n;if(/^[+-]?\d{3,}$/.test(s)||Math.abs(n)>=100)return n<0?-n/(100-n):100/(100+n);return NaN};
+function fromCsv(t){const R=parseCsv(t);if(!R.length)return{bets:[],skipped:0,rows:0};const H=R[0].map(h=>h.trim().toLowerCase()),col=k=>H.indexOf(k);const out=[];let skipped=0;
+ for(const r of R.slice(1)){const g=k=>{const i=col(k);return i<0?'':String(r[i]??'').trim()};let b=null;
+  const d=g('data');if(d){try{b=fromPublic(JSON.parse(d))}catch(e){b=null}}
+  if(!b){const label=g('bet'),cost=priceOf(g('price_with_fee')||g('price')),stake=+g('stake').replace(/[$,]/g,'');
+   if(label&&cost>0&&cost<1&&stake>0){const when=g('logged')||g('date'),okd=when&&!isNaN(Date.parse(when)),at=okd?new Date(when).toISOString():new Date().toISOString(),res=(g('result')||'').toLowerCase();
+    const key=[okd?at:'',g('league'),g('away'),g('home'),label,stake,cost].join('|');let h=2166136261;for(const ch of key){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+    b={id:g('id')||'csv-'+h.toString(36),at,sp:g('league').toLowerCase(),away:g('away'),home:g('home'),label,listed:priceOf(g('price'))||cost,cost,stake,mdl:false,src:'csv'};
+    if(['win','loss','push','void'].includes(res)){b.res=res;const pl=+g('profit');b.pnl=isFinite(pl)&&g('profit')!==''?pl:pnl(res,stake,cost,0);b.setAt=at}}}
+  if(b&&b.id)out.push(b);else skipped++}
+ return{bets:out,skipped,rows:R.length-1}}
 // ---------- the bet file: sports-algo-bets.json (format described in docs/BETS_FORMAT.md) ----------
 const FILE='sports-algo-bets.json',FORMAT='sports-algo-bets',VERSION=1;
 const MK={ml:'moneyline',sp:'spread',tot:'total',rng:'total_range',dist:'distance',mov:'method_of_victory',rnd:'round',other:'other',parlay:'parlay',prop:'player_stat'},SD={h:'home',a:'away',o:'over',u:'under',in:'inside',out:'outside',y:'goes_distance',n:'inside_distance',x:'either'},EX={push:'push',win:'win',lose:'lose'};
@@ -240,5 +258,5 @@ function clearPrefs(){if(typeof localStorage==='undefined')return;let th=null;tr
 const stashFor=who=>{try{const s=JSON.parse(localStorage.getItem(STASH)||'null');if(!s||!who)return null;return(s.id&&who.id?s.id===who.id:String(s.name).trim().toLowerCase()===String(who.name||'').trim().toLowerCase())?s.u:null}catch(e){return null}};
 const dropStash=()=>{try{localStorage.removeItem(STASH)}catch(e){}};
 if(typeof window!=='undefined'&&typeof sessionStorage!=='undefined'&&!FRAMED){try{if(!sessionStorage.getItem('sa-login'))clearPrefs()}catch(e){}}
-return{FOLDER,toFolder,fromFolder,clearPrefs,stashFor,dropStash,USER_KEYS,userPrefs,applyPrefs,passOk,OWNER,dayOf,isParlay,setLeg,parlayCheck,isModel,SITE,FRAMED,canFolder,browserName,qtyOf,settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
+return{FOLDER,toFolder,fromFolder,clearPrefs,stashFor,dropStash,USER_KEYS,userPrefs,applyPrefs,passOk,OWNER,dayOf,isParlay,setLeg,parlayCheck,isModel,SITE,FRAMED,canFolder,browserName,qtyOf,settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,parseCsv,fromCsv,BANDS}})();
 if(typeof module!=='undefined')module.exports={BT};

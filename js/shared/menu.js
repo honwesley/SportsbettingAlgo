@@ -13,7 +13,7 @@ const I={gear:ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0
  book:ic('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>'),
  go:ic('<path d="M5 12h14M13 6l6 6-6 6"/>'),
  find:ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',16)};
-const LG=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['mlb','MLB'],['cfb','CFB'],['cbb','CBB']].filter(([k])=>typeof GL==='undefined'||!GL.STF||GL.STF[k]);
+const LG=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['mlb','MLB'],['cfb','CFB'],['cbb','CBB'],['f1','F1']].filter(([k])=>k==='f1'||typeof GL==='undefined'||!GL.STF||GL.STF[k]);
 const GUIDES=[['cbb','CBB'],['cfb','CFB'],['nfl','NFL'],['nba','NBA'],['nhl','NHL']];
 const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live'],['picks.html','Live Picks','Every live line the model likes']];
 const cur=p=>p===page?' aria-current="page"':'';
@@ -91,3 +91,16 @@ if(inp){inp.addEventListener('focus',load);let tm=0;inp.addEventListener('input'
 menu.addEventListener('click',e=>{const a=e.target.closest('a[href^="index.html#standings"]');if(!a||page!=='index.html')return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));dispatchEvent(new HashChangeEvent('hashchange'));
  const b=$('menuBtn');if(b&&b.getAttribute('aria-expanded')==='true')b.click()});
 })();
+
+// ---------- the menu opens when the mouse rests on the menu button, and closes once it leaves both the button and the menu ----------
+// (a short grace period lets the pointer cross the gap between them; clicking and the keyboard work as before; touch is unchanged)
+{const mb=document.getElementById('menuBtn'),panel=document.getElementById('menu');
+ if(mb&&panel&&window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+  const isOpen=()=>mb.getAttribute('aria-expanded')==='true';let tIn=0,tOut=0,hovAt=0,mine=false;
+  const flip=()=>{mine=true;try{mb.click()}finally{mine=false}};
+  const enter=e=>{if(e.pointerType&&e.pointerType!=='mouse')return;clearTimeout(tOut);if(!isOpen()&&e.currentTarget===mb){clearTimeout(tIn);tIn=setTimeout(()=>{if(!isOpen()){hovAt=Date.now();flip()}},120)}};
+  const leave=e=>{if(e.pointerType&&e.pointerType!=='mouse')return;clearTimeout(tIn);clearTimeout(tOut);
+   tOut=setTimeout(()=>{if(isOpen()&&!mb.matches(':hover')&&!panel.matches(':hover'))flip()},350)};
+  [mb,panel].forEach(el=>{el.addEventListener('pointerenter',enter);el.addEventListener('pointerleave',leave)});
+  // a click right after the hover opened it would close it again: let that one go
+  document.addEventListener('click',e=>{if(mine||!mb.contains(e.target))return;if(isOpen()&&Date.now()-hovAt<700){e.stopPropagation();e.preventDefault()}},true)}}

@@ -326,6 +326,20 @@ function history_(){const L=hlist(),pages=Math.max(1,Math.ceil(L.length/PER));V.
 $('hiT').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;V.hs=V.hs.k===k?{k,d:-V.hs.d}:{k,d:['at','pnl','stake','edge','mp','power','cost'].includes(k)?-1:1};history_()});
 $('hiPg').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){V.page+= +b.dataset.p;history_()}});
 $('hiCsv').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BT.csv(hlist())],{type:'text/csv'}));a.download=`sports-algo-bets_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+// Import CSV: the file picker opens in your Logs folder; the bets are merged into your profile (same bet twice is kept once)
+// and saved into the Logs files (bets-open.json, bets-settled.json) like any other change
+async function impText(){const pick=window.showOpenFilePicker;
+ if(pick&&!BT.FRAMED){let startIn='documents';try{const r=await PCHIP.remembered();if(r&&r.kind==='dir'&&r.h)startIn=r.h}catch(e){}
+  try{const[h]=await pick({id:'sa-csv',startIn,types:[{description:'CSV',accept:{'text/csv':['.csv']}}]});const f=await h.getFile();return{name:f.name,text:await f.text()}}catch(e){if(e&&e.name==='AbortError')return null}}
+ return new Promise(res=>{const inp=$('hiImpF');inp.value='';inp.onchange=async()=>{const f=inp.files&&inp.files[0];res(f?{name:f.name,text:await f.text()}:null)};inp.click()})}
+function impMsg(t,bad){const m=$('hiImpMsg');m.hidden=!t;m.textContent=t||'';m.classList.toggle('bad',!!bad)}
+$('hiImp').addEventListener('click',async()=>{if(PAPER){impMsg('Switch to your own bets to import a CSV.',true);return}
+ const f=await impText();if(!f)return;let r;try{r=BT.fromCsv(f.text)}catch(e){impMsg(`Couldn't read ${f.name}: ${e.message}`,true);return}
+ if(!r.bets.length){impMsg(`No bets found in ${f.name}${r.skipped?` (${r.skipped} row${r.skipped>1?'s':''} skipped: each needs bet, price and stake)`:''}.`,true);return}
+ const have=new Set(ALL.map(b=>b.id)),fresh=r.bets.filter(b=>!have.has(b.id)).length;
+ take({bets:r.bets,deleted:[]});render();window.dispatchEvent(new CustomEvent('sa-bets'));
+ const saved=PCHIP.loggedIn&&PCHIP.loggedIn()?' Saved into your profile files.':'';
+ impMsg(`${f.name}: ${fresh} new bet${fresh===1?'':'s'} added, ${r.bets.length-fresh} already in your profile${r.skipped?`, ${r.skipped} row${r.skipped>1?'s':''} skipped`:''}.${saved}`)});
 
 // ---------- open bets: every unsettled bet, grouped by game, with the live score and whether it's winning right now ----------
 const OPN={games:new Map(),busy:false,at:0,timer:null};

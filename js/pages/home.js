@@ -239,7 +239,7 @@ $('ldOut').addEventListener('click',e=>{const b=e.target.closest('.gm,.cg,.c2b,.
 fetchAll();loadStandings();if(typeof BT!=='undefined')setTimeout(()=>BT.sweep(),4000);
 
 // ---- League standings at the bottom (js/shared/standings.js): every team by conference, a search across all leagues ----
-{const hashLg=()=>{const m=location.hash.match(/^#standings=(\w+)/);return m&&GL.STF[m[1]]?m[1]:null};
+{const hashLg=()=>{const m=location.hash.match(/^#standings=(\w+)/);return m&&(GL.STF[m[1]]||m[1]==='f1')?m[1]:null};
  const SDV=SDW.mount($('standings'),{sp:hashLg()||'nfl',mine:isMyTeam,lazy:!hashLg()});
  // index.html#standings=nba (the menu's Standings links): that league, scrolled into view
  const go=()=>{const sp=hashLg();if(!sp)return;SDV.setLeague(sp);setTimeout(()=>$('standings').scrollIntoView({behavior:'smooth',block:'start'}),60)};
