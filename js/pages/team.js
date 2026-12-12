@@ -143,7 +143,7 @@ async function load(fresh){
  catch(e){if(!V.d){$('tmHero').classList.remove('is-loading');$('tmHero').innerHTML=`<div class="tm-err"><h1 class="tm-name">Couldn't load this schedule</h1><p class="cap">ESPN didn't answer. Check your connection and try again.</p><button type="button" class="btn" id="tmRetry">Try again</button></div>`;$('tmRetry').onclick=()=>load(true)}return}
  document.querySelector('.tm-sched').classList.remove('is-busy');paint();if(!past()){await loadLines(fresh);paintList()}}
 function noTeam(){$('tmHero').classList.remove('is-loading');$('tmHero').innerHTML=`<div class="tm-err"><h1 class="tm-name">${SP==='mma'?'Fighters don\'t have team schedules':'Pick a team'}</h1><p class="cap">Search any NFL, NBA, NHL, college football or college basketball team in League Standings below, or click a team there.</p></div>`;
- document.querySelector('.tm-sched').hidden=true;setTimeout(()=>{const i=document.querySelector('#standings .sd-find input');i&&i.focus()},300)}
+ document.querySelector('.tm-sched').hidden=true;$('tmTabs').hidden=true;setTimeout(()=>{const i=document.querySelector('#standings .sd-find input');i&&i.focus()},300)}
 
 // ---------- My Teams (the same list the home page uses) ----------
 const MK='sa-myteams',grp=sp=>sp==='cbb'||sp==='cfb'?'college':sp;
@@ -195,9 +195,44 @@ cpEl.addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b||!CP.id)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cpHide()});
 addEventListener('scroll',()=>{if(!cpEl.hidden)cpHide()},{passive:true});
 
+// ---------- Roster tab: every player with their card, season stats and last game; hover for the last 5 games ----------
+const RV={list:null,busy:false,err:false,O:new Map(),q:[],run:0,io:null};
+function setTab(t){const r=t==='roster'&&ATH.ok(SP);document.querySelector('.tm-sched').hidden=r;$('tmRoster').hidden=!r;
+ [...$('tmTabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===(r?'roster':'sched')));
+ try{history.replaceState(null,'',location.pathname+location.search+(r?'#roster':''))}catch(e){}if(r)loadRoster()}
+const rosInfo=p=>[p.jersey?'#'+p.jersey:'',p.pos,p.ht,p.wt,p.age?p.age+' yrs':''].filter(Boolean).map(esc).join(' · ');
+function rosRow(p){const o=RV.O.get(p.id);
+ return `<li class="ros-p" data-pid="${esc(p.id)}" tabindex="0"><div class="ros-card"><figure class="ros-hs">${p.head?`<img src="${esc(p.head)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc(p.name.split(' ').map(x=>x[0]).join('').slice(0,3))}</span></figure>
+  <div class="ros-who"><b>${esc(p.name)}</b><small>${rosInfo(p)}</small>${p.inj?`<span class="ros-inj">${esc(p.inj)}</span>`:''}</div>${o&&o.photo?`<figure class="ros-ph"><img src="${esc(o.photo)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.remove()"></figure>`:''}</div>
+  <div class="ros-st">${o?rosStats(o):o===null?'<small class="cap">No stats this season.</small>':'<small class="cap">Loading stats…</small>'}</div>
+  <div class="ros-hov" aria-hidden="true"></div></li>`}
+const rosStats=o=>(ATH.seasonHTML(o,12)+ATH.lastHTML(SP,o,10))||'<small class="cap">No stats this season.</small>';
+function rosPaint(){const L=RV.list||[];if(!L.length){$('tmRos').innerHTML=`<p class="cap">${RV.busy?'Loading the roster…':RV.err?"Couldn't reach ESPN for the roster. Try again in a minute.":'ESPN has no roster for this team.'}</p>`;return}
+ let h='',g=null;for(const p of L){if(p.group!==g){if(g!==null)h+='</ol>';g=p.group;h+=`${g?`<h3 class="ros-g">${esc(g)}</h3>`:''}<ol class="ros-list">`}h+=rosRow(p)}
+ $('tmRos').innerHTML=h+'</ol>';$('tmRosCap').textContent=`${L.length} players${past()?' · this season\'s roster':''}. Season stats and the last game from ESPN; hover a player for the last 5 games.`;
+ RV.io&&RV.io.disconnect();RV.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){RV.io.unobserve(e.target);rosQueue(e.target.dataset.pid)}}),{rootMargin:'300px 0px'});
+ $('tmRos').querySelectorAll('li.ros-p').forEach(li=>{if(!RV.O.has(li.dataset.pid))RV.io.observe(li)})}
+// stats load as players scroll into view, four at a time
+let rosAct=0;
+function rosQueue(pid){if(!RV.q.includes(pid))RV.q.push(pid);rosNext()}
+function rosNext(){while(rosAct<4&&RV.q.length){const pid=RV.q.shift(),p=(RV.list||[]).find(x=>x.id===pid);if(!p||RV.O.has(pid))continue;rosAct++;
+ ATH.overview(SP,pid,p.name).then(o=>{RV.O.set(pid,o&&(o.season||o.games.length)?o:null)},()=>{RV.O.set(pid,null)}).finally(()=>{rosAct--;rosFill(pid);rosNext()})}}
+function rosFill(pid){const li=$('tmRos').querySelector(`li.ros-p[data-pid="${CSS.escape(pid)}"]`),p=(RV.list||[]).find(x=>x.id===pid);if(!li||!p)return;
+ const n=document.createElement('div');n.innerHTML=rosRow(p);li.replaceWith(n.firstElementChild)}
+async function loadRoster(){if(RV.list||RV.busy)return;RV.busy=true;rosPaint();
+ try{RV.list=await ATH.roster(SP,ID)}catch(e){RV.err=true;RV.list=null}RV.busy=false;rosPaint()}
+// hover (or focus) a player: their last 5 games as a chart, built the first time
+function rosHover(li){const pid=li.dataset.pid,o=RV.O.get(pid),box=li.querySelector('.ros-hov');if(!box||box.dataset.done)return;
+ if(o===undefined){box.innerHTML='<small class="cap">Loading…</small>';return}
+ const k=o&&ATH.key(SP,o);box.innerHTML=o&&k?ATH.chart(SP,o,k)||'<small class="cap">No recent games.</small>':'<small class="cap">No recent games.</small>';box.dataset.done=1}
+$('tmRos').addEventListener('mouseover',e=>{const li=e.target.closest('li.ros-p');if(li)rosHover(li)});
+$('tmRos').addEventListener('focusin',e=>{const li=e.target.closest('li.ros-p');if(li)rosHover(li)});
+$('tmTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab)});
+if(!ATH.ok(SP)){const b=document.querySelector('#tmTabs [data-tab=roster]');if(b)b.remove()}
+
 // ---------- go ----------
 const SDV=SDW.mount($('standings'),{sp:GL.STF[SP]?SP:'nfl',season:V.season||undefined,hl:OK?ID:null,lazy:OK});
-load(false);
+load(false);if(location.hash==='#roster')setTab('roster');
 // a game on now (or starting soon): refresh the score and lines every minute
 setInterval(()=>{if(!V.d||document.hidden)return;const now=Date.now();if(V.d.games.some(g=>g.st==='in'||(!g.done&&Math.abs(Date.parse(g.t)-now)<45*60e3)))load(true)},60e3);
 }

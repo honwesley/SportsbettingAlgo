@@ -120,19 +120,28 @@ const nice=(lo,hi,n=4)=>{const span=hi-lo||1,raw=span/n,mag=10**Math.floor(Math.
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function tipAt(tip,wrap,x,y,html){tip.innerHTML=html;tip.hidden=false;const W=wrap.clientWidth,tw=tip.offsetWidth,th=tip.offsetHeight;let l=x+14;if(l+tw>W)l=x-14-tw;tip.style.left=Math.max(0,l)+'px';tip.style.top=Math.max(0,Math.min(y-th/2,wrap.clientHeight-th))+'px'}
 
-// running P&L, actual against model expected
+// running P&L, actual against model expected: bet by bet, or by date (one point per day, spaced by the calendar)
+let EQBY=(()=>{try{return localStorage.getItem('sa-eq-by')==='date'?'date':'bet'}catch(e){return'bet'}})();
+const dayKey=b=>typeof ptKey==='function'?ptKey(when(b)):String(when(b)).slice(0,10);
+const dayT=k=>Date.parse(k+'T12:00:00');
 function equity(L){const svg=$('eq'),wrap=$('eqWrap'),tip=$('eqTip'),D=settled(L);const W=wrap.clientWidth,H=Math.max(220,Math.min(320,W*.42));svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
- $('eqLeg').innerHTML=D.length?'<span><i class="ln act"></i>Actual</span><span><i class="ln exp"></i>Model expected</span>':'';
+ const BY=EQBY==='date';
+ $('eqLeg').innerHTML=(D.length?'<span><i class="ln act"></i>Actual</span><span><i class="ln exp"></i>Model expected</span>':'')+`<span class="seg sm pf-eqby" role="group" aria-label="Plot by"><button type="button" data-by="bet" aria-pressed="${!BY}">By bet</button><button type="button" data-by="date" aria-pressed="${BY}">By date</button></span>`;
  if(D.length<1){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Settle a bet to start the line</text>`;$('eqCap').textContent='';return}
- const pts_=[{i:0,a:0,e:0,b:null}];let a=0,e=0;D.forEach((b,i)=>{a+=+b.pnl||0;e+=expOf(b);pts_.push({i:i+1,a,e,b})});
+ const pts_=[];let a=0,e=0;
+ if(!BY){pts_.push({i:0,x:0,a:0,e:0,b:null});D.forEach((b,i)=>{a+=+b.pnl||0;e+=expOf(b);pts_.push({i:i+1,x:i+1,a,e,b})})}
+ else{const days=new Map();for(const b of D){const k=dayKey(b);if(!days.has(k))days.set(k,[]);days.get(k).push(b)}
+  const K=[...days.keys()].sort();pts_.push({i:0,x:dayT(K[0])-864e5,a:0,e:0,b:null});
+  K.forEach((k,j)=>{const B=days.get(k);let d=0,de=0,w=0,l=0;for(const b of B){d+=+b.pnl||0;de+=expOf(b);if(b.res==='win')w++;else if(b.res==='loss')l++}a+=d;e+=de;pts_.push({i:j+1,x:dayT(k),a,e,day:k,B,d,w,l})})}
  const vals=pts_.flatMap(p=>[p.a,p.e]),lo0=Math.min(0,...vals),hi0=Math.max(0,...vals),pad=(hi0-lo0||10)*.08,ty=nice(lo0-pad,hi0+pad,5);
  const lo=Math.min(ty[0],lo0-pad),hi=Math.max(ty[ty.length-1],hi0+pad),m={l:W<520?50:58,r:W<520?84:118,t:14,b:28},lab=v=>W<520?short(v):smoney(v),iw=W-m.l-m.r,ih=H-m.t-m.b,n=pts_.length-1;
- const X=i=>m.l+(n?i/n:0.5)*iw,Y=v=>m.t+(hi-v)/(hi-lo)*ih;
+ const x0=pts_[0].x,x1=pts_[n].x,X=i=>m.l+(x1>x0?(pts_[i].x-x0)/(x1-x0):0.5)*iw,Y=v=>m.t+(hi-v)/(hi-lo)*ih;
  const path=k=>pts_.map((p,j)=>`${j?'L':'M'}${X(p.i).toFixed(1)},${Y(p[k]).toFixed(1)}`).join('');
- const xt=nice(0,n,Math.min(6,Math.max(1,n))).filter(v=>Number.isInteger(v)&&v>=0&&v<=n);
+ const xt=BY?[...new Set(Array.from({length:Math.min(6,n)},(_,j)=>Math.round(1+j*(n-1)/Math.max(1,Math.min(6,n)-1))))].filter(v=>v>=1&&v<=n):nice(0,n,Math.min(6,Math.max(1,n))).filter(v=>Number.isInteger(v)&&v>=0&&v<=n);
+ const xl=v=>BY?fdate(pts_[v].day+'T12:00:00'):v;
  let h='<defs><linearGradient id="eqG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--home)" stop-opacity=".22"/><stop offset="1" stop-color="var(--home)" stop-opacity="0"/></linearGradient></defs>';
  h+=ty.filter(v=>v>=lo&&v<=hi).map(v=>`<line class="gr${v===0?' z':''}" x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${short(v)||'$0'}</text>`).join('');
- h+=xt.map(v=>`<text x="${X(v)}" y="${H-8}" text-anchor="middle">${v}</text>`).join('');
+ h+=xt.map(v=>`<text x="${X(v)}" y="${H-8}" text-anchor="middle">${xl(v)}</text>`).join('');
  h+=`<path d="${path('a')}L${X(n)},${Y(0)}L${X(0)},${Y(0)}Z" fill="url(#eqG)"/>`;
  h+=`<path d="${path('e')}" class="ln-exp"/><path d="${path('a')}" class="ln-act"/>`;
  // end labels, pushed apart if they'd overlap
@@ -140,13 +149,16 @@ function equity(L){const svg=$('eq'),wrap=$('eqWrap'),tip=$('eqTip'),D=settled(L
  h+=`<circle cx="${X(n)}" cy="${Y(pts_[n].a)}" r="4" class="dot-act"/><text class="el" x="${X(n)+8}" y="${ya+4}">Actual ${lab(pts_[n].a)}</text><text class="el mute" x="${X(n)+8}" y="${ye+4}">Model ${lab(pts_[n].e)}</text>`;
  h+=`<line id="eqX" class="xh" y1="${m.t}" y2="${m.t+ih}" visibility="hidden"/><circle id="eqDa" r="5" class="dot-act" visibility="hidden"/><circle id="eqDe" r="4" class="dot-exp" visibility="hidden"/><rect class="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/>`;
  svg.innerHTML=h;
- $('eqCap').textContent=`${D.length} settled bet${D.length===1?'':'s'} in order, from ${fdate(when(D[0]))} to ${fdate(when(D[D.length-1]))}. The dashed line is what the model expected at the prices paid.`;
+ $('eqCap').textContent=BY?`${D.length} settled bet${D.length===1?'':'s'} over ${n} day${n===1?'':'s'} with results, from ${fdate(pts_[1].day+'T12:00:00')} to ${fdate(pts_[n].day+'T12:00:00')}, spaced by date. The dashed line is what the model expected at the prices paid.`:`${D.length} settled bet${D.length===1?'':'s'} in order, from ${fdate(when(D[0]))} to ${fdate(when(D[D.length-1]))}. The dashed line is what the model expected at the prices paid.`;
  const hit=svg.querySelector('.hit'),xh=svg.querySelector('#eqX'),da=svg.querySelector('#eqDa'),de=svg.querySelector('#eqDe');
- const show=ev=>{const r=svg.getBoundingClientRect(),x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;const i=Math.max(1,Math.min(n,Math.round((x-m.l)/iw*n)));const p=pts_[i],b=p.b;
+ const show=ev=>{const r=svg.getBoundingClientRect(),x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;let i=1;if(BY){let bd=1e9;for(let j=1;j<=n;j++){const dx=Math.abs(X(j)-x);if(dx<bd){bd=dx;i=j}}}else i=Math.max(1,Math.min(n,Math.round((x-m.l)/iw*n)));const p=pts_[i],b=p.b;
   [xh].forEach(el=>{el.setAttribute('x1',X(i));el.setAttribute('x2',X(i));el.setAttribute('visibility','visible')});da.setAttribute('cx',X(i));da.setAttribute('cy',Y(p.a));de.setAttribute('cx',X(i));de.setAttribute('cy',Y(p.e));da.setAttribute('visibility','visible');de.setAttribute('visibility','visible');
+  if(BY){tipAt(tip,wrap,X(i),Y(p.a),`<b>${esc(fdate(p.day+'T12:00:00',{weekday:'short',month:'short',day:'numeric'}))}</b><span>${p.B.length} bet${p.B.length===1?'':'s'} settled · ${p.w}–${p.l}</span><span class="${p.d>0?'pos':p.d<0?'neg':''}">Day ${smoney(p.d)}</span><span>Running <b>${smoney(p.a)}</b> · model ${smoney(p.e)}</span>`);return}
   tipAt(tip,wrap,X(i),Y(p.a),`<b>#${i} · ${esc(fdate(when(b)))}</b><span>${esc(b.label)}</span><span class="${b.res==='win'?'pos':b.res==='loss'?'neg':''}">${b.res==='win'?'Won':b.res==='loss'?'Lost':'Push'} ${smoney(+b.pnl||0)}</span><span>Running <b>${smoney(p.a)}</b> · model ${smoney(p.e)}</span>`)};
  const hide=()=>{tip.hidden=true;[xh,da,de].forEach(el=>el.setAttribute('visibility','hidden'))};
  hit.addEventListener('mousemove',show);hit.addEventListener('touchstart',show,{passive:true});hit.addEventListener('touchmove',show,{passive:true});hit.addEventListener('mouseleave',hide)}
+
+$('eqLeg').addEventListener('click',e=>{const b=e.target.closest('button[data-by]');if(!b||b.dataset.by===EQBY)return;EQBY=b.dataset.by;try{localStorage.setItem('sa-eq-by',EQBY)}catch(x){}draw()});
 
 // model chance against how often bets actually won
 function calib(L){const svg=$('calib'),wrap=svg.parentNode,tip=$('calibTip'),C=BT.calibration(settled(L));const W=wrap.clientWidth,H=Math.min(320,Math.max(240,W*.78));svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
@@ -381,4 +393,7 @@ let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFra
 document.querySelectorAll('#pfMode a').forEach(x=>{if((x.dataset.m==='paper')===PAPER)x.setAttribute('aria-current','page')});{const bk=$('pfBank').closest('.pf-bank');if(bk)bk.hidden=PAPER}document.body.classList.toggle('pf-paper',PAPER);
 profileUI();srcUI();V.tab=location.hash==='#open'?'open':'all';setTab(V.tab);fileInit();if(ALL.some(b=>!b.res))setTimeout(openFetch,400);
 setTimeout(()=>PAPER?PB.sweep().then(n=>{if(n)PB.autosave()}):BT.sweep(),1500);setInterval(()=>{if(document.hidden)return;if(PAPER)PB.sweep().then(n=>{if(n)PB.autosave()});else if(BT.openCount())BT.sweep()},120e3);
+// log out: saves into your file if it's connected, then this browser forgets your bets and asks who's next
+$('pfOut').addEventListener('click',()=>{$('pfOut').disabled=true;$('pfOut').textContent='Logging out…';PCHIP.logout()});
+$('pfOut').hidden=PAPER||BT.FRAMED;
 }

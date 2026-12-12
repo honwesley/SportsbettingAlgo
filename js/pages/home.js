@@ -63,12 +63,16 @@ const abbrRk=(t,sp)=>`${t.rank?`<b>${t.rank}</b>`:''}${esc(t.abbr||GL.name(t,sp)
 function gotdHead(sp,G){const r=D.res[sp];if(!G.size||!r)return '';const L=[...G].map(([id,k])=>[r.games.find(g=>String(g.id)===id),k]).filter(x=>x[0]);
  return `<span class="gotd-h"><span class="gotd-lb">${GL.GOTD_IC}${sp==='mma'?'Fight':'Game'} of the Day</span>${L.map(([g,k])=>`<button type="button" class="gotd-chip${k==='both'?' both':''}" data-s="${sp}" data-id="${esc(g.id)}" title="Open ${esc(GL.name(g.a,sp))} ${sp==='mma'?'vs':'at'} ${esc(GL.name(g.h,sp))} in the lab${k==='both'?' · both teams are Comp':''}">${sp==='mma'?esc(g.a.short||g.a.loc):abbrRk(g.a,sp)}<i>${sp==='mma'?'vs':'@'}</i>${sp==='mma'?esc(g.h.short||g.h.loc):abbrRk(g.h,sp)}<span class="gotd-t">${g.st==='in'?esc(GL.status(g)):g.st==='post'?'Final':esc(GL.tm(g.t))}</span></button>`).join('')}</span>`}
 async function loadStandings(){let bad=false;await Promise.all(['nba','nfl','nhl','mlb'].map(async sp=>{try{D.st[sp]=await GL.standings(sp)}catch(e){bad=true}}));D.stErr=bad;D.stDone=true;render();autoFollow()}
-// every Game of the Day is followed for you, once. Unfollow one and it stays unfollowed (its key is remembered).
-// Pro leagues wait for the standings, since Comp (top 4) decides the pick.
+// every Game of the Day, every My Teams game and every game that goes to overtime is followed for you, once.
+// Unfollow one and it stays unfollowed (its key is remembered); a game that then goes to OT is followed once more.
+// Pro leagues wait for the standings, since Comp (top 4) decides the Game of the Day.
 const AK='sa-follow-auto';
 function autoFollow(){if(D.date<GL.today())return;let A;try{A=JSON.parse(localStorage.getItem(AK)||'[]')}catch(e){A=[]}if(!Array.isArray(A))A=[];let ch=false;
- for(const sp of ORDER){const r=D.res[sp];if(!r||r.err||(GL.PROS.includes(sp)&&!D.stDone))continue;
-  for(const[id]of gotdMap(sp)){const k=sp+':'+id;if(A.includes(k))continue;A.push(k);if(!GL.isFollowed(sp,id)){GL.toggleFollow(k,r.games.find(g=>String(g.id)===id));ch=true}}}
+ const fol=(sp,g,k)=>{if(!g||A.includes(k))return;A.push(k);if(!GL.isFollowed(sp,g.id)){GL.toggleFollow(sp+':'+g.id,g);ch=true}};
+ for(const sp of ORDER){const r=D.res[sp];if(!r||r.err)continue;
+  for(const g of r.games){if(g.st!=='post'&&sp!=='mma'&&isMine(g,sp))fol(sp,g,sp+':'+g.id);if(GL.phase(g,sp)==='ot')fol(sp,g,sp+':'+g.id+':ot')}
+  if(GL.PROS.includes(sp)&&!D.stDone)continue;
+  for(const[id]of gotdMap(sp))fol(sp,r.games.find(g=>String(g.id)===id),sp+':'+id)}
  try{localStorage.setItem(AK,JSON.stringify(A.slice(-400)))}catch(e){}if(ch)render()}
 const keep=(g,sp)=>D.lg==='mine'?isMine(g,sp):D.lg==='comp'?isComp(g,sp):D.lg==='live'?g.st==='in':D.lg==='follow'?GL.isFollowed(sp,g.id):D.lg==='bets'?betCount(sp,g.id)>0:true;
 // My Teams cards: logo, name, record and conference (from the standings), today's game, and the schedule page
@@ -76,16 +80,23 @@ let MYIDX=null;const myIdx=()=>MYIDX||(MYIDX=GL.allTeams().then(a=>{MYIDX=a;if(D
 function myFind(m){if(!Array.isArray(MYIDX))return[];return m.g==='college'?MYIDX.filter(t=>(t.sp==='cbb'||t.sp==='cfb')&&nrm(t.loc)===nrm(m.loc)):MYIDX.filter(t=>t.sp===m.g&&(t.abbr===m.abbr||nrm(t.loc)===nrm(m.loc)&&nrm(t.name)===nrm(m.name)))}
 function myToday(m){const sps=m.g==='college'?['cbb','cfb']:[m.g];for(const sp of sps){const r=D.res[sp];if(!r||!r.games)continue;const g=r.games.find(x=>isMyTeam(x.a,sp)&&same(x.a,m)||isMyTeam(x.h,sp)&&same(x.h,m));if(g)return{g,sp}}return null}
 const same=(t,m)=>(m.abbr&&t.abbr&&m.abbr===t.abbr)||nrm(t.loc)===nrm(m.loc);
+// Comp status of one of My Teams: a pro team's conference seed (top 4), a college team's AP rank (basketball and football)
+const MYAP={};let myApBusy=false;
+function myAp(){if(myApBusy||MYAP.cbb&&MYAP.cfb)return;myApBusy=true;Promise.all(['cbb','cfb'].map(sp=>GL.apRanks(sp).then(m=>{MYAP[sp]=m}).catch(()=>{MYAP[sp]=new Map()}))).then(()=>{myApBusy=false;if(D.lg==='mine')myUI()})}
+function myComp(m,hits){if(m.g!=='college'){const x=seedOf({abbr:m.abbr},m.g);return x?[`${x.conf} #${x.seed}`]:[]}
+ return hits.map(x=>{const r=MYAP[x.sp]&&MYAP[x.sp].get(String(x.id));return r?`AP #${r} ${GL.NAME[x.sp]}`:null}).filter(Boolean)}
+const MT_CUP='<svg viewBox="0 0 20 20" width="12" height="12" aria-hidden="true"><path d="M5 2h10v3a5 5 0 0 1-10 0zM5 3H2v2a3 3 0 0 0 3 3M15 3h3v2a3 3 0 0 1-3 3M10 10v4M6.5 17.5h7M8 14h4l.6 3.5H7.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 function myCard(m,i){const hits=myFind(m),t=hits[0],sp=m.g==='college'?(t?t.sp:'cbb'):m.g,hex=GL.teamHex({loc:m.loc,name:m.name,abbr:m.abbr},sp,null)||'var(--mark)';
  const logo=m.g==='college'?(t?`https://a.espncdn.com/i/teamlogos/ncaa/500/${t.id}.png`:''):m.abbr?`https://a.espncdn.com/i/teamlogos/${m.g}/500/${String(m.abbr).toLowerCase()}.png`:'';
  const ini=String(m.abbr||m.loc||'?').slice(0,3);
  const tg=myToday(m),gm=tg&&tg.g,vs=gm?(same(gm.h,m)?`vs ${gm.a.abbr||gm.a.loc}`:`@ ${gm.h.abbr||gm.h.loc}`):'';
  const when=gm?(gm.st==='in'?`<b class="mt-live"><i></i>Live</b> ${esc(vs)} · ${gm.a.score}–${gm.h.score}`:gm.st==='post'?`Final ${esc(vs)} · ${gm.a.score}–${gm.h.score}`:`Today ${esc(vs)} · ${esc(new Date(gm.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}`):'No game today';
  const links=hits.length?hits.map(x=>`<a href="${esc(GL.teamUrl(x.sp,x.id))}" title="${esc(x.disp)}: schedule">${m.g==='college'?GL.NAME[x.sp]+' schedule':'Schedule'} ›</a>`).join(''):'';
- return `<div class="mt-card" style="--tc:${esc(hex)}"><span class="mt-logo">${logo?`<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(ini)}</b></span>
-  <span class="mt-who"><b>${esc(m.loc)}</b><small>${esc(m.g==='college'?(t&&t.disp?t.disp.replace(m.loc,'').trim():m.name):m.name)}${t&&t.rec?` · ${esc(t.rec)}`:''}${t&&t.conf?` · ${esc(t.conf)}`:''}</small><span class="mt-when${gm?' on':''}">${when}</span>${links?`<span class="mt-links">${links}</span>`:''}</span>
+ const cp=myComp(m,hits),cpT=cp.length?`<span class="mt-comp" title="Comp: ranked or top 4 in its conference">${MT_CUP}Comp · ${esc(cp.join(' · '))}</span>`:'';
+ return `<div class="mt-card${cp.length?' comp':''}" style="--tc:${esc(hex)}"><span class="mt-logo">${logo?`<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(ini)}</b></span>
+  <span class="mt-who"><b>${esc(m.loc)}</b>${cpT}<small>${esc(m.g==='college'?(t&&t.disp?t.disp.replace(m.loc,'').trim():m.name):m.name)}${t&&t.rec?` · ${esc(t.rec)}`:''}${t&&t.conf?` · ${esc(t.conf)}`:''}</small><span class="mt-when${gm?' on':''}">${when}</span>${links?`<span class="mt-links">${links}</span>`:''}</span>
   <button type="button" class="mt-x" data-rm="${i}" aria-label="Remove ${esc(m.loc)}" title="Remove from My Teams">×</button></div>`}
-function myUI(){if(!Array.isArray(MYIDX))myIdx();const box=$('myTeams');box.hidden=D.lg!=='mine';if(box.hidden)return;
+function myUI(){if(!Array.isArray(MYIDX))myIdx();if(D.lg==='mine'&&MY.some(m=>m.g==='college'))myAp();const box=$('myTeams');box.hidden=D.lg!=='mine';if(box.hidden)return;
  box.innerHTML=`<div class="mt-h"><b>My Teams</b><span>${MY.length?`${MY.length} team${MY.length>1?'s':''}. Their games show here, with a ★ on every card.`:'Add the teams you follow and their games show up here.'}</span></div>
  ${['nfl','nba','nhl','mlb','college'].filter(g=>MY.some(m=>m.g===g)).map(g=>`<div class="mt-grp"><b class="mt-lg">${{nfl:'NFL',nba:'NBA',nhl:'NHL',mlb:'MLB',college:'College'}[g]}</b><div class="mt-cards">${MY.map((m,i)=>[m,i]).filter(([m])=>m.g===g).map(([m,i])=>myCard(m,i)).join('')}</div></div>`).join('')}
  <div class="mt-chips"><span class="mt-add"><label class="vh" for="mtFind">Add a team</label><input id="mtFind" type="search" placeholder="+ Add a team" autocomplete="off"><span class="mt-sug" id="mtSug" hidden></span></span></div>`}

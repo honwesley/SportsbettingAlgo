@@ -26,7 +26,7 @@ Loading a file combines it with what's already there and never replaces it. For 
 }
 ```
 
-`owner` is optional: the name from the Profile page, or null. A reader should check that `format` is `"sports-algo-bets"`, and refuse a `version` it doesn't know. Every price is a probability from 0 to 1, so a 46¢ contract or a +117 line is `0.46`. Times are ISO 8601 in UTC.
+`owner` is optional: the name from the Profile page and a random `id` that tells two people with the same name apart (the file is that person's passkey when they log in), or null. A reader should check that `format` is `"sports-algo-bets"`, and refuse a `version` it doesn't know. Every price is a probability from 0 to 1, so a 46¢ contract or a +117 line is `0.46`. Times are ISO 8601 in UTC.
 
 ## A bet
 

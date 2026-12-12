@@ -47,6 +47,7 @@
   <section class="tm-hero is-loading" id="tmHero" aria-live="polite">
     <div class="tm-id"><div class="tm-logo"></div><div><p class="tm-lg">&nbsp;</p><h1 class="tm-name">Loading…</h1><p class="tm-stand">&nbsp;</p></div></div>
   </section>
+  <div class="seg tm-tabs" id="tmTabs" role="tablist" aria-label="Team page"><button type="button" role="tab" data-tab="sched" aria-pressed="true">Schedule</button><button type="button" role="tab" data-tab="roster" aria-pressed="false">Roster</button></div>
   <section class="tm-sched" aria-labelledby="tmSchedT">
     <div class="tm-bar" id="tmBar">
       <h2 id="tmSchedT">Schedule</h2>
@@ -57,6 +58,10 @@
     <p class="cap tm-cap" id="tmCap"></p>
     <ol class="tm-list" id="tmList" aria-describedby="tmCap"></ol>
   </section>
+  <section class="tm-roster" id="tmRoster" aria-labelledby="tmRosT" hidden>
+    <div class="tm-bar"><h2 id="tmRosT">Roster</h2><p class="cap tm-rcap" id="tmRosCap"></p></div>
+    <div id="tmRos" class="tm-ros"></div>
+  </section>
   <section class="sd" aria-label="League Standings" id="standings"></section>
 </main>
 <footer class="hm-foot">Statistical Model for Sports Betting, Wesley Hon. Schedules, scores and lines from ESPN and DraftKings.</footer>
@@ -66,6 +71,7 @@
 <script src="js/data/teams.js"></script>
 <script src="js/core/loader.js"></script>
 <script src="js/core/players.js"></script>
+<script src="js/core/athlete.js"></script>
 <script src="js/core/bets.js"></script>
 <script src="js/core/paper.js"></script>
 <script src="js/shared/profile-button.js"></script>

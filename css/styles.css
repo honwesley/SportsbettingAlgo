@@ -853,6 +853,8 @@ body.home{min-height:100svh;display:flex;flex-direction:column}
 .gm-l .kxs{color:var(--ink)}
 /* My Teams and Comp in the league list */
 .ld-side .sl-a.sm{display:flex;align-items:center;gap:6px;font-size:18px;white-space:nowrap}
+.ld-side .sl-a.lg{display:flex;align-items:center;gap:8px}
+.sl-logo{width:24px;height:24px;object-fit:contain;flex:none}
 .ld-side .sl-x .sl-a svg{color:var(--mark);flex:none}
 .ld-side .sl-x .sl-n{display:none}
 .ld-side .sl-x{grid-template-columns:1fr auto}
@@ -865,6 +867,8 @@ body.home{min-height:100svh;display:flex;flex-direction:column}
 :root[data-mode=light] .gm-seed,:root[data-mode=light] .gm-star{color:#8a6400}
 .mt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 4px;background:var(--bg)}
 .mt[hidden]{display:none}
+/* the add-a-team suggestions open over the game list: .mt fades in (an animation makes it its own layer), so lift that layer above .ld-out but under the sticky .ld-bar (z 5) */
+.mt{position:relative;z-index:4}
 .mt-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.mt-h b{font:600 18px "Barlow Condensed",sans-serif}.mt-h span{font-size:12.5px;color:var(--mute)}
 .mt-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .mt-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:99px;background:var(--panel);font-size:13px;font-weight:600}
@@ -1008,7 +1012,8 @@ body.home{min-height:100svh;display:flex;flex-direction:column}
 .hhome:hover{border-color:#5a616d;background:#252a32}
 .hhome:focus-visible,.blk-btn:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 .sb-team .sb-nm{display:inline-grid;gap:3px;max-width:none;overflow:visible}
-.sb-team .sb-nm>span{overflow:hidden;text-overflow:ellipsis}
+.sb-team .sb-nm>span,.sb-team .sb-nm>a{overflow:hidden;text-overflow:ellipsis}
+.sb-link{color:inherit;text-decoration:none;cursor:pointer}.sb-link:hover{text-decoration:underline;text-underline-offset:3px}
 .sb-rec{font:600 11.5px/1 Inter,sans-serif;color:#9aa3af;font-variant-numeric:tabular-nums;margin:0}
 .sb-team:last-child .sb-nm,.sb-team:has(+.sb-dd) .sb-nm{text-align:right}
 .blk{position:relative;flex:none}
@@ -1996,6 +2001,8 @@ html.sa-m:not(.sa-calm){scroll-behavior:smooth}
 .mt-lg{padding-top:22px;font:700 12px Inter,sans-serif;letter-spacing:.08em;color:var(--mute)}
 .mt-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .mt-card{position:relative;display:flex;align-items:center;gap:12px;padding:12px 38px 12px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--tc) 35%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 22%,var(--panel)),var(--panel) 65%);overflow:hidden;transition:transform .2s var(--ease,ease),border-color .2s ease,box-shadow .2s ease}
+.mt-comp{display:inline-flex;align-self:flex-start;align-items:center;gap:4px;margin:3px 0 1px;padding:1px 7px;border-radius:99px;font:700 10.5px Inter,sans-serif;letter-spacing:.03em;color:light-dark(#8a6400,#ffd60a);background:color-mix(in srgb,light-dark(#8a6400,#ffd60a) 14%,transparent);border:1px solid color-mix(in srgb,light-dark(#8a6400,#ffd60a) 40%,transparent);white-space:nowrap}
+.mt-card.comp{box-shadow:inset 0 0 0 1px color-mix(in srgb,light-dark(#8a6400,#ffd60a) 35%,transparent)}
 .mt-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tc)}
 .mt-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--tc) 70%,var(--line));box-shadow:0 10px 24px rgba(0,0,0,.25)}
 .mt-logo{position:relative;flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,#fff 7%,transparent);border:1px solid color-mix(in srgb,#fff 9%,transparent)}
@@ -2212,3 +2219,50 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 .bf{position:relative;margin-bottom:16px}
 .bf::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--mark) 35%,transparent);pointer-events:none}
 .bf[hidden]::after{display:none}
+
+/* ---------- a player's season, last game and last 5 (js/core/athlete.js): lab player card and team Roster tab ---------- */
+.ps-ath{flex:1 1 auto;min-width:0;align-self:stretch;display:flex;align-items:center;padding-left:6px;border-left:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.ath-sea,.ath-last{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ath-sea>small,.ath-last>small{font:600 10.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.ath-last em{font-style:normal;font-weight:700}.ath-last em.w,.ath-x.w{color:var(--good);fill:var(--good)}.ath-last em.l,.ath-x.l{color:var(--bad);fill:var(--bad)}
+.ath-grid{display:flex;flex-wrap:wrap;gap:4px}
+.ath-grid>span{display:inline-flex;flex-direction:column;align-items:center;min-width:40px;padding:3px 6px;border-radius:7px;background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.ath-grid i{font:600 9.5px Inter,sans-serif;font-style:normal;letter-spacing:.04em;color:var(--mute)}
+.ath-grid b{font:700 15px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.ath-grid>span.up{border-color:color-mix(in srgb,var(--good) 55%,transparent)}.ath-grid>span.up b{color:var(--good)}
+.ath-grid>span.dn{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}.ath-grid>span.dn b{color:var(--bad)}
+.ath-ch{display:flex;flex-direction:column;gap:4px}
+.ath-ch-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.ath-ch-h b{font:700 13px Inter,sans-serif}
+.ath-mom{font:600 11.5px Inter,sans-serif;color:var(--mute)}.ath-mom.up{color:var(--good)}.ath-mom.dn{color:var(--bad)}
+.ath-ch svg{display:block;overflow:visible}
+.ath-ch .ath-up{fill:color-mix(in srgb,var(--good) 75%,transparent)}.ath-ch .ath-dn{fill:color-mix(in srgb,var(--bad) 65%,transparent)}
+.ath-ch .ath-v{font:700 11px Inter,sans-serif;fill:var(--ink)}.ath-ch .ath-x{font:600 10px Inter,sans-serif;fill:var(--mute)}
+.ath-ch .ath-avg{stroke:var(--mark);stroke-width:1.5;stroke-dasharray:4 3}.ath-ch .ath-al{font:600 9.5px Inter,sans-serif;fill:var(--markText,var(--mark))}
+.tm-tabs{margin-top:26px}.tm-tabs[hidden]{display:none}
+.tm-tabs+.tm-sched,.tm-roster{margin-top:10px}.tm-roster[hidden]{display:none}
+.tm-rcap{margin:0}
+.ros-g{font:700 13px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
+.ros-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ros-p{position:relative;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:8px 18px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);outline:none}
+.ros-p:hover,.ros-p:focus-visible{border-color:color-mix(in srgb,var(--mark) 55%,var(--line))}
+.ros-card{display:flex;align-items:center;gap:10px;min-width:0}
+.ros-hs{position:relative;flex:none;width:58px;height:58px;margin:0;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--ink) 6%,var(--panel));border:1px solid var(--line);display:grid;place-items:center}
+.ros-hs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}.ros-hs span{font:700 18px "Barlow Condensed",sans-serif;color:var(--mute)}
+.ros-who{display:flex;flex-direction:column;gap:2px;min-width:0}.ros-who b{font:700 19px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ros-who small{font-size:12px;color:var(--mute)}
+.ros-inj{align-self:flex-start;margin-top:2px;padding:0 6px;border-radius:99px;font:700 10px Inter,sans-serif;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 50%,transparent)}
+.ros-ph{flex:none;width:96px;height:58px;margin:0 0 0 auto;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.ros-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ros-st{display:flex;flex-wrap:wrap;gap:8px 18px;min-width:0}
+.ros-hov{display:none;position:absolute;z-index:8;right:12px;top:calc(100% - 6px);padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.ros-p:hover .ros-hov,.ros-p:focus-within .ros-hov{display:block}
+.ros-p:hover,.ros-p:focus-within{z-index:7}
+/* ---------- the log-in card: your bet file is your passkey (js/shared/profile-button.js) ---------- */
+.sa-login::backdrop{background:rgba(8,10,14,.72);backdrop-filter:blur(6px)}
+.sa-login-a{flex-direction:column;align-items:stretch}
+.sa-login-a .btn{justify-content:center;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 14px}
+.sa-login-a .btn small{font:500 11.5px Inter,sans-serif;opacity:.75}
+.sa-new{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}.sa-new[hidden]{display:none}
+.sa-new label{font:600 12px Inter,sans-serif;color:var(--mute)}
+.sa-new-r{display:flex;gap:8px}.sa-new-r input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px Inter,sans-serif}
+.sa-new-r input:focus{outline:none;border-color:var(--mark)}
+.sa-note{font-size:11.5px;color:var(--mute)}
+.pf-eqby{margin-left:4px}.pf-eqby button{min-height:28px;font-size:12.5px}
