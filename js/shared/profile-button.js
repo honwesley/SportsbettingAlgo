@@ -140,7 +140,9 @@ function ask(forced){if(BT.FRAMED)return;forced=forced===true;
   dlg.addEventListener('cancel',e=>{if(dlg.dataset.forced==='1')e.preventDefault()})}
  dlg.dataset.forced=forced?'1':'';
  const msg=(t,bad)=>{const m=dlg.querySelector('.sa-ask-m');if(m){m.textContent=t;m.classList.toggle('bad',!!bad)}};
- const fin=t=>{msg(t);setTimeout(()=>location.assign(HOME),900)};
+ // after login: the home page, unless this page was opened for something (a game sent to the lab, a team's page)
+ const deep=()=>{try{const p=JSON.parse(localStorage.getItem('lll-pending')||'null');if(p&&Date.now()-p.at<15*60e3)return true}catch(e){}return !!location.search&&!/index\.html$|\/$/.test(location.pathname)};
+ const fin=t=>{msg(t);setTimeout(()=>{if(deep())location.reload();else location.assign(HOME)},900)};
  const fail=x=>msg(x&&x.name==='NotFoundError'?"That file isn't where it was (moved or renamed). Press Open my passkey file and pick it.":x instanceof SyntaxError?"That file isn't valid JSON.":x&&x.name==='AbortError'?'':x&&x.message==='Not a Sports Algo bet file'?"That isn't a Sports Algo bet file.":x&&x.message||"Couldn't open that file.",true);
  // step 2: the password for the file you picked
  function pwStep(o,h,write){const has=!!(o.owner&&o.owner.pass),nm=o.owner&&o.owner.name||BT.profile().name||'you';

@@ -252,7 +252,8 @@ async function openBet(b,href='lab.html'){if(!b||!b.sp||!b.gid)return false;cons
  for(const d of[day,shiftDay(day,-1),shiftDay(day,1)]){try{const r=await fetchDay(b.sp,d);const g=(r.games||[]).find(x=>String(x.id)===String(b.gid));if(g){sendToLab(b.sp,g,href);return true}}catch(e){}}
  const T=n=>({id:'',loc:n||'',name:n||'',abbr:'',c:'',alt:'',rank:null,score:null,win:false,rec:''});
  sendToLab(b.sp,{id:String(b.gid),t:b.gt||b.at,st:'pre',sd:'',clock:'',per:0,half:false,a:T(b.away),h:T(b.home),o:null},href);return true}
-const takePending=()=>{try{const v=JSON.parse(localStorage.getItem(PENDING)||'null');localStorage.removeItem(PENDING);if(v&&v.g&&PATH[v.sp]&&Date.now()-v.at<15*60e3)return v}catch(e){}return null};
+// not logged in yet: leave it there, so the lab opens the game again after the login reloads the page
+const takePending=()=>{try{const v=JSON.parse(localStorage.getItem(PENDING)||'null');let li=true;try{li=!!sessionStorage.getItem('sa-login')}catch(e){}if(li)localStorage.removeItem(PENDING);if(v&&v.g&&PATH[v.sp]&&Date.now()-v.at<15*60e3)return v}catch(e){}return null};
 const SUMMARY=sp=>ESPN+PATH[sp].split('/scoreboard')[0]+'/summary?event=';
 // conference standings for the pro leagues: abbreviation -> {conf, seed}, from ESPN, kept for 6 hours
 const ST_PATH={nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl',mlb:'baseball/mlb'};

@@ -2,6 +2,10 @@
 // The lab is split across js/pages/lab/*.js. They share one scope and must load in the order lab.html lists them.
 // ---------- Load a Game: pick a league and day, list ESPN's games (upcoming, live and final), load one (loader.js) ----------
 const PG={sport:st.sport,date:GL.today(),ctl:null,games:[],src:'',sel:null,seen:false};
+// fight bets state: declared up here because the start-up below draws the lab (update → fbRender) before the Fight Bets section further down runs
+const FB={};
+const HOWL={ko:'by KO/TKO',sub:'by submission',dec:'by decision',fin:'inside the distance'};
+const fbPrice=v=>{let p=toProb(v,st.fmt);if(!isFinite(p))p=toProb(v,'am');if(!isFinite(p)&&/%$/.test(String(v).trim()))p=toProb(String(v).replace('%',''),'prob');return p};
 function pgRender(){const L=$('pgList'),q=$('pgFind').value.trim().toLowerCase(),list=PG.games.filter(g=>GL.matches(g,q));
  const n=PG.games.length,withL=PG.games.filter(g=>g.o).length;
  $('pgCount').textContent=n?`${n} ${PG.sport==='mma'?'fight':'game'}${n>1?'s':''}${withL<n?`, ${withL} with lines`:''}${q?` · ${list.length} shown`:''}`:'';
@@ -208,9 +212,6 @@ otKind();otPlayers();plPicks();plRender();psRender();
 
 // ---------- Fight bets (MMA): moneyline, method of victory, round betting, total rounds, goes the distance ----------
 // Priced by the fight model (model.js mmaProps). They log like Rate a Line bets and settle from the result.
-const FB={};
-const HOWL={ko:'by KO/TKO',sub:'by submission',dec:'by decision',fin:'inside the distance'};
-const fbPrice=v=>{let p=toProb(v,st.fmt);if(!isFinite(p))p=toProb(v,'am');if(!isFinite(p)&&/%$/.test(String(v).trim()))p=toProb(String(v).replace('%',''),'prob');return p};
 function fbPicks(){const m=$('fbM').value,N=names(),cur=$('fbP').value;
  $('l_fbP').textContent=m==='tot'?'Over or under':m==='dist'?'Side':'Fighter';
  $('fbP').innerHTML=m==='tot'?'<option value="o">Over</option><option value="u">Under</option>':m==='dist'?'<option value="y">Goes the distance</option><option value="n">Ends inside the distance</option>':
