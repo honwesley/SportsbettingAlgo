@@ -149,6 +149,8 @@ function f1View(q){const f=D.f1;let h;
  else if(f.err)h=`<div class="pg-empty">Couldn't reach ESPN's Formula 1 feed.</div>`;
  else if(f.n){const body=F1.dayHTML(f,q);h=`<section class="ld-grp" data-lg="f1"><h3><span class="lgt">F1</span><small>${f.n} session${f.n>1?'s':''}</small></h3>${body||'<div class="pg-empty">Nothing matches that search.</div>'}</section>`}
  else h=`<div class="pg-empty">No Formula 1 sessions on this day.</div>${D.f1n?F1.nextHTML(D.f1n,D.date):''}`;
+ // the championship standings under the day's sessions (loaded once, then kept for an hour)
+ if(typeof F1!=='undefined'){if(D.f1st&&!D.f1st.err)h+=F1.standingsHTML(D.f1st);else if(!D.f1st){D.f1st={busy:true};F1.standings().then(x=>{D.f1st=x;if(D.lg==='f1')render()}).catch(()=>{D.f1st={err:true}})}}
  $('ldSum').textContent=f&&!f.err?'Formula 1 from ESPN · times Pacific · schedule and results (ESPN has no F1 betting lines)':'';
  $('ldCal').setAttribute('aria-pressed',D.cal);$('ldOut').classList.remove('as-cal');$('ldOut').innerHTML=h;tick()}
 // ---- calendar view: leagues across, start times (Pacific) down, for whatever is picked on the left ----

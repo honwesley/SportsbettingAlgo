@@ -50,5 +50,24 @@ function dayHTML(r,q){q=String(q||'').toLowerCase();return r.events.filter(e=>!q
 // no session today: the next weekend
 function nextHTML(ev,date){if(!ev)return '';const first=ev.ses[0]||{t:ev.t},days=Math.round((Date.parse(ptDay(first.t)+'T12:00Z')-Date.parse(date+'T12:00Z'))/864e5);
  return `<div class="f1-wk f1-next">${head(ev)}<p class="f1-nx">Next up${days>0?`: starts in ${days} day${days>1?'s':''}`:''} (${esc(ptDate(first.t))})</p>${sched(ev)}<a class="f1-link" href="${esc(ev.link)}" target="_blank" rel="noopener">On ESPN ›</a></div>`}
-return{BASE,LOGO,SES,sesName,parse,day,season,next,dayHTML,nextHTML,ptDay}})();
+// ---------- standings: drivers and constructors (the season ESPN is on; in the offseason, the one just finished) ----------
+const ST_URL='https://site.api.espn.com/apis/v2/sports/racing/f1/standings';
+function parseStandings(j){const kids=j&&j.children||[],pts=e=>{const s=(e.stats||[]).find(x=>x.name==='championshipPts'||x.name==='points');return s?+s.value||0:0};
+ const races=e=>(e.stats||[]).filter(x=>x.id&&'played'in x),rank=e=>{const s=(e.stats||[]).find(x=>x.name==='rank');return s?+s.value:99};
+ const grab=k=>{const c=kids.find(x=>new RegExp(k,'i').test(x.name||''));return c&&c.standings&&c.standings.entries||[]};
+ const D=grab('driver').map(e=>({rank:rank(e),name:e.athlete&&e.athlete.displayName||'',flag:e.athlete&&e.athlete.flag&&e.athlete.flag.href||'',country:e.athlete&&e.athlete.flag&&e.athlete.flag.alt||'',pts:pts(e)})).sort((a,b)=>a.rank-b.rank);
+ const C=grab('constructor').map(e=>({rank:rank(e),name:e.team&&(e.team.displayName||e.team.name)||'',color:e.team&&e.team.color||'',pts:pts(e)})).sort((a,b)=>a.rank-b.rank);
+ const R=races((grab('driver')[0])||{}),ran=new Set();grab('driver').forEach(e=>races(e).forEach(x=>{if(x.played)ran.add(x.id)}));const done=ran.size;
+ const yr=(j.seasons||[]).map(x=>x.year).filter(Boolean).sort().slice(-1)[0]||null;
+ return{drivers:D,teams:C,done,total:R.length,year:yr}}
+async function standings(){const K='sa-f1-standings';try{const c=JSON.parse(sessionStorage.getItem(K)||'null');if(c&&Date.now()-c.at<36e5)return c.s}catch(e){}
+ const r=await fetch(ST_URL);if(!r.ok)throw new Error('HTTP '+r.status);const s=parseStandings(await r.json());if(s.year){try{const ev=await season(s.year);s.over=ev.length>0&&!ev.some(x=>Date.parse(x.end)+3*36e5>Date.now())}catch(e){}}try{sessionStorage.setItem(K,JSON.stringify({at:Date.now(),s}))}catch(e){}return s}
+function standingsHTML(s){if(!s||!s.drivers||!s.drivers.length)return '';const fin=s.over||(s.total&&s.done>=s.total),lead=k=>s[k][0]?s[k][0].pts:0;
+ const gap=(x,k)=>x.rank===1?'':`<small>−${lead(k)-x.pts}</small>`;
+ const drow=x=>`<li><span class="f1s-r">${x.rank}</span>${x.flag?`<img class="f1-flag" src="${esc(x.flag)}" alt="${esc(x.country)}" title="${esc(x.country)}" width="18" height="12" loading="lazy" onerror="this.remove()">`:''}<b>${esc(x.name)}</b><span class="f1s-p">${x.pts}${gap(x,'drivers')}</span></li>`;
+ const trow=x=>`<li><span class="f1s-r">${x.rank}</span><i class="f1s-c" style="background:#${esc(x.color||'888')}"></i><b>${esc(x.name)}</b><span class="f1s-p">${x.pts}${gap(x,'teams')}</span></li>`;
+ return `<section class="f1-stand" aria-label="Formula 1 standings"><h3><span class="lgt">F1 Standings</span><small>${s.year?esc(s.year)+' · ':''}${fin?'final':`after ${s.done} of ${s.total} races`}</small></h3>
+  <div class="f1s-g"><div><h4>Drivers</h4><ol class="f1s">${s.drivers.slice(0,10).map(drow).join('')}</ol>${s.drivers.length>10?`<details class="f1-more"><summary>All ${s.drivers.length} drivers</summary><ol class="f1s">${s.drivers.slice(10).map(drow).join('')}</ol></details>`:''}</div>
+  <div><h4>Constructors</h4><ol class="f1s">${s.teams.map(trow).join('')}</ol></div></div></section>`}
+return{BASE,LOGO,SES,sesName,parse,day,season,next,dayHTML,nextHTML,ptDay,parseStandings,standings,standingsHTML}})();
 if(typeof module!=='undefined')module.exports={F1};

@@ -2319,3 +2319,14 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 .fb-c:hover,.fb-c:focus-visible{border-color:var(--mark);background:color-mix(in srgb,var(--mark) 8%,var(--panel))}
 .fb-c b{font-size:13px}.fb-c small{font-size:11px;color:var(--mute)}
 .fb-out{min-height:1.4em}.fb-line{margin:4px 0;font-size:14px}.fb-sc{font-weight:700}
+/* F1 standings */
+.f1-stand{margin-top:18px}.f1-stand h3{display:flex;align-items:baseline;gap:10px}.f1-stand h3 small{color:var(--mute);font-size:12.5px}
+.f1s-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.f1s-g h4{margin:0 0 6px;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.3px;color:var(--mute);text-transform:uppercase}
+.f1s{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.f1s li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:var(--panel);font-size:13.5px}
+.f1s li b{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f1s-r{width:20px;text-align:right;font-weight:700;color:var(--mute)}.f1s li:first-child .f1s-r{color:var(--markText)}
+.f1s-p{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;min-width:64px}.f1s-p small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
+.f1s-c{width:4px;height:18px;border-radius:2px;flex:none}
+.f1-stand .f1-more ol.f1s{padding-left:0;margin-top:4px}
