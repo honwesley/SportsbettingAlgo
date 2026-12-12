@@ -17,12 +17,13 @@ function find(all,q){q=nrm(q);if(!q)return[];const ord=sp=>LG.findIndex(x=>x[0]=
 
 // ---- the hover card: a team row grows to show its logo, full name, record and splits ----
 const CL={x:'Clinched playoffs',y:'Clinched division',z:'Clinched top seed',w:'Clinched wild card',e:'Eliminated','*':'Clinched top seed'};
-const pg=(n,d)=>isFinite(n)?(d?n.toFixed(1):String(n)):'';
+// numbers come back from the cache as null where ESPN had none (JSON turns NaN into null), and isFinite(null) is true
+const ok=n=>typeof n==='number'&&isFinite(n),pg=(n,d)=>ok(n)?(d?n.toFixed(1):String(n)):'';
 function card(r,sp,c,i,rk,hex,season){const col=sp==='cbb'||sp==='cfb',sc=sp==='nhl'?['GF','GA']:sp==='mlb'?['RS','RA']:['PF','PA'];
- const per=isFinite(r.apf)&&isFinite(r.apa)?`${pg(r.apf,1)} – ${pg(r.apa,1)}`:'',tot=isFinite(r.pf)&&isFinite(r.pa)?`${r.pf} – ${r.pa}`:'';
+ const per=ok(r.apf)&&ok(r.apa)?`${pg(r.apf,1)} – ${pg(r.apa,1)}`:'',tot=ok(r.pf)&&ok(r.pa)?`${r.pf} – ${r.pa}`:'';
  const st=[['Home',r.home],['Away',r.road],['Last 10',r.l10],['Streak',r.strk],['Conf',sp==='mlb'?'':r.conf],[sp==='mlb'?'Division':'Div',r.div],
   [`${sc[0]} – ${sc[1]}${per?' / game':''}`,per||tot],['Diff',r.diff&&r.diff!=='0'?r.diff:''],
-  [sp==='mlb'?'Games back':'',sp==='mlb'&&r.gb&&r.gb!=='-'?r.gb:''],[sp==='nhl'?'Points':'',sp==='nhl'&&isFinite(r.pts)?r.pts:'']].filter(x=>x[0]&&x[1]!==''&&x[1]!=null);
+  [sp==='mlb'?'Games back':'',sp==='mlb'&&r.gb&&r.gb!=='-'?r.gb:''],[sp==='nhl'?'Points':'',sp==='nhl'&&ok(r.pts)?r.pts:'']].filter(x=>x[0]&&x[1]!==''&&x[1]!=null);
  const cl=CL[String(r.clinch||'').trim().toLowerCase()]||'',ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
  const sub=[`${ord(i+1)} in ${/^(Eastern|Western)$/.test(c.name)?'the '+c.name+' Conference':c.name}`,rk?`AP #${rk}`:'',cl].filter(Boolean).map(esc).join(' · ');
  return `<tr class="sd-xr" aria-hidden="true" data-id="${esc(r.id)}" style="--tc:${esc(hex||'var(--mark)')}"><td colspan="4"><div class="sd-xw"><div><div class="sd-x">
@@ -30,6 +31,8 @@ function card(r,sp,c,i,rk,hex,season){const col=sp==='cbb'||sp==='cfb',sc=sp==='
   <div class="sd-xm"><div class="sd-xt"><b>${esc(r.disp||r.loc)}</b><span class="sd-xrec">${esc(r.rec)}</span></div><p class="sd-xs">${sub}</p>
   ${st.length?`<dl class="sd-xd">${st.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
   ${season||!r.id?'':`<p class="sd-xg" data-sp="${esc(sp)}"></p>`}</div></div></div></div></td></tr>`}
+// a card that can't be drawn must never stop the standings from showing
+const safeCard=(...a)=>{try{return card(...a)}catch(e){console.warn('standings card',e);return ''}};
 // last and next game, fetched once the pointer rests on a team (current season only)
 const SG=new Map(),ptFmt=(t,o)=>new Date(t).toLocaleString('en-US',Object.assign({timeZone:'America/Los_Angeles'},o));
 function gameLine(sp,id,el){if(!el||el.dataset.done)return;el.dataset.done='1';
@@ -63,7 +66,7 @@ function mount(root,o={}){
   // the highlighted team's conference first, so it's on screen
   const list=S.hl?[...confs].sort((a,b)=>(b.rows.some(r=>r.id===S.hl)?1:0)-(a.rows.some(r=>r.id===S.hl)?1:0)):confs;
   out.innerHTML=list.map((c,ci)=>`<div class="sd-c" style="--i:${Math.min(ci,8)}"><h3>${esc(c.name)}</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">${h[0]}</th><th scope="col">${h[1]}</th></tr></thead><tbody>${c.rows.map((r,i)=>{const rk=col?ap.get(r.id):null,cmp=col?!!rk:!!r.comp,hex=GL.teamHex({loc:r.loc,name:r.name,abbr:r.abbr},sp,null),me=S.hl&&r.id===S.hl;
-   return `<tr class="sd-row ${mine(r)?'me ':''}${cmp?'cmp ':''}${me?'hl':''}" style="--tc:${esc(hex||'var(--mark)')}" data-id="${esc(r.id)}"${me?' aria-current="true"':''}><td>${i+1}</td><td><span class="sd-tn"><i class="sd-sw" style="background:${esc(hex||'var(--line)')}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${rk?`<b class="cg-rk">${rk}</b>`:''}${r.id?`<a class="sd-nm" href="${esc(GL.teamUrl(sp,r.id,season))}" title="${esc(r.disp)}: ${esc(label)} schedule">${esc(col?r.loc||r.disp:r.disp)}</a>`:`<span class="sd-nm">${esc(col?r.loc||r.disp:r.disp)}</span>`}${cmp?`<em class="c2c" title="${col?`Comp: AP #${rk}`:`Comp: top 4 by record in the ${esc(c.name)}${i>=4?' (tied with 4th)':''}`}">C</em>`:''}</span></td><td>${esc(r.rec)}</td><td>${esc(sp==='mlb'?(r.gb==='-'||r.gb===''||r.gb==='0'?'—':r.gb):sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`+card(r,sp,c,i,rk,hex,season)}).join('')}</tbody></table></div>`).join('')}
+   return `<tr class="sd-row ${mine(r)?'me ':''}${cmp?'cmp ':''}${me?'hl':''}" style="--tc:${esc(hex||'var(--mark)')}" data-id="${esc(r.id)}"${me?' aria-current="true"':''}><td>${i+1}</td><td><span class="sd-tn"><i class="sd-sw" style="background:${esc(hex||'var(--line)')}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${rk?`<b class="cg-rk">${rk}</b>`:''}${r.id?`<a class="sd-nm" href="${esc(GL.teamUrl(sp,r.id,season))}" title="${esc(r.disp)}: ${esc(label)} schedule">${esc(col?r.loc||r.disp:r.disp)}</a>`:`<span class="sd-nm">${esc(col?r.loc||r.disp:r.disp)}</span>`}${cmp?`<em class="c2c" title="${col?`Comp: AP #${rk}`:`Comp: top 4 by record in the ${esc(c.name)}${i>=4?' (tied with 4th)':''}`}">C</em>`:''}</span></td><td>${esc(r.rec)}</td><td>${esc(sp==='mlb'?(r.gb==='-'||r.gb===''||r.gb==='0'?'—':r.gb):sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`+safeCard(r,sp,c,i,rk,hex,season)}).join('')}</tbody></table></div>`).join('')}
  function setLeague(sp){S.sp=sp;[...nav.children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===sp));load()}
  function setSeason(year){const b=GL.seasonNow(S.sp)-(+year||GL.seasonNow(S.sp));S.back=b>0&&b<=2?b:0;load()}
  nav.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b)setLeague(b.dataset.s)});
