@@ -2,6 +2,8 @@
 // every page: the header's height as --hh, so sticky section headers sit right under it
 {const top=document.getElementById('top');if(top&&'ResizeObserver'in window){const f=()=>document.documentElement.style.setProperty('--hh',top.getBoundingClientRect().height+'px');new ResizeObserver(f).observe(top,{box:'border-box'});addEventListener('resize',f);f()}}
 const PCHIP=(()=>{
+// the home page, wherever this page is (guides/ sit one folder down): where you land after logging in
+const HOME=(()=>{try{return new URL('../../index.html',document.currentScript.src).href}catch(e){return 'index.html'}})();
 const PERSON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6z" fill="currentColor"/></svg>';
 const initials=n=>String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 const money=v=>(v<0?'−$':'$')+Math.abs(v).toFixed(Math.abs(v)<1000?2:0);
@@ -104,7 +106,7 @@ function ask(forced){if(BT.FRAMED)return;forced=forced===true;
   dlg.addEventListener('cancel',e=>{if(dlg.dataset.forced==='1')e.preventDefault()})}
  dlg.dataset.forced=forced?'1':'';
  const msg=(t,bad)=>{const m=dlg.querySelector('.sa-ask-m');if(m){m.textContent=t;m.classList.toggle('bad',!!bad)}};
- const fin=t=>{msg(t);setTimeout(()=>location.reload(),900)};
+ const fin=t=>{msg(t);setTimeout(()=>location.assign(HOME),900)};
  const fail=x=>msg(x&&x.name==='NotFoundError'?"That file isn't where it was (moved or renamed). Press Open my passkey file and pick it.":x instanceof SyntaxError?"That file isn't valid JSON.":x&&x.name==='AbortError'?'':x&&x.message==='Not a Sports Algo bet file'?"That isn't a Sports Algo bet file.":x&&x.message||"Couldn't open that file.",true);
  // step 2: the password for the file you picked
  function pwStep(o,h,write){const has=!!(o.owner&&o.owner.pass),nm=o.owner&&o.owner.name||BT.profile().name||'you';
