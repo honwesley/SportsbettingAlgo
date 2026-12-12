@@ -2178,7 +2178,7 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 .pf-tabs button:focus-visible{outline:2px solid var(--mark);outline-offset:-2px;border-radius:8px}
 .pf-tn{min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;font:700 11.5px Inter,sans-serif;background:color-mix(in srgb,var(--mark) 22%,transparent);color:var(--markText)}
 .po-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:12px}
-@media(min-width:1000px){.po-sum{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1000px){.po-sum{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .po-lv{color:#2fbf71}
 .po-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px;align-items:start}
 .po-list .pf-card{margin:0}
@@ -2197,7 +2197,7 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 .po-sc{font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .po-sc b{font:700 22px/1 "Barlow Condensed",sans-serif}
 .po-tot{flex-basis:100%;font-size:12px;color:var(--mute)}
-.po-tot b{color:var(--ink)}
+.po-tot b{color:var(--good)}.po-tot i{font-style:normal;opacity:.7;margin:0 2px}
 .po-bets{list-style:none;margin:0;padding:0}
 .po-b{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
 .po-b:last-child{border-bottom:0;padding-bottom:0}
@@ -2283,3 +2283,4 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 .pf-out-who small{display:block;margin-top:3px;font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-out-b{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 8%,transparent);color:var(--bad);font:700 15px Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s,transform .15s}
 .pf-out-b:hover{background:var(--bad);color:#fff;transform:translateY(-1px)}.pf-out-b:disabled{opacity:.6;cursor:wait;transform:none}
+.po-ar{font-style:normal;opacity:.55;margin:0 .25em;font-weight:500}
