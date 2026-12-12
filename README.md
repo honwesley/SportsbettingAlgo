@@ -91,6 +91,8 @@ test/                                 tests (run with node)
 | `docs/bets.schema.json` | JSON Schema for `sports-algo-bets.json` |
 | `tools/record-picks.js` | The paper-pick recorder: Live Picks without a browser, every 30 seconds, into `Logs/sports-algo-paper.json` |
 | `tools/alerts.js` | The recorder's Mac notifications, iMessage texts and phone pushes (ntfy) |
+| `tools/daily-digest.js` | The nightly text: tomorrow's Comp and My Teams games, at 11:59 PM |
+| `tools/install-digest.sh` | Schedules the nightly text with macOS launchd (`--remove` to stop it) |
 | `tools/record-picks.command` | Double-click in Finder to start the recorder (keeps the Mac awake while it runs) |
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
 | `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js`, `mma.test.js`, `mlb.test.js`, `team.test.js` (fixtures in `test/fixtures/`) |
@@ -122,6 +124,17 @@ Or double-click `tools/record-picks.command` in Finder. To have it start by itse
 **Alerts.** The recorder also sends a Mac notification (with a sound) and a phone push for each new pick with power 8+, and for any pick on a Game of the Day or a game you follow (the stars on the site). Several at once arrive as one message. Phone pushes go through [ntfy](https://ntfy.sh), a free app: on the first run the recorder makes a private topic name, prints it, and saves its settings in `Logs/alerts.json`; install ntfy on your phone and subscribe to that topic. Texts work differently from the other alerts: whenever the set of suggested lines changes (one shows up, or one is no longer suggested or its game ends), you get the whole list of lines available right now, strongest first, new ones marked NEW, each with its score, clock, price, power and Robinhood link, and what dropped off listed underneath. At most one text a minute (`min_minutes_between_texts`), up to 12 lines each (`max_in_text`); a line whose number moves (Under 133.5 → 134.5) doesn't count as a change. Or get them as texts instead: `node tools/record-picks.js --text-to 5551234567 --test-alert` saves your number, turns the ntfy push off, and sends a test iMessage from the Mac's Messages app (it must be signed in to iMessage; the first time, allow Terminal to control Messages). Check everything with `node tools/record-picks.js --test-alert`. In `Logs/alerts.json` you can turn the Mac or the phone off, change `min_power`, or stop the Game of the Day and followed-game alerts. Run with `--no-alerts` to record without alerts. If no Mac notification shows up, allow notifications for *Script Editor* in System Settings → Notifications (that's how Terminal programs show them).
 
 **Game snapshots (for model work).** While it runs, the recorder also saves every live game on every update to `Logs/snapshots/YYYY-MM-DD.jsonl`, one JSON object per line: the score, clock and situation, the pregame and live lines, what the model said (projected margin and total, home win chance) and its price for every line, which lines were taken, and a final row with the final score when the game ends. A row is only written when something changed. Picks and texts don't use it; it's data for testing and fitting the model. `--no-snapshots` turns it off.
+
+## Nightly text: tomorrow's games
+
+Every night at 11:59 PM the Mac texts you tomorrow's games worth watching: every Comp game (a ranked college team, or a top-4 team in its pro conference) and every game with one of My Teams (marked ★, listed first), grouped by league, with Pacific start times and each pro team's seed. It goes to the number in `Logs/alerts.json` (set it with `node tools/record-picks.js --text-to 5551234567`), and to the ntfy app too if `phone` is on there.
+
+```
+node tools/daily-digest.js --dry       # print tonight's text, send nothing
+bash tools/install-digest.sh           # schedule it for 11:59 PM every night (--remove to stop)
+```
+
+My Teams reach it through `Logs/sports-algo-paper.json`: after changing them, press *Save to file* on Live Picks once (if the file is connected, changes save by themselves). The Mac has to be on; if it's asleep at 11:59 PM, the text goes out when it wakes (before noon it lists that day's games). The first time, macOS asks to let `node` control Messages: allow it. Log: `Logs/digest.log`.
 
 ## Push to GitHub
 

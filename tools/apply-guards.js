@@ -18,5 +18,5 @@ console.log(`After:  ${b.n} picks, ${b.w}-${b.l}, ${money(b.p)} (${out.changed} 
 if(dry){console.log('\nDry run: nothing written.');process.exit(0)}
 const bak=R.FILE.replace(/\.json$/,'')+`.before-guards-${new Date().toISOString().slice(0,10)}.json`;
 if(!fs.existsSync(bak))fs.copyFileSync(R.FILE,bak);
-R.writeFile(out.list,F.settings,F.follow);
+R.writeFile(out.list,F.settings,F.follow,F.teams);
 console.log(`\nSaved. The old file is kept as ${path.basename(bak)}.`);

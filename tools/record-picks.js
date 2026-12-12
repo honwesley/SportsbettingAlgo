@@ -33,10 +33,10 @@ function boot(){if(global.__saBooted)return;
 const G=n=>vm.runInThisContext(n); // the site's globals (GL, LV, BT, SCAN, PB, ptKey…)
 
 // ---------- the file ----------
-function readFile(){try{const t=fs.readFileSync(FILE,'utf8');if(!t.trim())return{bets:[],settings:null,follow:null};const o=JSON.parse(t);return{bets:G('BT').fromFile(o).bets,settings:o.settings||null,follow:Array.isArray(o.follow)?o.follow:null}}
+function readFile(){try{const t=fs.readFileSync(FILE,'utf8');if(!t.trim())return{bets:[],settings:null,follow:null};const o=JSON.parse(t);return{bets:G('BT').fromFile(o).bets,settings:o.settings||null,follow:Array.isArray(o.follow)?o.follow:null,teams:Array.isArray(o.my_teams)?o.my_teams:null}}
  catch(e){if(e.code==='ENOENT')return{bets:[],settings:null,follow:null};throw new Error(`Can't read ${FILE}: ${e.message}`)}}
-function writeFile(list,settings,follow){fs.mkdirSync(path.dirname(FILE),{recursive:true});const tmp=FILE+'.tmp';
- fs.writeFileSync(tmp,JSON.stringify(G('PB').toFile(list,settings,follow),null,2)+'\n');fs.renameSync(tmp,FILE)}
+function writeFile(list,settings,follow,teams){fs.mkdirSync(path.dirname(FILE),{recursive:true});const tmp=FILE+'.tmp';
+ fs.writeFileSync(tmp,JSON.stringify(G('PB').toFile(list,settings,follow,teams),null,2)+'\n');fs.renameSync(tmp,FILE)}
 // settings: the ones the site saved into the file (your Model and Staking boxes), else the defaults
 function settingsOf(fileSettings){const S=G('SCAN').settings(null);if(fileSettings)for(const k of['thresh','fee','maxP','mom','mode'])if(fileSettings[k]!=null)S[k]=fileSettings[k];return S}
 
@@ -118,7 +118,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  await Promise.all(Array.from({length:Math.min(6,live.length)},work));
  if(JSON.stringify(PB.load())!==before){
   // the browser may have saved in the meantime: merge once more just before writing
-  const again=readFile();writeFile(PB.mergePaper(again.bets,PB.load()),again.settings||F.settings||null,again.follow||F.follow||null)}
+  const again=readFile();writeFile(PB.mergePaper(again.bets,PB.load()),again.settings||F.settings||null,again.follow||F.follow||null,again.teams||F.teams||null)}
  let alerted=0;if(alerts&&fresh.length){try{alerted=await AL.send(alerts,fresh)}catch(e){log('alert failed: '+e.message)}}
  // games that are over (or no longer on the scoreboard as live) leave the list
  const liveKeys=new Set(live.map(([sp,g])=>sp+':'+g.id));for(const k of[...BOARD.keys()])if(!liveKeys.has(k)){BOARD.delete(k);ENDED.add(k)}

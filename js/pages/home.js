@@ -40,7 +40,7 @@ const betCount=(sp,id)=>typeof BT==='undefined'?0:BT.load().filter(b=>b.sp===sp&
 // ---- My Teams: teams you follow (college picks count for both basketball and football) ----
 const MK='sa-myteams';
 let MY=(()=>{try{const v=JSON.parse(localStorage.getItem(MK)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}})();
-const saveMy=()=>{try{localStorage.setItem(MK,JSON.stringify(MY))}catch(e){}};
+const saveMy=()=>{try{localStorage.setItem(MK,JSON.stringify(MY))}catch(e){}window.dispatchEvent(new Event('sa-myteams'))};
 const grp=sp=>sp==='cbb'||sp==='cfb'?'college':sp;
 const nrm=s=>String(s||'').toLowerCase().replace(/\bst\b\.?/g,'state').replace(/[^a-z0-9]+/g,' ').trim();
 const isMyTeam=(t,sp)=>MY.some(m=>m.g===grp(sp)&&((m.abbr&&t.abbr&&m.abbr===t.abbr)||(nrm(m.loc)===nrm(t.loc)&&(grp(sp)==='college'||nrm(m.name)===nrm(t.name)))));

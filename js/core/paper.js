@@ -84,7 +84,9 @@ function guardFix(list,now=new Date().toISOString(),G={maxEdge:.25,flipMs:5*60e3
 const mySettings=()=>{try{if(typeof SCAN==='undefined'||typeof localStorage==='undefined')return null;const raw=JSON.parse(localStorage.getItem('lll')||'null');if(!raw)return null;const S=SCAN.settings(raw);return{thresh:S.thresh,fee:S.fee,maxP:S.maxP,mom:S.mom,mode:S.mode}}catch(e){return null}};
 // the games you follow (the stars), so the recorder can alert on them
 const myFollows=()=>{try{if(typeof GL==='undefined'||typeof window==='undefined')return null;return GL.followed().map(f=>f.k)}catch(e){return null}};
-const toFile=(list,settings,follow)=>{const st=settings||mySettings(),fo=myFollows()||follow||null;return Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'},settings:st||undefined,follow:fo||undefined})};
+// My Teams, so the nightly text (tools/daily-digest.js) knows them
+const myTeamsNow=()=>{try{if(typeof window==='undefined')return null;const v=JSON.parse(localStorage.getItem('sa-myteams')||'null');return Array.isArray(v)?v:null}catch(e){return null}};
+const toFile=(list,settings,follow,teams)=>{const st=settings||mySettings(),fo=myFollows()||follow||null,mt=myTeamsNow()||teams||null;return Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'},settings:st||undefined,follow:fo||undefined,my_teams:mt||undefined})};
 // two copies of the same pick (this browser, the file, the recorder): keep the one recorded first, at its price,
 // and take a result from whichever copy has one. A rewritten copy (higher rev: the stale-feed rules applied after the
 // fact, with stakes replayed) wins over older ones, and a pick taken out (drop) stays out whatever the other copy says.
@@ -120,6 +122,6 @@ async function saveNow(){if(!canFile){download();return 'download'}
 async function forget(){F.h=null;F.st='none';try{await idb.set('paperFile',null)}catch(e){}tell()}
 function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(toFile(load()),null,2)+'\n'],{type:'application/json'}));a.download=FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 // follow or unfollow a game on any page: save, so the recorder knows (only if the file is connected and allowed)
-if(typeof window!=='undefined'){let t=null;window.addEventListener('sa-follow',()=>{clearTimeout(t);t=setTimeout(()=>autosave(),2000)})}
+if(typeof window!=='undefined'){let t=null;const later=()=>{clearTimeout(t);t=setTimeout(()=>autosave(),2000)};window.addEventListener('sa-follow',later);window.addEventListener('sa-myteams',later)}
 return{dayLine,shown,guardFix,stateOf,mergePaper,mySettings,KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
 if(typeof module!=='undefined')module.exports={PB};

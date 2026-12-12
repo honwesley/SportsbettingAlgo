@@ -153,7 +153,7 @@ const same=(m,t)=>m.g===grp(SP)&&((m.abbr&&t.abbr&&m.abbr===t.abbr)||(nrm(m.loc)
 const isMy=()=>!!(V.d&&myList().some(m=>same(m,V.d.team)));
 function toggleMy(){if(!V.d)return;const t=V.d.team,L=myList(),i=L.findIndex(m=>same(m,t));
  if(i>=0)L.splice(i,1);else L.push({g:grp(SP),loc:t.loc,name:t.name,abbr:t.abbr,lg:grp(SP)==='college'?'College':NAME});
- try{localStorage.setItem(MK,JSON.stringify(L))}catch(e){}$('tmHero').innerHTML=heroHTML(V.d)}
+ try{localStorage.setItem(MK,JSON.stringify(L))}catch(e){}window.dispatchEvent(new Event('sa-myteams'));$('tmHero').innerHTML=heroHTML(V.d)}
 
 // ---------- clicks ----------
 async function openGame(id){const g=V.d&&V.d.games.find(x=>x.id===id);if(!g||V.opening)return;V.opening=id;
