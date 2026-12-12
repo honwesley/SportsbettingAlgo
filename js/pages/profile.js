@@ -315,12 +315,61 @@ $('hiT').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if
 $('hiPg').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){V.page+= +b.dataset.p;history_()}});
 $('hiCsv').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BT.csv(hlist())],{type:'text/csv'}));a.download=`sports-algo-bets_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 
+// ---------- open bets: every unsettled bet, grouped by game, with the live score and whether it's winning right now ----------
+const OPN={games:new Map(),busy:false,at:0,timer:null};
+const openList=()=>ALL.filter(b=>!b.res&&(V.l==='all'||b.sp===V.l));
+// the ESPN game behind each open bet (same lookup the lab uses: the game's Pacific day, then a day either side)
+async function openFetch(){if(OPN.busy||typeof GL==='undefined')return;OPN.busy=true;
+ try{const need=new Map();for(const b of ALL.filter(x=>!x.res&&x.gid&&x.sp)){const day=BT.dayOf(b);const k=b.sp+'|'+day;if(!need.has(k))need.set(k,{sp:b.sp,day,ids:new Set()});need.get(k).ids.add(String(b.gid))}
+  await Promise.all([...need.values()].map(async n=>{const left=new Set(n.ids);
+   for(const d of[n.day,GL.shiftDay(n.day,-1),GL.shiftDay(n.day,1)]){if(!left.size)break;try{const r=await GL.fetchDay(n.sp,d,null,true);for(const g of r.games||[])if(left.has(String(g.id))){OPN.games.set(n.sp+':'+g.id,g);left.delete(String(g.id))}}catch(e){}}}));
+  OPN.at=Date.now()}finally{OPN.busy=false}
+ if(V.tab==='open')openRender()}
+const gKey=b=>b.sp+':'+b.gid;
+function liveRes(b,g){if(!g||g.st==='pre'||!b.rule||g.mma)return null;const as=g.a&&g.a.score,hs=g.h&&g.h.score;if(as==null||hs==null)return null;
+ const r=BT.outcome(b.rule,as,hs);if(!r)return null;
+ // totals: an over that's already through can't lose
+ return{r,locked:g.st==='post'||(b.rule.m==='tot'&&b.rule.p==='o'&&as+hs>b.rule.L)}}
+function openStatus(g){if(!g)return{cls:'',txt:'Looking up the game…'};if(g.st==='in')return{cls:'live',txt:g.sd||'Live'};
+ if(g.st==='post')return{cls:'done',txt:`${g.sd||'Final'} · settling`};
+ const t=new Date(g.t);return{cls:'pre',txt:isNaN(t)?(g.sd||'Upcoming'):t.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})+' · '+t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}}
+function openRender(){const L=openList();$('pfOpenN').textContent=L.length;
+ if(!L.length){$('poSum').innerHTML='';$('poList').innerHTML=`<div class="pf-card po-none"><h2>No open ${PAPER?'picks':'bets'}</h2><p class="cap">${V.l==='all'?'Everything you logged has settled.':`No open ${esc(NAME[V.l]||V.l)} ${PAPER?'picks':'bets'}.`} ${PAPER?'Live Picks records new ones while games are on.':'Log one from the <a href="lab.html">lab</a>.'}</p></div>`;return}
+ const win=b=>Math.max(0,BT.qtyOf(b)-(+b.stake||0));
+ const risk=L.reduce((s,b)=>s+(+b.stake||0),0),pay=L.reduce((s,b)=>s+win(b),0),ev=L.reduce((s,b)=>s+(fin(b.mp)&&b.cost>0?(+b.stake||0)*(b.mp/b.cost-1):0),0);
+ let up=0,down=0;const groups=new Map();
+ for(const b of L){const k=BT.isParlay(b)?'parlay':b.gid&&b.sp?gKey(b):'other:'+b.id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(b)}
+ const G=[...groups.entries()].map(([k,bets])=>({k,bets,g:OPN.games.get(k)||null}));
+ const rk=x=>x.k==='parlay'?3:!x.g?2:x.g.st==='in'?0:x.g.st==='pre'?1:2;
+ G.sort((a,b)=>rk(a)-rk(b)||String(a.g?a.g.t:a.bets[0].gt||'').localeCompare(String(b.g?b.g.t:b.bets[0].gt||'')));
+ const rows=G.map(({k,bets,g})=>{const b0=bets[0],st=k==='parlay'?{cls:'',txt:'Each leg settles with its game'}:openStatus(g);
+  const sc=g&&g.st!=='pre'&&g.a&&g.a.score!=null?`<span class="po-sc">${esc(g.a.abbr||b0.away)} <b>${g.a.score}</b> – <b>${g.h.score}</b> ${esc(g.h.abbr||b0.home)}</span>`:'';
+  const tot=bets.reduce((s,b)=>s+(+b.stake||0),0),tw=bets.reduce((s,b)=>s+win(b),0);
+  const head=k==='parlay'?`<b class="po-g">Parlays</b>`:`<span class="po-lg">${esc(NAME[b0.sp]||b0.sp||'')}</span>${gameTxt(b0)}`;
+  return `<article class="pf-card po-game ${st.cls}"><header class="po-h"><div class="po-ht">${head}<span class="po-st ${st.cls}">${st.cls==='live'?'<i class="po-dot" aria-hidden="true"></i>':''}${esc(st.txt)}</span></div>${sc}<span class="po-tot">${money(tot)} riding · <b>${money(tw)}</b> to win</span></header>
+   <ul class="po-bets">${bets.map(b=>{const lr=liveRes(b,g);if(lr){if(lr.r==='win')up++;else if(lr.r==='loss')down++}
+    const legs=BT.isParlay(b)?`<span class="po-legs">${b.rule.legs.map(l=>`<span class="po-leg ${l.res||''}">${esc(l.label||'Leg')}${l.res?` · ${l.res==='win'?'won':l.res==='loss'?'lost':l.res}`:''}</span>`).join('')}</span>`:'';
+    const now=lr?`<span class="po-now ${lr.r}" title="${lr.locked?'Already decided by the score':'If the game ended at this score'}">${lr.r==='win'?(lr.locked?'Cashing':'Winning'):lr.r==='loss'?'Losing':'Push'} now</span>`:'';
+    return `<li class="po-b"><div class="po-bl"><b>${esc(b.label)}</b>${now}${legs}<small>Logged ${esc(fdate(b.at))} ${esc(new Date(b.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}${b.state?' · '+esc(b.state.split(' · ').slice(1).join(' · ')||b.state):''}${BT.isModel(b)?' · model pick':''}</small></div>
+     <dl class="po-n"><div><dt>Paid</dt><dd>${pct(b.cost)} <small>${toAm(b.cost)}</small></dd></div><div><dt>Model</dt><dd>${pct(b.mp)}</dd></div><div><dt>Edge</dt><dd class="${cls(b.edge)}">${pts(b.edge)}</dd></div><div><dt>Stake</dt><dd>${money(+b.stake||0)}</dd></div><div><dt>To win</dt><dd class="pos">${money(win(b))}</dd></div></dl></li>`}).join('')}</ul></article>`}).join('');
+ const live=G.filter(x=>x.g&&x.g.st==='in').length;
+ $('poSum').innerHTML=[['Open',`${L.length}`,`${G.filter(x=>x.k!=='parlay').length} game${G.length===1?'':'s'}${live?` · <b class="po-lv">${live} live</b>`:''}`],['Riding',money(risk),'total staked'],['To win',money(pay),`if every one hits`],['Expected',smoney(ev),'by the model, at the prices paid',cls(ev)],['Right now',`${up}–${down}`,'winning – losing on the live score']]
+  .map(([k,v,s,c])=>`<div class="pf-k"><span>${k}</span><strong class="${c||''}">${v}</strong><small>${s}</small></div>`).join('');
+ $('poList').innerHTML=rows}
+function setTab(v,push){V.tab=v==='open'?'open':'all';document.querySelectorAll('#pfTabs button').forEach(b=>{const on=b.dataset.v===V.tab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+ const empty=!ALL.length;$('pfOpen').hidden=V.tab!=='open';$('pfBody').hidden=V.tab==='open'||empty;$('pfEmpty').hidden=V.tab==='open'||!empty;$('pfRange').hidden=V.tab==='open';
+ if(push)history.replaceState(null,'',location.pathname+location.search+(V.tab==='open'?'#open':''));
+ if(V.tab==='open'){openRender();if(Date.now()-OPN.at>20e3)openFetch()}else{render();requestAnimationFrame(draw)}}
+$('pfTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)setTab(b.dataset.v,true)});
+$('pfTabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const v=V.tab==='open'?'all':'open';setTab(v,true);$(v==='open'?'tabOpen':'tabAll').focus()});
+setInterval(()=>{if(!document.hidden&&V.tab==='open'&&openList().length)openFetch()},30e3);
+
 // ---------- put it together ----------
 function since(){const D=ALL.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));if(!D.length)return PAPER?'No paper picks yet.':'No bets logged yet.';
  if(PAPER){const days=new Set(D.map(b=>BT.dayOf(b))).size;return `Paper picks since ${fdate(D[0].at,{month:'long',day:'numeric',year:'numeric'})} · ${D.length} over ${days} day${days>1?'s':''} · ¼ Kelly, $${PB.BANK} a day`}
  const lg=[...new Set(D.map(b=>NAME[b.sp]||b.sp))].join(', ');return `Betting since ${fdate(D[0].at,{month:'long',day:'numeric',year:'numeric'})} · ${D.length} bet${D.length>1?'s':''} · ${lg}`}
-function draw(){const L=sel();equity(L);calib(L)}
-function render(){try{byDay()}catch(e){}const L=sel();
+function draw(){if(V.tab==='open'||!$('pfBody').clientWidth)return;const L=sel();equity(L);calib(L)}
+function render(){try{$('pfOpenN').textContent=openList().length}catch(e){}if(V.tab==='open'){document.querySelectorAll('#pfLg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===V.l));$('pfSince').textContent=since();openRender();return}try{byDay()}catch(e){}const L=sel();
  document.querySelectorAll('#pfRange button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===V.r));
  document.querySelectorAll('#pfLg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===V.l));
  $('pfSince').textContent=since();
@@ -330,6 +379,6 @@ function render(){try{byDay()}catch(e){}const L=sel();
  kpis(L);draw();if(V.byMo)months(L);else calendar(L);table(L);streaks(L);history_()}
 let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(draw)}).observe($('pfBody'));
 document.querySelectorAll('#pfMode a').forEach(x=>{if((x.dataset.m==='paper')===PAPER)x.setAttribute('aria-current','page')});{const bk=$('pfBank').closest('.pf-bank');if(bk)bk.hidden=PAPER}document.body.classList.toggle('pf-paper',PAPER);
-profileUI();srcUI();render();fileInit();
+profileUI();srcUI();V.tab=location.hash==='#open'?'open':'all';setTab(V.tab);fileInit();if(ALL.some(b=>!b.res))setTimeout(openFetch,400);
 setTimeout(()=>PAPER?PB.sweep().then(n=>{if(n)PB.autosave()}):BT.sweep(),1500);setInterval(()=>{if(document.hidden)return;if(PAPER)PB.sweep().then(n=>{if(n)PB.autosave()});else if(BT.openCount())BT.sweep()},120e3);
 }

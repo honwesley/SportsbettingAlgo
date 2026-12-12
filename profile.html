@@ -64,8 +64,13 @@
     <label class="pf-bank">Starting bankroll $<input id="pfBank" inputmode="decimal" placeholder="1000"></label>
   </div>
 
+  <nav class="pf-tabs" id="pfTabs" role="tablist" aria-label="Profile view"><button type="button" role="tab" id="tabAll" data-v="all" aria-controls="pfBody">Overview</button><button type="button" role="tab" id="tabOpen" data-v="open" aria-controls="pfOpen">Open bets <b class="pf-tn" id="pfOpenN">0</b></button></nav>
   <div id="pfEmpty" class="pf-empty" hidden></div>
-  <div id="pfBody">
+  <section id="pfOpen" class="pf-open" role="tabpanel" aria-labelledby="tabOpen" hidden>
+    <div class="po-sum" id="poSum"></div>
+    <div class="po-list" id="poList"></div>
+  </section>
+  <div id="pfBody" role="tabpanel" aria-labelledby="tabAll">
   <section class="pf-kpis" id="pfKpis" aria-label="Summary"></section>
 
   <section class="pf-card pf-wide">

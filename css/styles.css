@@ -2155,3 +2155,56 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 @keyframes psPh{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
 @media (max-width:560px){.ps-ph{height:72px}.ps-hs{width:72px}.ps-ig{width:120px}}
 @media (prefers-reduced-motion:reduce){.ps-xw,.ps-xi,.ps-pl b>span{transition:none}.ps-on,.ps-x.open .ps-ph{animation:none}}
+
+/* ---------- Profile: Overview / Open bets tabs ---------- */
+.pf-tabs{display:flex;gap:4px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.pf-tabs button{position:relative;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border:0;background:transparent;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer;transition:color .15s}
+.pf-tabs button:hover{color:var(--ink)}
+.pf-tabs button::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--mark);transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.pf-tabs button[aria-selected=true]{color:var(--ink)}
+.pf-tabs button[aria-selected=true]::after{transform:scaleX(1)}
+.pf-tabs button:focus-visible{outline:2px solid var(--mark);outline-offset:-2px;border-radius:8px}
+.pf-tn{min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;font:700 11.5px Inter,sans-serif;background:color-mix(in srgb,var(--mark) 22%,transparent);color:var(--markText)}
+.po-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-bottom:12px}
+@media(min-width:1000px){.po-sum{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.po-lv{color:#2fbf71}
+.po-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px;align-items:start}
+.po-list .pf-card{margin:0}
+.po-none{grid-column:1/-1;text-align:center;padding:28px 16px}.po-none h2{margin:0 0 6px}
+.po-game{position:relative;overflow:hidden}
+.po-game.live{border-color:color-mix(in srgb,#2fbf71 45%,var(--line))}
+.po-game.live::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#2fbf71,color-mix(in srgb,#2fbf71 20%,transparent))}
+.po-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.po-ht{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 220px}
+.po-ht .bt-go{font:700 17px "Barlow Condensed",sans-serif;text-align:left}
+.po-g{font:700 17px "Barlow Condensed",sans-serif}
+.po-lg{font:600 10.5px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.po-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.po-st.live{color:#2fbf71;font-weight:600}
+.po-dot{width:7px;height:7px;border-radius:50%;background:#2fbf71;animation:psOn 1.8s ease-out infinite}
+.po-sc{font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.po-sc b{font:700 22px/1 "Barlow Condensed",sans-serif}
+.po-tot{flex-basis:100%;font-size:12px;color:var(--mute)}
+.po-tot b{color:var(--ink)}
+.po-bets{list-style:none;margin:0;padding:0}
+.po-b{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.po-b:last-child{border-bottom:0;padding-bottom:0}
+.po-bl{flex:1 1 200px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.po-bl b{font-weight:650}
+.po-bl small{flex-basis:100%;font-size:11.5px;color:var(--mute)}
+.po-now{padding:1px 8px;border-radius:99px;font:600 11px Inter,sans-serif;border:1px solid var(--line);color:var(--mute)}
+.po-now.win{color:#2fbf71;border-color:color-mix(in srgb,#2fbf71 50%,transparent);background:color-mix(in srgb,#2fbf71 10%,transparent)}
+.po-now.loss{color:#ef5a5a;border-color:color-mix(in srgb,#ef5a5a 50%,transparent);background:color-mix(in srgb,#ef5a5a 9%,transparent)}
+.po-legs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px}
+.po-leg{font-size:11.5px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--mute)}
+.po-leg.win{color:#2fbf71}.po-leg.loss{color:#ef5a5a;text-decoration:line-through}
+.po-n{display:flex;gap:14px;margin:0;font-variant-numeric:tabular-nums}
+.po-n div{display:flex;flex-direction:column;align-items:flex-end;min-width:44px}
+.po-n dt{font:600 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.po-n dd{margin:0;font-size:13.5px;font-weight:600;white-space:nowrap}
+.po-n dd small{font-weight:400;color:var(--mute);font-size:11px}
+@media(max-width:560px){.po-n{width:100%;justify-content:space-between;gap:6px}.po-n div{min-width:0}}
+.pf-open .po-game{animation:poIn .32s cubic-bezier(.2,.7,.2,1) both}
+@keyframes poIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pf-open .po-game,.po-dot{animation:none}.pf-tabs button::after{transition:none}}
+.po-ht .bt-go{align-self:flex-start}
