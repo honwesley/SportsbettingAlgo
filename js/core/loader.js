@@ -275,8 +275,11 @@ function parseStandings(j,sp){const out=new Map();
 const STF={nba:'basketball/nba',nfl:'football/nfl',nhl:'hockey/nhl',mlb:'baseball/mlb',cbb:'basketball/mens-college-basketball',cfb:'football/college-football'};
 function parseStandingsFull(j,sp){const confs=[];const walk=n=>{if(!n)return;if(n.standings&&Array.isArray(n.standings.entries)&&n.standings.entries.length){confs.push(n);return}(n.children||[]).forEach(walk)};walk(j);
  return confs.map(c=>{const rows=byRecord(c.standings.entries,sp).map(x=>{const e=x.e,t=e.team||{},st=e.stats||[],v=k=>{const s=st.find(x=>x.name===k&&!/_/.test(x.type||''));return s?s:null},num=k=>{const s=v(k);return s&&isFinite(+s.value)?+s.value:NaN};
-   const tot=st.find(x=>x.type==='total'),rec=tot?String(tot.displayValue||'').replace(/,.*$/,''):`${num('wins')||0}-${num('losses')||0}`;
-   return{id:String(t.id||''),abbr:t.abbreviation||'',loc:t.location||'',name:t.name||'',disp:t.displayName||'',c:t.color||'',rec,seed:num('playoffSeed'),pct:num('winPercent'),pts:num('points'),gb:(v('gamesBehind')||{}).displayValue||'',conf:(()=>{const s=v('vs. Conf.')||st.find(x=>x.type==='vsconf');return s?s.displayValue:''})(),strk:(v('streak')||{}).displayValue||'',rank:x.rank,comp:x.comp}});
+   const ty=(...k)=>{const s=st.find(x=>k.includes(x.type));return s?String(s.displayValue||'').replace(/,.*$/,''):''};const tot=st.find(x=>x.type==='total'),rec=tot?String(tot.displayValue||'').replace(/,.*$/,''):`${num('wins')||0}-${num('losses')||0}`;
+   return{id:String(t.id||''),abbr:t.abbreviation||'',loc:t.location||'',name:t.name||'',disp:t.displayName||'',c:t.color||'',rec,seed:num('playoffSeed'),pct:num('winPercent'),pts:num('points'),gb:(v('gamesBehind')||{}).displayValue||'',conf:(()=>{const s=v('vs. Conf.')||st.find(x=>x.type==='vsconf');return s?s.displayValue:''})(),strk:(v('streak')||{}).displayValue||'',rank:x.rank,comp:x.comp,
+    // for the hover card: logo, splits, last 10, scoring
+    logo:(t.logos&&t.logos[0]&&t.logos[0].href)||'',home:ty('home','homerecord'),road:ty('road','awayrecord'),l10:ty('lasttengames'),div:ty('vsdiv','vsdivision','intradivision'),
+    pf:num('pointsFor'),pa:num('pointsAgainst'),apf:num('avgPointsFor'),apa:num('avgPointsAgainst'),diff:(v('pointDifferential')||v('pointsDiff')||{}).displayValue||'',gp:num('gamesPlayed'),clinch:(v('clincher')||{}).displayValue||''}});
   const nm=String(c.name||'');return{name:/Football Conference$/.test(nm)&&c.abbreviation?c.abbreviation:nm.replace(/ Conference$/,''),abbr:c.abbreviation||'',rows}})}
 // AP Top 25 for college: team id → rank (cached 6 hours)
 // seasons as ESPN numbers them: football by the year it starts (2026), basketball and hockey by the year it ends (2027 = 2026-27)
@@ -291,7 +294,7 @@ async function apRanks(sp,season){if(sp!=='cbb'&&sp!=='cfb')return new Map();con
  const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${STF[sp]}/rankings${old?'?seasons='+encodeURIComponent(season):''}`);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
  const k=(j.rankings||[]).find(x=>x.type==='ap')||(j.rankings||[])[0]||{},rows=(k.ranks||[]).filter(x=>x.team&&x.current<=25).map(x=>[String(x.team.id),x.current]);
  try{localStorage.setItem(K,JSON.stringify({at:Date.now(),rows}))}catch(e){}return new Map(rows)}
-async function standingsFull(sp,season){if(!STF[sp])return[];const old=pastSeason(sp,season),K='sa-standings-full3-'+sp+(old?'-'+season:'');
+async function standingsFull(sp,season){if(!STF[sp])return[];const old=pastSeason(sp,season),K='sa-standings-full4-'+sp+(old?'-'+season:'');
  try{const c=JSON.parse(localStorage.getItem(K)||'null');if(c&&Date.now()-c.at<(old?7*864e5:3*36e5)&&c.confs.length)return c.confs}catch(e){}
  const r=await fetch(`https://site.api.espn.com/apis/v2/sports/${STF[sp]}/standings${old?'?season='+encodeURIComponent(season):''}`);if(!r.ok)throw new Error('HTTP '+r.status);const confs=parseStandingsFull(await r.json(),sp);
  try{localStorage.setItem(K,JSON.stringify({at:Date.now(),confs}))}catch(e){}return confs}
