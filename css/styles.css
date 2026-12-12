@@ -2208,3 +2208,7 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 @keyframes poIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.pf-open .po-game,.po-dot{animation:none}.pf-tabs button::after{transition:none}}
 .po-ht .bt-go{align-self:flex-start}
+/* light yellow line under the bet file block, separating it from My bets / Paper picks */
+.bf{position:relative;margin-bottom:16px}
+.bf::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--mark) 35%,transparent);pointer-events:none}
+.bf[hidden]::after{display:none}
