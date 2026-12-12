@@ -1137,21 +1137,73 @@ GP.init({current:()=>LF.id,onPick:(g,sp,date)=>{PG.sport=sp;try{PG.date=date}cat
  try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 
 // ---------- Player Stats: the box score of the game the lab is following (same ESPN feed, every 20 s) ----------
-const PSV={side:'a'};
+const PSV={side:'a',sort:{},open:null};
+// a column: label, the value to show, the value to sort by. Fractions (FG 3/9) sort by makes, then attempts.
+const PSC=(l,k,o={})=>({l,k,...o});
+const PSCOLS={
+ bb:[PSC('MIN','minutes',{raw:1}),PSC('PTS','points'),PSC('REB','rebounds'),PSC('AST','assists'),PSC('FG','fieldGoalsMade',{fr:'fieldGoalsAttempted'}),PSC('3PT','threePointFieldGoalsMade',{fr:'threePointFieldGoalsAttempted'}),PSC('PRA','pra',{hi:1}),PSC('STL','steals'),PSC('BLK','blocks'),PSC('PF','fouls')],
+ hk:[PSC('G','goals'),PSC('A','assists'),PSC('PTS','hpoints',{hi:1}),PSC('SOG','shots'),PSC('HIT','hits'),PSC('TOI','timeOnIce',{raw:1}),PSC('+/-','plusMinus')],
+ hkG:[PSC('SA','shotsAgainst'),PSC('SV','saves'),PSC('GA','goalsAgainst'),PSC('SV%','savePct',{raw:1})],
+ mlbB:[PSC('H-AB','hits',{fr:'atBats'}),PSC('R','runs'),PSC('H','hits'),PSC('RBI','RBIs'),PSC('HR','homeRuns'),PSC('BB','walks'),PSC('K','strikeouts'),PSC('H+R+RBI','hrr',{hi:1})],
+ mlbP:[PSC('IP','pOuts',{ip:1}),PSC('H','hits',{cat:1}),PSC('R','runs',{cat:1}),PSC('ER','earnedRuns'),PSC('BB','walks',{cat:1}),PSC('K','pK'),PSC('PC','pitches',{cat:1})],
+ fbP:[PSC('C/ATT','completions',{fr:'passingAttempts'}),PSC('YDS','passingYards'),PSC('TD','passingTouchdowns'),PSC('INT','interceptions')],
+ fbR:[PSC('CAR','rushingAttempts'),PSC('YDS','rushingYards'),PSC('TD','rushingTouchdowns')],
+ fbC:[PSC('REC','receptions'),PSC('YDS','receivingYards'),PSC('TD','receivingTouchdowns'),PSC('TGT','receivingTargets')]};
 function psRender(){const body=$('psBody');if(!body)return;const here=LF.id&&LF.sp===st.sport,N=names();
  $('psTeam').innerHTML=here?['a','h'].map(k=>`<button type="button" data-side="${k}" aria-pressed="${PSV.side===k}">${esc(k==='a'?N.a:N.h)}</button>`).join(''):'';
  if(!here){$('psSrc').textContent='';body.innerHTML='<p class="cap">No game loaded.</p>';return}
- const P=LF.raw?PS.parse(LF.raw):[];$('psSrc').textContent=P.length?['ESPN box score',LF.st==='final'?'final':LF.last?'updated '+lfAgo():''].filter(Boolean).join(' · '):'';
- if(!P.length){body.innerHTML=`<p class="cap">${LF.st==='pre'||LF.st==='wait'?'The game hasn\u2019t started yet.':'No box score yet.'}</p>`;return}
- const f=PS.fam(st.sport),mine=P.filter(p=>p.side===PSV.side||(!p.side&&PSV.side==='a'));
+ const J=LF.raw,P=J?PS.parse(J):[];$('psSrc').textContent=P.length?['ESPN box score',LF.st==='final'?'final':LF.last?'updated '+lfAgo():''].filter(Boolean).join(' · '):'';
+ if(!P.length){body.innerHTML=`<p class="cap">${LF.st==='pre'||LF.st==='wait'?'The game hasn’t started yet.':'No box score yet.'}</p>`;return}
+ const f=PS.fam(st.sport),mine=P.filter(p=>p.side===PSV.side||(!p.side&&PSV.side==='a')),live=LF.st==='live';
+ const sit=(J&&(J.situation||(J.header&&J.header.competitions&&J.header.competitions[0]&&J.header.competitions[0].situation)))||{};
+ const sid=x=>x&&String((x.athlete&&x.athlete.id)||x.playerId||x.id||'');
  const fmt=v=>v==null||v===''||(typeof v==='number'&&!isFinite(v))?'–':typeof v==='number'?String(Math.round(v*10)/10):String(v);
- const raw=(p,cat,key)=>{const c=p.cats[cat]||Object.values(p.cats)[0];if(!c)return '';const i=c.keys.findIndex(k=>k===key||k.split(/[-/]/)[0]===key);return i<0?'':c.stats[i]};
- const table=(title,rows,cols,cat)=>rows.length?`<div class="ps-t"><p class="ps-cap">${title}</p><table><thead><tr><th scope="col">Player</th>${cols.map(c=>`<th scope="col">${c[0]}</th>`).join('')}<th><span class="vh">Bet</span></th></tr></thead><tbody>${rows.map(p=>`<tr${p.dnp?' class="dnp"':''}><th scope="row"><b>${esc(p.short||p.name)}</b><small>${esc(p.pos)}${p.starter?' · starter':''}${p.dnp?' · did not play':''}</small></th>${cols.map(c=>{const v=c[1]==='minutes'||c[1]==='timeOnIce'||c[1]==='savePct'||c[1]==='completions'?raw(p,cat,c[1]==='completions'?'completions/passingAttempts':c[1]):p.v[c[1]];return `<td>${esc(fmt(v))}</td>`}).join('')}<td><button type="button" class="ps-bet" data-pid="${esc(p.id)}" title="Bet on ${esc(p.name)}">+ Bet</button></td></tr>`).join('')}</tbody></table></div>`:'';
+ const raw=(p,cat,key)=>{const c=p.cats[cat]||Object.values(p.cats)[0];if(!c)return '';let i=c.keys.indexOf(key);if(i<0)i=c.keys.findIndex(k=>k.split(/[-/]/)[0]===key);return i<0?'':c.stats[i]};
+ const cv=(p,c,cat)=>{if(p.dnp)return{show:'–',sv:NaN};if(c.cat||c.raw){const r=raw(p,cat,c.k);return{show:r===''?'–':r,sv:c.raw&&/:/.test(r)?r.split(':').reduce((m,x)=>m*60+(+x||0),0):parseFloat(String(r).replace(/[^0-9.\-]/g,''))}}
+  if(c.ip){const o=p.v.pOuts;return{show:isFinite(o)?Math.floor(o/3)+'.'+o%3:'–',sv:o}}
+  const v=p.v[c.k];if(c.fr){const t=p.v[c.fr];return{show:isFinite(v)&&isFinite(t)?`${v}/${t}`:'–',sv:(isFinite(v)?v:-1)*1000+(isFinite(t)?t:0)}}
+  return{show:fmt(v),sv:v}};
+ const table=(id,title,rows,cols,cat)=>{if(!rows.length)return '';
+  // who is in the game right now: ESPN's own flag (the five on the floor in basketball, the pitcher on the mound) while it's live;
+  // baseball batters use the live situation's batter. Skipped when ESPN marks everyone in (football) or no one (hockey).
+  const on=new Set();if(live){const fl=rows.filter(p=>p.act[cat]);if(fl.length&&fl.length<rows.length)fl.forEach(p=>on.add(p.id));
+   if(f==='mlb'&&cat==='batting'){on.clear();const b=sid(sit.batter);if(b)on.add(b)}}
+  const S=PSV.sort[id]||{k:'',d:-1},ci=cols.findIndex(c=>c.l===S.k);
+  const ord=p=>p.ordc[cat]!=null&&p.ordc[cat]>=0?p.ordc[cat]:p.ord;
+  const R=rows.slice().sort((a,b)=>{if(a.dnp!==b.dnp)return a.dnp?1:-1;if(ci<0)return(ord(a)-ord(b))*(S.d>0?-1:1);
+   const x=cv(a,cols[ci],cat).sv,y=cv(b,cols[ci],cat).sv,nx=isFinite(x)?x:-1e9,ny=isFinite(y)?y:-1e9;return(ny-nx)*(S.d<0?1:-1)||ord(a)-ord(b)});
+  const th=(l,key,cls='')=>{const sel=S.k===key;return `<th scope="col" class="${cls}${sel?' on':''}" aria-sort="${sel?(S.d<0?'descending':'ascending'):'none'}"><button type="button" class="ps-so" data-t="${id}" data-k="${esc(key)}">${esc(l)}<i aria-hidden="true">${sel?(key===''?(S.d<0?'':'↑'):(S.d<0?'↓':'↑')):''}</i></button></th>`};
+  const n=cols.length+2;
+  return `<div class="ps-t"><p class="ps-cap">${title}</p><table><thead><tr>${th('Player','','ps-pc')}${cols.map(c=>th(c.l,c.l,c.hi?'ps-hi':'')).join('')}<th><span class="vh">Bet</span></th></tr></thead><tbody>${R.map(p=>{const isOn=on.has(p.id),op=PSV.open===id+':'+p.id;
+   return `<tr class="ps-r${p.dnp?' dnp':''}${isOn?' on':''}${op?' open':''}" data-pk="${esc(id+':'+p.id)}"><th scope="row" class="ps-pl" tabindex="0"><span class="ps-nm">${isOn?`<i class="ps-on" title="${f==='mlb'?(cat==='batting'?'At bat now':'Pitching now'):'On the floor now'}"><span class="vh">In the game now</span></i>`:''}<b><span class="ps-sh">${esc(p.short||p.name)}</span><span class="ps-fn">${esc(p.name)}</span></b></span><small>${p.jersey?'#'+esc(p.jersey)+' · ':''}${esc(p.pos)}${p.starter?' · starter':''}${p.dnp?' · did not play':''}</small></th>${cols.map(c=>`<td${c.hi?' class="ps-hi"':''}>${esc(cv(p,c,cat).show)}</td>`).join('')}<td><button type="button" class="ps-bet" data-pid="${esc(p.id)}" title="Bet on ${esc(p.name)}">+ Bet</button></td></tr>
+   <tr class="ps-x${op?' open':''}" aria-hidden="${!op}"><td colspan="${n}"><div class="ps-xw"><div class="ps-xi">${op?psCard(p,J):''}</div></div></td></tr>`}).join('')}</tbody></table></div>`};
  let h='';
- if(f==='bb'){const R=mine.filter(p=>!p.dnp).sort((a,b)=>(b.v.points||0)-(a.v.points||0));h=table('',[...R,...mine.filter(p=>p.dnp)],PS.COLS.bb,Object.keys((mine[0]||{}).cats||{})[0])}
- else if(f==='hk'){h=table('Skaters',mine.filter(p=>!p.goalie).sort((a,b)=>(b.v.hpoints||0)-(a.v.hpoints||0)||(b.v.shots||0)-(a.v.shots||0)),PS.COLS.hk,'forwards')+table('Goalies',mine.filter(p=>p.goalie),PS.COLS.hkG,'goalies')}
- else{const has=c=>mine.filter(p=>p.cats[c]);h=table('Passing',has('passing'),PS.COLS.fbP,'passing')+table('Rushing',has('rushing').sort((a,b)=>(b.v.rushingYards||0)-(a.v.rushingYards||0)),PS.COLS.fbR,'rushing')+table('Receiving',has('receiving').sort((a,b)=>(b.v.receivingYards||0)-(a.v.receivingYards||0)),PS.COLS.fbC,'receiving')}
+ if(f==='bb')h=table('bb','',mine,PSCOLS.bb,Object.keys((mine[0]||{}).cats||{})[0]);
+ else if(f==='hk'){const sk=mine.filter(p=>!p.goalie);h=table('hk','Skaters',sk,PSCOLS.hk,'forwards')+table('hkG','Goalies',mine.filter(p=>p.goalie),PSCOLS.hkG,'goalies')}
+ else if(f==='mlb'){const has=c=>mine.filter(p=>p.cats[c]);h=table('mlbB','Batting',has('batting'),PSCOLS.mlbB,'batting')+table('mlbP','Pitching',has('pitching'),PSCOLS.mlbP,'pitching')}
+ else{const has=c=>mine.filter(p=>p.cats[c]);h=table('fbP','Passing',has('passing'),PSCOLS.fbP,'passing')+table('fbR','Rushing',has('rushing'),PSCOLS.fbR,'rushing')+table('fbC','Receiving',has('receiving'),PSCOLS.fbC,'receiving')}
  body.innerHTML=h||'<p class="cap">No stats for this team yet.</p>'}
+// the expanded player card: headshot, a game photo from ESPN's news and highlights (or a team card when there isn't one), full name
+function psCard(p,J){const ph=PS.photo(J,p),lg=st.sport,col=p.teamColor||(typeof teamColor==='function'&&teamColor(p.teamName,null,st.sport))||'';
+ const logo=p.teamLogo||(p.teamId?`https://a.espncdn.com/i/teamlogos/${lg==='cbb'||lg==='cfb'?'ncaa':lg}/500/${lg==='cbb'||lg==='cfb'?p.teamId:p.team.toLowerCase()}.png`:'');
+ const hs=p.head||`https://a.espncdn.com/i/headshots/${lg==='cbb'?'mens-college-basketball':lg==='cfb'?'college-football':lg}/players/full/${p.id}.png`;
+ return `<figure class="ps-ph ps-hs"><img src="${esc(hs)}" alt="${esc(p.name)} headshot" loading="lazy" onerror="this.parentNode.classList.add('none')"><span class="ps-ini">${esc(p.name.split(' ').map(x=>x[0]).join('').slice(0,3))}</span></figure>
+ <figure class="ps-ph ps-ig${ph?'':' ps-tc'}"${col?` style="--tc:${esc(col)}"`:''}>${ph?`<img src="${esc(ph)}" alt="${esc(p.name)} in this game" loading="lazy" onerror="this.parentNode.classList.add('ps-tc');this.remove()">`:''}<span class="ps-tcw">${logo?`<img src="${esc(logo)}" alt="" onerror="this.remove()">`:''}<b>${p.jersey?'#'+esc(p.jersey):''}</b></span><figcaption>${ph?'From this game':'No game photo yet'}</figcaption></figure>
+ <div class="ps-xt"><b>${esc(p.name)}</b><span>${[p.jersey?'#'+p.jersey:'',p.pos,p.teamName].filter(Boolean).map(esc).join(' · ')}</span>${p.starter?'<span class="ps-tag">Starter</span>':''}</div>`}
+function psOpen(key){if(PSV.open===key)return;PSV.open=key;const body=$('psBody');
+ body.querySelectorAll('tr.ps-x.open').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-hidden','true');x.previousElementSibling.classList.remove('open')});
+ if(!key)return;const r=[...body.querySelectorAll('tr.ps-r')].find(x=>x.dataset.pk===key);if(!r)return;const x=r.nextElementSibling;
+ const pid=key.split(':')[1],p=(LF.raw?PS.parse(LF.raw):[]).find(q=>q.id===pid);if(!p)return;
+ x.querySelector('.ps-xi').innerHTML=psCard(p,LF.raw);r.classList.add('open');x.setAttribute('aria-hidden','false');requestAnimationFrame(()=>x.classList.add('open'))}
+let psT=null;
+const psKey=t=>{const r=t&&t.closest&&t.closest('tr.ps-r,tr.ps-x');return r?(r.classList.contains('ps-x')?r.previousElementSibling.dataset.pk:r.dataset.pk):null};
+$('psBody').addEventListener('mouseover',e=>{const k=psKey(e.target);clearTimeout(psT);
+ if(k&&e.target.closest('.ps-pl'))psT=setTimeout(()=>psOpen(k),110);   // hovering a name opens its card
+ else if(k!==PSV.open)psT=setTimeout(()=>psOpen(null),160)});         // anywhere but the open player's rows closes it
+$('psBody').addEventListener('mouseleave',()=>{clearTimeout(psT);psT=setTimeout(()=>psOpen(null),160)});
+$('psBody').addEventListener('focusin',e=>{const th=e.target.closest('.ps-pl');if(th)psOpen(th.parentNode.dataset.pk)});
+$('psBody').addEventListener('click',e=>{const b=e.target.closest('.ps-so');if(!b)return;const id=b.dataset.t,k=b.dataset.k,S=PSV.sort[id]||{k:'',d:-1};
+ PSV.sort[id]=S.k===k?{k,d:-S.d}:{k,d:-1};psRender()});
 $('psTeam').addEventListener('click',e=>{const b=e.target.closest('button[data-side]');if(b){PSV.side=b.dataset.side;psRender()}});
 $('psBody').addEventListener('click',e=>{const b=e.target.closest('.ps-bet');if(!b)return;OT.kind='prop';otKind();otPlayers();$('oPlayer').value=b.dataset.pid;setTab('other');
  $('inputs').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('oLine').focus(),300)});

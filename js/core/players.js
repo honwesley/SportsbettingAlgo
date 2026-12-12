@@ -20,9 +20,11 @@ function parse(j){const box=(j&&j.boxscore&&j.boxscore.players)||[],c=(j&&j.head
   for(const S of T.statistics||[]){const keys=S.keys||[],labels=S.labels||[];
    for(const a of S.athletes||[]){const at=a.athlete||{};if(!at.id)continue;
     let p=out.find(x=>x.id===String(at.id));
-    if(!p){p={id:String(at.id),name:at.displayName||at.shortName||'',short:at.shortName||at.displayName||'',pos:(at.position&&at.position.abbreviation)||'',jersey:at.jersey||'',team:team.abbreviation||'',teamName:team.shortDisplayName||team.displayName||'',side,dnp:!!a.didNotPlay,starter:!!a.starter,cats:{},v:{}};out.push(p)}
+    if(!p){p={id:String(at.id),name:at.displayName||at.shortName||'',short:at.shortName||at.displayName||'',pos:(at.position&&at.position.abbreviation)||(a.position&&a.position.abbreviation)||'',jersey:at.jersey||'',head:(at.headshot&&at.headshot.href)||'',team:team.abbreviation||'',teamId:String(team.id||''),teamName:team.shortDisplayName||team.displayName||'',teamLogo:team.logo||'',teamColor:team.color?'#'+String(team.color).replace('#',''):'',side,dnp:!!a.didNotPlay,starter:!!a.starter,ord:out.filter(x=>x.side===side).length,ordc:{},act:{},cats:{},v:{}};out.push(p)}
     const cat=S.name||'main',row={};keys.forEach((k,i)=>{row[k]=(a.stats||[])[i]});p.cats[cat]={keys,labels,stats:a.stats||[]};
-    for(const[k,val]of Object.entries(row)){if(k.includes('-')||k.includes('/')){const[k1]=k.split(/[-/]/);p.v[k1]=made(val)}else if(p.v[k]==null||!isFinite(p.v[k]))p.v[k]=num(val)}
+    // where ESPN lists the player in this table (starters first, then the bench), and whether ESPN marks them in the game right now
+    p.ordc[cat]=(S.athletes||[]).indexOf(a);if(a.active!=null)p.act[cat]=!!a.active;if(a.batOrder)p.batOrder=a.batOrder;
+    for(const[k,val]of Object.entries(row)){if(k.includes('-')||k.includes('/')){const[k1,k2]=k.split(/[-/]/),[x1,x2]=String(val??'').split(/[-/]/);p.v[k1]=made(val);if(k2&&(p.v[k2]==null||!isFinite(p.v[k2])))p.v[k2]=num(x2)}else if(p.v[k]==null||!isFinite(p.v[k]))p.v[k]=num(val)}
     if(S.name==='goalies')p.goalie=true;}}}
  // derived stats
  for(const p of out){const v=p.v;v.threes=v.threePointFieldGoalsMade;v.pra=(v.points||0)+(v.rebounds||0)+(v.assists||0);v.pr=(v.points||0)+(v.rebounds||0);v.pa=(v.points||0)+(v.assists||0);
@@ -30,6 +32,14 @@ function parse(j){const box=(j&&j.boxscore&&j.boxscore.players)||[],c=(j&&j.head
   // baseball: a pitcher's strikeouts and outs from the pitching table (the batting table has strikeouts too)
   v.hrr=(v.hits||0)+(v.runs||0)+(v.RBIs||0);const pc=p.cats.pitching;if(pc){const at=k=>pc.stats[pc.keys.indexOf(k)];v.pK=num(at('strikeouts'));const ip=String(at('fullInnings.partInnings')??'');const m=ip.match(/^(\d+)(?:\.(\d))?$/);v.pOuts=m?(+m[1])*3+(+m[2]||0):NaN}}
  return out}
+// news and highlight pictures from the same summary whose caption names the player (an in-game photo for the player card)
+function photo(j,p){if(!j||!p)return '';const last=nrm(p.name).split(' ').filter(Boolean).pop();if(!last||last.length<3)return '';
+ const out=[];const add=(url,cap)=>{if(url&&cap&&!/^espn\./.test(cap)&&!/stitcher/.test(url))out.push({url,cap:nrm(cap)})};
+ for(const a of (j.news&&j.news.articles)||[])for(const im of a.images||[])add(im.url,im.caption||im.alt||im.name);
+ for(const im of (j.article&&j.article.images)||[])add(im.url,im.caption||im.alt||im.name);
+ for(const v of j.videos||[])add(v.thumbnail,v.headline||v.description);
+ const full=nrm(p.name),hit=x=>(' '+x.cap+' ').includes(' '+full+' ')||x.cap.split(' ').some(w=>w===last||(w.length>=5&&last.length>w.length&&last.startsWith(w.slice(0,-1))));  // "wemby" finds Wembanyama
+ const m=out.filter(hit);m.sort((a,b)=>(/espncdn\.com\/photo/.test(b.url)?1:0)-(/espncdn\.com\/photo/.test(a.url)?1:0));return m[0]?m[0].url:''}
 const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]/g,'').replace(/\s+(jr|sr|ii|iii|iv)$/,'').trim();
 // a player's number for a stat in a summary; NaN if the player or stat isn't there
 function value(j,rule){const P=parse(j);const p=P.find(x=>rule.pid&&x.id===String(rule.pid))||P.find(x=>nrm(x.name)===nrm(rule.pname));if(!p)return{v:NaN,found:false};
@@ -47,5 +57,5 @@ const COLS={bb:[['MIN','minutes'],['PTS','points'],['REB','rebounds'],['AST','as
  fbP:[['C/ATT','completions'],['YDS','passingYards'],['TD','passingTouchdowns'],['INT','interceptions']],
  fbR:[['CAR','rushingAttempts'],['YDS','rushingYards'],['TD','rushingTouchdowns']],
  fbC:[['REC','receptions'],['YDS','receivingYards'],['TD','receivingTouchdowns'],['TGT','receivingTargets']]};
-return{parse,value,outcome,props,propLabel,label,COLS,fam,nrm}})();
+return{parse,value,outcome,props,propLabel,label,COLS,fam,nrm,photo}})();
 if(typeof module!=='undefined')module.exports={PS};
