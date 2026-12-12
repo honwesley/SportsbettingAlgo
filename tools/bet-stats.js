@@ -1,17 +1,23 @@
 #!/usr/bin/env node
 // Print the numbers from a Sports Algo bet file (sports-algo-bets.json, see docs/BETS_FORMAT.md).
-// Usage: node tools/bet-stats.js path/to/sports-algo-bets.json [--league nhl]
+// Usage: node tools/bet-stats.js [path/to/Logs or a bet file; default Logs] [--league nhl]
 const fs = require('fs');
 const path = require('path');
 const { BT } = require(path.join(__dirname, '..', 'js', 'core', 'bets.js'));
 
 const args = process.argv.slice(2);
-const file = args.find(a => !a.startsWith('--')) || 'sports-algo-bets.json';
+const file = args.find(a => !a.startsWith('--')) || path.join(__dirname, '..', 'Logs');
 const li = args.indexOf('--league');
 const league = li >= 0 ? args[li + 1] : null;
 
 let data;
-try { data = BT.fromFile(fs.readFileSync(file, 'utf8')); }
+// a profile folder (Logs: bets-open.json, bets-settled.json and the rest), or one bet file
+try {
+  if (fs.statSync(file).isDirectory()) {
+    const F = {};for (const n of Object.values(BT.FOLDER)) { try { F[n] = JSON.parse(fs.readFileSync(path.join(file, n), 'utf8')); } catch (e) {} }
+    const o = BT.fromFolder(F);data = BT.fromFile(o || fs.readFileSync(path.join(file, BT.FILE), 'utf8'));
+  } else data = BT.fromFile(fs.readFileSync(file, 'utf8'));
+}
 catch (e) { console.error(`Can't read ${file}: ${e.message}`); process.exit(1); }
 
 const bets = league ? data.bets.filter(b => b.sp === league) : data.bets;

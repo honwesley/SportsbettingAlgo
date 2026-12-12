@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Sports Algo nightly text: tomorrow's Comp games and My Teams games, sent at 11:59 PM by the Mac.
 // Comp = a ranked college team (AP Top 25) or a top-4 team in its pro conference, the same as the home page.
-// My Teams come from Logs/sports-algo-paper.json (Live Picks saves them there: press "Save to file" once after
-// changing them). The text goes to text_to in Logs/alerts.json (iMessage from this Mac), and to the ntfy app too
+// My Teams come from Logs/my-teams.json in your profile folder (the site keeps it up to date), else from
+// Logs/sports-algo-paper.json. The text goes to text_to in Logs/alerts.json (iMessage from this Mac), and to the ntfy app too
 // when phone is on there.
 //
 // Try it:      node tools/daily-digest.js --dry          (prints the text, sends nothing)
@@ -46,13 +46,15 @@ function pickGames(sp,games,MY,st,name){const out=[];
 function compose(day,blocks,MY){const n=blocks.reduce((s,b)=>s+b.list.length,0),mine=blocks.reduce((s,b)=>s+b.list.filter(x=>x.mine).length,0);
  const L=[`Sports Algo · ${dayName(day)}`,n?`${n} game${n>1?'s':''} to watch${mine?` (${mine} with My Teams ★)`:''} · times Pacific`:'No Comp or My Teams games.'];
  for(const b of blocks){if(!b.list.length)continue;L.push('',b.lg);for(const x of b.list)L.push(x.line)}
- if(!MY.length)L.push('','(No My Teams saved yet: open Live Picks and press Save to file.)');
+ if(!MY.length)L.push('','(No My Teams found in Logs/my-teams.json yet: log in on the site once with your Logs folder.)');
  const bad=blocks.filter(b=>b.err).map(b=>b.lg);if(bad.length)L.push('',`Couldn't load: ${bad.join(', ')}`);
  return L.join('\n')}
 
 async function main(){R.boot();const GL=vm.runInThisContext('GL'),ptKey=vm.runInThisContext('ptKey'),ptShift=vm.runInThisContext('ptShift');
  const day=arg('day',dayFor(new Date(),ptKey,ptShift));
- let MY=[];try{MY=R.readFile().teams||[]}catch(e){console.error(e.message)}
+ // My Teams: your profile folder's my-teams.json (the site keeps it), else the copy in the paper file
+ let MY=[];try{const v=JSON.parse(require('fs').readFileSync(path.join(path.dirname(R.FILE),'my-teams.json'),'utf8'));if(Array.isArray(v))MY=v}catch(e){}
+ if(!MY.length)try{MY=R.readFile().teams||[]}catch(e){console.error(e.message)}
  const blocks=await Promise.all(LEAGUES.map(async sp=>{
   // ESPN's days are Eastern, so a late West Coast game can sit on the next one: read both, keep the Pacific day
   let games=[],err=false;

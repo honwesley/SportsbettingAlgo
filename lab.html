@@ -212,7 +212,23 @@
     </div>
     </div>
     <div class="tp" role="tabpanel" id="p_other" aria-labelledby="t_other" hidden>
-    <div class="card ot-card">
+    <div class="card ot-card fb-card" id="fbCard" hidden>
+      <h3>Fight Bets</h3>
+      <p class="cap first-sub">Every fight bet, priced by the fight model from the moneyline and the rounds lines. Click a price to fill in the bet, enter what you're offered, then log it or add it to a parlay. They settle themselves from the result.</p>
+      <div id="fbBoard" class="fb-board"></div>
+      <div class="grid2 fb-form">
+        <label>Bet<select id="fbM"><option value="ml">Moneyline</option><option value="mov">Method of victory</option><option value="rnd">Round betting</option><option value="tot">Total rounds</option><option value="dist">Goes the distance</option></select></label>
+        <label><span id="l_fbP">Fighter</span><select id="fbP"></select></label>
+        <label id="w_fbHow">How<select id="fbHow"><option value="ko">KO/TKO</option><option value="sub">Submission</option><option value="dec">Decision</option><option value="fin">Inside the distance (any finish)</option></select></label>
+        <label id="w_fbR">Round<select id="fbR"></select></label>
+        <label id="w_fbL">Rounds line<input id="fbL" inputmode="decimal" placeholder="2.5"></label>
+        <label>Your price<input id="fbPrice" inputmode="decimal" placeholder="+250 or 28%"></label>
+      </div>
+      <div id="fbOut" class="fb-out" aria-live="polite"></div>
+      <p class="cap ot-err" id="fbErr" aria-live="polite"></p>
+      <div class="slip-act"><button type="button" class="btn sm tkt-go" id="fbLog">Log this bet</button><button type="button" class="btn sm" id="fbLeg">Add to parlay</button></div>
+    </div>
+    <div class="card ot-card" id="otCardP">
       <h3>Player Stat or Other Bet</h3>
       <p class="cap first-sub">For bets the model doesn't price. They're logged as your own picks. Player stats settle themselves from the box score when the game ends; anything else you mark won or lost in the Bets tab.</p>
       <div class="seg sm ot-kind" id="oKind" role="group" aria-label="Kind of bet"><button type="button" data-k="prop" aria-pressed="true">Player stat</button><button type="button" data-k="text" aria-pressed="false">Anything else</button></div>

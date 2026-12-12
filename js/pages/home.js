@@ -31,7 +31,7 @@ pressed();
 
 // ---- game loader: every league (or one) for a day ----
 const ORDER=['nfl','nba','nhl','mlb','cfb','cbb','mma'];
-const D={cal:(()=>{try{return localStorage.getItem('sa-cal')==='1'}catch(e){return false}})(),lg:'all',date:GL.today(),res:{},run:0,ctl:null,lo:{},loOk:false,st:{},stErr:false};
+const D={cal:(()=>{try{return localStorage.getItem('sa-cal')==='1'}catch(e){return false}})(),lg:'all',date:GL.today(),res:{},run:0,ctl:null,lo:{},loOk:false,st:{},stErr:false,f1:null,f1n:null};
 const VIEWS=['all','live','follow','bets','mine','comp'];
 // the CFP bracket link shows next to CFB from December through January
 const cfpSeason=()=>{const m=+D.date.slice(5,7);return m===12||m===1};
@@ -110,9 +110,13 @@ $('myTeams').addEventListener('click',e=>{const a=e.target.closest('[data-add]')
  if(r){MY.splice(+r.dataset.rm,1);saveMy();render()}});
 function counts(){let all=0,busy=false,mine=0,comp=0,live=0,fol=0,bets=0;for(const sp of ORDER){const r=D.res[sp],el=document.querySelector(`.sl-c[data-c="${sp}"]`);
   if(!r){busy=true;el.textContent='…';el.className='sl-c busy'}else if(r.err){el.textContent='—';el.className='sl-c off';el.title="Couldn't reach ESPN"}else{all+=r.games.length;mine+=r.games.filter(g=>isMine(g,sp)).length;comp+=r.games.filter(g=>isComp(g,sp)).length;live+=r.games.filter(g=>g.st==='in').length;fol+=r.games.filter(g=>GL.isFollowed(sp,g.id)).length;bets+=r.games.filter(g=>betCount(sp,g.id)>0).length;el.textContent=r.games.length;el.className='sl-c'+(r.games.length?'':' zero');el.title=''}}
+ // Formula 1: its own count (sessions that day), in All and Live too
+ const fe=document.querySelector('.sl-c[data-c="f1"]'),f=D.f1;if(fe){if(!f){fe.textContent='…';fe.className='sl-c busy'}else if(f.err){fe.textContent='—';fe.className='sl-c off'}else{fe.textContent=f.n;fe.className='sl-c'+(f.n?'':' zero')}}
+ if(f&&!f.err){all+=f.n;live+=f.events.reduce((s,e)=>s+e.today.filter(x=>x.st==='in').length,0)}
  const a=document.querySelector('.sl-c[data-c="all"]');a.textContent=busy&&!all?'…':all;a.className='sl-c'+(busy&&!all?' busy':'');
  for(const[k,v]of[['mine',mine],['comp',comp],['live',live],['follow',fol],['bets',bets]]){const el=document.querySelector(`.sl-c[data-c="${k}"]`);el.textContent=busy&&!v?'…':v;el.className='sl-c'+(busy&&!v?' busy':v?'':' zero')}}
 function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase(),out=[],sum=[],cal=[];let total=0,shown=0,anyLive=false,anySaved=false,fails=0;
+ if(D.lg==='f1'){f1View(q);return}
  const multi=VIEWS.includes(D.lg),lgs=multi?ORDER:[D.lg];
  for(const sp of lgs){const r=D.res[sp];
   if(!r){out.push(`<section class="ld-grp"><h3><span class="lgt">${GL.NAME[sp]}</span><small>Loading…</small></h3><div class="pg-list ld-list">${'<div class="pg-sk"></div>'.repeat(multi?3:6)}</div></section>`);continue}
@@ -124,6 +128,9 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
   list.forEach(g=>cal.push([sp,g]));
   const wl=pool.filter(g=>g.o).length,G=gotdMap(sp);
   out.push(`<section class="ld-grp" data-lg="${sp}"><h3><span class="lgt">${GL.NAME[sp]}</span><small>${pool.length} ${sp==='mma'?'fight':'game'}${pool.length>1?'s':''}${wl<pool.length?`, ${wl} with lines`:''}</small>${sp==='cfb'&&cfpSeason()?'<a class="cfp-link" href="bracket.html">CFP bracket ›</a>':''}${gotdHead(sp,G)}</h3><div class="pg-list ld-list">${list.map(g=>GL.card(g,sp,cardOpt(sp,g,G))).join('')}</div></section>`)}
+ if(typeof F1!=='undefined'&&(D.lg==='all'||D.lg==='live')&&D.f1&&!D.f1.err&&D.f1.n){
+  const f=D.lg==='live'?{events:D.f1.events.map(e=>Object.assign({},e,{today:e.today.filter(x=>x.st==='in')})).filter(e=>e.today.length)}:D.f1,n=f.events.reduce((s,e)=>s+e.today.length,0),body=n?F1.dayHTML(f,q):'';
+  if(body){total+=n;shown+=n;out.push(`<section class="ld-grp" data-lg="f1"><h3><span class="lgt">F1</span><small>${n} session${n>1?'s':''}</small></h3>${body}</section>`)}}
  const done=lgs.every(sp=>D.res[sp]);
  if(done&&multi){if(fails===lgs.length)out.push(`<div class="pg-empty">${esc(GL.offline())}</div>`);else if(!total)out.push(`<div class="pg-empty">${D.lg==='mine'?(MY.length?'None of your teams play on this day.':'Add a team above to follow it.'):D.lg==='comp'?'No games with a ranked or top-4 team on this day.':D.lg==='live'?'No games are on right now.':D.lg==='follow'?'You aren\'t following any games on this day. Tap the ☆ next to a game\'s time to follow it.':D.lg==='bets'?'You haven\'t logged a bet on any game on this day.':'No games in any league on this day.'}</div>`);}
  if(D.lg==='comp')sum.push(D.stErr?"Pro standings couldn't be loaded, so only ranked college teams count":'Ranked college teams and the top 4 in each NBA, NFL and NHL conference');
@@ -135,6 +142,15 @@ function render(){counts();myUI();const q=$('ldFind').value.trim().toLowerCase()
  $('ldSum').textContent=sum.join(' · ');$('ldCal').setAttribute('aria-pressed',D.cal);$('ldOut').classList.toggle('as-cal',D.cal);
  if(D.cal&&done&&cal.length){$('ldOut').innerHTML=calGrid(cal);tick();return}
  $('ldOut').innerHTML=out.join('');tick()}
+// ---- Formula 1: the day's sessions (practice, qualifying, sprint, race) with results; on a day without one, the next weekend ----
+function f1View(q){const f=D.f1;let h;
+ if(typeof F1==='undefined')h='';
+ else if(!f)h=`<section class="ld-grp"><h3><span class="lgt">F1</span><small>Loading…</small></h3><div class="pg-list ld-list"><div class="pg-sk"></div></div></section>`;
+ else if(f.err)h=`<div class="pg-empty">Couldn't reach ESPN's Formula 1 feed.</div>`;
+ else if(f.n){const body=F1.dayHTML(f,q);h=`<section class="ld-grp" data-lg="f1"><h3><span class="lgt">F1</span><small>${f.n} session${f.n>1?'s':''}</small></h3>${body||'<div class="pg-empty">Nothing matches that search.</div>'}</section>`}
+ else h=`<div class="pg-empty">No Formula 1 sessions on this day.</div>${D.f1n?F1.nextHTML(D.f1n,D.date):''}`;
+ $('ldSum').textContent=f&&!f.err?'Formula 1 from ESPN · times Pacific · schedule and results (ESPN has no F1 betting lines)':'';
+ $('ldCal').setAttribute('aria-pressed',D.cal);$('ldOut').classList.remove('as-cal');$('ldOut').innerHTML=h;tick()}
 // ---- calendar view: leagues across, start times (Pacific) down, for whatever is picked on the left ----
 // ---- calendar view: a timeline. Leagues across, the day down in 30-minute rows (Pacific), each game a block that
 // runs as long as a game usually lasts. Games at the same time sit side by side.
@@ -186,7 +202,9 @@ addEventListener('scroll',()=>{if(!cpEl.hidden)cpHide()},{passive:true});
 $('ldOut').addEventListener('scroll',()=>cpHide(),true);
 async function fetchAll(){$('ldDate').value=D.date;$('ldDay').textContent=GL.dayLabel(D.date);
  [...$('ldLeagues').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===D.lg));
- if(D.ctl)D.ctl.abort();const ctl=new AbortController();D.ctl=ctl;D.res={};render();
+ if(D.ctl)D.ctl.abort();const ctl=new AbortController();D.ctl=ctl;D.res={};D.f1=null;render();
+ if(typeof F1!=='undefined'){F1.day(D.date,ctl.signal).then(r=>{if(D.ctl===ctl){D.f1=r;render()}}).catch(()=>{if(!ctl.signal.aborted&&D.ctl===ctl){D.f1={err:true,events:[],n:0,live:false};render()}});
+  if(!D.f1n)F1.next().then(e=>{D.f1n=e;if(D.lg==='f1')render()}).catch(()=>{})}
  const lgs=ORDER;
  await Promise.all(lgs.map(async sp=>{try{const r=await GL.fetchDay(sp,D.date,ctl.signal);if(D.ctl!==ctl)return;D.res[sp]=r}catch(e){if(ctl.signal.aborted)return;D.res[sp]={err:true,games:[]}}if(D.ctl===ctl)render()}));
  if(D.ctl===ctl){settleFinals();oddsLive();autoFollow()}}
@@ -199,6 +217,7 @@ async function oddsLive(){const jobs=[];for(const sp of ORDER){const r=D.res[sp]
  await Promise.all(Array.from({length:Math.min(6,jobs.length)},work));D.loOk=ok>0;render()}
 // while games are on (today only), refresh scores, clocks and prices every 30 seconds
 async function refresh(){if(document.hidden||D.date!==GL.today())return;const soon=Date.now()+60e3;
+ if(typeof F1!=='undefined'&&D.f1&&!D.f1.err&&D.f1.events.some(e=>e.today.some(x=>x.st==='in'||(x.st==='pre'&&Date.parse(x.t)<=soon)))){const ctl=D.ctl;F1.day(D.date,undefined,true).then(r=>{if(D.ctl===ctl){D.f1=r;render()}}).catch(()=>{})}
  const sps=ORDER.filter(sp=>{const r=D.res[sp];return r&&!r.err&&r.src==='live'&&r.games.some(g=>g.st==='in'||(g.st==='pre'&&Date.parse(g.t)<=soon))});
  if(!sps.length)return;const ctl=D.ctl;
  await Promise.all(sps.map(async sp=>{try{const r=await GL.fetchDay(sp,D.date,undefined,true);if(D.ctl===ctl)D.res[sp]=r}catch(e){}}));

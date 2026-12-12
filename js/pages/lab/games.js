@@ -205,3 +205,48 @@ $('plClear').addEventListener('click',()=>plSet([]));
 $('plLog').addEventListener('click',()=>{const L=plGet();if(L.length<2)return;btTicket({listed:NaN,cost:NaN,mp:NaN,edge:NaN,power:NaN},{m:'parlay',legs:L},`Parlay: ${L.map(l=>l.label).join(' + ')}`,null,'parlay')});
 window.addEventListener('storage',e=>{if(e.key===PLK)plRender()});
 otKind();otPlayers();plPicks();plRender();psRender();
+
+// ---------- Fight bets (MMA): moneyline, method of victory, round betting, total rounds, goes the distance ----------
+// Priced by the fight model (model.js mmaProps). They log like Rate a Line bets and settle from the result.
+const FB={};
+const HOWL={ko:'by KO/TKO',sub:'by submission',dec:'by decision',fin:'inside the distance'};
+const fbPrice=v=>{let p=toProb(v,st.fmt);if(!isFinite(p))p=toProb(v,'am');if(!isFinite(p)&&/%$/.test(String(v).trim()))p=toProb(String(v).replace('%',''),'prob');return p};
+function fbPicks(){const m=$('fbM').value,N=names(),cur=$('fbP').value;
+ $('l_fbP').textContent=m==='tot'?'Over or under':m==='dist'?'Side':'Fighter';
+ $('fbP').innerHTML=m==='tot'?'<option value="o">Over</option><option value="u">Under</option>':m==='dist'?'<option value="y">Goes the distance</option><option value="n">Ends inside the distance</option>':
+  `<option value="h">${esc(N.h)} (red)</option><option value="a">${esc(N.a)} (blue)</option>${m==='rnd'?'<option value="x">Either fighter</option>':''}`;
+ if([...$('fbP').options].some(o=>o.value===cur))$('fbP').value=cur;
+ const R0=mmaR(),rc=$('fbR').value;$('fbR').innerHTML=Array.from({length:R0},(_,i)=>`<option value="${i+1}">Round ${i+1}</option>`).join('');if(+rc<=R0&&rc)$('fbR').value=rc;
+ $('w_fbHow').hidden=m!=='mov';$('w_fbR').hidden=m!=='rnd';$('w_fbL').hidden=m!=='tot'}
+// what's picked → {S for rate(), the rule, the label}
+function fbSel(){const m=$('fbM').value,p=$('fbP').value,N=names(),who=p==='h'?N.h:p==='a'?N.a:'',how=$('fbHow').value,rd=+$('fbR').value||1,L=num($('fbL').value),price=fbPrice($('fbPrice').value);
+ if(m==='tot'&&!isFinite(L))return{err:'Enter the rounds line, like 2.5.'};
+ const S={mkt:m,pick:p,line:L,how,round:rd,price};
+ const label=m==='ml'?`${who} wins`:m==='mov'?`${who} ${HOWL[how]}`:m==='rnd'?(p==='x'?`Fight ends in round ${rd}`:`${who} wins in round ${rd}`):m==='tot'?`${p==='u'?'Under':'Over'} ${L} rounds`:p==='n'?'Ends inside the distance':'Goes the distance';
+ const rule=m==='mov'?BT.ruleFromRate('mov',p,NaN,null,false,how):m==='rnd'?BT.ruleFromRate('rnd',p,NaN,null,false,rd):BT.ruleFromRate(m,p,L,null,false);
+ return{S,rule,label,price}}
+// the board: every fighter's chances by method and by round, fair prices; click one to fill the form
+function fbBoard(){const r=R&&R.r,P=r&&mmaProps(r),N=names();if(!P){$('fbBoard').innerHTML='';return}
+ const cell=(p,attrs,t)=>`<button type="button" class="fb-c"${attrs} title="${esc(t)}: fair ${pct(p)} (${toAm(p)})"><b>${p>.0005?pct(p):'—'}</b><small>${p>.0005?toAm(p):''}</small></button>`;
+ const row=k=>`<tr><th>${esc(k==='h'?N.h:N.a)}<i class="fb-dot ${k}"></i></th>${['ko','sub','dec'].map(h=>`<td>${cell(P.mov(k,h),` data-m="mov" data-p="${k}" data-how="${h}"`,`${k==='h'?N.h:N.a} ${HOWL[h]}`)}</td>`).join('')}<td>${cell(k==='h'?r.wH:1-r.wH,` data-m="ml" data-p="${k}"`,`${k==='h'?N.h:N.a} wins`)}</td></tr>`;
+ const rrow=k=>`<tr><th>${k==='x'?'Either':esc(k==='h'?N.h:N.a)}${k==='x'?'':`<i class="fb-dot ${k}"></i>`}</th>${Array.from({length:P.R},(_,i)=>`<td>${cell(P.rnd(k,i+1),` data-m="rnd" data-p="${k}" data-r="${i+1}"`,`${k==='x'?'Fight ends':`${k==='h'?N.h:N.a} wins`} in round ${i+1}`)}</td>`).join('')}<td>${cell(P.dec(k),k==='x'?` data-m="dist" data-p="y"`:` data-m="mov" data-p="${k}" data-how="dec"`,k==='x'?'Goes the distance':`${k==='h'?N.h:N.a} by decision`)}</td></tr>`;
+ $('fbBoard').innerHTML=`<table class="fb-t"><caption>Method of victory</caption><thead><tr><th></th><th>KO/TKO</th><th>Submission</th><th>Decision</th><th>Wins</th></tr></thead><tbody>${row('h')}${row('a')}</tbody></table>
+  <table class="fb-t"><caption>Round betting</caption><thead><tr><th></th>${Array.from({length:P.R},(_,i)=>`<th>R${i+1}</th>`).join('')}<th>Decision</th></tr></thead><tbody>${rrow('h')}${rrow('a')}${rrow('x')}</tbody></table>
+  <p class="cap">KO/TKO and submission split each fighter's finishes ${Math.round(P.KO*100)}/${Math.round((1-P.KO)*100)}, the UFC average; the lines don't say which. Rounds already over show —.</p>`}
+function fbOut(){$('fbErr').textContent='';FB.cur=null;const r=R&&R.r;if(!r||!r.mma){$('fbOut').innerHTML='';return}
+ const o=fbSel();if(o.err){$('fbOut').innerHTML=`<p class="cap">${esc(o.err)}</p>`;return}
+ const x=rate(r,o.S,false,R.I.fee);if(!x){$('fbOut').innerHTML='';return}FB.cur={...o,x};
+ if(!isFinite(x.score)){$('fbOut').innerHTML=`<p class="fb-line"><b>${esc(o.label)}</b>: model ${pct(x.mp)} · fair ${toAm(x.mp)}${x.push>.005?` · push ${pct(x.push)}`:''}. Enter your price to rate it.</p>`;return}
+ const sc=x.score;$('fbOut').innerHTML=`<p class="fb-line"><b>${esc(o.label)}</b> at ${pct(o.price)} (${toAm(o.price)}): <span class="fb-sc" style="color:${pcol(sc)}">${sc.toFixed(1)}/10 · ${verdict(sc)}</span></p>
+  <p class="cap">Model ${pct(x.mp)} (fair ${toAm(x.mp)}) · edge <b class="${x.edge>0?'pos':x.edge<0?'neg':''}">${pp(x.edge)} pts</b> · EV per $100 ${money(x.ev*100)}${x.ev>0&&R.I.bank>0?` · stake ${money(R.I.bank*x.kelly*R.I.kelly)}`:''}</p>`}
+function fbRender(){const on=isMMA();$('fbCard').hidden=!on;$('otCardP').hidden=on;if(!on)return;
+ if(FB.R!==mmaR()||FB.n!==names().h+names().a){FB.R=mmaR();FB.n=names().h+names().a;fbPicks()}fbBoard();fbOut()}
+$('fbM').addEventListener('change',()=>{fbPicks();fbOut()});
+['fbP','fbHow','fbR'].forEach(id=>$(id).addEventListener('change',fbOut));
+['fbL','fbPrice'].forEach(id=>$(id).addEventListener('input',fbOut));
+$('fbBoard').addEventListener('click',e=>{const b=e.target.closest('.fb-c');if(!b)return;$('fbM').value=b.dataset.m;fbPicks();$('fbP').value=b.dataset.p;
+ if(b.dataset.how)$('fbHow').value=b.dataset.how;if(b.dataset.r)$('fbR').value=b.dataset.r;fbOut();$('fbPrice').focus()});
+$('fbLog').addEventListener('click',()=>{fbOut();const c=FB.cur;if(!c){$('fbErr').textContent=$('fbErr').textContent||'Pick a bet first.';return}
+ if(!isFinite(c.x.cost)){$('fbErr').textContent='Enter the price you were offered.';$('fbPrice').focus();return}
+ btTicket({...c.x,listed:c.price,power:c.x.score},c.rule,c.label,null,'rate')});
+$('fbLeg').addEventListener('click',()=>{const o=fbSel();if(o.err){$('fbErr').textContent=o.err;return}plPush(o.rule,o.label);$('plErr').textContent='';document.getElementById('plLegs').scrollIntoView({behavior:'smooth',block:'nearest'})});

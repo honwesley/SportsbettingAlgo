@@ -158,6 +158,15 @@ function mmaModel(I,cfg){
  const r={mma:true,R,n,e,L,tRem:over?0:tRem,el:e*5,f:tRem/L,lam,F0,tsrc,src,bh,ba,lean,...x,pFin:1-x.S,pDec:x.S,
   curM:0,curT:e,meanM:2*x.wH-1,meanT:x.mT,sM:1,mu0:0,T0:I.preTot,rP:0,pP:0,z:0,rz:0,run:false,momIdx:0,shM:0,shT:0,shRun:0,shGame:0,pm:0,muM:0,muT:0,blow:0,slow:1,sdM:1,sdT:1,pre,obsPace:0,priorM:0,priorT:0};
  r.D={pm:x.pm,pt:x.pt,cells:[],max:0,best:[0,0],ot:0,pOT:NaN};return r}
+// Fight bets from the fight model: who wins, how, and in which round. The model knows finishes vs decisions and
+// the round a finish comes in; KO/TKO vs submission isn't in the lines, so finishes split at the UFC average
+// (MMA_KO of finishes are KOs or TKOs, the rest submissions). Rounds already over have 0.
+const MMA_KO=.62;
+function mmaProps(r){if(!r||!r.mma||!r.fin)return null;const S=r.S,dH=r.decH;
+ const fin=k=>k==='h'?r.fH:k==='a'?r.fA:r.fH+r.fA,dec=k=>k==='h'?S*dH:k==='a'?S*(1-dH):S;
+ const mov=(k,how)=>how==='ko'?fin(k)*MMA_KO:how==='sub'?fin(k)*(1-MMA_KO):how==='dec'?dec(k):how==='fin'?fin(k):NaN;
+ const rnd=(k,n)=>{const f=r.fin[(n|0)-1];if(!f)return NaN;return k==='h'?f.h:k==='a'?f.a:f.h+f.a};
+ return{R:r.R,mov,rnd,fin,dec,KO:MMA_KO}}
 // ---------- MLB ----------
 // A half-inning is played out plate appearance by plate appearance over the 24 base/out states (outs 0-2 ×
 // runners on first, second, third). Each plate appearance is a walk, single, double, triple, home run, strikeout or
@@ -398,6 +407,8 @@ function rate(r,S,yn,fee=0){
  else if(S.mkt==='rng'){if(!(S.lo<S.hi))return null;w=sumIf(pt,t=>t>S.lo&&t<S.hi)}
  // MMA: goes the distance (pick 'y') or ends inside it ('n')
  else if(S.mkt==='dist'){if(!r.mma)return null;w=S.pick==='n'?1-r.pDec:r.pDec}
+ // MMA fight bets: method of victory (S.how ko/sub/dec/fin) and round betting (wins in S.round; pick 'x' = either fighter)
+ else if(S.mkt==='mov'||S.mkt==='rnd'){const P=mmaProps(r);if(!P)return null;w=S.mkt==='mov'?P.mov(S.pick,S.how):P.rnd(S.pick,S.round);if(!isFinite(w))return null}
  else{if(!isFinite(S.line))return null;const ov=S.pick!=='u';w=sumIf(pt,t=>ov?t>S.line:t<S.line);pu=sumIf(pt,t=>t===S.line)}
  if(yn){if(S.side==='no')w=1-w;pu=0}
  const l=Math.max(0,1-w-pu),mp=w+l>0?w/(w+l):0,out={w,push:pu,mp};
@@ -415,4 +426,4 @@ function recommend(P,I){
  return{best:good[0]||null,others:good.slice(1),near,capped,cap,count:ok.length};
 }
 
-if(typeof module!=='undefined')module.exports={mlbModel,mlbTable,mlbPlay,mlbTrans,MLB,mmaModel,mmaW,pbin,MMA_W,hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};
+if(typeof module!=='undefined')module.exports={mmaProps,MMA_KO,mlbModel,mlbTable,mlbPlay,mlbTrans,MLB,mmaModel,mmaW,pbin,MMA_W,hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};

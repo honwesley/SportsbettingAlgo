@@ -26,8 +26,32 @@ const kvGet=k=>idb().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv')
 const PICK=typeof window.showOpenFilePicker==='function'&&!BT.FRAMED;
 // the file this browser remembers: the file itself (picked), or a folder holding it (older way)
 async function remembered(){try{const h=await kvGet('betFile');if(h)return{kind:'file',h}}catch(e){}try{const d=await kvGet('logDir');if(d)return{kind:'dir',h:d}}catch(e){}return null}
-const fileOf=r=>r.kind==='file'?r.h:r.h.getFileHandle(BT.FILE,{create:true});
-const fileLabel=r=>r.kind==='file'?r.h.name:`${BT.FILE} in ${r.h.name}`;
+// ---------- your profile folder (Logs): every part of your profile in its own file (bets.js FOLDER) ----------
+// The rest of the site reads and writes "the file" with getFile().text() and createWritable(); a folder answers the
+// same way: reading joins its files into one bet file, writing splits one into its files (only the ones that changed).
+const DIRP=typeof window.showDirectoryPicker==='function'&&!BT.FRAMED;
+const PF=(()=>{const seen=new WeakMap(); // folder → {file name: the text last read or written}
+ const rd=async(dir,n,S)=>{try{const t=await(await(await dir.getFileHandle(n)).getFile()).text();S[n]=t;return t.trim()?JSON.parse(t):undefined}catch(e){if(e&&(e.name==='NotFoundError'||e.name==='TypeMismatchError'))return undefined;throw e}};
+ // which kind of profile a folder holds: 'folder' (account.json), 'file' (only an older sports-algo-bets.json) or null
+ async function kind(dir){for(const[n,k]of[[BT.FOLDER.account,'folder'],[BT.FILE,'file']]){try{await dir.getFileHandle(n);return k}catch(e){}}return null}
+ async function text(dir){const S=seen.get(dir)||{};seen.set(dir,S);const F={};
+  for(const n of Object.values(BT.FOLDER))F[n]=await rd(dir,n,S);
+  const o=BT.fromFolder(F);if(o)return JSON.stringify(o);
+  try{return await(await(await dir.getFileHandle(BT.FILE)).getFile()).text()}catch(e){return ''}}
+ // nothing is written for someone who isn't logged in this visit (their teams and settings are put away)
+ async function write(dir,t){if(!loggedIn()||!t.trim())return;const S=seen.get(dir)||{};seen.set(dir,S);const F=BT.toFolder(JSON.parse(t));
+  for(const[n,v]of Object.entries(F)){const x=JSON.stringify(v,null,2)+'\n';if(S[n]===x)continue;const w=await(await dir.getFileHandle(n,{create:true})).createWritable();await w.write(x);await w.close();S[n]=x}}
+ const handle=dir=>({kind:'folder',name:dir.name,dir,getFile:async()=>({text:()=>text(dir)}),createWritable:async()=>{let buf='';return{write:async t=>{buf+=t},close:()=>write(dir,buf)}},
+  queryPermission:o=>dir.queryPermission(o),requestPermission:o=>dir.requestPermission(o)});
+ // the folder you picked, or the Logs folder inside it (picking SportbettingAlgo itself works too)
+ async function logsOf(dir){if(await kind(dir))return dir;try{const l=await dir.getDirectoryHandle('Logs');if(await kind(l))return l}catch(e){}return dir}
+ // where a new profile goes: the folder if it's a Logs folder, else its Logs folder (made if need be);
+ // picking Documents makes Documents/SportbettingAlgo/Logs
+ async function home(dir){if(/^logs$/i.test(dir.name))return dir;try{return await dir.getDirectoryHandle('Logs')}catch(e){}
+  const base=/sport/i.test(dir.name)?dir:await dir.getDirectoryHandle('SportbettingAlgo',{create:true});return base.getDirectoryHandle('Logs',{create:true})}
+ return{handle,text,write,kind,logsOf,home}})();
+const fileOf=r=>r.kind==='file'?r.h:PF.handle(r.h);
+const fileLabel=r=>r.kind==='file'?r.h.name:`your ${r.h.name} folder`;
 function take(o,detail){const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});
  fill();window.dispatchEvent(new CustomEvent('sa-bets',{detail:detail||{}}));return o.bets.length}
 // read the file into this browser and write the combined record back
@@ -37,7 +61,9 @@ async function syncFile(fh){const t=await(await fh.getFile()).text();const o=t.t
  try{const w=await fh.createWritable();await w.write(JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n');await w.close();return{n:o?o.bets.length:0,saved:true}}catch(e){return{n:o?o.bets.length:0,saved:false}}}
 const ready=r=>{fill();window.dispatchEvent(new CustomEvent('sa-bets',{detail:{[r.kind]:r.h}}))};
 // pick the file (Chrome, Edge): remembered, read, and allowed to save
-async function pickFile(){const[h]=await window.showOpenFilePicker({id:'sportsbetting-log',startIn:'documents',types:[{description:'Sports Algo bet file',accept:{'application/json':['.json']}}]});
+async function pickFile(){if(DIRP){const d=await PF.logsOf(await window.showDirectoryPicker({id:'sportsbetting-logs',mode:'readwrite',startIn:'documents'}));
+  let p='prompt';try{p=await d.queryPermission({mode:'readwrite'})}catch(e){}await kvSet('logDir',d).catch(()=>{});await kvDel('betFile').catch(()=>{});return{h:PF.handle(d),dir:d,write:p==='granted'}}
+ const[h]=await window.showOpenFilePicker({id:'sportsbetting-log',startIn:'documents',types:[{description:'Sports Algo bet file',accept:{'application/json':['.json']}}]});
  let p='prompt';try{p=await h.requestPermission({mode:'readwrite'})}catch(e){}await kvSet('betFile',h).catch(()=>{});return{h,write:p==='granted'}}
 // ---------- logging in: your bet file is your passkey ----------
 // Each visit (a new browser session; a reload doesn't count) starts with a log-in card. Everyone keeps their own
@@ -76,16 +102,24 @@ const writeTo=async h=>{const w=await h.createWritable();await w.write(fileText(
 const readH=async h=>BT.fromFile(await(await h.getFile()).text());
 // after the password: log in, remember the file, and save back into it (a new password, an id, your settings)
 async function finish(o,h,write,pass){const r=login(o,h,pass);
- if(h){await kvSet('betFile',h).catch(()=>{});await kvDel('logDir').catch(()=>{})}else await kvDel('betFile').catch(()=>{});
+ if(h&&h.dir){await kvSet('logDir',h.dir).catch(()=>{});await kvDel('betFile').catch(()=>{})}
+ else if(h){await kvSet('betFile',h).catch(()=>{});await kvDel('logDir').catch(()=>{})}else await kvDel('betFile').catch(()=>{});
  let saved=false;if(h&&write){try{await writeTo(h);saved=true}catch(e){}}
  // a browser that can't save into the file: a new password goes out as a fresh download to replace the old file
  let dl=false;if(!saved&&pass&&!(o.owner&&o.owner.pass)){download(BT.FILE,fileText());dl=true}
  return Object.assign(r,{saved,dl})}
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 // a new person: an empty bet file with their name, a fresh id and their password
-async function create(name,pw,pw2){name=String(name||'').trim().slice(0,40);if(!name)throw new Error('Type your name first.');
+async function create(name,pw,pw2,dir){name=String(name||'').trim().slice(0,40);if(!name)throw new Error('Type your name first.');
  if(String(pw||'').length<PWMIN)throw new Error(`Choose a password (at least ${PWMIN} characters).`);if(pw!==pw2)throw new Error("The two passwords don't match.");
  const id=newId(),pass=await makePass(pw);let h=null;
+ // Chrome and Edge: a profile folder. Pick where it goes (Documents makes Documents/SportbettingAlgo/Logs) and every file is written there
+ if(DIRP){const logs=await PF.home(dir||await window.showDirectoryPicker({id:'sportsbetting-logs',mode:'readwrite',startIn:'documents'}));
+  if(await PF.kind(logs))throw new Error(`There's already a profile in that ${logs.name} folder. Press Open my Logs folder and log in with it.`);
+  BT.save([]);BT.saveDel([]);try{localStorage.removeItem(BT.PKEY)}catch(e){}BT.applyPrefs(null,true);BT.dropStash();BT.setProfile({name,id,pass});
+  try{sessionStorage.setItem(SKEY,id);sessionStorage.setItem('sa-asked','1');localStorage.setItem(LKEY,JSON.stringify({name,file:logs.name}))}catch(e){}
+  const o=BT.toFile([],[],{name,id,pass});o.user=o.user||{};await PF.write(logs,JSON.stringify(o)); // every file, even the empty onesawait kvSet('logDir',logs).catch(()=>{});await kvDel('betFile').catch(()=>{});
+  return{name,saved:true,folder:logs.name}}
  const text=()=>JSON.stringify(BT.toFile([],[],{name,id,pass}),null,2)+'\n';
  if(typeof window.showSaveFilePicker==='function'&&!BT.FRAMED)h=await window.showSaveFilePicker({id:'sportsbetting-log',startIn:'documents',suggestedName:BT.FILE,types:[{description:'Sports Algo bet file',accept:{'application/json':['.json']}}]});
  BT.save([]);BT.saveDel([]);try{localStorage.removeItem(BT.PKEY)}catch(e){}BT.applyPrefs(null,true);BT.dropStash();BT.setProfile({name,id,pass});
@@ -128,26 +162,33 @@ function ask(forced){if(BT.FRAMED)return;forced=forced===true;
   dlg.querySelector('[data-a=back]').addEventListener('click',()=>start());
   if(!dlg.open)dlg.showModal();pw.focus()}
  // step 1: which passkey file
- function start(){remembered().then(r=>{const L=last(),nm=L&&L.name||'',first=nm.split(/\s+/)[0];
-  dlg.innerHTML=`<form method="dialog"><p class="tkt-k">${first?`Welcome back, ${esc(first)}`:'Sports Algo'}</p><h3 id="saAskT">Log in with your passkey</h3>
-  <p class="sa-ask-p">Your passkey is your own bet file, <b>${BT.FILE}</b> (yours is in Documents/SportbettingAlgo/Logs). Open it, then type its password. Your bets, My Teams, followed games and settings load from it, and save back into it. Each person has their own file.</p>
-  <div class="sa-ask-a sa-login-a">${r&&PICK?`<button type="button" class="btn tkt-go" data-a="re">Continue${nm?` as ${esc(nm)}`:''}<small>${esc(fileLabel(r))}</small></button>`:''}
-   <button type="button" class="btn${r&&PICK?'':' tkt-go'}" data-a="pick">Open my passkey file…</button>
-   <button type="button" class="btn" data-a="new">I don't have one: create a new passkey</button>
+ function start(){remembered().then(r=>{const L=last(),nm=L&&L.name||'',first=nm.split(/\s+/)[0];let NEWDIR=null;const can=r&&(PICK||DIRP);
+  const W=DIRP?{h:'Log in with your profile folder',p:`Your profile is a folder, <b>Documents/SportbettingAlgo/Logs</b>, with each part in its own file: your account, password, bankroll, open and settled bets, settings, theme, My Teams, followed games and more. Open the folder, then type your password. Everything loads from those files and saves back into them. Each person has their own folder.`,pick:'Open my Logs folder…',new:"I don't have one: create a new profile",make:'Create my profile folder',cap:'Pick where it goes: Documents makes <b>Documents/SportbettingAlgo/Logs</b>, or pick a SportbettingAlgo or Logs folder. The site writes all your files there; keep the folder, it\'s how you log in next time.'}
+   :{h:'Log in with your passkey',p:`Your passkey is your own bet file, <b>${BT.FILE}</b>. Open it, then type its password. Your bets, My Teams, followed games and settings load from it and save back into it. (In Chrome or Edge your profile is a whole folder of files instead.)`,pick:'Open my passkey file…',new:"I don't have one: create a new passkey",make:'Create and save my file',cap:`${typeof window.showSaveFilePicker==='function'?'Choose where to save it. ':`It downloads as ${BT.FILE}; move it somewhere safe. `}Keep it: it's how you log in next time.`};
+  dlg.innerHTML=`<form method="dialog"><p class="tkt-k">${first?`Welcome back, ${esc(first)}`:'Sports Algo'}</p><h3 id="saAskT">${W.h}</h3>
+  <p class="sa-ask-p">${W.p}</p>
+  <div class="sa-ask-a sa-login-a">${can?`<button type="button" class="btn tkt-go" data-a="re">Continue${nm?` as ${esc(nm)}`:''}<small>${esc(fileLabel(r))}</small></button>`:''}
+   <button type="button" class="btn${can?'':' tkt-go'}" data-a="pick">${W.pick}</button>
+   <button type="button" class="btn" data-a="new">${W.new}</button>
    ${forced?'':'<button type="button" class="btn" data-a="no">Not now</button>'}</div>
-  <div class="sa-new" hidden><label for="saNewName">Your name</label><input id="saNewName" class="sa-in" maxlength="40" autocomplete="username" placeholder="First and last name">
+  <div class="sa-new" hidden><p class="sa-new-w" hidden></p><label for="saNewName">Your name</label><input id="saNewName" class="sa-in" maxlength="40" autocomplete="username" placeholder="First and last name">
    <label for="saNewPw">Password</label><input id="saNewPw" class="sa-in" type="password" autocomplete="new-password" placeholder="At least ${PWMIN} characters">
-   <label for="saNewPw2">Type it again</label><div class="sa-new-r"><input id="saNewPw2" type="password" autocomplete="new-password"><button type="button" class="btn tkt-go" data-a="make">Create and save my file</button></div>
-   <p class="cap">${typeof window.showSaveFilePicker==='function'?'Choose where to save it (Documents/SportbettingAlgo/Logs works). ':`It downloads as ${BT.FILE}; move it somewhere safe. `}Keep it: it's how you log in next time. This browser's current bets stay in their own file.</p></div>
+   <label for="saNewPw2">Type it again</label><div class="sa-new-r"><input id="saNewPw2" type="password" autocomplete="new-password"><button type="button" class="btn tkt-go" data-a="make">${W.make}</button></div>
+   <p class="cap sa-new-cap">${W.cap}</p></div>
   <p class="sa-ask-m" aria-live="polite"></p>${NOTE}<input type="file" accept=".json,application/json" hidden></form>`;
+  const newForm=(dir)=>{const n=dlg.querySelector('.sa-new');n.hidden=false;NEWDIR=dir||null;const w=n.querySelector('.sa-new-w');w.hidden=!dir;
+   if(dir){w.innerHTML=`There's no profile in <b>${esc(dir.name)}</b> yet. Make one there:`;n.querySelector('.sa-new-cap').textContent='The site writes all your files into that folder.'}n.querySelector('input').focus()};
+  // a folder: log in with its profile, or offer to make one there when it has none
+  const openDir=async(h,dir,write)=>{if(dir&&!(await PF.kind(dir))){msg('');newForm(dir);return}pwStep(await readH(h),h,write)};
   dlg.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',async()=>{const a=b.dataset.a;
    if(a==='no'){dlg.close();return}
-   if(a==='new'){const n=dlg.querySelector('.sa-new');n.hidden=false;n.querySelector('input').focus();return}
-   try{if(a==='make'){const x=await create(dlg.querySelector('#saNewName').value,dlg.querySelector('#saNewPw').value,dlg.querySelector('#saNewPw2').value);fin(`Welcome, ${x.name}. ${x.saved?'Your passkey is saved':'Your passkey downloaded'}; new bets save into it.`);return}
-    if(a==='re'){const p=await r.h.requestPermission({mode:'readwrite'});if(p!=='granted'){msg('Opening the file needs your OK. Press Continue and choose Allow, or open the file instead.',true);return}
-     const h=await fileOf(r);pwStep(await readH(h),h,true);return}
-    if(!PICK){dlg.querySelector('input[type=file]').click();return}
-    const f=await pickFile();pwStep(await readH(f.h),f.h,f.write)}catch(x){fail(x)}}));
+   if(a==='new'){newForm(null);return}
+   try{if(a==='make'){const x=await create(dlg.querySelector('#saNewName').value,dlg.querySelector('#saNewPw').value,dlg.querySelector('#saNewPw2').value,NEWDIR);
+     fin(`Welcome, ${x.name}. ${x.folder?`Your profile is saved in your ${x.folder} folder`:x.saved?'Your passkey is saved':'Your passkey downloaded'}; everything saves into it.`);return}
+    if(a==='re'){const p=await r.h.requestPermission({mode:'readwrite'});if(p!=='granted'){msg('Opening it needs your OK. Press Continue and choose Allow, or open it again instead.',true);return}
+     const h=await fileOf(r);await openDir(h,r.kind==='dir'?r.h:null,true);return}
+    if(!PICK&&!DIRP){dlg.querySelector('input[type=file]').click();return}
+    const f=await pickFile();await openDir(f.h,f.dir||null,f.write)}catch(x){fail(x)}}));
   const nx=(id,to)=>dlg.querySelector(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();to()}});
   nx('#saNewName',()=>dlg.querySelector('#saNewPw').focus());nx('#saNewPw',()=>dlg.querySelector('#saNewPw2').focus());nx('#saNewPw2',()=>dlg.querySelector('[data-a=make]').click());
   dlg.querySelector('input[type=file]').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
@@ -174,4 +215,4 @@ fill();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fill()});
 window.addEventListener('storage',e=>{if(e.key===BT.KEY||e.key===BT.PKEY)fill()});
 window.addEventListener('sa-bets',fill);
-return{fill,avatar,initials,ask,login,logout,hashPw,makePass,checkPass,loggedIn,remembered,fileOf,fileLabel,pickFile,syncFile}})();
+return{PF,DIRP,fill,avatar,initials,ask,login,logout,hashPw,makePass,checkPass,loggedIn,remembered,fileOf,fileLabel,pickFile,syncFile}})();

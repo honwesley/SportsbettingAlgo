@@ -25,7 +25,7 @@ function update(){
  R={I,cfg,N,r,P,Rc};
  $('momTxt').textContent=`${Math.round(I.mom*100)}% · ${I.mom===0?'off, pregame rates only':I.mom<.3?'light':I.mom<=.55?'standard':I.mom<.8?'heavy':'max'}`;
  ['lgH','gH'].forEach(k=>$(k).textContent=N.h);['lgA','gA'].forEach(k=>$(k).textContent=N.a);
- if(isMMA()){R.flags=0;slip();mmaStats();table();rateOut();mmaDraw()}else{checks();slip();stats();table();mom();ladder();rateOut();drawAll()}save();syncQuick();if(document.activeElement!==$('ioOut'))$('ioOut').value=exportEntry();
+ if(isMMA()){R.flags=0;slip();mmaStats();table();rateOut();mmaDraw()}else{checks();slip();stats();table();mom();ladder();rateOut();drawAll()}if(typeof fbRender==='function')fbRender();save();syncQuick();if(document.activeElement!==$('ioOut'))$('ioOut').value=exportEntry();
 }
 
 let slipKey=null;

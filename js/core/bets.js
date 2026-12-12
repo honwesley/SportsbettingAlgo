@@ -33,15 +33,25 @@ function ruleFromSide(key,yes,s,t,yn){
 function ruleFromRate(mkt,pick,line,side,yn,lo,hi){const no=yn&&side==='no';
  if(mkt==='rng')return{m:'rng',p:no?'out':'in',lo,hi,ex:'lose'};
  if(mkt==='dist')return{m:'dist',p:(pick==='n')!==no?'n':'y',ex:'lose'};
+ // MMA fight bets: method of victory (how ko/sub/dec/fin) and round betting (r; pick 'x' = either fighter); not = the NO side
+ if(mkt==='mov'||mkt==='rnd')return Object.assign({m:mkt,p:pick,ex:'lose'},mkt==='mov'?{how:lo}:{r:+lo},no?{not:true}:{});
  if(mkt==='ml')return{m:'ml',p:no?other(pick):pick,ex:'push'};
  const ex=yn?(no?'win':'lose'):'push';
  if(mkt==='sp')return{m:'sp',p:no?other(pick):pick,L:no?-line:line,ex};
  return{m:'tot',p:no?other(pick):pick,L:line,ex}}
 // win / loss / push from the final score. For a fight, as/hs are 1 for the winner (0 and 0 for a draw or no contest)
 // and x says how it ended: {end: rounds elapsed when it ended (2.37 = 1:51 into round 3), dec: went to the judges, nc}
-function outcome(r,as,hs,x){if(!r||!['ml','sp','tot','rng','dist'].includes(r.m)||!isFinite(as)||!isFinite(hs))return null;let v; // Other bets and parlays aren't settled from one score
+function outcome(r,as,hs,x){if(!r||!['ml','sp','tot','rng','dist','mov','rnd'].includes(r.m)||!isFinite(as)||!isFinite(hs))return null;let v; // Other bets and parlays aren't settled from one score
  if(x&&x.nc)return 'push'; // a no contest voids every bet on the fight
  if(r.m==='dist'){if(!x||typeof x.dec!=='boolean')return null;return(r.p==='n')!==x.dec?'win':'loss'}
+ // method of victory and round betting: the right fighter (or either, 'x'), the right way, the right round. A draw loses them
+ if(r.m==='mov'||r.m==='rnd'){if(!x||typeof x.dec!=='boolean')return null;const w=hs>as?'h':as>hs?'a':'',who=!!w&&(r.p==='x'||r.p===w);let hit;
+  if(r.m==='rnd'){if(!x.dec&&!isFinite(x.end))return null;hit=who&&!x.dec&&Math.max(1,Math.ceil(x.end-1e-9))===+r.r}
+  else if(r.how==='dec')hit=who&&x.dec;
+  else if(r.how==='fin')hit=who&&!x.dec;
+  else{if(who&&!x.dec&&!/KO|Submission|DQ/i.test(x.method||''))return null; // a finish ESPN didn't name: settle it by hand
+   hit=who&&!x.dec&&(r.how==='ko'?x.method==='KO/TKO':x.method==='Submission')}
+  return hit!==!!r.not?'win':'loss'}
  if(r.m==='tot'&&x&&isFinite(x.end)){v=(x.end-r.L)*(r.p==='o'?1:-1);return Math.abs(v)<1e-9?(r.ex==='push'?'push':r.ex==='win'?'win':'loss'):v>0?'win':'loss'}
  if(r.m==='rng'){const t=as+hs,inside=t>r.lo&&t<r.hi;return(r.p==='out')!==inside?'win':'loss'}
  if(r.m==='tot')v=(as+hs-r.L)*(r.p==='o'?1:-1);
@@ -80,11 +90,14 @@ function csv(list){const cols=['logged','league','away','home','bet','game_state
  return[cols.join(','),...list.map(b=>[b.at,b.sp,b.away,b.home,b.label,b.state,f(b.listed),f(b.cost),f(b.mp),f(b.fair),f(b.edge),isFinite(b.power)?b.power.toFixed(1):'',isModel(b)?'yes':'no',b.stake,Math.round(qtyOf(b)*100)/100,b.mk?f(b.mk.p):'',b.res||'open',b.fin?`${b.fin.as}-${b.fin.hs}`:'',b.pnl??''].map(q).join(','))].join('\n')}
 // ---------- the bet file: sports-algo-bets.json (format described in docs/BETS_FORMAT.md) ----------
 const FILE='sports-algo-bets.json',FORMAT='sports-algo-bets',VERSION=1;
-const MK={ml:'moneyline',sp:'spread',tot:'total',rng:'total_range',dist:'distance',other:'other',parlay:'parlay',prop:'player_stat'},SD={h:'home',a:'away',o:'over',u:'under',in:'inside',out:'outside',y:'goes_distance',n:'inside_distance'},EX={push:'push',win:'win',lose:'lose'};
+const MK={ml:'moneyline',sp:'spread',tot:'total',rng:'total_range',dist:'distance',mov:'method_of_victory',rnd:'round',other:'other',parlay:'parlay',prop:'player_stat'},SD={h:'home',a:'away',o:'over',u:'under',in:'inside',out:'outside',y:'goes_distance',n:'inside_distance',x:'either'},EX={push:'push',win:'win',lose:'lose'};
 const inv=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[v,k]));const MKi=inv(MK),SDi=inv(SD);
 const r4=v=>isFinite(v)&&v!==null?Math.round(v*1e4)/1e4:null,r2=v=>isFinite(v)&&v!==null?Math.round(v*100)/100:null;
 const amer=p=>!(p>0&&p<1)?null:p>=.5?String(Math.round(-100*p/(1-p))):'+'+Math.round(100*(1-p)/p);
 const rr=c=>c>0&&c<1?(1-c)/c:NaN; // reward to risk: profit per $1 staked if it wins
+const HOW={ko:'ko_tko',sub:'submission',dec:'decision',fin:'inside_distance'},HOWi=inv(HOW);
+const fightOf=r=>Object.assign({},r.m==='mov'?{method:HOW[r.how]||null}:{round:+r.r||null},r.not?{no:true}:{});
+const ruleOfFight=(m,side,f)=>Object.assign({m,p:SDi[side]||'h',ex:'lose'},m==='mov'?{how:HOWi[f&&f.method]||'fin'}:{r:+(f&&f.round)||1},f&&f.no?{not:true}:{});
 function toPublic(b){const r=b.rule||{};return{
  id:b.id,placed_at:b.at,updated_at:b.mod||b.setAt||b.at,league:b.sp,
  game:{espn_id:b.gid||null,start:b.gt||null,away:b.away,home:b.home},
@@ -95,8 +108,9 @@ function toPublic(b){const r=b.rule||{};return{
  game_state:b.state||'',timing:b.pre?'pregame':'live',source:b.src==='rate'?'rate_a_line':b.src==='other'?'other':b.src==='parlay'?'parlay':b.src==='import'?'imported':'recommended',
  market_after:b.mk&&isFinite(b.mk.p)?{price:r4(b.mk.p),at:b.mk.at,when:b.mk.k==='start'?'last_before_start':'5_min_after'}:null,
  result:b.res?{outcome:b.res,final:b.fin?Object.assign({away:b.fin.as,home:b.fin.hs},b.fin.how?{ended:b.fin.how,rounds:r4(b.fin.end),decision:!!b.fin.dec}:{}):null,settled_at:b.setAt||null,settled_by:b.auto?'auto':'manual',profit:r2(b.pnl||0)}:null,
+ fight:r.m==='mov'||r.m==='rnd'?fightOf(r):undefined,
  player:r.m==='prop'?{espn_id:r.pid||null,name:r.pname||'',stat:r.stat||'',line:r4(r.L),side:r.p==='u'?'under':'over'}:undefined,
- legs:isParlay(b)?b.rule.legs.map(l=>({bet:l.label,league:l.sp||null,game:{espn_id:l.gid||null,start:l.gt||null,away:l.away||'',home:l.home||''},market:MK[l.rule&&l.rule.m]||'other',side:SD[l.rule&&l.rule.p]||null,line:l.rule&&l.rule.m!=='ml'&&l.rule.L!=null?r4(l.rule.L):null,on_exact_line:EX[l.rule&&l.rule.ex]||'push',player:l.rule&&l.rule.m==='prop'?{espn_id:l.rule.pid||null,name:l.rule.pname||'',stat:l.rule.stat||'',line:r4(l.rule.L),side:l.rule.p==='u'?'under':'over'}:undefined,result:l.res||null,final:l.fin?{away:l.fin.as,home:l.fin.hs}:null})):undefined,
+ legs:isParlay(b)?b.rule.legs.map(l=>({bet:l.label,league:l.sp||null,game:{espn_id:l.gid||null,start:l.gt||null,away:l.away||'',home:l.home||''},market:MK[l.rule&&l.rule.m]||'other',side:SD[l.rule&&l.rule.p]||null,line:l.rule&&l.rule.m!=='ml'&&l.rule.L!=null?r4(l.rule.L):null,on_exact_line:EX[l.rule&&l.rule.ex]||'push',fight:l.rule&&(l.rule.m==='mov'||l.rule.m==='rnd')?fightOf(l.rule):undefined,player:l.rule&&l.rule.m==='prop'?{espn_id:l.rule.pid||null,name:l.rule.pname||'',stat:l.rule.stat||'',line:r4(l.rule.L),side:l.rule.p==='u'?'under':'over'}:undefined,result:l.res||null,final:l.fin?{away:l.fin.as,home:l.fin.hs}:null})):undefined,
  notes:b.notes||'',removed:b.drop||undefined,revision:b.rev||undefined}}
 function fromPublic(p){if(!p||!p.id)return null;const g=p.game||{},m=p.model||{},R=p.result||null,ma=p.market_after||null;
  const b={id:String(p.id),at:p.placed_at,mod:p.updated_at||p.placed_at,sp:p.league,gid:g.espn_id||null,gt:g.start||null,away:g.away||'Away',home:g.home||'Home',label:p.bet||'',
@@ -104,10 +118,11 @@ function fromPublic(p){if(!p||!p.id)return null;const g=p.game||{},m=p.model||{}
   ct:p.contract||null,mode:p.mode==='yes_no'?'yn':'book',listed:+p.price,cost:+(p.price_with_fee??p.price),stake:+p.stake||0,qty:+p.contracts>0?+p.contracts:undefined,mdl:p.model_pick===false?false:true,
   mp:m.prob==null?NaN:+m.prob,fair:m.no_vig??null,edge:m.edge==null?NaN:+m.edge,power:m.power??null,state:p.game_state||'',pre:p.timing==='pregame',src:p.source==='rate_a_line'?'rate':p.source==='other'?'other':p.source==='parlay'?'parlay':p.source==='imported'?'import':'rec',notes:p.notes||''};
  if(p.market==='distance')b.rule={m:'dist',p:p.side==='inside_distance'?'n':'y',ex:'lose'};
+ if(p.market==='method_of_victory'||p.market==='round')b.rule=ruleOfFight(MKi[p.market],p.side,p.fight);
  if(p.market==='total_range'&&p.range)b.rule={m:'rng',p:p.side==='outside'?'out':'in',lo:+p.range.low,hi:+p.range.high,ex:'lose'};
  if(p.player)b.rule={m:'prop',pid:p.player.espn_id||null,pname:p.player.name||'',stat:p.player.stat||'',L:+p.player.line,p:p.player.side==='under'?'u':'o'};
  if(b.rule.m==='parlay')b.rule.legs=(Array.isArray(p.legs)?p.legs:[]).map(l=>{const g=l.game||{},x={label:l.bet||'',sp:l.league||null,gid:g.espn_id||null,gt:g.start||null,away:g.away||'',home:g.home||'',
-  rule:l.player?{m:'prop',pid:l.player.espn_id||null,pname:l.player.name||'',stat:l.player.stat||'',L:+l.player.line,p:l.player.side==='under'?'u':'o'}:{m:MKi[l.market]||'other',p:SDi[l.side],L:l.line==null?undefined:+l.line,ex:l.on_exact_line==='lose'?'lose':l.on_exact_line==='win'?'win':'push'}};if(l.result)x.res=l.result;if(l.final)x.fin={as:+l.final.away,hs:+l.final.home};return x});
+  rule:(l.market==='method_of_victory'||l.market==='round')?ruleOfFight(MKi[l.market],l.side,l.fight):l.player?{m:'prop',pid:l.player.espn_id||null,pname:l.player.name||'',stat:l.player.stat||'',L:+l.player.line,p:l.player.side==='under'?'u':'o'}:{m:MKi[l.market]||'other',p:SDi[l.side],L:l.line==null?undefined:+l.line,ex:l.on_exact_line==='lose'?'lose':l.on_exact_line==='win'?'win':'push'}};if(l.result)x.res=l.result;if(l.final)x.fin={as:+l.final.away,hs:+l.final.home};return x});
  if(p.removed){b.drop=String(p.removed);b.res='void'}if(p.revision)b.rev=+p.revision;
  if(ma&&isFinite(ma.price))b.mk={p:+ma.price,at:ma.at,k:ma.when==='last_before_start'?'start':'5m'};
  if(R&&R.outcome){b.res=R.outcome;b.fin=R.final?Object.assign({as:+R.final.away,hs:+R.final.home},R.final.ended?{how:R.final.ended,end:+R.final.rounds,dec:!!R.final.decision}:{}):null;b.setAt=R.settled_at||null;b.auto=R.settled_by==='auto';b.pnl=isFinite(R.profit)?+R.profit:+pnl(R.outcome,b.stake,b.cost,b.qty).toFixed(2)}
@@ -140,6 +155,38 @@ function toFile(list,deleted=[],owner=profile()){const st=stats(list),clean=o=>O
 function fromFile(o){if(typeof o==='string')o=JSON.parse(o);if(!o||o.format!==FORMAT||!Array.isArray(o.bets))throw new Error('Not a Sports Algo bet file');
  if(+o.version>VERSION)throw new Error('This bet file is from a newer version of Sports Algo');
  return{bets:o.bets.map(fromPublic).filter(Boolean),deleted:Array.isArray(o.deleted)?o.deleted.filter(d=>d&&d.id):[],owner:o.owner&&o.owner.name?Object.assign({name:String(o.owner.name)},o.owner.id?{id:String(o.owner.id)}:{},passOk(o.owner.pass)?{pass:{salt:String(o.owner.pass.salt),sha256:String(o.owner.pass.sha256)}}:{},+o.owner.bank>0?{bank:+o.owner.bank}:{}):null,user:o.user&&typeof o.user==='object'?o.user:null}}
+// ---------- the profile folder (Logs): the same record, in separate files ----------
+// Each person's profile is a folder (Documents/SportbettingAlgo/Logs). The bet file's parts each get a file, so
+// they're easy to find and read: who you are, your password, your bankroll, open bets, settled bets, removed bets,
+// the summary, and your settings, theme, My Teams, followed games, page views and CFP picks. FOLDER maps each part
+// to its file. An older folder with only sports-algo-bets.json still loads; the next save splits it up.
+const FOLDER={account:'account.json',password:'password.json',bankroll:'bankroll.json',open:'bets-open.json',settled:'bets-settled.json',removed:'bets-removed.json',summary:'bet-summary.json',
+ settings:'settings.json',appearance:'appearance.json',teams:'my-teams.json',follow:'following.json',views:'views.json',cfp:'cfp-picks.json'};
+const has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)&&o[k]!==undefined;
+// a bet file (toFile's object) → {file name: content}. Parts it doesn't carry (no password, no settings) are left
+// out, so their files stay as they are.
+function toFolder(o){const ow=o.owner||null,u=o.user||null,B=o.bets||[],head={format:FORMAT,version:VERSION,spec:o.spec};const F={};
+ if(ow&&ow.id){F[FOLDER.account]={kind:'sports-algo-account',name:ow.name||'',id:ow.id,note:'Your Sports Algo profile. The files in this folder are your account: keep them together.'};
+  F[FOLDER.bankroll]={bank:ow.bank>0?+ow.bank:null,currency:'USD'};
+  if(ow.pass&&ow.pass.salt)F[FOLDER.password]={salt:ow.pass.salt,sha256:ow.pass.sha256,note:'SHA-256 of salt:password. Delete this file to set a new password at the next log-in.'}}
+ F[FOLDER.open]={...head,bets:B.filter(b=>!b.result)};F[FOLDER.settled]={...head,bets:B.filter(b=>b.result)};F[FOLDER.removed]={deleted:o.deleted||[]};
+ F[FOLDER.summary]={summary:o.summary||null,bets:B.length};
+ if(u){const lll=u.lll&&typeof u.lll==='object'?u.lll:{};
+  {const{theme,...set}=lll;F[FOLDER.settings]=set;F[FOLDER.appearance]={theme:theme||'dark'}}
+  F[FOLDER.teams]=has(u,'sa-myteams')?u['sa-myteams']:[];
+  F[FOLDER.follow]={'sa-follow':has(u,'sa-follow')?u['sa-follow']:[],'sa-follow-auto':has(u,'sa-follow-auto')?u['sa-follow-auto']:null};
+  F[FOLDER.views]={'sa-cal':has(u,'sa-cal')?u['sa-cal']:null,'sa-eq-by':has(u,'sa-eq-by')?u['sa-eq-by']:null,'sa-picks-view':has(u,'sa-picks-view')?u['sa-picks-view']:null};
+  F[FOLDER.cfp]=has(u,'sa-cfp-picks')?u['sa-cfp-picks']:null}
+ return F}
+// {file name: content or undefined} → a bet file object, or null when the folder has no profile
+function fromFolder(F){const g=n=>F[n],a=g(FOLDER.account);if(!a||!a.id)return null;const pw=g(FOLDER.password),bk=g(FOLDER.bankroll),u={};
+ const set=g(FOLDER.settings),ap=g(FOLDER.appearance);if(set||ap)u.lll=Object.assign({},set||{},ap&&ap.theme?{theme:ap.theme}:{});
+ if(Array.isArray(g(FOLDER.teams)))u['sa-myteams']=g(FOLDER.teams);
+ const fo=g(FOLDER.follow);if(fo)for(const k of['sa-follow','sa-follow-auto'])if(fo[k]!=null)u[k]=fo[k];
+ const vw=g(FOLDER.views);if(vw)for(const k of['sa-cal','sa-eq-by','sa-picks-view'])if(vw[k]!=null)u[k]=vw[k];
+ if(g(FOLDER.cfp)!=null)u['sa-cfp-picks']=g(FOLDER.cfp);
+ return{format:FORMAT,version:VERSION,owner:Object.assign({name:a.name||'',id:a.id},pw&&pw.salt?{pass:{salt:pw.salt,sha256:pw.sha256}}:{},bk&&bk.bank>0?{bank:+bk.bank}:{}),
+  bets:[...((g(FOLDER.open)||{}).bets||[]),...((g(FOLDER.settled)||{}).bets||[])],deleted:(g(FOLDER.removed)||{}).deleted||[],user:Object.keys(u).length?u:null}}
 // combine two copies (this browser and the file): newest edit of each bet wins, removed bets stay removed
 function merge(a,da,b,db){const del=new Map();for(const d of[...(da||[]),...(db||[])]){const t=del.get(d.id);if(!t||String(d.deleted_at)>String(t))del.set(d.id,d.deleted_at)}
  const by=new Map();for(const x of[...a,...b]){const y=by.get(x.id);if(!y||String(x.mod||x.at)>String(y.mod||y.at))by.set(x.id,x)}
@@ -193,5 +240,5 @@ function clearPrefs(){if(typeof localStorage==='undefined')return;let th=null;tr
 const stashFor=who=>{try{const s=JSON.parse(localStorage.getItem(STASH)||'null');if(!s||!who)return null;return(s.id&&who.id?s.id===who.id:String(s.name).trim().toLowerCase()===String(who.name||'').trim().toLowerCase())?s.u:null}catch(e){return null}};
 const dropStash=()=>{try{localStorage.removeItem(STASH)}catch(e){}};
 if(typeof window!=='undefined'&&typeof sessionStorage!=='undefined'&&!FRAMED){try{if(!sessionStorage.getItem('sa-login'))clearPrefs()}catch(e){}}
-return{clearPrefs,stashFor,dropStash,USER_KEYS,userPrefs,applyPrefs,passOk,OWNER,dayOf,isParlay,setLeg,parlayCheck,isModel,SITE,FRAMED,canFolder,browserName,qtyOf,settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
+return{FOLDER,toFolder,fromFolder,clearPrefs,stashFor,dropStash,USER_KEYS,userPrefs,applyPrefs,passOk,OWNER,dayOf,isParlay,setLeg,parlayCheck,isModel,SITE,FRAMED,canFolder,browserName,qtyOf,settleGame,finalFrom,sweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,BANDS}})();
 if(typeof module!=='undefined')module.exports={BT};

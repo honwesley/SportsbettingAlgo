@@ -2284,3 +2284,38 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 .pf-out-b{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 8%,transparent);color:var(--bad);font:700 15px Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s,transform .15s}
 .pf-out-b:hover{background:var(--bad);color:#fff;transform:translateY(-1px)}.pf-out-b:disabled{opacity:.6;cursor:wait;transform:none}
 .po-ar{font-style:normal;opacity:.55;margin:0 .25em;font-weight:500}
+/* Formula 1 on the home page (js/core/f1.js): a weekend header, one card per session, the weekend timetable */
+.f1-wk{display:grid;gap:10px;margin-bottom:14px}
+.f1-h{display:flex;align-items:center;gap:10px}.f1-h img{flex:none;border-radius:8px;background:#fff;padding:3px;object-fit:contain}
+.f1-h b{display:block;font:700 19px/1.15 "Barlow Condensed",sans-serif;color:var(--ink)}.f1-h small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.f1-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:8px}
+.f1-card{position:relative;display:grid;gap:8px;align-content:start;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.f1-card.race{border-color:color-mix(in srgb,#e10600 40%,var(--line))}
+.f1-card.live{border-color:var(--ph-live,#2ecc71);box-shadow:0 0 0 1px color-mix(in srgb,var(--ph-live,#2ecc71) 35%,transparent)}
+.f1-card header{display:flex;align-items:center;justify-content:space-between;gap:8px}.f1-card header b{font:700 17px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.2px}
+.f1-st{font:600 12px Inter,sans-serif;color:var(--mute);display:inline-flex;align-items:center;gap:5px}
+.f1-st.live{color:var(--ph-live,#2ecc71)}.f1-st.live i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:f1pulse 1.4s ease-in-out infinite}
+@keyframes f1pulse{50%{opacity:.35}}
+.f1-pod{list-style:none;margin:0;padding:0;display:grid;gap:5px}.f1-pod li{display:flex;align-items:center;gap:8px;font-size:14px}
+.f1-p{flex:none;width:30px;font:700 13px Inter,sans-serif;color:var(--mute)}.f1-pod li:first-child .f1-p{color:var(--markText)}
+.f1-flag{flex:none;width:18px;height:12px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.f1-more summary,.f1-all summary{cursor:pointer;font-size:12.5px;color:var(--mute)}.f1-more summary:hover,.f1-all summary:hover{color:var(--ink)}
+.f1-more ol{margin:6px 0 0;padding-left:26px;display:grid;gap:3px;font-size:13px}.f1-more li{padding-left:2px}.f1-more li .f1-flag{margin-right:6px;vertical-align:-1px}
+.f1-when{margin:0;font-size:13px;color:var(--mute)}
+.f1-link{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--mute);text-decoration:none}.f1-link:hover{color:var(--ink)}
+.f1-next .f1-link{position:static}
+.f1-nx{margin:0;font-size:13.5px;color:var(--ink)}
+.f1-sched{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;max-width:520px}
+.f1-sched li{display:grid;grid-template-columns:110px 1fr auto;gap:10px;padding:6px 10px;border-radius:8px;background:var(--panel);font-size:13px}
+.f1-sched li b{font-weight:600}.f1-sched li span:last-child{color:var(--mute)}.f1-sched li.in span:last-child{color:var(--ph-live,#2ecc71);font-weight:600}
+.f1-next{padding:14px 16px;border:1px solid var(--line);border-radius:14px;margin-top:12px}
+/* lab: Fight bets (MMA) */
+.fb-board{display:grid;gap:10px;margin:4px 0 10px}
+.fb-t{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px}
+.fb-t caption{text-align:left;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.3px;color:var(--mute);padding-bottom:2px}
+.fb-t th{font-weight:600;color:var(--mute);text-align:center;padding:2px 4px;white-space:nowrap}.fb-t tbody th{text-align:left;color:var(--ink);max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.fb-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px;vertical-align:1px}.fb-dot.h{background:#c8102e}.fb-dot.a{background:#1f4fd8}
+.fb-c{all:unset;box-sizing:border-box;display:grid;justify-items:center;width:100%;padding:5px 2px;border-radius:8px;background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:border-color .15s,background .15s}
+.fb-c:hover,.fb-c:focus-visible{border-color:var(--mark);background:color-mix(in srgb,var(--mark) 8%,var(--panel))}
+.fb-c b{font-size:13px}.fb-c small{font-size:11px;color:var(--mute)}
+.fb-out{min-height:1.4em}.fb-line{margin:4px 0;font-size:14px}.fb-sc{font-weight:700}

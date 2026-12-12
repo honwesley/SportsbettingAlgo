@@ -55,7 +55,7 @@ async function fileSync(){try{const t=await(await F.h.getFile()).text();if(t.tri
 async function fileInit(){if(PAPER){PB.autosave().then(srcUI);return}if(!FS){srcUI();return}try{const r=await PCHIP.remembered();if(!r){srcUI();return}F.rem=r;F.dir=r.kind==='dir'?r.h:null;
   const p=await r.h.queryPermission({mode:'readwrite'});if(p==='granted'){F.h=await PCHIP.fileOf(r);await fileSync()}else{F.st='reconnect';srcUI()}}catch(e){srcUI()}}
 function srcUI(){if(PAPER){paperSrc();return}const n=ALL.length,b=`${n} bet${n===1?'':'s'}`;$('pfCon').hidden=F.st!=='reconnect';
- $('pfSrc').innerHTML=F.st==='file'?`<span class="pf-dot on"></span>Saving automatically to <b>${esc(F.h&&F.h.name||BT.FILE)}</b>${F.dir&&F.dir.name?` in <b>${esc(F.dir.name)}</b>`:''} · ${b}.`
+ $('pfSrc').innerHTML=F.st==='file'?`<span class="pf-dot on"></span>Saving automatically to ${F.h&&F.h.kind==='folder'?`your <b>${esc(F.h.name)}</b> folder`:`<b>${esc(F.h&&F.h.name||BT.FILE)}</b>${F.dir&&F.dir.name?` in <b>${esc(F.dir.name)}</b>`:''}`} · ${b}.`
   :F.st==='reconnect'?`<span class="pf-dot"></span>${b} from this browser. Reconnect to add the ones in <b>${BT.FILE}</b>.`
   :BT.FRAMED?`<span class="pf-dot bad"></span>This copy is running inside a preview, which can't open or save files on your computer. <a href="${BT.SITE}profile.html" target="_blank" rel="noopener">Open the site itself</a> to use <b>${BT.FILE}</b>.`
   :`<span class="pf-dot"></span>${b} from this browser.${FS?` Not saving yet: connect <b>${BT.FILE}</b> to load it and save every change into it automatically.`:` ${esc(BT.browserName)} can't save into a file by itself: <b>Load file</b> brings one in and <b>Download file</b> saves a copy.`}`;
@@ -398,5 +398,5 @@ $('pfOut').addEventListener('click',()=>{$('pfOut').disabled=true;$('pfOut').tex
 // the bottom card: who's logged in, from which file, and Log out
 {const box=$('pfOutBox'),on=!BT.FRAMED&&PCHIP.loggedIn();box.hidden=!on;
  if(on){const n=(BT.profile().name||'').trim();$('pfOutName').textContent=n||'Logged in';PCHIP.avatar($('pfOutAv'),n);
-  PCHIP.remembered().then(r=>{$('pfOutFile').textContent=r?'Passkey: '+PCHIP.fileLabel(r):'Passkey: '+BT.FILE+' (not connected; download it to keep changes)'}).catch(()=>{})}}
+  PCHIP.remembered().then(r=>{$('pfOutFile').textContent=r?(r.kind==='dir'?`Profile folder: ${r.h.name}`:'Passkey: '+PCHIP.fileLabel(r)):'Passkey: '+BT.FILE+' (not connected; download it to keep changes)'}).catch(()=>{})}}
 }

@@ -29,7 +29,7 @@ menu.innerHTML=`<div class="mm-grid">
    <div data-slot="model"></div>
   </section>
   <section class="mm-sec"><h3>${I.go}Pages</h3><nav class="mm-pages" aria-label="Pages">${PAGES.map(([h,n,s])=>`<a href="${h}"${cur(h)}><b>${n}</b><span>${s}</span></a>`).join('')}</nav></section>
-  <button type="button" class="mm-save" id="mmSave"><span class="mm-save-i" aria-hidden="true">${ic('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',20)}</span><span><b>Load save file</b><small id="mmSaveTxt">Your bets and profile: sports-algo-bets.json</small></span></button>
+  <button type="button" class="mm-save" id="mmSave"><span class="mm-save-i" aria-hidden="true">${ic('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',20)}</span><span><b>Load profile folder</b><small id="mmSaveTxt">Your profile: Documents/SportbettingAlgo/Logs</small></span></button>
   <button type="button" class="mm-out" id="mmOut" hidden><span class="mm-out-i" aria-hidden="true">${ic('<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h10"/>',19)}</span><span><b>Log out</b><small id="mmOutTxt">Saves into your passkey, then locks the site</small></span></button>
  </div>
  <div class="mm-col mm-right">

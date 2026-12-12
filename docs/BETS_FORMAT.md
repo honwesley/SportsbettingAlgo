@@ -141,3 +141,9 @@ Live Picks (`picks.html`) records every line it suggests as a hypothetical bet, 
 - **Every bet** has `model_pick: true` and `source: "recommended"`, and settles from the final score like a real bet.
 - **Saving.** Press *Save to file* once on Live Picks (or Profile → Paper picks) and pick the Logs folder. After that the site saves into it by itself whenever the browser allows; after the browser restarts it asks once with *Save to file*. Saving merges with what's already in the file, so two browsers don't overwrite each other.
 - **`settings`.** Your Model and Staking settings when the site last saved (`thresh`, `fee`, `maxP` as fractions, `mom`, `mode`). The Terminal recorder, `tools/record-picks.js`, prices with these, so it suggests the same lines as the site. It writes into the same file; copies of the same pick merge, keeping the first one recorded and its price.
+
+MMA fight bets use `market` `method_of_victory` or `round`, `side` `home`, `away` or `either` (round only), and `fight`: `{method: ko_tko | submission | decision | inside_distance}` or `{round: N}`, plus `no: true` for the NO side. A draw loses them; a no contest voids them.
+
+## The profile folder
+
+In Chrome and Edge the site keeps the same record as a folder of files (`Logs`): `account.json` (`{name, id}`), `password.json` (`{salt, sha256}`), `bankroll.json`, `bets-open.json` and `bets-settled.json` (each `{format, version, bets}`, bets as above), `bets-removed.json` (`{deleted}`), `bet-summary.json` (`{summary}`), and the `user` settings split into `settings.json`, `appearance.json`, `my-teams.json`, `following.json`, `views.json` and `cfp-picks.json`. `BT.toFolder` and `BT.fromFolder` in js/core/bets.js convert between the two; `node tools/bet-stats.js Logs` reads a folder.
