@@ -1,7 +1,7 @@
 // The Terminal recorder (tools/record-picks.js) against sample ESPN data, no network. Run: node test/recorder.test.js
 const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sa-rec-')),file=path.join(dir,'Logs','sports-algo-paper.json');
-process.argv.push('--file',file);
+process.argv.push('--file',file,'--live-odds-dir',path.join(dir,'LiveOdds'));
 const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 // one live college basketball game: Michigan 40, Rutgers 38, 2:11 left in the 2nd half
 let state='in',score=[40,38];
@@ -63,5 +63,13 @@ const AL=require('../tools/alerts.js');
   assert.ok(live.some(x=>x.lines.some(l=>l.pick)),'confirmed picks are marked');
   assert.strictEqual(fin.length,1);assert.deepStrictEqual([fin[0].as,fin[0].hs],[71,66]);
   await R.cycle();assert.strictEqual(fs.readFileSync(path.join(sd,fl[0]),'utf8').trim().split('\n').filter(l=>l.includes('"final"')).length,1,'the final row once')}
+ // live odds log: the live spread, total and moneyline each time one moved, the pregame lines once, one final
+ {const ld=path.join(dir,'LiveOdds'),fl=fs.readdirSync(ld);assert.deepStrictEqual(fl.map(f=>/^\d{4}-\d{2}-\d{2}\.jsonl$/.test(f)),[true]);
+  const rows=fs.readFileSync(path.join(ld,fl[0]),'utf8').trim().split('\n').map(JSON.parse),live=rows.filter(x=>!x.type);
+  assert.ok(live.length>=2,'a line per move: '+live.length);
+  assert.deepStrictEqual([live[0].sp,live[0].gid,live[0].away,live[0].home,live[0].as,live[0].hs,live[0].sp_h,live[0].tot,live[0].ml_a,live[0].ml_h,live[0].src],['cbb','3','Michigan','Rutgers',40,38,'2.5','138.5','-201','153','DraftKings live']);
+  assert.strictEqual(live[0].pre.sp_h,'6.5');assert.ok(live.slice(1).every(x=>!x.pre));
+  assert.ok(live.some(x=>x.tot==='140.5'),'the total moving is logged');
+  assert.deepStrictEqual(rows.filter(x=>x.type==='final').map(x=>[x.as,x.hs]),[[71,66]])}
  fs.rmSync(dir,{recursive:true,force:true});
  process.stdout.write('Recorder tests passed\n')})().catch(e=>{process.stdout.write(String(e&&e.stack||e)+'\n');process.exit(1)});

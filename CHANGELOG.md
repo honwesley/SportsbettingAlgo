@@ -1,0 +1,98 @@
+# Changelog
+
+Versions follow `vMAJOR.MINOR`. A new major number marks a significant update to the site, and a minor number marks a smaller release in between. Each version is a git tag on the commit shown (`git tag -l` lists them). Newest first. Dates are Pacific time.
+
+- **v4**: live odds data for the model, playoff brackets and college rankings (now)
+- **v3**: Live Picks, the paper-pick recorder, MMA, profiles as a Logs folder, F1 and the standings work
+- **v2**: Sports Algo, a betting site on ESPN data, with Kalshi and DraftKings prices, a bet tracker and a profile
+- **v1**: the original live betting calculator
+
+## v4: data for the model, playoff brackets and rankings
+
+### v4.0 (2026-12-12)
+- **Live odds log for the model.** The paper-pick recorder (`tools/record-picks.js`) now also records every live game's in-game spread, total and moneyline, with the score and clock, each time one of them moves. Today's lines go to `LiveOdds/YYYY-MM-DD.jsonl`, and each earlier day is compressed to `.jsonl.gz`. It's kept off GitHub and only records while the recorder is running and the Mac is awake. The format is in `tools/live-odds.js`.
+- **Stats at a Glance** on the profile page: P&L, ROI and win rate by league, bet type, month and edge size, side by side.
+- P&L Table: "Market" is now "Bet type", with player props, parlays, method of victory and rounds as their own rows. Imported CSV bets are sorted by their wording. The edge buckets now cover your own bets too, wherever an edge was logged.
+- CSV import: a date-only Date column is read as that day in your time zone.
+- **Playoff brackets** in League Standings for this season and the two before. They cover the NFL, NBA, NHL and MLB, the NCAA tournament and the College Football Playoff. Each round is a column, with every series or game next to the ones that fed it. The champion is shown on top, and you can rest the pointer on a matchup for each game's score.
+- **College rankings**: the CFP committee rankings, the AP Top 25 and the coaches poll, each with record, points, first-place votes and the move since last week.
+- **Jump to a conference**: a list under the college seasons that scrolls straight to a conference.
+- Load a Game: the day picker and Today sit right after the clock instead of out at the far edge.
+- This changelog, with every version from the first calculator on.
+
+## v3: Live Picks, the recorder, profiles and F1
+
+### v3.7 (2026-12-12), `c4c9928`
+- **Standings hover cards**: the hovered row grows into the team card, with no duplicated name or record. Works for all leagues and F1.
+- **Game by period** card in the lab, showing each team's score by quarter, half, period or inning and the record going into the game. The pregame spread and total are checked after every period, followed by player scoring by period or the scoring plays.
+- **Hover-open menu**: the menu opens on hover and closes when the pointer leaves it.
+- **CSV import** on the profile page. The picker opens in the Logs folder, the bets are merged into your profile and saved into the Logs files, and duplicates are kept once. CSV export still goes to Downloads.
+- **ESPN call cache**: identical calls are shared. Live scores, summaries and odds are reused for only 15 seconds. Standings and schedules are kept for minutes, rosters for hours and past seasons for 12 hours.
+- An F1 tab in League Standings.
+
+### v3.6 (2026-12-12), `0436c46`
+- Standings: team rows expand on hover into a team card with the logo, home and away records, last 10, streak, points per game and the last and next game.
+- F1 standings: hover cards for drivers and constructors (team, number, wins, podiums, per-race points, headshots and team colors from Jolpica and OpenF1).
+- Fixed League Standings getting stuck on loading.
+- Fixed the lab opening the wrong game (for example an MMA fight) from a game card, including after logging in.
+
+### v3.5 (2026-12-12), `ea7eadb`
+- F1 standings: drivers and constructors.
+
+### v3.4 (2026-12-12), `e2a7155`
+- Your profile is the Logs folder, split into separate files (account, password, bankroll, open, settled and removed bets, settings, appearance, My Teams, following and more). Safari and Firefox still use one `sports-algo-bets.json` file.
+- Logging in takes you to the home page.
+- Open bets show stake → payout on game cards and in the summary.
+- MMA fight bets in the lab: method of victory, round betting and going the distance, priced by the fight model and settled automatically.
+- Formula 1 on the home page: schedule and results.
+
+### v3.3 (2026-12-11 to 12-12), `636c84d`
+- Player Stats: sortable columns, a dot for who's in the game, a hover card with headshot, game photo and full name, FG, 3PT and PRA, and MLB batting and pitching tables.
+- Profile: an Open bets tab with live scores and winning or losing now, and running P&L by bet or by date.
+- A nightly 11:59 PM text of tomorrow's Comp and My Teams games.
+- Password login with your user data in the file, Log out, and NCAA logos.
+
+### v3.2 (2026-12-10 to 12-11), `9ed8d1b`
+- Lab layout: a Line tab, Model and Staking in the menu, chapters under the scoreboard, sticky section headers, and a minimizable Player Stats.
+- Videos: 32 learning videos by topic.
+- Recorder snapshots for model work.
+- Team pages for the 2024 to 2026-27 seasons.
+- Page transitions and animations, subtle gradients, a header that the menu folds away, and a profile photo.
+- Profile: a P&L by month view that takes over Bets by Day, and faster card fade-ins.
+
+### v3.1 (2026-12-10), `870f489`
+- Bet links to Robinhood and Polymarket US game pages, including a Robinhood link in alert texts.
+- Chart hover odds. Bets link to their game. Rate a Line shows total ranges with over, under and inside chances. Max price 70%.
+- P&L calendar week boxes with a weekly summary.
+- MMA: fight cards, the fight model, Kalshi prices and Live Picks. Profile win rate by stake, calendar W-L and daily % gain.
+- Stale-feed guards: picks are confirmed over two updates, the last minute is skipped, edge is capped and there are no flip-flops. A Bets tab for paper picks.
+
+### v3.0 (2026-12-10), `62ce558`
+- Game of the Day (auto-followed), the CFP bracket page, special-game tags and the tab icon.
+- Live Picks page: every live game priced by the model.
+- Paper picks at ¼ Kelly, the Terminal paper-pick recorder, and alerts (Mac notification, phone push, iMessage) with restart on failure and start at login.
+
+## v2: Sports Algo, a betting site on ESPN data
+
+### v2.2 (2026-12-10), `8bd2bfa`
+- A bet ticket with contracts, bet links, a save button, follow and live views, team records, and your name in the header.
+- Load-your-profile prompt and autosave to the bet file, which lives in Logs/ (kept out of git).
+- Model pick, player stats and props, Other tab and parlays, a calendar view, and Pacific time.
+- League Standings with Comp marks, a calendar with a live-now line, and game cards that pop up on hover.
+
+### v2.1 (2026-12-09), `a9dc9e7`
+- Kalshi live prices with fee pricing, the bet tracker, the bet file format, the profile page and a phone layout.
+- Live scores, Kalshi prices and live DraftKings lines on game cards and in the lab, with My Teams and Comp views.
+- The lab keeps its game across a reload. Lines priced over 80% are never recommended. Bets settle when games go final.
+
+### v2.0 (2026-12-09), `f347402`
+- Renamed to Sports Algo, with a live game feed from ESPN, Load Pregame from ESPN and colors for every team.
+- Header menu, a home page with a league sidebar, and the YouTube Videos page.
+
+## v1: the live betting calculator
+
+### v1.1 (2026-12-08), `84f61ef`
+- NHL added, with a Kings vs. Sharks sample game.
+
+### v1.0 (2026-11-28), `16fb832`
+- The original live betting calculator for college basketball, college football, the NFL and the NBA. You type the score, clock and lines. It has pregame lines, down-and-distance for football, a blowout slowdown in the final period, a halftime option, dark mode and save to a .txt file.

@@ -2428,3 +2428,74 @@ tr.qp-a td,tr.qp-h td,tr.qp-a th,tr.qp-h th{color:inherit}
 .sd-xs{margin:0 0 6px}
 .f1s li:hover,.f1s li:focus-within{background:color-mix(in srgb,var(--tc,var(--mark)) 14%,var(--panel));box-shadow:inset 3px 0 0 var(--tc,var(--mark))}
 .f1x{margin:0;border-left:0;background:none;border-radius:0 0 8px 8px;padding:2px 12px 12px 40px;transform:translateY(-4px);transform-origin:top}
+/* profile: Stats at a Glance (league, bet type, month, edge size side by side) */
+.gl-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:760px){.gl-g{grid-template-columns:1fr}}
+.gl-c{min-width:0;overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:10px 10px 6px;background:color-mix(in srgb,var(--panel) 60%,transparent)}
+.gl-c h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.gl-t{width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.gl-t td{white-space:nowrap}
+.gl-t thead th{padding:6px 8px;position:static}
+.gl-t th,.gl-t td{padding:6px 6px}
+.gl-t td,.gl-t thead th.num{text-align:right}
+.gl-t tbody tr:last-child th,.gl-t tbody tr:last-child td{border-bottom:0}
+.gl-c .cap{margin:6px 8px 2px}
+/* Load a Game toolbar: the day picker and Today sit right after the clock instead of out at the far edge,
+   and the search box gives up width first so the row stays on one line */
+.ld-main .pg-find{flex:1 1 100px;min-width:100px;max-width:320px}
+.ld-bar{column-gap:10px}
+.ld-date{margin-left:0}
+.ld-bar .cal-tog,.ld-bar .ld-clock,.ld-bar .ld-date{flex:none}
+/* ---------- League Standings: views (Standings / Rankings / Playoff bracket), conference jump list ---------- */
+.sd-vw{margin:0 0 8px}
+.sd-vw[hidden]{display:none}
+.sd-jump{display:flex;flex-direction:column;gap:1px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);max-height:46vh;overflow:auto}
+.sd-jump[hidden]{display:none}
+.sd-side .sd-jump button{flex-direction:row;padding:5px 12px;font:600 13px/1.2 Inter,sans-serif;color:var(--mute)}
+.sd-side .sd-jump button:hover{color:var(--ink)}
+.sd-c{scroll-margin-top:calc(var(--hh,62px) + 16px)}
+.sd-c.sd-flash{animation:sdFlash 1.2s ease}
+@keyframes sdFlash{0%,30%{box-shadow:0 0 0 2px var(--mark)}100%{box-shadow:0 0 0 2px transparent}}
+/* playoff bracket: a column per round, each matchup centered beside the ones that fed it */
+.sd-po{overflow-x:auto;padding-bottom:6px}
+.po-ch{display:flex;align-items:center;gap:8px;margin:2px 0 12px;font:600 14px Inter,sans-serif;color:var(--mute)}
+.po-ch b{font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.po-ch img{filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.po{display:grid;grid-template-columns:repeat(var(--n),minmax(190px,1fr));gap:14px;min-width:calc(var(--n) * 200px)}
+.po-col{display:flex;flex-direction:column;animation:poIn .35s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 60ms)}
+@keyframes poIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.po-col h4{margin:0 0 8px;font:600 11.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);text-align:center}
+.po-ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.po-m{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:6px 8px 5px;transition:border-color .15s,transform .15s}
+.po-m:hover{border-color:var(--mute);transform:translateY(-1px)}
+.po-m.live{border-color:var(--ph-live)}
+.po-g{position:absolute;top:-8px;right:8px;padding:0 6px;border-radius:6px;background:var(--bg);font:600 10px/16px Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.po-t{display:grid;grid-template-columns:20px auto 1fr auto;align-items:center;gap:6px;min-height:26px}
+.po-t img,.po-t>i{width:20px;height:20px;object-fit:contain}
+.po-t .po-sd{font:600 11px Inter,sans-serif;color:var(--mute);min-width:12px;text-align:right}
+.po-t:not(:has(.po-sd)){grid-template-columns:20px 1fr auto}
+.po-tn{font:600 13.5px Inter,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.po-tn:hover{text-decoration:underline}
+.po-sc{font:700 16px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:18px;text-align:right}
+.po-t.w .po-tn,.po-t.w .po-sc{color:var(--ink)}
+.po-t.w .po-sc{color:var(--mark)}
+.po-t.l{opacity:.55}
+.po-s{margin:3px 0 0;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-none{color:var(--mute);margin:10px 0}
+/* college rankings */
+.sd-polls{margin:0 0 10px}
+.rk-t{width:100%;max-width:640px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rk-t th{font:600 11.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.rk-t td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.rk-t .num{text-align:right}
+.rk-t tbody tr{animation:poIn .3s ease both;animation-delay:calc(var(--i) * 18ms)}
+.rk-t tbody tr:hover td{background:color-mix(in srgb,var(--tc) 12%,transparent)}
+.rk-n{font:700 18px/1 "Barlow Condensed",sans-serif;width:30px}
+.rk-tm{display:flex;align-items:center;gap:8px}
+.rk-tm img,.rk-tm>i{width:24px;height:24px;object-fit:contain}
+.rk-tm a{color:var(--ink);text-decoration:none}.rk-tm a:hover{text-decoration:underline}
+.rk-tm em{font-style:normal;font-size:12px;color:var(--mute)}
+.rk-mv{font-size:12px;color:var(--mute)}.rk-mv.up{color:var(--good)}.rk-mv.dn{color:var(--bad)}.rk-mv.new{color:var(--mark)}
+.rk-o{max-width:640px;margin:10px 0 0;font-size:12.5px;color:var(--mute);line-height:1.5}
+.rk-o a{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.po-col,.rk-t tbody tr,.sd-c.sd-flash{animation:none}}

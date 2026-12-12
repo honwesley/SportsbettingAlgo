@@ -100,7 +100,7 @@ function fromCsv(t){const R=parseCsv(t);if(!R.length)return{bets:[],skipped:0,ro
  for(const r of R.slice(1)){const g=k=>{const i=col(k);return i<0?'':String(r[i]??'').trim()};let b=null;
   const d=g('data');if(d){try{b=fromPublic(JSON.parse(d))}catch(e){b=null}}
   if(!b){const label=g('bet'),cost=priceOf(g('price_with_fee')||g('price')),stake=+g('stake').replace(/[$,]/g,'');
-   if(label&&cost>0&&cost<1&&stake>0){const when=g('logged')||g('date'),okd=when&&!isNaN(Date.parse(when)),at=okd?new Date(when).toISOString():new Date().toISOString(),res=(g('result')||'').toLowerCase();
+   if(label&&cost>0&&cost<1&&stake>0){const when0=g('logged')||g('date'),when=/^\d{4}-\d{2}-\d{2}$/.test(when0)?when0+'T12:00:00':when0,okd=when&&!isNaN(Date.parse(when)),at=okd?new Date(when).toISOString():new Date().toISOString(),res=(g('result')||'').toLowerCase();
     const key=[okd?at:'',g('league'),g('away'),g('home'),label,stake,cost].join('|');let h=2166136261;for(const ch of key){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
     b={id:g('id')||'csv-'+h.toString(36),at,sp:g('league').toLowerCase(),away:g('away'),home:g('home'),label,listed:priceOf(g('price'))||cost,cost,stake,mdl:false,src:'csv'};
     if(['win','loss','push','void'].includes(res)){b.res=res;const pl=+g('profit');b.pnl=isFinite(pl)&&g('profit')!==''?pl:pnl(res,stake,cost,0);b.setAt=at}}}

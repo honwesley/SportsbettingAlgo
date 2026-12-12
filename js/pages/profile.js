@@ -236,10 +236,13 @@ $('calYr').addEventListener('click',e=>{const b=e.target.closest('.pf-mt');if(!b
 // ---------- P&L table ----------
 const GROUPS={
  league:b=>[b.sp,NAME[b.sp]||b.sp],
- market:b=>{const m=b.rule&&b.rule.m;return[m,{ml:'Moneyline',sp:'Spread',tot:'Total',rng:'Total'}[m]||'Other']},
+ market:b=>{const m=b.rule&&b.rule.m,T={ml:['a','Moneyline'],sp:['b','Spread'],tot:['c','Total'],rng:['c','Total'],prop:['d','Player prop'],parlay:['e','Parlay'],mov:['f','Method of victory'],dist:['g','Rounds'],rnd:['g','Rounds']};if(T[m])return T[m];
+  // no rule (an imported CSV row): read the bet's wording
+  const t=String(b.label||'');return /\b(ML|moneyline|to win)\b/i.test(t)?T.ml:/\b(over|under|[ou]\s?\d)/i.test(t)?T.tot:/(^|\s)[+\-−]\d+(\.5)?\b/.test(t)?T.sp:['h','Other']},
  pick:b=>BT.isModel(b)?['a','Model picks']:['b','My own picks'],
  power:b=>!BT.isModel(b)?['y','My own picks']:!fin(b.power)?['z','No score']:b.power>=8?['a','Power 8–10']:b.power>=6?['b','Power 6–8']:b.power>=4?['c','Power 4–6']:['d','Power under 4'],
- edge:b=>!BT.isModel(b)?['y','My own picks']:!fin(b.edge)?['z','No edge']:b.edge>=.1?['a','10+ pts']:b.edge>=.06?['b','6–10 pts']:b.edge>=.03?['c','3–6 pts']:b.edge>=0?['d','0–3 pts']:['e','Negative'],
+ // edge in probability points (model chance minus the price) when the bet was logged, for model picks and your own alike
+ edge:b=>!fin(b.edge)?['z','No edge logged']:b.edge>=.1?['a','10+ pts']:b.edge>=.06?['b','6–10 pts']:b.edge>=.03?['c','3–6 pts']:b.edge>=0?['d','0–3 pts']:['e','Negative'],
  timing:b=>b.pre?['a','Pregame']:['b','Live'],
  contract:b=>b.ct==='yes'?['a','YES']:b.ct==='no'?['b','NO']:['c','Sportsbook'],
  month:b=>{const d=new Date(when(b)),[py,pm]=ptKey(d).split('-').map(Number);return[`${9999-py}-${String(99-(pm-1)).padStart(2,'0')}`,d.toLocaleDateString([],{month:'short',year:'numeric'})]}};
@@ -257,6 +260,14 @@ function table(L){const D=settled(L),g=GROUPS[V.by],by=new Map();for(const b of 
   case 'roi':return `<td class="${cls(v)}">${fin(v)?pts(v)+'%':'—'}</td>`;case 'edge':return `<td class="c-edge">${fin(v)?pts(v):'—'}</td>`}};
  $('brT').innerHTML=`<thead><tr>${COLS.map(([c,t,num])=>`<th scope="col" class="c-${c} ${num?'num':''}${V.sort.k===c?' on':''}" data-k="${c}" aria-sort="${V.sort.k===c?(V.sort.d<0?'descending':'ascending'):'none'}"><button type="button">${t}${V.sort.k===c?(V.sort.d<0?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead>
  <tbody>${rows.map(r=>`<tr>${COLS.map(([c])=>cell(r,c)).join('')}</tr>`).join('')}</tbody><tfoot><tr>${COLS.map(([c])=>cell(T,c)).join('')}</tr></tfoot>`}
+// Stats at a glance: league, bet type, month and edge size side by side (same date range and league filter as above)
+const GL4=[['league','By league'],['market','By bet type'],['month','By month'],['edge','By edge size']];
+function glance(L){const el=$('pfGl');if(!el)return;const D=settled(L);
+ if(!D.length){el.innerHTML='<p class="pf-none">No settled bets in this range.</p>';return}
+ const ord=k=>k==='league'?(a,b)=>b.n-a.n||String(a.name).localeCompare(String(b.name)):(a,b)=>String(a.k).localeCompare(String(b.k));
+ el.innerHTML=GL4.map(([k,t])=>{const g=GROUPS[k],by=new Map();for(const b of D){const[kk,name]=g(b);if(!by.has(kk))by.set(kk,{name,list:[]});by.get(kk).list.push(b)}
+  let rows=[...by].map(([kk,x])=>({k:kk,...rowOf(x.name,x.list)})).sort(ord(k));const more=k==='month'&&rows.length>6?rows.length-6:0;if(more)rows=rows.slice(0,6);
+  return `<div class="gl-c"><h3>${t}</h3><table class="pf-t gl-t"><thead><tr><th scope="col">${t.replace('By ','').replace(/^./,c=>c.toUpperCase())}</th><th scope="col" class="num">Bets</th><th scope="col" class="num">Win %</th><th scope="col" class="num">ROI</th><th scope="col" class="num">P&amp;L</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${esc(r.name)}</th><td>${r.n}</td><td class="${fin(r.wr)&&fin(r.be)?cls(r.wr-r.be):''}">${pct(r.wr)}</td><td class="${cls(r.roi)}">${fin(r.roi)?pts(r.roi)+'%':'—'}</td><td class="${cls(r.pnl)}">${smoney(r.pnl)}</td></tr>`).join('')}</tbody></table>${more?`<p class="cap">${more} earlier month${more>1?'s':''} in the P&amp;L Table (Month).</p>`:''}</div>`}).join('')}
 $('brT').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;V.sort=V.sort.k===k?{k,d:-V.sort.d}:{k,d:k==='name'?1:-1};table(sel())});
 
 // ---------- streaks, best and worst ----------
@@ -402,7 +413,7 @@ function render(){try{$('pfOpenN').textContent=openList().length}catch(e){}if(V.
  const empty=!ALL.length;$('pfEmpty').hidden=!empty;$('pfBody').hidden=empty;
  if(empty&&PAPER){$('pfEmpty').innerHTML=`<h2>No paper picks yet</h2><p>Open <a href="picks.html">Live Picks</a> while games are on. Every line it suggests is recorded here as a paper bet at that moment's price (¼ Kelly from $${PB.BANK} a day), and they settle from the final score.</p><p>Have a <b>${PB.FILE}</b> already? Use <b>Load file</b> above.</p>`;return}
  if(empty){$('pfEmpty').innerHTML=`<h2>No bets yet</h2><p>Open the <a href="lab.html">lab</a>, then press <b>Log this bet</b> on the Recommended Bet or <b>Log this line</b> in Rate a Line. Bets settle themselves from the final score, and everything adds up here.</p><p>Already have a <b>${BT.FILE}</b>? Use <b>Load file</b> above.</p>`;return}
- kpis(L);draw();if(V.byMo)months(L);else calendar(L);table(L);streaks(L);history_()}
+ kpis(L);draw();if(V.byMo)months(L);else calendar(L);table(L);try{glance(L)}catch(e){console.warn('stats at a glance',e)}streaks(L);history_()}
 let rz=0;new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(draw)}).observe($('pfBody'));
 document.querySelectorAll('#pfMode a').forEach(x=>{if((x.dataset.m==='paper')===PAPER)x.setAttribute('aria-current','page')});{const bk=$('pfBank').closest('.pf-bank');if(bk)bk.hidden=PAPER}document.body.classList.toggle('pf-paper',PAPER);
 profileUI();srcUI();V.tab=location.hash==='#open'?'open':'all';setTab(V.tab);fileInit();if(ALL.some(b=>!b.res))setTimeout(openFetch,400);

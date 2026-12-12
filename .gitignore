@@ -5,3 +5,6 @@ Claude outputs/
 
 # your bet file stays on this computer (GitHub Pages would publish it)
 Logs/
+
+# live in-game odds the recorder logs, for the model (data, not part of the site)
+LiveOdds/

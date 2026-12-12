@@ -14,7 +14,9 @@
 // Snapshots: every live game, every update, goes into Logs/snapshots/YYYY-MM-DD.jsonl (one JSON object per line: the
 // state, the pregame and live lines, what the model said about each line), and a final row when the game ends. It's
 // data for testing and fitting the model; picks and texts don't use it. A row is only written when something changed.
-// Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)   --no-alerts   --no-snapshots
+// Live odds: every live game's in-game spread, total and moneyline (and the score) each time one moves, in
+// LiveOdds/YYYY-MM-DD.jsonl; earlier days are compressed to .jsonl.gz. See tools/live-odds.js for the fields.
+// Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)   --no-alerts   --no-snapshots   --no-live-odds   --live-odds-dir path
 // Needs Node 18 or newer. Ctrl+C stops it.
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..');
@@ -22,6 +24,8 @@ const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0&&process.argv[
 const FILE=path.resolve(arg('file',path.join(ROOT,'Logs','sports-algo-paper.json')));
 const EVERY=Math.max(15,+arg('every',30)||30)*1000,ONCE=process.argv.includes('--once'),QUIET=process.argv.includes('--no-alerts');
 const AL=require('./alerts.js'),ALERTS=path.join(path.dirname(FILE),'alerts.json'),SNAPS=!process.argv.includes('--no-snapshots');
+// live odds log (tools/live-odds.js): every live game's in-game spread, total and moneyline, one compressed file a day in LiveOdds/
+const LIVEODDS=!process.argv.includes('--no-live-odds'),LO=require('./live-odds.js').make(path.resolve(arg('live-odds-dir',path.join(ROOT,'LiveOdds'))));
 
 // ---------- the site's code, loaded the way the browser loads it (one shared set of globals) ----------
 function boot(){if(global.__saBooted)return;
@@ -88,6 +92,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  // start from the file, so picks the browser added (or settled) aren't lost
  const F=readFile(),S=settingsOf(F.settings);PB.save(PB.mergePaper([],F.bets));const before=JSON.stringify(PB.load());
  const day=GL.today(),games={},fresh=[];let live=[],soon=Infinity,fails=0;await standings(GL);if(SNAPS)snapDay(day);
+ if(LIVEODDS){const p=LO.start(day);if(p)log(`live odds: compressed ${p} earlier day${p>1?'s':''} into .jsonl.gz`)}
  await Promise.all(ORDER.map(async sp=>{try{const r=await GL.fetchDay(sp,day,undefined,true);games[sp]=r.games}catch(e){games[sp]=[];fails++}}));
  // finished games settle their picks
  const open=new Set(PB.load().filter(b=>!b.res).map(b=>b.sp+':'+b.gid));
@@ -95,6 +100,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
   if(g.st==='post'&&open.has(sp+':'+g.id)&&g.a.score!=null&&g.h.score!=null){const n=PB.settleGame(sp,g.id,g.a.score,g.h.score,g.mma&&g.mma.x);
    if(n)for(const b of PB.load().filter(b=>b.sp===sp&&String(b.gid)===String(g.id)&&b.res))log(`settled  ${GL.NAME[sp].padEnd(4)} ${b.label}: ${b.res}${b.pnl?` (${b.pnl>0?'+':'−'}$${Math.abs(b.pnl).toFixed(2)})`:''}`)}
   if(SNAPS&&g.st==='post'&&!/postpon|cancel/i.test(String(g.sd||'')))snapFinal(day,sp,g);
+  if(LIVEODDS&&g.st==='post'&&!/postpon|cancel/i.test(String(g.sd||'')))try{LO.final(sp,g)}catch(e){}
   if(g.st==='in')live.push([sp,g]);else if(g.st==='pre')soon=Math.min(soon,Date.parse(g.t))}
  // older open picks (games that ended while the recorder was off)
  if(Date.now()-lastSweep>10*60e3){lastSweep=Date.now();const n=await PB.sweep();if(n)log(`settled ${n} older pick${n>1?'s':''}`)}
@@ -106,7 +112,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
   if(sp==='mma'){const f=await GL.mmaLive(g,true).catch(()=>null);if(f){r=f.r;od=f.lo}}
   else{[sum,od]=await Promise.all([fetch(GL.SUMMARY(sp)+encodeURIComponent(g.id),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),GL.odds(sp,g.id).catch(()=>null)]);r=sum&&LV.parse(sum,sp)}
   const gk=sp+':'+g.id;if(r&&(r.final||r.state==='post')){BOARD.delete(gk);continue}if(!r||!od||!od.live)continue;
-  const N={h:GL.name(g.h,sp),a:GL.name(g.a,sp)};let o;try{o=SCAN.guard(GUARDS,gk,sp,SCAN.run(sp,r,g.o||od.pre||{},od.live,S,N))}catch(e){continue}priced++;
+  const N={h:GL.name(g.h,sp),a:GL.name(g.a,sp)};if(LIVEODDS&&sp!=='mma')try{LO.game(sp,g,r,od,N)}catch(e){log('live odds error: '+e.message)}let o;try{o=SCAN.guard(GUARDS,gk,sp,SCAN.run(sp,r,g.o||od.pre||{},od.live,S,N))}catch(e){continue}priced++;
   if(SNAPS)try{snapshot(day,sp,g,r,od,o,N,S)}catch(e){log('snapshot error: '+e.message)}
   {const st=PB.stateOf(sp,{...r,hs:o.I.hs,as:o.I.as},N),rh=rhOf(GL,sp,g),gd=gotdIds(GL,sp,games[sp]).has(String(g.id)),fo=!!(F.follow&&F.follow.includes(gk));
    BOARD.set(gk,o.picks.map(x=>({key:`${gk}:${x.key}${S.mode==='yn'?(x.yes?'+':'-'):''}`,gk,sp,lg:sp==='mma'&&g.mma?g.mma.lg:GL.NAME[sp],am:G('toAm')(x.listed),rh,gotd:gd,followed:fo,
@@ -125,7 +131,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  if(alerts&&alerts.text_to){try{const t=await AL.board(alerts,[...BOARD.values()].flat(),Date.now(),ENDED);if(t&&t.ok===true)ENDED.clear();
   if(t&&!t.wait)log(t.ok===true?`text sent: ${t.n} line${t.n===1?'':'s'} available (${t.added} new, ${t.gone} gone)`:`text failed: ${t.ok}`)}catch(e){log('text failed: '+e.message)}}
  const T=PB.day(PB.today());
- return{live:live.length,priced,added,fails,soon,today:T,alerted,snaps:SNAPS?SNAP.n:null}}
+ return{live:live.length,priced,added,fails,soon,today:T,alerted,snaps:SNAPS?SNAP.n:null,lo:LIVEODDS?LO.n:null}}
 
 // ---------- the loop ----------
 async function main(){boot();const PB=G('PB');
@@ -138,14 +144,14 @@ async function main(){boot();const PB=G('PB');
 Text to ${alerts.text_to||'(no number set: --text-to 5551234567)'}: ${r.text===null?'off':r.text===true?'sent (check your phone)':'failed: '+r.text+(/not allowed|-1743/i.test(String(r.text))?' (allow Terminal to control Messages: System Settings → Privacy & Security → Automation)':'')}
 Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
  const how=alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
- console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\nSnapshots: '+(SNAPS?SNAPDIR+' (every live game, for model work)':'off')+'\n');
+ console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\nSnapshots: '+(SNAPS?SNAPDIR+' (every live game, for model work)':'off')+'\nLive odds: '+(LIVEODDS?LO.file('YYYY-MM-DD').replace(/YYYY-MM-DD\.jsonl$/,'')+' (live spread, total and moneyline; earlier days compressed to .jsonl.gz)':'off')+'\n');
  let lastLine='',lastAt=0;
  for(;;){
   // alert settings are read again every pass, so edits to Logs/alerts.json apply without a restart
   if(!QUIET){try{alerts=AL.config(ALERTS).c}catch(e){}}
   let s;try{s=await cycle(alerts)}catch(e){log('error: '+e.message);if(ONCE)process.exitCode=1}
   if(s){const next=!s.live&&isFinite(s.soon)?` · next game ${hm(s.soon)}`:'';
-   const line=`${s.live} live game${s.live===1?'':'s'}${s.live?`, ${s.priced} with live lines`:''}${next} · today ${s.today.n} pick${s.today.n===1?'':'s'}, ${s.today.w}-${s.today.l}, ${s.today.pnl>=0?'+':'−'}$${Math.abs(s.today.pnl).toFixed(2)}, bankroll $${s.today.bank.toFixed(2)}${s.fails?` · couldn't reach ESPN for ${s.fails} league${s.fails>1?'s':''}`:''}${s.snaps?` · ${s.snaps} snapshot${s.snaps===1?'':'s'} today`:''}`;
+   const line=`${s.live} live game${s.live===1?'':'s'}${s.live?`, ${s.priced} with live lines`:''}${next} · today ${s.today.n} pick${s.today.n===1?'':'s'}, ${s.today.w}-${s.today.l}, ${s.today.pnl>=0?'+':'−'}$${Math.abs(s.today.pnl).toFixed(2)}, bankroll $${s.today.bank.toFixed(2)}${s.fails?` · couldn't reach ESPN for ${s.fails} league${s.fails>1?'s':''}`:''}${s.snaps?` · ${s.snaps} snapshot${s.snaps===1?'':'s'} today`:''}${s.lo?` · ${s.lo} live odds line${s.lo===1?'':'s'} today`:''}`;
    // a line when something changes, and at least every 30 minutes so you can see it's still running
    if(line!==lastLine||s.added||Date.now()-lastAt>30*60e3){log(line+(line===lastLine&&!s.added?' · still running':''));lastLine=line;lastAt=Date.now()}}
   if(ONCE)break;
