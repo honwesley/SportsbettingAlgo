@@ -29,7 +29,9 @@ const fileLabel=r=>r.kind==='file'?r.h.name:`${BT.FILE} in ${r.h.name}`;
 function take(o,detail){const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});
  fill();window.dispatchEvent(new CustomEvent('sa-bets',{detail:detail||{}}));return o.bets.length}
 // read the file into this browser and write the combined record back
-async function syncFile(fh){const t=await(await fh.getFile()).text();const o=t.trim()?BT.fromFile(t):null;if(o){const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name})}
+async function syncFile(fh){const t=await(await fh.getFile()).text();const o=t.trim()?BT.fromFile(t):null;if(o){const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});
+  // keep the file's password (a login from before passwords, or set in another browser)
+  if(o.owner&&o.owner.pass&&sameUser(BT.profile(),o.owner)&&(!BT.profile().pass||BT.profile().pass.sha256!==o.owner.pass.sha256))BT.setProfile({pass:o.owner.pass})}
  try{const w=await fh.createWritable();await w.write(JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n');await w.close();return{n:o?o.bets.length:0,saved:true}}catch(e){return{n:o?o.bets.length:0,saved:false}}}
 const ready=r=>{fill();window.dispatchEvent(new CustomEvent('sa-bets',{detail:{[r.kind]:r.h}}))};
 // pick the file (Chrome, Edge): remembered, read, and allowed to save
@@ -47,72 +49,119 @@ const nrmN=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 const sameUser=(a,b)=>!!(a&&b)&&(a.id&&b.id?a.id===b.id:nrmN(a.name)===nrmN(b.name));
 const last=()=>{try{return JSON.parse(localStorage.getItem(LKEY)||'null')||null}catch(e){return null}};
 const kvDel=k=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}));
-// log in with a file's content (o from BT.fromFile); h is its handle when the browser can save into it
-function login(o,h){const me=BT.profile(),who=o.owner&&o.owner.name?{name:o.owner.name,id:o.owner.id||''}:{name:me.name,id:me.id||''};
+// ---------- the password: kept in the file as a salted SHA-256 (owner.pass), so the file never shows it ----------
+// It keeps people out of each other's bets on a shared computer. It isn't real security: the check runs in the browser.
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPw(pw,salt){const t=salt+':'+pw;
+ if(window.crypto&&crypto.subtle)return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
+ let h=2166136261;for(const c of t){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return 'fnv-'+h.toString(16)}
+async function makePass(pw){const salt=newId().replace(/-/g,'').slice(0,16);return{salt,sha256:await hashPw(pw,salt)}}
+const checkPass=async(p,pw)=>!!(p&&p.salt)&&await hashPw(pw,p.salt)===p.sha256;
+const PWMIN=4;
+// log in with a file's content (o from BT.fromFile); h is its handle when the browser can save into it.
+// pass: the password block (the file's, or a new one). The file's "user" block (My Teams, follows, settings) comes in too.
+function login(o,h,pass){const me=BT.profile(),who=o.owner&&o.owner.name?{name:o.owner.name,id:o.owner.id||''}:{name:me.name,id:me.id||''};
  const had=BT.load().length>0||BT.loadDel().length>0,same=!had||sameUser(me,who);
  if(same){const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted)}
  else{BT.save(o.bets);BT.saveDel(o.deleted);try{localStorage.removeItem(BT.PKEY)}catch(e){}}
- const P=BT.setProfile({name:who.name||me.name,id:who.id||(same&&me.id)||newId()});
+ // your teams and settings: from the file, else (an older file) what this browser put away for you at the log-in card
+ BT.applyPrefs(o.user||BT.stashFor(who),!same);BT.dropStash();
+ const P=BT.setProfile({name:who.name||me.name,id:who.id||(same&&me.id)||newId(),pass:pass||(o.owner&&o.owner.pass)||null,...(o.owner&&o.owner.bank?{bank:o.owner.bank}:{})});
  try{sessionStorage.setItem(SKEY,P.id);sessionStorage.setItem('sa-asked','1');localStorage.setItem(LKEY,JSON.stringify({name:P.name,file:h&&h.name||BT.FILE}))}catch(e){}
  return{n:o.bets.length,switched:!same,name:P.name}}
-const writeTo=async h=>{const w=await h.createWritable();await w.write(JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n');await w.close()};
-// a file with no owner id gets one written back (so it stays your passkey), and the browser remembers the file
-async function loginFile(h,write){const o=BT.fromFile(await(await h.getFile()).text());const r=login(o,h);await kvSet('betFile',h).catch(()=>{});await kvDel('logDir').catch(()=>{});
- let saved=false;if(write){try{await writeTo(h);saved=true}catch(e){}}return Object.assign(r,{saved})}
+const fileText=()=>JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n';
+const writeTo=async h=>{const w=await h.createWritable();await w.write(fileText());await w.close()};
+const readH=async h=>BT.fromFile(await(await h.getFile()).text());
+// after the password: log in, remember the file, and save back into it (a new password, an id, your settings)
+async function finish(o,h,write,pass){const r=login(o,h,pass);
+ if(h){await kvSet('betFile',h).catch(()=>{});await kvDel('logDir').catch(()=>{})}else await kvDel('betFile').catch(()=>{});
+ let saved=false;if(h&&write){try{await writeTo(h);saved=true}catch(e){}}
+ // a browser that can't save into the file: a new password goes out as a fresh download to replace the old file
+ let dl=false;if(!saved&&pass&&!(o.owner&&o.owner.pass)){download(BT.FILE,fileText());dl=true}
+ return Object.assign(r,{saved,dl})}
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-// a new person: an empty bet file with their name and a fresh id
-async function create(name){name=String(name||'').trim().slice(0,40);if(!name)throw new Error('Type your name first.');
- const id=newId();BT.save([]);BT.saveDel([]);try{localStorage.removeItem(BT.PKEY)}catch(e){}BT.setProfile({name,id});
- const text=JSON.stringify(BT.toFile([],[],{name,id}),null,2)+'\n';let h=null;
- if(typeof window.showSaveFilePicker==='function'&&!BT.FRAMED){h=await window.showSaveFilePicker({id:'sportsbetting-log',startIn:'documents',suggestedName:BT.FILE,types:[{description:'Sports Algo bet file',accept:{'application/json':['.json']}}]});
-  const w=await h.createWritable();await w.write(text);await w.close();await kvSet('betFile',h).catch(()=>{});await kvDel('logDir').catch(()=>{})}
- else{download(BT.FILE,text);await kvDel('betFile').catch(()=>{});await kvDel('logDir').catch(()=>{})}
+// a new person: an empty bet file with their name, a fresh id and their password
+async function create(name,pw,pw2){name=String(name||'').trim().slice(0,40);if(!name)throw new Error('Type your name first.');
+ if(String(pw||'').length<PWMIN)throw new Error(`Choose a password (at least ${PWMIN} characters).`);if(pw!==pw2)throw new Error("The two passwords don't match.");
+ const id=newId(),pass=await makePass(pw);let h=null;
+ const text=()=>JSON.stringify(BT.toFile([],[],{name,id,pass}),null,2)+'\n';
+ if(typeof window.showSaveFilePicker==='function'&&!BT.FRAMED)h=await window.showSaveFilePicker({id:'sportsbetting-log',startIn:'documents',suggestedName:BT.FILE,types:[{description:'Sports Algo bet file',accept:{'application/json':['.json']}}]});
+ BT.save([]);BT.saveDel([]);try{localStorage.removeItem(BT.PKEY)}catch(e){}BT.applyPrefs(null,true);BT.dropStash();BT.setProfile({name,id,pass});
+ if(h){const w=await h.createWritable();await w.write(text());await w.close();await kvSet('betFile',h).catch(()=>{});await kvDel('logDir').catch(()=>{})}
+ else{download(BT.FILE,text());await kvDel('betFile').catch(()=>{});await kvDel('logDir').catch(()=>{})}
  try{sessionStorage.setItem(SKEY,id);sessionStorage.setItem('sa-asked','1');localStorage.setItem(LKEY,JSON.stringify({name,file:h?h.name:BT.FILE}))}catch(e){}
  return{name,saved:!!h}}
-// log out: save into the file if this browser can, then forget this person's bets, name and file here
+// log out: save into the file if this browser can, then forget this person's bets, name, teams and file here
 async function logout(){try{const r=await remembered();if(r&&await r.h.queryPermission({mode:'readwrite'})==='granted')await writeTo(await fileOf(r))}catch(e){}
- BT.save([]);BT.saveDel([]);try{localStorage.removeItem(BT.PKEY);localStorage.removeItem(LKEY);sessionStorage.removeItem(SKEY);sessionStorage.removeItem('sa-asked')}catch(e){}
+ BT.save([]);BT.saveDel([]);BT.applyPrefs(null,true);BT.dropStash();try{localStorage.removeItem(BT.PKEY);localStorage.removeItem(LKEY);sessionStorage.removeItem(SKEY);sessionStorage.removeItem('sa-asked')}catch(e){}
  await kvDel('betFile').catch(()=>{});await kvDel('logDir').catch(()=>{});location.reload()}
-// the log-in card. forced: the start of a visit (it can't be dismissed); otherwise from the profile button
+// the log-in card: 1) pick your passkey file (the user name), 2) type its password (or set one).
+// forced: the start of a visit (it can't be dismissed); otherwise from the profile button
 let dlg=null;
+const NOTE='<p class="cap sa-note">Your password is kept in your passkey file, scrambled. It keeps people sharing this computer out of each other\'s bets, but it isn\'t real security.</p>';
 function ask(forced){if(BT.FRAMED)return;forced=forced===true;
  if(!dlg){dlg=document.createElement('dialog');dlg.className='tkt sa-ask sa-login';dlg.setAttribute('aria-labelledby','saAskT');document.body.appendChild(dlg);
   dlg.addEventListener('cancel',e=>{if(dlg.dataset.forced==='1')e.preventDefault()})}
  dlg.dataset.forced=forced?'1':'';
- remembered().then(r=>{const L=last(),nm=L&&L.name||'',first=nm.split(/\s+/)[0];
+ const msg=(t,bad)=>{const m=dlg.querySelector('.sa-ask-m');if(m){m.textContent=t;m.classList.toggle('bad',!!bad)}};
+ const fin=t=>{msg(t);setTimeout(()=>location.reload(),900)};
+ const fail=x=>msg(x&&x.name==='NotFoundError'?"That file isn't where it was (moved or renamed). Press Open my passkey file and pick it.":x instanceof SyntaxError?"That file isn't valid JSON.":x&&x.name==='AbortError'?'':x&&x.message==='Not a Sports Algo bet file'?"That isn't a Sports Algo bet file.":x&&x.message||"Couldn't open that file.",true);
+ // step 2: the password for the file you picked
+ function pwStep(o,h,write){const has=!!(o.owner&&o.owner.pass),nm=o.owner&&o.owner.name||BT.profile().name||'you';
+  dlg.innerHTML=`<form method="dialog"><p class="tkt-k">${esc(h&&h.name||BT.FILE)}</p><h3 id="saAskT">${has?`Password for ${esc(nm)}`:`Set a password for ${esc(nm)}`}</h3>
+  <p class="sa-ask-p">${has?'Type the password for this passkey.':`This passkey doesn't have a password yet. Choose one (at least ${PWMIN} characters); you'll type it each time you open the site.`}</p>
+  <input type="text" autocomplete="username" value="${esc(nm)}" hidden>
+  <div class="sa-new"><label for="saPw">Password</label><div class="sa-new-r"><input id="saPw" type="password" autocomplete="${has?'current-password':'new-password'}">${has?'<button type="button" class="btn tkt-go" data-a="go">Log in</button>':''}</div>
+   ${has?'':`<label for="saPw2">Type it again</label><div class="sa-new-r"><input id="saPw2" type="password" autocomplete="new-password"><button type="button" class="btn tkt-go" data-a="go">Set password and log in</button></div>`}</div>
+  <p class="sa-ask-m" aria-live="polite"></p><div class="sa-ask-a"><button type="button" class="btn" data-a="back">Use a different file</button></div>${NOTE}</form>`;
+  const pw=dlg.querySelector('#saPw'),pw2=dlg.querySelector('#saPw2');
+  const said=x=>`Logged in as ${x.name}. ${x.n} bet${x.n===1?'':'s'} loaded.${x.dl?` Your passkey with its new password just downloaded: replace your old ${BT.FILE} with it.`:''}`;
+  const go=async()=>{try{
+   if(has){if(!await checkPass(o.owner.pass,pw.value)){msg('Wrong password. Try again.',true);pw.value='';pw.focus();return}fin(said(await finish(o,h,write,null)));return}
+   if(pw.value.length<PWMIN){msg(`Use at least ${PWMIN} characters.`,true);pw.focus();return}
+   if(pw.value!==pw2.value){msg("The two passwords don't match.",true);pw2.value='';pw2.focus();return}
+   const x=await finish(o,h,write,await makePass(pw.value));fin(said(x)+(h&&!x.saved&&!x.dl?' Chrome didn\'t allow saving the password into the file yet: allow it next time.':''))}catch(x){fail(x)}};
+  dlg.querySelector('[data-a=go]').addEventListener('click',go);
+  [pw,pw2].forEach(i=>i&&i.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(i===pw&&pw2&&!pw2.value)pw2.focus();else go()}));
+  dlg.querySelector('[data-a=back]').addEventListener('click',()=>start());
+  if(!dlg.open)dlg.showModal();pw.focus()}
+ // step 1: which passkey file
+ function start(){remembered().then(r=>{const L=last(),nm=L&&L.name||'',first=nm.split(/\s+/)[0];
   dlg.innerHTML=`<form method="dialog"><p class="tkt-k">${first?`Welcome back, ${esc(first)}`:'Sports Algo'}</p><h3 id="saAskT">Log in with your passkey</h3>
-  <p class="sa-ask-p">Your passkey is your own bet file, <b>${BT.FILE}</b> (yours is in Documents/SportbettingAlgo/Logs). Open it and your bets and name load; every bet you log saves back into it. Each person has their own file.</p>
+  <p class="sa-ask-p">Your passkey is your own bet file, <b>${BT.FILE}</b> (yours is in Documents/SportbettingAlgo/Logs). Open it, then type its password. Your bets, My Teams, followed games and settings load from it, and save back into it. Each person has their own file.</p>
   <div class="sa-ask-a sa-login-a">${r&&PICK?`<button type="button" class="btn tkt-go" data-a="re">Continue${nm?` as ${esc(nm)}`:''}<small>${esc(fileLabel(r))}</small></button>`:''}
    <button type="button" class="btn${r&&PICK?'':' tkt-go'}" data-a="pick">Open my passkey file…</button>
    <button type="button" class="btn" data-a="new">I don't have one: create a new passkey</button>
    ${forced?'':'<button type="button" class="btn" data-a="no">Not now</button>'}</div>
-  <div class="sa-new" hidden><label for="saNewName">Your name</label><div class="sa-new-r"><input id="saNewName" maxlength="40" autocomplete="name" placeholder="First and last name"><button type="button" class="btn tkt-go" data-a="make">Create and save my file</button></div>
+  <div class="sa-new" hidden><label for="saNewName">Your name</label><input id="saNewName" class="sa-in" maxlength="40" autocomplete="username" placeholder="First and last name">
+   <label for="saNewPw">Password</label><input id="saNewPw" class="sa-in" type="password" autocomplete="new-password" placeholder="At least ${PWMIN} characters">
+   <label for="saNewPw2">Type it again</label><div class="sa-new-r"><input id="saNewPw2" type="password" autocomplete="new-password"><button type="button" class="btn tkt-go" data-a="make">Create and save my file</button></div>
    <p class="cap">${typeof window.showSaveFilePicker==='function'?'Choose where to save it (Documents/SportbettingAlgo/Logs works). ':`It downloads as ${BT.FILE}; move it somewhere safe. `}Keep it: it's how you log in next time. This browser's current bets stay in their own file.</p></div>
-  <p class="sa-ask-m" aria-live="polite"></p><p class="cap sa-note">This only tells the site whose bets these are. It isn't a password: anyone with your file can open your bets.</p><input type="file" accept=".json,application/json" hidden></form>`;
-  const msg=(t,bad)=>{const m=dlg.querySelector('.sa-ask-m');m.textContent=t;m.classList.toggle('bad',!!bad)};
-  const fin=t=>{msg(t);setTimeout(()=>location.reload(),900)};
-  const said=x=>`Logged in as ${x.name}. ${x.n} bet${x.n===1?'':'s'} loaded.`;
-  const fail=x=>msg(x&&x.name==='NotFoundError'?"That file isn't where it was (moved or renamed). Press Open my passkey file and pick it.":x instanceof SyntaxError?"That file isn't valid JSON.":x&&x.name==='AbortError'?'':x&&x.message==='Not a Sports Algo bet file'?"That isn't a Sports Algo bet file.":x&&x.message||"Couldn't open that file.",true);
+  <p class="sa-ask-m" aria-live="polite"></p>${NOTE}<input type="file" accept=".json,application/json" hidden></form>`;
   dlg.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',async()=>{const a=b.dataset.a;
    if(a==='no'){dlg.close();return}
-   if(a==='new'){const n=dlg.querySelector('.sa-new');n.hidden=false;const i=n.querySelector('input');i.focus();return}
-   try{if(a==='make'){const x=await create(dlg.querySelector('#saNewName').value);fin(`Welcome, ${x.name}. ${x.saved?'Your passkey is saved':'Your passkey downloaded'}; new bets save into it.`);return}
+   if(a==='new'){const n=dlg.querySelector('.sa-new');n.hidden=false;n.querySelector('input').focus();return}
+   try{if(a==='make'){const x=await create(dlg.querySelector('#saNewName').value,dlg.querySelector('#saNewPw').value,dlg.querySelector('#saNewPw2').value);fin(`Welcome, ${x.name}. ${x.saved?'Your passkey is saved':'Your passkey downloaded'}; new bets save into it.`);return}
     if(a==='re'){const p=await r.h.requestPermission({mode:'readwrite'});if(p!=='granted'){msg('Opening the file needs your OK. Press Continue and choose Allow, or open the file instead.',true);return}
-     const x=await loginFile(await fileOf(r),true);fin(said(x));return}
+     const h=await fileOf(r);pwStep(await readH(h),h,true);return}
     if(!PICK){dlg.querySelector('input[type=file]').click();return}
-    const f=await pickFile(),x=await loginFile(f.h,f.write);fin(said(x)+(f.write?'':' Chrome didn\'t allow saving yet: press Reconnect in the Bets tab later.'))}catch(x){fail(x)}}));
-  dlg.querySelector('#saNewName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();dlg.querySelector('[data-a=make]').click()}});
+    const f=await pickFile();pwStep(await readH(f.h),f.h,f.write)}catch(x){fail(x)}}));
+  const nx=(id,to)=>dlg.querySelector(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();to()}});
+  nx('#saNewName',()=>dlg.querySelector('#saNewPw').focus());nx('#saNewPw',()=>dlg.querySelector('#saNewPw2').focus());nx('#saNewPw2',()=>dlg.querySelector('[data-a=make]').click());
   dlg.querySelector('input[type=file]').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-   try{const x=login(BT.fromFile(await f.text()),null);await kvDel('betFile').catch(()=>{});fin(said(x))}catch(x){fail(x)}});
+   try{pwStep(BT.fromFile(await f.text()),null,false)}catch(x){fail(x)}});
   if(!dlg.open)dlg.showModal()})}
+ start()}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // on load: not logged in this visit → the log-in card; logged in and the file is connected → sync it
 async function boot(){if(BT.FRAMED)return;if(!loggedIn()){ask(true);return}const r=await remembered();
  if(r){try{if(await r.h.queryPermission({mode:'readwrite'})==='granted'){await syncFile(await fileOf(r));ready(r);return}}catch(e){}}}
 // pages without their own file sync (home) save settled games into the file too
-async function autosave(){if(document.getElementById('bfSave'))return;const r=await remembered();if(!r)return;
+async function autosave(){if(document.getElementById('bfSave')||!loggedIn())return;const r=await remembered();if(!r)return;
  try{if(await r.h.queryPermission({mode:'readwrite'})!=='granted')return;const w=await(await fileOf(r)).createWritable();await w.write(JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n');await w.close()}catch(e){}}
 let asT=null;window.addEventListener('sa-bets',e=>{if(e.detail&&(e.detail.file||e.detail.dir))return;clearTimeout(asT);asT=setTimeout(autosave,600)});
+// My Teams and followed games are in the file too
+window.addEventListener('sa-myteams',()=>{clearTimeout(asT);asT=setTimeout(autosave,600)});window.addEventListener('sa-follow',()=>{clearTimeout(asT);asT=setTimeout(autosave,600)});
 document.addEventListener('click',e=>{const a=e.target.closest('#mprof');if(!a||loaded()||loggedIn()&&BT.profile().id)return;e.preventDefault();ask()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 // a yellow outline on any day picker that's showing today
@@ -123,4 +172,4 @@ fill();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fill()});
 window.addEventListener('storage',e=>{if(e.key===BT.KEY||e.key===BT.PKEY)fill()});
 window.addEventListener('sa-bets',fill);
-return{fill,avatar,initials,ask,login,logout,loggedIn,remembered,fileOf,fileLabel,pickFile,syncFile}})();
+return{fill,avatar,initials,ask,login,logout,hashPw,makePass,checkPass,loggedIn,remembered,fileOf,fileLabel,pickFile,syncFile}})();

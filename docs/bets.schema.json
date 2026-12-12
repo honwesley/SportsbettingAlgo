@@ -33,6 +33,24 @@
         },
         "id": {
           "type": "string"
+        },
+        "bank": {
+          "type": "number"
+        },
+        "pass": {
+          "type": "object",
+          "properties": {
+            "salt": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "salt",
+            "sha256"
+          ]
         }
       }
     },
@@ -74,6 +92,10 @@
           }
         }
       }
+    },
+    "user": {
+      "type": "object",
+      "description": "The person's site settings, by browser storage key"
     }
   },
   "$defs": {
@@ -176,10 +198,17 @@
           "type": "object",
           "description": "For a total_range bet: the total has to land strictly between low and high (inside) or not (outside).",
           "properties": {
-            "low": {"type": "number"},
-            "high": {"type": "number"}
+            "low": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            }
           },
-          "required": ["low", "high"]
+          "required": [
+            "low",
+            "high"
+          ]
         },
         "line": {
           "type": [

@@ -395,5 +395,8 @@ profileUI();srcUI();V.tab=location.hash==='#open'?'open':'all';setTab(V.tab);fil
 setTimeout(()=>PAPER?PB.sweep().then(n=>{if(n)PB.autosave()}):BT.sweep(),1500);setInterval(()=>{if(document.hidden)return;if(PAPER)PB.sweep().then(n=>{if(n)PB.autosave()});else if(BT.openCount())BT.sweep()},120e3);
 // log out: saves into your file if it's connected, then this browser forgets your bets and asks who's next
 $('pfOut').addEventListener('click',()=>{$('pfOut').disabled=true;$('pfOut').textContent='Logging out…';PCHIP.logout()});
-$('pfOut').hidden=PAPER||BT.FRAMED;
+// the bottom card: who's logged in, from which file, and Log out
+{const box=$('pfOutBox'),on=!BT.FRAMED&&PCHIP.loggedIn();box.hidden=!on;
+ if(on){const n=(BT.profile().name||'').trim();$('pfOutName').textContent=n||'Logged in';PCHIP.avatar($('pfOutAv'),n);
+  PCHIP.remembered().then(r=>{$('pfOutFile').textContent=r?'Passkey: '+PCHIP.fileLabel(r):'Passkey: '+BT.FILE+' (not connected; download it to keep changes)'}).catch(()=>{})}}
 }

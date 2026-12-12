@@ -30,6 +30,7 @@ menu.innerHTML=`<div class="mm-grid">
   </section>
   <section class="mm-sec"><h3>${I.go}Pages</h3><nav class="mm-pages" aria-label="Pages">${PAGES.map(([h,n,s])=>`<a href="${h}"${cur(h)}><b>${n}</b><span>${s}</span></a>`).join('')}</nav></section>
   <button type="button" class="mm-save" id="mmSave"><span class="mm-save-i" aria-hidden="true">${ic('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',20)}</span><span><b>Load save file</b><small id="mmSaveTxt">Your bets and profile: sports-algo-bets.json</small></span></button>
+  <button type="button" class="mm-out" id="mmOut" hidden><span class="mm-out-i" aria-hidden="true">${ic('<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h10"/>',19)}</span><span><b>Log out</b><small id="mmOutTxt">Saves into your passkey, then locks the site</small></span></button>
  </div>
  <div class="mm-col mm-right">
   <section class="mm-sec"><h3>${I.cal}Schedules</h3>
@@ -65,6 +66,10 @@ const sv=$('mmSave');
 if(sv){if(typeof PCHIP==='undefined'||!PCHIP.ask)sv.hidden=true;else{
  const label=()=>PCHIP.remembered().then(r=>{const t=$('mmSaveTxt');if(t&&r)t.textContent='Connected: '+PCHIP.fileLabel(r)}).catch(()=>{});label();
  sv.addEventListener('click',()=>{if(mb&&mb.getAttribute('aria-expanded')==='true')mb.click();setTimeout(()=>PCHIP.ask(),150)})}}
+// Log out: only while someone is logged in (saves into their passkey file, then back to the log-in card)
+{const o=$('mmOut');if(o&&typeof PCHIP!=='undefined'&&PCHIP.logout&&PCHIP.loggedIn()&&typeof BT!=='undefined'&&!BT.FRAMED){o.hidden=false;
+ const n=(BT.profile().name||'').trim(),t=$('mmOutTxt');if(t&&n)t.textContent=`${n} · saves into your passkey first`;
+ o.addEventListener('click',()=>{o.disabled=true;const b=o.querySelector('b');if(b)b.textContent='Logging out…';PCHIP.logout()})}}
 // Live Picks, in the header on every page (it folds away with the rest while the menu is open)
 {const nav=document.querySelector('.top .hnav');if(nav&&!document.getElementById('hLive')){const a=document.createElement('a');a.id='hLive';a.className='h-live';a.href='picks.html';
  a.innerHTML='<i class="h-live-dot" aria-hidden="true"></i><span>Live Picks</span>';a.title='Every live line the model likes';if(page==='picks.html')a.setAttribute('aria-current','page');

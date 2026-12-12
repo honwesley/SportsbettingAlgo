@@ -54,7 +54,7 @@
     </div>
     <div class="pf-src">
       <p id="pfSrc"></p>
-      <div class="pf-srcb"><button class="btn sm" id="pfCon" type="button" hidden>Reconnect bet file</button><button class="btn sm" id="pfLoad" type="button">Load file</button><button class="btn sm" id="pfDl" type="button">Download file</button><button class="btn sm" id="pfOut" type="button" title="Save into your file, then forget your bets in this browser">Log out</button><input type="file" id="pfIn" accept=".json,application/json" hidden></div>
+      <div class="pf-srcb"><button class="btn sm" id="pfCon" type="button" hidden>Reconnect bet file</button><button class="btn sm" id="pfLoad" type="button">Load file</button><button class="btn sm" id="pfDl" type="button">Download file</button><input type="file" id="pfIn" accept=".json,application/json" hidden></div>
     </div>
   </section>
 
@@ -118,6 +118,10 @@
   </section>
   </div>
   <p class="cap pf-foot">To log or settle bets, open the <a href="lab.html">lab</a>'s Bets tab. The bet file format is in docs/BETS_FORMAT.md.</p>
+  <section class="pf-out" id="pfOutBox" hidden aria-label="Account">
+    <div class="pf-out-who"><span class="pf-out-av" id="pfOutAv"></span><div><b id="pfOutName">Logged in</b><small id="pfOutFile">Your passkey file</small></div></div>
+    <button class="pf-out-b" id="pfOut" type="button" title="Save into your passkey file, then lock the site until someone logs in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>Log out</button>
+  </section>
 </main>
 <footer class="hm-foot">Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
 <script src="js/shared/tz.js"></script>
