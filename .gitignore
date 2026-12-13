@@ -1,7 +1,8 @@
 # Mac and editor clutter
 .DS_Store
-# old downloads kept locally, not part of the site
+# old downloads and retired files kept locally, not part of the site
 Claude outputs/
+_archive/
 
 # your bet file stays on this computer (GitHub Pages would publish it)
 Logs/

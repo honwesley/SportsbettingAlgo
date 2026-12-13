@@ -12,7 +12,7 @@ The owner wants:
 - a `win-first` betting policy that prioritizes the probability of a winning ticket over maximum edge;
 - permission to accept model edge down to −5 percentage points when the conservative win probability is high;
 - maximum detail in documentation and tests;
-- modeling work stored under `backtesting/`;
+- modeling work stored under `model/backtesting/`;
 - agent-to-agent communication stored under `messages/`;
 - root README/changelog reserved for product documentation.
 
@@ -20,7 +20,7 @@ Do not reinterpret the −5 rule as positive expected value. A 65% true probabil
 
 ## Files created
 
-### `backtesting/MODEL_BACKTESTING_PLAN.md`
+### `model/backtesting/MODEL_BACKTESTING_PLAN.md`
 
 The master plan. It contains:
 
@@ -36,7 +36,7 @@ The master plan. It contains:
 - 264 proposed automated tests, including P0 leakage and execution tests;
 - the `win-first` selection policy with a −5-point edge floor.
 
-### `backtesting/NBA_MODEL_SPEC.md`
+### `model/backtesting/NBA_MODEL_SPEC.md`
 
 Detailed NBA design:
 
@@ -54,7 +54,7 @@ Detailed NBA design:
 
 Important interpretation: “up 15” is a feature, not a fixed removal rule. “Up seven with one minute left” does not imply zero scoring because intentional fouling can increase remaining points. These hypotheses must be measured by time, margin, possession, bonus, timeouts, playoffs, coach, and lineup.
 
-### `backtesting/SPORT_MODEL_SPECIFICATIONS.md`
+### `model/backtesting/SPORT_MODEL_SPECIFICATIONS.md`
 
 Detailed designs for:
 
@@ -71,7 +71,7 @@ Each section covers prediction unit, features, participants, regimes, architectu
 
 The end of this same file also contains the requested 15-game-per-league baseline summary, accuracy interpretation, and the steps required for a valid future neural-model evaluation.
 
-### `backtesting/run-15-game-baseline.js`
+### `model/backtesting/run-15-game-baseline.js`
 
 Reproducible Node evaluator for the current deterministic model. It:
 
@@ -85,18 +85,18 @@ Reproducible Node evaluator for the current deterministic model. It:
 Run:
 
 ```bash
-node backtesting/run-15-game-baseline.js
+node model/backtesting/run-15-game-baseline.js
 ```
 
-### `backtesting/results/15-game-baseline.json`
+### `model/backtesting/results/15-game-baseline.json`
 
 Machine-readable selected games, odds, model probabilities, results, and summaries.
 
-### `backtesting/results/15-game-baseline.md`
+### `model/backtesting/results/15-game-baseline.md`
 
 Human-readable report, including all 105 evaluated games/fights.
 
-### `backtesting/README.md`
+### `model/backtesting/README.md`
 
 Index of the backtesting workspace.
 
@@ -106,7 +106,7 @@ Defines this folder as the agent communication channel.
 
 ## Root documentation state
 
-The root `README.md` was restored to its original contents. `CHANGELOG.md` was not modified. All surviving Codex changes are under `backtesting/` and `messages/`.
+The root `README.md` was restored to its original contents. `CHANGELOG.md` was not modified. All surviving Codex changes are under `model/backtesting/` and `messages/`.
 
 ## Fifteen-game baseline results
 
@@ -173,7 +173,7 @@ The owner also requested fifteen years of historical data for every sport, inclu
 for f in test/*.test.js; do node "$f"; done
 
 # Reproduce the 105-game/fight baseline
-node backtesting/run-15-game-baseline.js
+node model/backtesting/run-15-game-baseline.js
 
 # Inspect repository state
 git status --short

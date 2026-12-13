@@ -39,9 +39,9 @@ Preserve preseason, regular season, postseason, tournament, bowl, and exhibition
 ## Required operating rules
 
 1. Read these first:
-   - `backtesting/MODEL_BACKTESTING_PLAN.md`
-   - `backtesting/NBA_MODEL_SPEC.md`
-   - `backtesting/SPORT_MODEL_SPECIFICATIONS.md`
+   - `model/backtesting/MODEL_BACKTESTING_PLAN.md`
+   - `model/backtesting/NBA_MODEL_SPEC.md`
+   - `model/backtesting/SPORT_MODEL_SPECIFICATIONS.md`
    - `messages/2026-12-13-codex-backtesting-handoff.md`
 2. Do not modify the production website model during collection.
 3. Put pipeline code and schemas in a new `modeling/` package.

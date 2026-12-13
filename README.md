@@ -4,7 +4,7 @@ An in-browser tool for live betting on college basketball (CBB), college footbal
 
 No build step, no dependencies, no server. Everything runs in the browser. Network calls go to ESPN's public schedule, game feed, odds and standings.
 
-What changed in each version: [CHANGELOG.md](CHANGELOG.md). What's planned next (v5 to v10, including the model work): [ROADMAP.md](ROADMAP.md).
+What changed in each version: [docs/CHANGELOG.md](docs/CHANGELOG.md). What's planned next (v5 to v10, including the model work): [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Features
 
@@ -82,9 +82,13 @@ js/core/                              the logic, shared by the pages and the tes
 js/data/                              team colors and a saved slate
 js/shared/                            pieces used on every page
 guides/                               league guides, the betting guide and the videos page
-docs/                                 the bet file format and its schema
-tools/                                command-line helpers
+img/                                  the site icon and images
+docs/                                 the changelog, the roadmap, the bet file format and its schema
+model/backtesting/                    model plans, specs and backtests (the model's data pipeline goes in model/ too)
+messages/                             notes between the AI assistants working on the project
+tools/                                command-line helpers (the recorder, alerts, the nightly text)
 test/                                 tests (run with node)
+Logs/  LiveOdds/  _archive/           on this Mac only, never uploaded: your profile and bets, the live odds log, retired files
 ```
 
 | File | What it is |
@@ -126,7 +130,7 @@ test/                                 tests (run with node)
 | `tools/install-digest.sh` | Schedules the nightly text with macOS launchd (`--remove` to stop it) |
 | `tools/record-picks.command` | Double-click in Finder to start the recorder (keeps the Mac awake while it runs) |
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
-| `backtesting/` | Model and backtesting plans (`MODEL_BACKTESTING_PLAN.md`, `NBA_MODEL_SPEC.md`, `SPORT_MODEL_SPECIFICATIONS.md`) and the 15-game-per-league baseline (`run-15-game-baseline.js`, results in `backtesting/results/`). Doesn't change the site's model |
+| `model/backtesting/` | Model and backtesting plans (`MODEL_BACKTESTING_PLAN.md`, `NBA_MODEL_SPEC.md`, `SPORT_MODEL_SPECIFICATIONS.md`) and the 15-game-per-league baseline (`run-15-game-baseline.js`, results in `model/backtesting/results/`). Doesn't change the site's model |
 | `messages/` | Notes between the AI assistants working on the project (handoffs, assumptions, next steps). Product docs stay in this README and the changelog |
 | `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js`, `mma.test.js`, `mlb.test.js`, `team.test.js`, `csv.test.js`, `netcache.test.js`, `liveodds.test.js`, `playoffs.test.js`, `f1season.test.js` (fixtures in `test/fixtures/`) |
 

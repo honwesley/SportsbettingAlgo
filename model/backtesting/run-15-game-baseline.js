@@ -6,8 +6,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { GL } = require('../js/core/loader.js');
-const M = require('../js/core/model.js');
+const { GL } = require('../../js/core/loader.js');
+const M = require('../../js/core/model.js');
 
 const OUTDIR = path.join(__dirname, 'results');
 const END = '2026-12-12';

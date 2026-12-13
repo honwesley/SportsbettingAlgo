@@ -1,6 +1,6 @@
 # Model training and backtesting plan
 
-Location: `backtesting/`. Claude handoff notes live in `messages/`.
+Location: `model/backtesting/`. Claude handoff notes live in `messages/`.
 
 This is the working plan for turning Sports Algo from a hand-tuned, market-anchored calculator into a measured live betting model. It is intentionally specific to the current code in `js/core/model.js`, `js/core/scan.js`, `tools/record-picks.js`, and `tools/live-odds.js`.
 

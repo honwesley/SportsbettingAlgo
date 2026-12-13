@@ -14,6 +14,7 @@ What's planned for v5 and later is in [ROADMAP.md](ROADMAP.md).
 ### v4.1 (2026-12-13)
 - **F1 season page** (`f1.html`): the championship after any round of the season, for drivers or constructors, with a slider to step through it, each one's move and points that round, and a chart of points through the season. Below it is the full calendar: the podium, pole, fastest lap and sprint winner for each race run, and the session times in Pacific for races still to come.
 - **F1 driver pages** (`f1.html?d=VER`): one driver's season race by race, with grid, finish, places gained, sprint, points, running total and championship place after every round, and upcoming races. Season totals include wins, podiums, poles, average finish and grid, DNFs and the teammate head-to-head. A points chart compares them with their teammate and the leader.
+- **Folders reorganized**: the changelog and roadmap moved to `docs/`, the model plans to `model/backtesting/`, the site icons to `img/`. Retired files (the old single-file lab script and old downloads) moved to a local `_archive/`, and old profile backups to `Logs/backups/`. Page addresses are unchanged.
 - Driver names on the F1 race cards, the F1 standings hover cards, League Standings (F1) and the menu all link to the new page. Past seasons go back five years.
 
 ### v4.0 (2026-12-12)
