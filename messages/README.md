@@ -12,7 +12,7 @@ Rules requested by the project owner:
 
 Current handoff: `2026-12-13-codex-backtesting-handoff.md`.
 
-Latest Claude notes: `2026-12-13-claude-v4.1-f1-and-docs.md` (F1 season page, doc links) and `2026-12-13-claude-folder-reorg.md` (new folder layout).
+Latest Claude notes: `2026-12-13-claude-v4.1-f1-and-docs.md` (F1 season page, doc links) and `2026-12-13-claude-folder-reorg.md` (new folder layout), `2026-12-13-claude-data-source-inventory.md` (15-year data sources; detail in `model/source_inventory.yaml`).
 
 Historical collection task for Claude: `2026-12-13-claude-historical-data-15-years.md`.
 

@@ -1,0 +1,181 @@
+# Sports Algo: historical data source inventory (first pass)
+# Written 2026-12-13 by Claude for messages/2026-12-13-claude-historical-data-15-years.md.
+# Scope: what each source says it covers ("documented"), what a small probe actually returned ("observed"),
+# and what it costs. Nothing has been downloaded in bulk yet. Nothing paid has been bought.
+#
+# Probe log (2026-12-13):
+#   P1 nflverse games.csv (raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv), full file:
+#      spread_line + total_line on every game 2005-2025; moneylines and spread/total prices on 220/267 games in 2006,
+#      194/267 in 2008, every game 2010-2025; 2026 lines on 217 of 272 games so far.
+#   P2 ESPN site API summary?event=<id> for one game per league on 4 dates (2012, 2016, 2020, 2023), via the
+#      Sports Algo page in the owner's browser. pickcenter providers returned:
+#        NBA  2012 none | 2016 consensus, numberFire, TeamRankings | 2020 same + ML | 2023 consensus, TeamRankings
+#        CBB  2012 none | 2016 TeamRankings (no numbers) | 2020 consensus etc. | 2023 consensus, TeamRankings
+#        NHL  2012 none | 2016 none | 2020 CG Technology, Unibet | 2023 Unibet
+#        MLB  2012 none | 2016 consensus etc. | 2020 consensus etc. | 2023 consensus, TeamRankings
+#        NFL  2012-2020 consensus, numberFire, TeamRankings | 2023 none on the sampled game
+#        CFB  2012-2020 consensus, numberFire, TeamRankings | 2023 none on the sampled game
+#      Play-by-play in summary: NBA, NHL, MLB every sampled year; CBB from 2016 (none in 2012); NFL/CFB summaries
+#      carry drives, not "plays". Box scores every sample. Injuries field present for pro leagues (2 entries = team
+#      wrappers, contents not inspected). One game per cell: this is a reachability check, not a coverage rate.
+#   Not probed (blocked from Claude's environment or need a key): Jolpica, OpenF1, NHL api-web, NBA stats,
+#      CFBD/CBBD (free key needed), MoneyPuck, Retrosheet, Baseball Savant, The Odds API (paid for history).
+
+legend:
+  class: [official, community, commercial]
+  tiers: |
+    A = free, bulk or documented API, covers 15 years for that family
+    B = free but partial years, patchy, or scrape-only
+    C = paid / approval needed
+
+sports:
+
+  nfl:
+    results_pbp_rosters:
+      - source: nflverse (nflreadr / nfl_data_py; GitHub release files)
+        url: https://nflreadr.nflverse.com/
+        class: community
+        documented: {pbp: 1999-, rosters: 1920-, depth_charts: 2001-, injuries: 2009-, snap_counts: 2012-, participation: 2016-, nextgen: 2016-, ftn_charting: 2022-}
+        license: MIT code; FTN charting and 2023+ participation are CC-BY-SA 4.0 with attribution to FTN via nflverse
+        bulk: yes (parquet/csv release assets, no key)
+        tier: A
+    closing_lines:
+      - source: nflverse games.csv
+        observed: P1 above (closing spread/total 2005+, prices and moneylines full from 2010)
+        timestamp_semantics: closing line, observation time not recorded; one consensus number, not per book
+        tier: A for closing spread/total/ML 2011-2026
+      - source: SportsOddsHistory.com (Covers)
+        documented: game spreads back to 1952 (closing from Pro-Football-Reference 1978+), futures
+        license: credit SportsOddsHistory.com; ask before large extracts
+        tier: B
+    injuries: {source: nflverse load_injuries, documented: 2009-, note: weekly practice/game status, publication time approximate, tier: A}
+    weather_venue: {source: nflverse games.csv (roof, surface, temp, wind), tier: A}
+
+  cfb:
+    results_pbp_rosters:
+      - source: CollegeFootballData (CFBD) API / cfbfastR
+        url: https://collegefootballdata.com
+        class: community
+        documented: {games: 1869-, pbp_and_drives: 2001-, box_scores: 2004-, rosters: 2004-, pregame_wp: 2013-, ingame_wp: 2014-, weather: 2001- (partial), transfer_portal: 2021-}
+        auth: free API key; free tier 1,000 calls/month, $1-$30/month tiers for 5k-500k calls (shared with CBB)
+        tier: A (a $1-5 month of calls likely needed for a 15-year pull)
+    closing_lines:
+      - source: CFBD /lines
+        documented: betting lines and ATS 2013-; providers vary by game; opening values on some
+        tier: A for 2013-2026, missing 2011-2012
+      - source: ESPN pickcenter
+        observed: P2 consensus/numberFire/TeamRankings 2012-2020 on sampled games
+        tier: B (gap filler)
+
+  nba:
+    results_pbp:
+      - source: hoopR (ESPN data, sportsdataverse releases)
+        documented: {pbp: 2002-, box: 2002-}
+        tier: A
+      - source: NBA stats / live data endpoints (nba_api)
+        documented: pbp and lineups from 1996-97; rate limited, blocks cloud IPs, terms restrict commercial use
+        tier: B
+    injuries:
+      - source: official NBA injury report PDFs (nbainjuries package reads them)
+        documented: 2021-22 season onward, hourly or 15-minute snapshots with publication times
+        tier: "A for 2021-22+; nothing comparable before that (B: news-based datasets)"
+    closing_lines:
+      - source: Kaggle "NBA betting data, Oct 2007 to Jun 2024/2026" (cviaxmiwnptr)
+        documented: scores, spreads, totals for every game 2007-; license and source not stated on the card
+        tier: B (check license and source before use)
+      - source: ESPN pickcenter
+        observed: P2 consensus lines 2016, 2020, 2023; none in 2012
+        tier: B
+    props: none free with history; see market_data_vendors
+
+  cbb:
+    results_pbp_lineups:
+      - source: College Basketball Data (CBBD) API
+        url: https://api.collegebasketballdata.com
+        documented: games 2003-, player/team game stats 2005-; endpoints for plays, lineups, substitutions, lines (years not published)
+        auth: same key and call limits as CFBD
+        tier: A for results/box; plays/lines years still to probe
+      - source: hoopR load_mbb_pbp
+        documented: pbp 2006-
+        observed: P2 ESPN summary had no plays for the 2012 sample, plays from 2016
+        tier: A/B
+    closing_lines:
+      - source: CBBD /lines (years unknown until probed with a key)
+      - source: ESPN pickcenter, observed 2020 and 2023, thin in 2016
+        tier: B
+
+  nhl:
+    results_pbp_shifts:
+      - source: NHL api-web.nhle.com (gamecenter play-by-play, shift charts) and legacy HTML reports
+        documented: "pbp and shifts roughly 2010-11 onward (community scrapers: hockey-scraper, nhlscraper)"
+        tier: A (unofficial, no stated terms; throttle)
+      - source: MoneyPuck
+        documented: shot-level data with xG 2007-08 through today; player/team/line game logs 2008-09+
+        license: free for non-commercial use, credit MoneyPuck.com, no unapproved scraping
+        tier: A for a personal project
+    closing_lines:
+      - source: ESPN pickcenter
+        observed: P2 none in 2012 or 2016; books (CG Technology, Unibet) from 2020
+        tier: B for 2019+
+      - gap: no free source found yet for 2011-2019 NHL closing lines
+
+  mlb:
+    results_pbp:
+      - source: Retrosheet event files
+        documented: play-by-play 1907-2026, box scores 1871-
+        license: free; must show the Retrosheet notice prominently
+        tier: A
+      - source: Baseball Savant Statcast (pybaseball)
+        documented: pitch-level tracking 2015- (PITCHf/x 2008-2014); search export capped per query
+        tier: A
+      - source: MLB Stats API (statsapi.mlb.com)
+        documented: schedules, live feed, rosters, probable pitchers; no stated terms for bulk use
+        tier: A/B
+    closing_lines:
+      - source: ESPN pickcenter, observed 2016-2023 on sampled games
+        tier: B
+      - gap: no free source found yet for 2011-2015 MLB moneylines
+
+  mma:
+    results_stats:
+      - source: UFCStats.com
+        documented: every UFC fight with round-by-round striking/grappling; no API, HTML only
+        tier: B (scrape, throttle, check terms)
+      - source: ESPN MMA feeds (already used by Sports Algo)
+        tier: A for recent cards
+    odds:
+      - source: BestFightOdds
+        documented: per-fight opening and closing range (min/max) across books; years not stated
+        tier: B (scrape; ask before bulk)
+    gap: PFL and other promotions have thin public history
+
+  f1:
+    results:
+      - source: Jolpica (Ergast successor)
+        documented: every race 1950-; results, qualifying, sprints, standings
+        tier: A (rate limited; the site's F1 page already uses it)
+      - source: OpenF1 (2023-) and FastF1 (timing 2018-)
+        tier: A
+    odds: none free; F1 is outside the betting model for now
+
+market_data_vendors:   # paid; do not buy without the owner's approval
+  - name: The Odds API
+    url: https://the-odds-api.com/historical-odds-data/
+    documented: featured markets (ML, spreads, totals) from 2020-06-06, 10-minute snapshots until Sep 2022 then 5-minute;
+      player props, periods and alternates from 2023-05-03 at 5-minute snapshots; many US books including DraftKings
+    cost: historical calls 10 credits per region per market (per event for props); plans $30/20k, $59/100k, $119/5M, $249/15M credits a month
+    fits: timestamped pregame and near-live quotes 2020+, props 2023+
+  - name: SportsDataIO (Vault / historical odds)
+    documented: lines for NFL, NBA, MLB and others from 2019, props and futures from 2020, pregame and in-play, line movement where available
+    cost: sales quote; free trial
+  - name: OddsPapi, SportsGameOdds, OpticOdds
+    documented: historical start years not published; OddsPapi has a 250-request free tier
+    cost: free tiers small, paid tiers custom or $99-$499/month
+
+gaps_summary:
+  - Free closing lines cover 15 years only for NFL (nflverse) and roughly CFB 2013+. NBA, MLB and NHL depend on a
+    Kaggle file of unknown license plus ESPN pickcenter, which starts about 2016 (NHL about 2020).
+  - No free source has timestamped line movement, live odds or player props with history. The owner's own
+    LiveOdds/ log (from Dec 2026) is the only free live-odds archive; paid feeds start in 2020 (game lines) or 2023 (props).
+  - Fifteen years of results and play-by-play are free for every league except MMA outside the UFC.
+  - "Historical injuries with publication times: NBA 2021-22+, NFL 2009+ (weekly). Others: none found."
