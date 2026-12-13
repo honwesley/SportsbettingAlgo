@@ -1,0 +1,11 @@
+# Backtesting workspace
+
+This directory contains model design and backtesting specifications. It does not change the current website model.
+
+- `MODEL_BACKTESTING_PLAN.md`: complete replay, data, evaluation, leakage, policy, and 264-test plan.
+- `NBA_MODEL_SPEC.md`: detailed possession-level NBA neural-network design.
+- `SPORT_MODEL_SPECIFICATIONS.md`: detailed designs for NBA, CBB, NFL, CFB, NHL, MLB, and MMA.
+- Player props, game spreads, totals, team totals, period markets, and alternate lines are included as first-class targets in the sport specifications.
+
+Claude/Codex coordination notes are written to `../messages/` rather than the project README or changelog.
+
