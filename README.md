@@ -17,6 +17,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md). What's planned next 
 - **MMA.** UFC, PFL and the other events ESPN lists (Cage Warriors, PFL's regional cards). Each fight is a card on the home page: both fighters (red corner on the bottom row, like a home team) with records and countries, the weight class, 3 or 5 rounds, the round and time left while it's on, and how it ended (KO/TKO, submission or decision, with the round and time). Before a fight: DraftKings' moneylines, rounds total and method prices from ESPN. Each card's main event is its Fight of the Day (followed for you). In the lab, MMA swaps the score for *Rounds won* (your own scorecard), adds *Scheduled rounds*, *Winning this round* and a *Goes the distance* price, and shows who wins and how and when the fight ends. Rate a Line has Winner, Total rounds (with ranges) and Goes the distance. Live prices come from Kalshi's fight and go-the-distance markets; the Bet button links Kalshi and Robinhood (Polymarket US isn't linked for fights). Fights are on Live Picks, in paper picks, the recorder and its texts, and settle themselves: rounds totals from the time the fight ended, distance bets from whether it went to the judges. ESPN's MMA clock counts time gone in the round; the site turns it into time left.
 - **Fight bets.** In the lab, an MMA fight's *Other bets* tab is Fight Bets: every bet priced by the fight model, in two boards: method of victory (each fighter by KO/TKO, submission or decision) and round betting (each fighter, or either, in each round, or the decision). Click a price to fill in the bet, or pick moneyline, method of victory, round betting, total rounds or goes the distance; enter the price you're offered to get the edge and Power score, then log it or add it to a parlay. They settle themselves from the result (a draw loses method and round bets, a no contest voids them). The model knows finishes vs decisions and which round; KO/TKO vs submission isn't in any line, so finishes split 62/38, the UFC average.
 - **Formula 1.** F1 has its own button on the home page (with All and Live too): each race weekend's sessions that day (practice, qualifying, sprint, race) with the podium and the full running order or result, flags, and the weekend's timetable in Pacific time. On a day without a session (the offseason too) it shows the next weekend and its schedule. Below that are the drivers' and constructors' championship standings with points and the gap to the leader (in the offseason, the final standings of the season just finished). Rest the pointer on a driver for a card with their photo, number, team, wins, podiums, best finish, points per race, last race, teammate and a bar of points at every race; on a constructor for its drivers, wins, podiums and best weekend. Teams, wins and podiums come from Jolpica (the open F1 results database) and photos and team colors from OpenF1, since ESPN has neither. From ESPN's racing feed; ESPN has no F1 betting lines, so F1 is schedule and results only (no lab, picks or bets).
+- **F1 season page.** `f1.html`: the whole Formula 1 season from Jolpica. The championship after any round (pick it with the slider), drivers or constructors, with each one's move, points that round, wins and gap to the leader, next to a chart of points through the season (top 10 drivers, a team's second driver dashed). Then the calendar: every round with the podium, pole, fastest lap and sprint winner, or the weekend's session times in Pacific for races still to come. `f1.html?d=VER` (a driver's code, name or number) is that driver's season race by race: grid, finish with places gained or lost, sprint, points, running total and championship place after every round, plus wins, podiums, poles, average finish and grid, DNFs and the head-to-head with their teammate. `?y=2025` picks a past season. Linked from the F1 race cards (driver names), the F1 standings and their hover cards, League Standings and the menu.
 - **Live Picks.** `picks.html` (home page button, or the menu) runs the lab's model on every game on right now, with its DraftKings live lines and your Model and Staking settings, and lists each suggested line with its power score, price, model probability, edge, EV and stake, by league. Switch to *Every line* to see the power score of every listed line, filter to 6+ or 8+, and click a game to open it in the lab. Updates every 20 seconds.
 - **Paper picks.** Live Picks also records every line it suggests, once, at the price when it first shows up, as a paper bet: ¼ Kelly from a $100 bankroll that starts over each day. They settle from the final score and save into their own file, `Logs/sports-algo-paper.json` (press *Save to file* once). *Profile → Paper picks* (`profile.html?paper`) shows all the profile stats for them. Recording happens while a Live Picks tab is open (it can sit in the background), or with no browser at all through the Terminal recorder below. Format: [docs/BETS_FORMAT.md](docs/BETS_FORMAT.md#paper-picks--sports-algo-paperjson). A suggestion is only taken (paper pick, text) once it holds up: the same score on two updates at least 15 seconds apart with the price within 3¢, never in the last minute of a game, never with more than 25 points of edge (that almost always means a stale line or score), and never the other side of a line taken in the last 5 minutes. Live Picks shows what's being held and why.
 - **Game of the Day.** Each league's most competitive game (it needs a Comp team; stronger teams and a closer line rank higher) is highlighted on the home page, the calendar and the Load game picker, and followed for you. College gets up to two; a game with two Comp teams always counts.
@@ -74,7 +75,7 @@ npx serve .
 ## Files
 
 ```
-index.html  lab.html  team.html  profile.html  picks.html  bracket.html   the pages (kept at the top so their web addresses don't change)
+index.html  lab.html  team.html  profile.html  picks.html  bracket.html  f1.html  the pages (kept at the top so their web addresses don't change)
 css/styles.css                        every style, light and dark
 js/pages/                             one script per page
 js/core/                              the logic, shared by the pages and the tests
@@ -93,6 +94,7 @@ test/                                 tests (run with node)
 | `profile.html` | The Profile page: P&L, charts and every bet you logged |
 | `picks.html` | Live Picks: every live game priced by the model, suggested lines and power scores by league |
 | `bracket.html` | The College Football Playoff bracket |
+| `f1.html` | The Formula 1 season: championship by round, calendar, each driver's season (`js/pages/f1.js`) |
 | `css/styles.css` | All styles, light and dark themes |
 | `js/pages/home.js` | Home page script: header menu, the all-league game list, live scores and lines, My Teams and Comp |
 | `js/pages/lab/` | The lab, in parts that share one scope and load in order: `core.js` (state, quick entry, save and load), `render.js` (runs the model, slip, stats, ladder, Rate a Line, charts), `charts.js` (chart hover and ranges, MMA panels), `controls.js` (tabs, menu, colors), `feed.js` (live feed, bet links, live prices), `bets.js` (bet tracker and bet file), `games.js` (Load a Game, start-up, player stats, parlays) |
@@ -106,6 +108,7 @@ test/                                 tests (run with node)
 | `js/core/loader.js` | ESPN scoreboard, odds and standings; draws the game cards; hands a game from the home page to the lab |
 | `js/core/kalshi.js` | Finds a game on Kalshi's public market data and turns its order book into prices (Kalshi blocks browsers for now) |
 | `js/core/athlete.js` | A player's season stats, recent games and a photo from ESPN's player page, and a team's roster (lab player card, team Roster tab) |
+| `js/core/f1season.js` | The F1 season page's data: Jolpica's calendar, race and sprint results, running totals, the championship after every round and each driver's season, plus its tables, chart and calendar |
 | `js/core/f1.js` | Formula 1 from ESPN: race weekends, sessions, results, the season schedule and championship standings, and the home page's F1 cards |
 | `js/core/bets.js` | Bet tracker: what each bet needs to win, settling, totals, and reading and writing the bet file |
 | `js/core/playoffs.js`, `js/core/rankings.js` | Playoff brackets built from ESPN's postseason games, and college polls (League Standings views) |
@@ -123,7 +126,9 @@ test/                                 tests (run with node)
 | `tools/install-digest.sh` | Schedules the nightly text with macOS launchd (`--remove` to stop it) |
 | `tools/record-picks.command` | Double-click in Finder to start the recorder (keeps the Mac awake while it runs) |
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
-| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js`, `mma.test.js`, `mlb.test.js`, `team.test.js`, `csv.test.js`, `netcache.test.js`, `liveodds.test.js`, `playoffs.test.js` (fixtures in `test/fixtures/`) |
+| `backtesting/` | Model and backtesting plans (`MODEL_BACKTESTING_PLAN.md`, `NBA_MODEL_SPEC.md`, `SPORT_MODEL_SPECIFICATIONS.md`) and the 15-game-per-league baseline (`run-15-game-baseline.js`, results in `backtesting/results/`). Doesn't change the site's model |
+| `messages/` | Notes between the AI assistants working on the project (handoffs, assumptions, next steps). Product docs stay in this README and the changelog |
+| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js`, `mma.test.js`, `mlb.test.js`, `team.test.js`, `csv.test.js`, `netcache.test.js`, `liveodds.test.js`, `playoffs.test.js`, `f1season.test.js` (fixtures in `test/fixtures/`) |
 
 ## Test the model
 
@@ -142,6 +147,7 @@ node test/csv.test.js
 node test/netcache.test.js
 node test/liveodds.test.js
 node test/playoffs.test.js
+node test/f1season.test.js
 ```
 
 ## Record paper picks without a browser

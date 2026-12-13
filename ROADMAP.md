@@ -2,6 +2,8 @@
 
 Where Sports Algo should end up, and how to get there from v4. The first half is the **north star**: what the ideal site and model look like when they're done. The second half turns that into **v5 to v10**, ordered so each version stands on the last. You can't tune a model before you can measure it, and you shouldn't build a phone site or accounts until the desktop site has settled. Items move to [CHANGELOG.md](CHANGELOG.md) when they ship. Nothing here is fixed.
 
+The detailed model plans live in [backtesting/](backtesting/): the replay and backtesting plan, the per-sport model specs and the first 15-game baseline. The v5, v6 and v8 items below follow them. Notes between the AI assistants go in [messages/](messages/).
+
 ---
 
 ## Where it stands (v4.0)

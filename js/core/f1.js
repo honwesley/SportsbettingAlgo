@@ -32,24 +32,27 @@ async function season(year){const K='sa-f1-season-'+year;try{const c=JSON.parse(
  const ev=await get(`${BASE}?dates=${year}`);try{sessionStorage.setItem(K,JSON.stringify({at:Date.now(),ev}))}catch(e){}return ev}
 async function next(now=Date.now()){const y=new Date(now).getUTCFullYear();for(const yr of[y,y+1]){try{const e=(await season(yr)).find(x=>Date.parse(x.end)+3*36e5>now);if(e)return e}catch(e){}}return null}
 // ---------- what the home page shows ----------
+const DL=(r,y)=>`<a class="f1-dl" href="f1.html?y=${y}&d=${encodeURIComponent(r.name)}">${esc(r.name)}</a>`;
 const FLAG=r=>r.flag?`<img class="f1-flag" src="${esc(r.flag)}" alt="${esc(r.country)}" title="${esc(r.country)}" width="18" height="12" loading="lazy" onerror="this.remove()">`:'';
 function status(s){return s.st==='in'?'<span class="f1-st live"><i aria-hidden="true"></i>Live</span>':s.st==='post'?'<span class="f1-st">Final</span>':`<span class="f1-st">${esc(ptTime(s.t))}</span>`}
 // one session: name, time or status, then the order (top 3 large, the rest folded away)
-function session(s,ev){const has=s.st!=='pre'&&s.res.length,top=s.res.slice(0,3),rest=s.res.slice(3);
+function session(s,ev){const yr=new Date(s.t||ev.t).getUTCFullYear()||new Date().getFullYear(),has=s.st!=='pre'&&s.res.length,top=s.res.slice(0,3),rest=s.res.slice(3);
  return `<article class="f1-card${s.st==='in'?' live':s.abbr==='Race'?' race':''}"><header><b>${esc(s.name)}</b>${status(s)}</header>
-  ${has?`<ol class="f1-pod">${top.map(r=>`<li><span class="f1-p">P${r.pos}</span>${FLAG(r)}<b>${esc(r.name)}</b></li>`).join('')}</ol>
-  ${rest.length?`<details class="f1-more"><summary>${s.st==='in'?'Running order':'Full result'} · ${s.res.length} drivers</summary><ol start="4">${rest.map(r=>`<li>${FLAG(r)}${esc(r.name)}</li>`).join('')}</ol></details>`:''}`
+  ${has?`<ol class="f1-pod">${top.map(r=>`<li><span class="f1-p">P${r.pos}</span>${FLAG(r)}<b>${DL(r,yr)}</b></li>`).join('')}</ol>
+  ${rest.length?`<details class="f1-more"><summary>${s.st==='in'?'Running order':'Full result'} · ${s.res.length} drivers</summary><ol start="4">${rest.map(r=>`<li>${FLAG(r)}${DL(r,yr)}</li>`).join('')}</ol></details>`:''}`
   :`<p class="f1-when">${esc(ptDate(s.t))} · ${esc(ptTime(s.t))} PT</p>`}
   <a class="f1-link" href="${esc(ev.link)}" target="_blank" rel="noopener">ESPN ›</a></article>`}
 function head(ev){return `<div class="f1-h"><img src="${LOGO}" alt="" width="34" height="34" loading="lazy" onerror="this.remove()"><div><b>${esc(ev.name)}</b><small>${esc([ev.circuit,ev.city,ev.country].filter(Boolean).join(' · '))}</small></div></div>`}
+// the F1 page: the season's calendar and championship
+const SEASON=t=>{const y=new Date(t).getUTCFullYear();return `<a class="f1-season" href="f1.html${y?'?y='+y:''}">Full ${y||''} calendar and championship by round ›</a>`};
 // the whole weekend's timetable (Pacific)
 const sched=ev=>`<ul class="f1-sched">${ev.ses.map(s=>`<li class="${s.st}"><span>${esc(ptDate(s.t))}</span><b>${esc(s.name)}</b><span>${s.st==='post'?'Final':s.st==='in'?'Live now':esc(ptTime(s.t))+' PT'}</span></li>`).join('')}</ul>`;
 // a day's sessions, grouped by weekend
 function dayHTML(r,q){q=String(q||'').toLowerCase();return r.events.filter(e=>!q||(e.name+' '+e.city+' '+e.country+' '+e.today.map(s=>s.res.map(x=>x.name).join(' ')).join(' ')).toLowerCase().includes(q))
- .map(e=>`<div class="f1-wk">${head(e)}<div class="f1-cards">${e.today.map(s=>session(s,e)).join('')}</div><details class="f1-all"><summary>Weekend schedule</summary>${sched(e)}</details></div>`).join('')}
+ .map(e=>`<div class="f1-wk">${head(e)}<div class="f1-cards">${e.today.map(s=>session(s,e)).join('')}</div><details class="f1-all"><summary>Weekend schedule</summary>${sched(e)}</details>${SEASON(e.t)}</div>`).join('')}
 // no session today: the next weekend
 function nextHTML(ev,date){if(!ev)return '';const first=ev.ses[0]||{t:ev.t},days=Math.round((Date.parse(ptDay(first.t)+'T12:00Z')-Date.parse(date+'T12:00Z'))/864e5);
- return `<div class="f1-wk f1-next">${head(ev)}<p class="f1-nx">Next up${days>0?`: starts in ${days} day${days>1?'s':''}`:''} (${esc(ptDate(first.t))})</p>${sched(ev)}<a class="f1-link" href="${esc(ev.link)}" target="_blank" rel="noopener">On ESPN ›</a></div>`}
+ return `<div class="f1-wk f1-next">${head(ev)}<p class="f1-nx">Next up${days>0?`: starts in ${days} day${days>1?'s':''}`:''} (${esc(ptDate(first.t))})</p>${sched(ev)}<a class="f1-link" href="${esc(ev.link)}" target="_blank" rel="noopener">On ESPN ›</a>${SEASON(ev.t)}</div>`}
 // ---------- standings: drivers and constructors (the season ESPN is on; in the offseason, the one just finished) ----------
 const ST_URL='https://site.api.espn.com/apis/v2/sports/racing/f1/standings';
 function parseStandings(j){const kids=j&&j.children||[],pts=e=>{const s=(e.stats||[]).find(x=>x.name==='championshipPts'||x.name==='points');return s?+s.value||0:0};
@@ -105,7 +108,7 @@ function standingsHTML(s,o={}){if(!s||!s.drivers||!s.drivers.length)return '';co
    ${dl([['Place',ord(x.rank)],['Points',x.pts],['Gap',x.rank===1?(s.drivers[1]?`+${x.pts-s.drivers[1].pts} lead`:'Leader'):`−${lead('drivers')-x.pts}${above?` <small>(${above.pts-x.pts} to ${esc(ord(above.rank))})</small>`:''}`],
      ['Wins',e.wins!=null?e.wins:''],['Podiums',s.ext?e.pod||0:''],['Best finish',x.best?ord(x.best):''],['Pts / race',(x.pts/ran).toFixed(1)],['Last race',lastRace(x.rp)],
      ['Teammate',mates.length?mates.map(m=>`${esc(m.name.split(' ').slice(-1)[0])} ${m.pts}`).join(', '):'']])}
-   ${spark(x.rp,col)}</div></div></div></div>`};
+   ${spark(x.rp,col)}<a class="f1x-go" href="f1.html?${s.year?'y='+s.year+'&':''}d=${encodeURIComponent(x.ab||x.name)}">${esc(x.name.split(' ').slice(-1)[0])}'s season, race by race ›</a></div></div></div></div>`};
  const tcard=t=>{const j=jt(t)||{},col='#'+String(t.color||'888').replace('#',''),ds=s.drivers.filter(x=>teamOf(x).t===t);
   const bw=(t.rp||[]).filter(x=>x.on).reduce((a,x)=>x.v>a.v?x:a,{v:-1,ab:''});
   return `<div class="f1x-w"><div><div class="f1x" style="--tc:${esc(col)}"><div class="f1x-m">
@@ -114,7 +117,7 @@ function standingsHTML(s,o={}){if(!s||!s.drivers||!s.drivers.length)return '';co
    ${spark(t.rp,col)}</div></div></div></div>`};
  const drow=x=>`<li tabindex="0" style="--tc:${esc((({e,t})=>hexOf(e,t))(teamOf(x)))}"><div class="f1s-row"><span class="f1s-r">${x.rank}</span>${x.flag?`<img class="f1-flag" src="${esc(x.flag)}" alt="${esc(x.country)}" title="${esc(x.country)}" width="18" height="12" loading="lazy" onerror="this.remove()">`:''}<b>${esc(x.name)}</b><span class="f1s-p">${x.pts}${gap(x,'drivers')}</span></div>${dcard(x)}</li>`;
  const trow=x=>`<li tabindex="0" style="--tc:#${esc(String(x.color||'888').replace('#',''))}"><div class="f1s-row"><span class="f1s-r">${x.rank}</span><i class="f1s-c" style="background:#${esc(x.color||'888')}"></i><b>${esc(x.name)}</b><span class="f1s-p">${x.pts}${gap(x,'teams')}</span></div>${tcard(x)}</li>`;
- return `<section class="f1-stand" aria-label="Formula 1 standings">${o.bare?'':`<h3><span class="lgt">F1 Standings</span><small>${s.year?esc(s.year)+' · ':''}${fin?'final':`after ${s.done} of ${s.total} races`}</small></h3>`}
+ return `<section class="f1-stand" aria-label="Formula 1 standings">${o.bare?'':`<h3><span class="lgt">F1 Standings</span><small>${s.year?esc(s.year)+' · ':''}${fin?'final':`after ${s.done} of ${s.total} races`}</small><a class="f1-season" href="f1.html${s.year?'?y='+s.year:''}">Season by round ›</a></h3>`}
   <div class="f1s-g"><div><h4>Drivers</h4><ol class="f1s">${s.drivers.slice(0,10).map(drow).join('')}</ol>${s.drivers.length>10?`<details class="f1-more"><summary>All ${s.drivers.length} drivers</summary><ol class="f1s">${s.drivers.slice(10).map(drow).join('')}</ol></details>`:''}</div>
   <div><h4>Constructors</h4><ol class="f1s">${s.teams.map(trow).join('')}</ol></div></div>${s.ext&&!o.bare?`<p class="cap f1s-src">Teams, wins and podiums from Jolpica; photos from OpenF1.</p>`:''}</section>`}
 return{BASE,LOGO,SES,sesName,parse,day,season,next,dayHTML,nextHTML,ptDay,parseStandings,standings,standingsHTML,parseExtras,extras,final:s=>!!(s&&(s.over||(s.total&&s.done>=s.total)))}})();

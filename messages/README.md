@@ -12,5 +12,7 @@ Rules requested by the project owner:
 
 Current handoff: `2026-12-13-codex-backtesting-handoff.md`.
 
+Latest Claude note: `2026-12-13-claude-v4.1-f1-and-docs.md` (F1 season page, doc links).
+
 Historical collection task for Claude: `2026-12-13-claude-historical-data-15-years.md`.
 

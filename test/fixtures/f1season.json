@@ -1,0 +1,690 @@
+{
+"note": "Made-up 4-round season in Jolpica format for tests (round 2 a sprint weekend, Lawson and Tsunoda swap teams after round 2).",
+"sch": [
+{
+"season": "2026",
+"round": "1",
+"raceName": "Australian Grand Prix",
+"date": "2026-03-08",
+"time": "05:00:00Z",
+"Circuit": {
+"circuitId": "albert_park",
+"circuitName": "Albert Park Grand Prix Circuit",
+"Location": {
+"locality": "Melbourne",
+"country": "Australia"
+}
+},
+"FirstPractice": {
+"date": "2026-03-06",
+"time": "01:30:00Z"
+},
+"Qualifying": {
+"date": "2026-03-07",
+"time": "05:00:00Z"
+}
+},
+{
+"season": "2026",
+"round": "2",
+"raceName": "Chinese Grand Prix",
+"date": "2026-03-15",
+"time": "05:00:00Z",
+"Circuit": {
+"circuitId": "shanghai",
+"circuitName": "Shanghai International Circuit",
+"Location": {
+"locality": "Shanghai",
+"country": "China"
+}
+},
+"FirstPractice": {
+"date": "2026-03-13",
+"time": "01:30:00Z"
+},
+"Qualifying": {
+"date": "2026-03-14",
+"time": "05:00:00Z"
+},
+"Sprint": {
+"date": "2026-03-14",
+"time": "03:00:00Z"
+},
+"SprintQualifying": {
+"date": "2026-03-13",
+"time": "07:30:00Z"
+}
+},
+{
+"season": "2026",
+"round": "3",
+"raceName": "Japanese Grand Prix",
+"date": "2026-03-29",
+"time": "05:00:00Z",
+"Circuit": {
+"circuitId": "suzuka",
+"circuitName": "Suzuka Circuit",
+"Location": {
+"locality": "Suzuka",
+"country": "Japan"
+}
+},
+"FirstPractice": {
+"date": "2026-03-27",
+"time": "01:30:00Z"
+},
+"Qualifying": {
+"date": "2026-03-28",
+"time": "05:00:00Z"
+}
+},
+{
+"season": "2026",
+"round": "4",
+"raceName": "Bahrain Grand Prix",
+"date": "2026-04-12",
+"time": "05:00:00Z",
+"Circuit": {
+"circuitId": "bahrain",
+"circuitName": "Bahrain International Circuit",
+"Location": {
+"locality": "Sakhir",
+"country": "Bahrain"
+}
+},
+"FirstPractice": {
+"date": "2026-04-10",
+"time": "01:30:00Z"
+},
+"Qualifying": {
+"date": "2026-04-11",
+"time": "05:00:00Z"
+}
+}
+],
+"res": [
+{
+"season": "2026",
+"round": "1",
+"raceName": "Australian Grand Prix",
+"date": "2026-03-08",
+"time": "05:00:00Z",
+"Circuit": {
+"circuitId": "albert_park",
+"circuitName": "Albert Park Grand Prix Circuit",
+"Location": {
+"locality": "Melbourne",
+"country": "Australia"
+}
+},
+"Results": [
+{
+"number": "4",
+"position": "1",
+"positionText": "1",
+"points": "25",
+"Driver": {
+"driverId": "norris",
+"permanentNumber": "4",
+"code": "NOR",
+"givenName": "Lando",
+"familyName": "Norris",
+"nationality": "British"
+},
+"Constructor": {
+"constructorId": "mclaren",
+"name": "McLaren"
+},
+"grid": "1",
+"laps": "58",
+"status": "Finished",
+"FastestLap": {
+"rank": "1"
+}
+},
+{
+"number": "33",
+"position": "2",
+"positionText": "2",
+"points": "18",
+"Driver": {
+"driverId": "max_verstappen",
+"permanentNumber": "33",
+"code": "VER",
+"givenName": "Max",
+"familyName": "Verstappen",
+"nationality": "Dutch"
+},
+"Constructor": {
+"constructorId": "red_bull",
+"name": "Red Bull"
+},
+"grid": "2",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "81",
+"position": "3",
+"positionText": "3",
+"points": "15",
+"Driver": {
+"driverId": "piastri",
+"permanentNumber": "81",
+"code": "PIA",
+"givenName": "Oscar",
+"familyName": "Piastri",
+"nationality": "Australian"
+},
+"Constructor": {
+"constructorId": "mclaren",
+"name": "McLaren"
+},
+"grid": "3",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "30",
+"position": "4",
+"positionText": "4",
+"points": "12",
+"Driver": {
+"driverId": "lawson",
+"permanentNumber": "30",
+"code": "LAW",
+"givenName": "Liam",
+"familyName": "Lawson",
+"nationality": "New Zealander"
+},
+"Constructor": {
+"constructorId": "red_bull",
+"name": "Red Bull"
+},
+"grid": "5",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "22",
+"position": "5",
+"positionText": "5",
+"points": "10",
+"Driver": {
+"driverId": "tsunoda",
+"permanentNumber": "22",
+"code": "TSU",
+"givenName": "Yuki",
+"familyName": "Tsunoda",
+"nationality": "Japanese"
+},
+"Constructor": {
+"constructorId": "rb",
+"name": "RB F1 Team"
+},
+"grid": "4",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "11",
+"position": "6",
+"positionText": "R",
+"points": "0",
+"Driver": {
+"driverId": "perez",
+"permanentNumber": "11",
+"code": "PER",
+"givenName": "Sergio",
+"familyName": "P\u00e9rez",
+"nationality": "Mexican"
+},
+"Constructor": {
+"constructorId": "rb",
+"name": "RB F1 Team"
+},
+"grid": "6",
+"laps": "58",
+"status": "Collision"
+}
+]
+},
+{
+"season": "2026",
+"round": "2",
+"raceName": "Chinese Grand Prix",
+"date": "2026-03-15",
+"time": "05:00:00Z",
+"Circuit": {
+"circuitId": "shanghai",
+"circuitName": "Shanghai International Circuit",
+"Location": {
+"locality": "Shanghai",
+"country": "China"
+}
+},
+"Results": [
+{
+"number": "33",
+"position": "1",
+"positionText": "1",
+"points": "25",
+"Driver": {
+"driverId": "max_verstappen",
+"permanentNumber": "33",
+"code": "VER",
+"givenName": "Max",
+"familyName": "Verstappen",
+"nationality": "Dutch"
+},
+"Constructor": {
+"constructorId": "red_bull",
+"name": "Red Bull"
+},
+"grid": "1",
+"laps": "58",
+"status": "Finished",
+"FastestLap": {
+"rank": "1"
+}
+},
+{
+"number": "4",
+"position": "2",
+"positionText": "2",
+"points": "18",
+"Driver": {
+"driverId": "norris",
+"permanentNumber": "4",
+"code": "NOR",
+"givenName": "Lando",
+"familyName": "Norris",
+"nationality": "British"
+},
+"Constructor": {
+"constructorId": "mclaren",
+"name": "McLaren"
+},
+"grid": "3",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "30",
+"position": "3",
+"positionText": "3",
+"points": "15",
+"Driver": {
+"driverId": "lawson",
+"permanentNumber": "30",
+"code": "LAW",
+"givenName": "Liam",
+"familyName": "Lawson",
+"nationality": "New Zealander"
+},
+"Constructor": {
+"constructorId": "red_bull",
+"name": "Red Bull"
+},
+"grid": "2",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "81",
+"position": "4",
+"positionText": "4",
+"points": "12",
+"Driver": {
+"driverId": "piastri",
+"permanentNumber": "81",
+"code": "PIA",
+"givenName": "Oscar",
+"familyName": "Piastri",
+"nationality": "Australian"
+},
+"Constructor": {
+"constructorId": "mclaren",
+"name": "McLaren"
+},
+"grid": "4",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "22",
+"position": "5",
+"positionText": "5",
+"points": "10",
+"Driver": {
+"driverId": "tsunoda",
+"permanentNumber": "22",
+"code": "TSU",
+"givenName": "Yuki",
+"familyName": "Tsunoda",
+"nationality": "Japanese"
+},
+"Constructor": {
+"constructorId": "rb",
+"name": "RB F1 Team"
+},
+"grid": "6",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "11",
+"position": "6",
+"positionText": "6",
+"points": "8",
+"Driver": {
+"driverId": "perez",
+"permanentNumber": "11",
+"code": "PER",
+"givenName": "Sergio",
+"familyName": "P\u00e9rez",
+"nationality": "Mexican"
+},
+"Constructor": {
+"constructorId": "rb",
+"name": "RB F1 Team"
+},
+"grid": "5",
+"laps": "58",
+"status": "Finished"
+}
+]
+},
+{
+"season": "2026",
+"round": "3",
+"raceName": "Japanese Grand Prix",
+"date": "2026-03-29",
+"time": "05:00:00Z",
+"Circuit": {
+"circuitId": "suzuka",
+"circuitName": "Suzuka Circuit",
+"Location": {
+"locality": "Suzuka",
+"country": "Japan"
+}
+},
+"Results": [
+{
+"number": "81",
+"position": "1",
+"positionText": "1",
+"points": "25",
+"Driver": {
+"driverId": "piastri",
+"permanentNumber": "81",
+"code": "PIA",
+"givenName": "Oscar",
+"familyName": "Piastri",
+"nationality": "Australian"
+},
+"Constructor": {
+"constructorId": "mclaren",
+"name": "McLaren"
+},
+"grid": "2",
+"laps": "58",
+"status": "Finished",
+"FastestLap": {
+"rank": "1"
+}
+},
+{
+"number": "33",
+"position": "2",
+"positionText": "2",
+"points": "18",
+"Driver": {
+"driverId": "max_verstappen",
+"permanentNumber": "33",
+"code": "VER",
+"givenName": "Max",
+"familyName": "Verstappen",
+"nationality": "Dutch"
+},
+"Constructor": {
+"constructorId": "red_bull",
+"name": "Red Bull"
+},
+"grid": "1",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "22",
+"position": "3",
+"positionText": "3",
+"points": "15",
+"Driver": {
+"driverId": "tsunoda",
+"permanentNumber": "22",
+"code": "TSU",
+"givenName": "Yuki",
+"familyName": "Tsunoda",
+"nationality": "Japanese"
+},
+"Constructor": {
+"constructorId": "red_bull",
+"name": "Red Bull"
+},
+"grid": "4",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "4",
+"position": "4",
+"positionText": "4",
+"points": "12",
+"Driver": {
+"driverId": "norris",
+"permanentNumber": "4",
+"code": "NOR",
+"givenName": "Lando",
+"familyName": "Norris",
+"nationality": "British"
+},
+"Constructor": {
+"constructorId": "mclaren",
+"name": "McLaren"
+},
+"grid": "3",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "30",
+"position": "5",
+"positionText": "5",
+"points": "10",
+"Driver": {
+"driverId": "lawson",
+"permanentNumber": "30",
+"code": "LAW",
+"givenName": "Liam",
+"familyName": "Lawson",
+"nationality": "New Zealander"
+},
+"Constructor": {
+"constructorId": "rb",
+"name": "RB F1 Team"
+},
+"grid": "5",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "11",
+"position": "6",
+"positionText": "R",
+"points": "0",
+"Driver": {
+"driverId": "perez",
+"permanentNumber": "11",
+"code": "PER",
+"givenName": "Sergio",
+"familyName": "P\u00e9rez",
+"nationality": "Mexican"
+},
+"Constructor": {
+"constructorId": "rb",
+"name": "RB F1 Team"
+},
+"grid": "0",
+"laps": "58",
+"status": "Collision"
+}
+]
+}
+],
+"spr": [
+{
+"season": "2026",
+"round": "2",
+"raceName": "Chinese Grand Prix",
+"date": "2026-03-15",
+"time": "05:00:00Z",
+"Circuit": {
+"circuitId": "shanghai",
+"circuitName": "Shanghai International Circuit",
+"Location": {
+"locality": "Shanghai",
+"country": "China"
+}
+},
+"SprintResults": [
+{
+"number": "33",
+"position": "1",
+"positionText": "1",
+"points": "8",
+"Driver": {
+"driverId": "max_verstappen",
+"permanentNumber": "33",
+"code": "VER",
+"givenName": "Max",
+"familyName": "Verstappen",
+"nationality": "Dutch"
+},
+"Constructor": {
+"constructorId": "red_bull",
+"name": "Red Bull"
+},
+"grid": "1",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "4",
+"position": "2",
+"positionText": "2",
+"points": "7",
+"Driver": {
+"driverId": "norris",
+"permanentNumber": "4",
+"code": "NOR",
+"givenName": "Lando",
+"familyName": "Norris",
+"nationality": "British"
+},
+"Constructor": {
+"constructorId": "mclaren",
+"name": "McLaren"
+},
+"grid": "2",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "81",
+"position": "3",
+"positionText": "3",
+"points": "6",
+"Driver": {
+"driverId": "piastri",
+"permanentNumber": "81",
+"code": "PIA",
+"givenName": "Oscar",
+"familyName": "Piastri",
+"nationality": "Australian"
+},
+"Constructor": {
+"constructorId": "mclaren",
+"name": "McLaren"
+},
+"grid": "3",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "30",
+"position": "4",
+"positionText": "4",
+"points": "5",
+"Driver": {
+"driverId": "lawson",
+"permanentNumber": "30",
+"code": "LAW",
+"givenName": "Liam",
+"familyName": "Lawson",
+"nationality": "New Zealander"
+},
+"Constructor": {
+"constructorId": "red_bull",
+"name": "Red Bull"
+},
+"grid": "4",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "22",
+"position": "5",
+"positionText": "5",
+"points": "4",
+"Driver": {
+"driverId": "tsunoda",
+"permanentNumber": "22",
+"code": "TSU",
+"givenName": "Yuki",
+"familyName": "Tsunoda",
+"nationality": "Japanese"
+},
+"Constructor": {
+"constructorId": "rb",
+"name": "RB F1 Team"
+},
+"grid": "5",
+"laps": "58",
+"status": "Finished"
+},
+{
+"number": "11",
+"position": "6",
+"positionText": "6",
+"points": "3",
+"Driver": {
+"driverId": "perez",
+"permanentNumber": "11",
+"code": "PER",
+"givenName": "Sergio",
+"familyName": "P\u00e9rez",
+"nationality": "Mexican"
+},
+"Constructor": {
+"constructorId": "rb",
+"name": "RB F1 Team"
+},
+"grid": "6",
+"laps": "58",
+"status": "Finished"
+}
+]
+}
+]
+}

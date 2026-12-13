@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formula 1 Season · Sports Algo</title>
+<meta name="claude:search" content="The Formula 1 season on Sports Algo: every round of the calendar with the podium, pole and fastest lap, upcoming race weekends in Pacific time, the drivers' and constructors' championship after any round with a points-over-the-season chart, and each driver's season race by race.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="css/styles.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+</head>
+<body class="home team-page f1-page">
+<header class="top" id="top">
+  <a class="brand" href="index.html" aria-label="Sports Algo home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo</span></a>
+  <div class="hnav">
+    <a class="hprof" href="profile.html" id="mprof"><span class="mp-av" id="mpAv" aria-hidden="true"></span><span class="mp-t"><b id="mpName">Profile</b><span class="mp-pl" id="mpPl"></span></span></a>
+    <div class="seg sm" id="themes"><button id="themeBtn" class="icon" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
+    <button type="button" class="hsum" id="hsum" aria-controls="menu" aria-expanded="false"></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="menu" aria-expanded="false" aria-label="Menu" title="Menu"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="menu" id="menu" hidden>
+      <div class="msec"><h3>Odds format</h3><div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob" title="Probability %">Prob %</button><button data-f="am" title="American odds">American</button><button data-f="dec" title="Decimal odds">Decimal</button></div></div>
+      <div class="msec"><h3>Market style</h3><div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div></div>
+      <div class="msec"><h3>League Guides</h3>
+        <details class="guide" id="guideDrop"><summary>Choose a league</summary>
+          <nav class="glist" aria-label="League guides">
+          <a href="guides/cbb.html"><b>CBB</b><span>Men's College Basketball</span></a>
+          <a href="guides/cfb.html"><b>CFB</b><span>College Football</span></a>
+          <a href="guides/nfl.html"><b>NFL</b><span>National Football League</span></a>
+          <a href="guides/nba.html"><b>NBA</b><span>National Basketball Association</span></a>
+          <a href="guides/nhl.html"><b>NHL</b><span>National Hockey League</span></a>
+          </nav>
+        </details>
+        <a class="mguide" href="guides/betting.html"><b>Sports Betting Guide</b><span>Odds, the vig, bet types, EV and staking</span></a>
+        <a class="mguide mg-yt" href="guides/videos.html"><svg class="mg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff3b30" stroke-width="2"/><path d="M10 8.2v7.6l6-3.8z" fill="#ff3b30"/></svg><b>YouTube Videos</b></a>
+      </div>
+      <div class="mlinks"><a class="mlink" href="lab.html">Open the Lab →</a><a class="mlink" href="bracket.html">CFP Bracket →</a><a class="mlink" href="picks.html">Live Picks →</a></div>
+    </div>
+  </div>
+</header>
+
+<main class="tm f1p" id="f1p">
+  <nav class="tm-crumbs" aria-label="Breadcrumb"><a href="index.html">Load a Game</a><span aria-hidden="true">›</span><a href="f1.html" id="f1Crumb0">Formula 1</a><span aria-hidden="true" id="f1CrumbSep" hidden>›</span><span id="f1Crumb" hidden></span></nav>
+  <div class="f1p-bar"><div class="seg sm" id="f1Years" aria-label="Season"></div><label class="f1p-pick"><span>Driver</span><select id="f1Drv" aria-label="Open a driver's season"><option value="">Choose a driver…</option></select></label></div>
+  <div id="f1Out" aria-live="polite"><section class="tm-hero is-loading"><div class="tm-id"><div><p class="tm-lg">&nbsp;</p><h1 class="tm-name">Loading…</h1><p class="tm-stand">&nbsp;</p></div></div></section></div>
+  <div class="f1p-tip" id="f1Tip" hidden></div>
+</main>
+<footer class="hm-foot">Statistical Model for Sports Betting, Wesley Hon. Formula 1 results and calendar from Jolpica (the open F1 database); team colors from ESPN. Times Pacific.</footer>
+
+<script src="js/shared/netcache.js"></script><script src="js/shared/tz.js"></script>
+<script src="js/data/teamdata.js"></script>
+<script src="js/data/teams.js"></script>
+<script src="js/core/loader.js"></script>
+<script src="js/core/bets.js"></script>
+<script src="js/core/paper.js"></script>
+<script src="js/shared/profile-button.js"></script>
+<script src="js/core/f1.js"></script>
+<script src="js/core/f1season.js"></script>
+<script src="js/pages/f1.js"></script>
+<script src="js/shared/menu.js"></script>
+<script src="js/shared/motion.js"></script>
+</body>
+</html>

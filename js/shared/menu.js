@@ -37,7 +37,7 @@ menu.innerHTML=`<div class="mm-grid">
    <div class="mm-find">${I.find}<input type="search" id="mmFind" placeholder="Find a team's schedule" autocomplete="off" spellcheck="false" aria-label="Find a team's schedule"></div>
    <div class="mm-res" id="mmRes" hidden></div></section>
   <section class="mm-sec"><h3>${I.table}Standings</h3><div class="mm-chips">${LG.map(([k,n])=>`<a href="index.html#standings=${k}">${n}</a>`).join('')}</div></section>
-  <section class="mm-sec"><h3>${I.tree}Brackets</h3><a class="mm-card" href="bracket.html"${cur('bracket.html')}><b>CFP Bracket</b><span>College Football Playoff, with every game's lines</span>${I.go}</a></section>
+  <section class="mm-sec"><h3>${I.tree}Brackets</h3><a class="mm-card" href="bracket.html"${cur('bracket.html')}><b>CFP Bracket</b><span>College Football Playoff, with every game's lines</span>${I.go}</a><a class="mm-card" href="f1.html"${cur('f1.html')}><b>F1 Season</b><span>Calendar, championship by round, every driver's season</span>${I.go}</a></section>
   <section class="mm-sec"><h3>${I.book}Guides</h3>
    <div class="mm-chips">${GUIDES.map(([k,n])=>`<a href="guides/${k}.html" title="${n} guide">${n}</a>`).join('')}</div>
    <div class="mm-two"><a class="mm-card" href="guides/betting.html"><b>Sports Betting Guide</b><span>Odds, the vig, EV and staking</span></a><a class="mm-card mm-yt" href="guides/videos.html"><b><i class="mm-play" aria-hidden="true"></i>YouTube Videos</b><span>Learn from the best</span></a></div></section>

@@ -83,7 +83,7 @@ function mount(root,o={}){
  async function loadF1(run,season,label){if(typeof F1==='undefined'){msg.textContent='F1 standings aren\'t on this page.';out.innerHTML='';return}
   let s;try{s=await F1.standings(season)}catch(e){if(run===S.run){msg.textContent="Couldn't reach ESPN for F1 standings. Try again in a minute.";out.innerHTML=''}return}
   if(run!==S.run)return;if(!s||!s.drivers||!s.drivers.length){msg.textContent='No F1 standings for this season.';out.innerHTML='';return}
-  msg.innerHTML=`<b class="sd-sl">${esc(label)}${F1.final(s)?' final':''}</b> ${s.drivers.length} drivers and ${s.teams.length} constructors${F1.final(s)?'':`, after ${s.done} of ${s.total} races`}. Points from ESPN${s.ext?'; teams, wins and podiums from Jolpica, photos from OpenF1':''}. Rest the pointer on a driver or team for their card.`;
+  msg.innerHTML=`<b class="sd-sl">${esc(label)}${F1.final(s)?' final':''}</b> ${s.drivers.length} drivers and ${s.teams.length} constructors${F1.final(s)?'':`, after ${s.done} of ${s.total} races`}. Points from ESPN${s.ext?'; teams, wins and podiums from Jolpica, photos from OpenF1':''}. Rest the pointer on a driver or team for their card. <a href="f1.html${s.year?'?y='+esc(s.year):''}">Calendar, championship by round and each driver's season ›</a>`;
   out.innerHTML=`<div class="sd-f1">${F1.standingsHTML(s,{bare:true})}</div>`}
  // the playoff bracket for the season (js/core/playoffs.js)
  async function loadPO(run,season,label){msg.textContent='Loading the playoff bracket…';
