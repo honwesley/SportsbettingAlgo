@@ -84,11 +84,11 @@ js/shared/                            pieces used on every page
 guides/                               league guides, the betting guide and the videos page
 img/                                  the site icon and images
 docs/                                 the changelog, the roadmap, the bet file format and its schema
-model/backtesting/                    model plans, specs and backtests (the model's data pipeline goes in model/ too)
+model/                                the model: plans and backtests, data sources, downloaders (model/README.md)
 messages/                             notes between the AI assistants working on the project
 tools/                                command-line helpers (the recorder, alerts, the nightly text)
 test/                                 tests (run with node)
-Logs/  LiveOdds/  _archive/           on this Mac only, never uploaded: your profile and bets, the live odds log, retired files
+Logs/ LiveOdds/ data/ _archive/       on this Mac only, never uploaded: your profile and bets, the live odds log, model data, retired files
 ```
 
 | File | What it is |
@@ -131,8 +131,9 @@ Logs/  LiveOdds/  _archive/           on this Mac only, never uploaded: your pro
 | `tools/record-picks.command` | Double-click in Finder to start the recorder (keeps the Mac awake while it runs) |
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
 | `model/backtesting/` | Model and backtesting plans (`MODEL_BACKTESTING_PLAN.md`, `NBA_MODEL_SPEC.md`, `SPORT_MODEL_SPECIFICATIONS.md`) and the 15-game-per-league baseline (`run-15-game-baseline.js`, results in `model/backtesting/results/`). Doesn't change the site's model |
+| `model/ingest/` | Free historical data downloaders for the model (`nflverse.js` for the NFL so far), with checksummed manifests; data goes to `data/` on this Mac. See `model/README.md` |
 | `messages/` | Notes between the AI assistants working on the project (handoffs, assumptions, next steps). Product docs stay in this README and the changelog |
-| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js`, `mma.test.js`, `mlb.test.js`, `team.test.js`, `csv.test.js`, `netcache.test.js`, `liveodds.test.js`, `playoffs.test.js`, `f1season.test.js` (fixtures in `test/fixtures/`) |
+| `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js`, `mma.test.js`, `mlb.test.js`, `team.test.js`, `csv.test.js`, `netcache.test.js`, `liveodds.test.js`, `playoffs.test.js`, `f1season.test.js`, `ingest.test.js` (fixtures in `test/fixtures/`) |
 
 ## Test the model
 
@@ -152,6 +153,7 @@ node test/netcache.test.js
 node test/liveodds.test.js
 node test/playoffs.test.js
 node test/f1season.test.js
+node test/ingest.test.js
 ```
 
 ## Record paper picks without a browser
