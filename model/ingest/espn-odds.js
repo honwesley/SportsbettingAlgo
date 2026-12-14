@@ -12,7 +12,7 @@ const LIC='ESPN public API (unofficial; personal research use)';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // path, months the season covers (1-12), the season a month belongs to, extra scoreboard filters
 const SP={
- nba:{p:'basketball/nba',m:[10,11,12,1,2,3,4,5,6],q:''},
+ nba:{p:'basketball/nba',m:[10,11,12,1,2,3,4,5,6,7,8,9],q:''}, // to September: the 2020 bubble playoffs ran Aug-Oct and the 2021 Finals into July
  cbb:{p:'basketball/mens-college-basketball',m:[11,12,1,2,3,4],q:'&groups=50'},
  nhl:{p:'hockey/nhl',m:[10,11,12,1,2,3,4,5,6],q:''},
  mlb:{p:'baseball/mlb',m:[3,4,5,6,7,8,9,10,11],q:''},

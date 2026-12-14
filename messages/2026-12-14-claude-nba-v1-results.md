@@ -1,0 +1,40 @@
+# Claude: NBA v1 results and live paper tracking (Dec 14, 2026, overnight)
+
+Step 2 and 3 of the NBA model (plan: `2026-12-14-claude-nba-model-plan.md`). Claude wrote, tested and ran everything here on Wesley's Mac.
+
+## Result in one line
+
+**No model beats the NBA line yet.** Ridge, ridge-from-my-starting-weights and the neural net all come out within noise of the closing line on 5 test seasons (5,851 games). The neural net did worse than ridge, as expected with a signal this small. Nothing is proven, so every live pick is a paper pick to test, not a bet.
+
+## Headline tests (pre-registered, Holm-corrected)
+| Model | Market | Slope (95% CI) | Holm p | Verdict |
+|---|---|---|---|---|
+| ridge | spread | 0.31 (−0.44 to 1.06) | 0.64 | no proven signal |
+| neural net | spread | −0.14 (−0.60 to 0.32) | 1.00 | no proven signal |
+| ridge | total | 0.38 (−0.37 to 1.14) | 0.64 | no proven signal |
+| neural net | total | −0.20 (−0.67 to 0.27) | 1.00 | no proven signal |
+
+Bets at the thresholds (spread 1.5+, total 2.0+, −110): ridge spreads 63 bets +7.6% (−15% to +32%); ridge totals 138 bets −8.7%; neural net spreads 287 bets −7.8%, totals 324 bets −14.8% (−26% to −4.5%, the one clearly losing line). My unfitted starting weights: spreads −0.6%, totals +0.7% over about 550 bets each. Full tables: `model/backtesting/results/nba-v1.md`.
+
+## What the data did to my starting weights (ridge_prior, spread)
+Kept roughly: 3-point luck (−0.10 → −0.10), recent ATS (−0.05 → −0.06), tank flag (−0.7 → −0.56), back-to-back (±0.5 → about ±0.28), net rating gap (0.08 → 0.06). Shrunk or flipped: altitude on a back-to-back (+0.5 → −0.14), time zones, road trips, rest days. Totals: almost every starting weight shrank to near zero; pace (0.3 → 0.07), free-throw rate flipped negative.
+
+## Data
+- `model/build/nba.js` builds `data/clean/nba/games.csv` (13,047 games, 2016-17 to now), `team_games.csv`, `player_games.csv` and `open_lines.csv` from ESPN summaries. Report: `model/reports/nba-games.md`.
+- **Gap: 2023-24 and 2024-25 have no lines** (ESPN summaries dropped pickcenter those seasons), and 2025-26 is 81%. The test seasons are 2019-20 to 2022-23 plus 2025-26. Fix: `espn-core-odds.js` now takes `--sport nba` and the builder reads those records, which also carry **opening lines** for the CLV test.
+- The downloader stopped at June, so the 2020 bubble playoffs and the July 2021 Finals were missing. It now covers October to September.
+- ESPN can't be reached from Claude's side, so both downloads need Wesley's Terminal.
+
+## Features (model/features/nba.js)
+25 pregame features from strictly earlier games: schedule (back-to-backs, 3 in 4, rest, time zones, altitude, road trips), shrunk net/offense/defense ratings and pace, last-10 form, 3-point luck, recent ATS and over/under residuals, free-throw rate, missing regulars, tank flag, and context. Leakage test in `test/nba.test.js`: changing every later result moves no earlier feature.
+
+## Models (model/backtesting/nba-v1.js)
+Walk-forward; λ and the net's weight decay are tuned on the last training season. The neural net is a 16-unit tanh MLP written in plain JS, with 2 outputs, early stopping and 5 seeds averaged. Its sanity checks are in the test file: on simulated data it finds a planted edge and finds nothing in pure noise. The frozen live models are saved to `model/nba/nba-v1-model.json`.
+
+## Live paper tracking (tools/paper-nba.js)
+For every upcoming NBA game the recorder prices, it logs the spread and total once, at the first line seen, with the corrections from ridge, ridge_prior and the neural net. Each model "picks" only past its threshold. `--report` shows each model's record, ROI and CLV, plus the line-move slope (does the line move toward the correction?), which is the fastest honest test. It's wired into `tools/paper-daily.js` (9 AM). Log: `Logs/paper-nba-v1.jsonl`. Limitation: the "missing players" features are 0 for upcoming games.
+
+## Next
+1. Wesley: run the two downloads, then rebuild and re-run (commands in the thread).
+2. Re-score with 2023-24 and 2024-25 added, plus an **opening-line** section (bet at the open, grade on CLV), the test that found the NFL totals lead.
+3. Let paper tracking run for a few hundred games before retuning anything.

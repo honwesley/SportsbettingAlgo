@@ -40,7 +40,7 @@ function validate(rows){const bad=[],seen=new Set();
  for(const r of rows){const why=[];if(!r.game_id||seen.has(r.game_id))why.push('missing or duplicate game_id');seen.add(r.game_id);
   if(!r.home_team||!r.away_team||r.home_team===r.away_team)why.push('teams');if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(r.kickoff_utc||''))why.push('kickoff_utc');
   if(r.completed&&!(ok(r.home_score)&&ok(r.away_score)))why.push('completed without scores');
-  if(ok(r.spread_home)&&Math.abs(r.spread_home)>80)why.push('spread out of range');if(ok(r.total_line)&&(r.total_line<1||r.total_line>150))why.push('total out of range');
+  if(ok(r.spread_home)&&Math.abs(r.spread_home)>80)why.push('spread out of range');if(ok(r.total_line)&&(r.total_line<1||r.total_line>(r.sport==='nba'||r.sport==='cbb'?400:150)))why.push('total out of range');
   for(const k of['ml_home','ml_away'])if(ok(r[k])&&Math.abs(r[k])<100)why.push(k+' not American odds');
   if(why.length)bad.push({game_id:r.game_id,why})}
  return bad}

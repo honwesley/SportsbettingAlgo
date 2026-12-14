@@ -8,6 +8,9 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
+// Leagues whose pregame lines are recorded (paper tracking: v6.2/v6.3 NFL + CFB, league v6.3 NHL, NBA/CBB for later models).
+const SPORTS = ['nfl', 'cfb', 'nhl', 'nba', 'cbb', 'mlb'];
+
 function make(dir) {
   const state = { dir, day: '', last: new Map(), n: 0 };
   const file = day => path.join(dir, day + '.jsonl');
@@ -51,20 +54,20 @@ function make(dir) {
   }
 
   function signature(row) {
-    return JSON.stringify([row.sp_h, row.sp_ho, row.sp_ao, row.tot, row.ov, row.un]);
+    return JSON.stringify([row.sp_h, row.sp_ho, row.sp_ao, row.tot, row.ov, row.un, row.ml_h, row.ml_a]);
   }
 
   function game(sp, game, names) {
-    if (!['nfl', 'cfb'].includes(sp) || !game || game.st !== 'pre' || !game.o) return false;
+    if (!SPORTS.includes(sp) || !game || game.st !== 'pre' || !game.o) return false;
     if (!Number.isFinite(Date.parse(game.t)) || Date.parse(game.t) <= Date.now()) return false;
     const odds = game.o, row = {
       t: new Date().toISOString(), sp, gid: String(game.id), kickoff: game.t || null,
       away: names && names.a || game.a && (game.a.loc || game.a.name) || null,
       home: names && names.h || game.h && (game.h.loc || game.h.name) || null,
       sp_h: value(odds.spH), sp_ho: value(odds.spHo), sp_ao: value(odds.spAo),
-      tot: value(odds.tot), ov: value(odds.ov), un: value(odds.un), src: odds.prov || null
+      tot: value(odds.tot), ov: value(odds.ov), un: value(odds.un), ml_h: value(odds.mlH), ml_a: value(odds.mlA), src: odds.prov || null
     };
-    if (row.sp_h == null && row.tot == null) return false;
+    if (row.sp_h == null && row.tot == null && row.ml_h == null) return false;
     const key = sp + ':' + row.gid, sig = signature(row);
     if (state.last.get(key) === sig) return false;
     try { fs.appendFileSync(file(state.day), JSON.stringify(row) + '\n'); }
@@ -101,4 +104,4 @@ function latestLines(dir) {
   return latest;
 }
 
-module.exports = { make, readRows, firstLast, latestLines };
+module.exports = { SPORTS, make, readRows, firstLast, latestLines };

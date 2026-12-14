@@ -1,0 +1,4 @@
+id,season,mode,model,market,side,line,correction,odds,result,profit,clv
+nhl:sbr:2021-06-14:MTL@VGK:12261,2020,open,mlp,total,home,2,0.56637,-110,win,0.90909,3.5
+nhl:sbr:2022-03-08:FLA@PIT:13176,2021,open,mlp,total,home,3,0.55889,-110,win,0.90909,3.5
+nhl:sbr:2022-03-13:CAR@PIT:13216,2021,open,mlp,total,home,2.5,0.58695,-110,win,0.90909,3.5

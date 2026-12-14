@@ -19,3 +19,12 @@ run('tools/paper-v62.js','--summary'); // model/reports/paper-v62.json for the s
 run('model/features/nfl-extra.js');
 run('tools/paper-nfl.js');
 run('tools/paper-nfl.js','--report');
+// League v6.3 (model/backtesting/league-v6.3.js): college football and NHL paper rows, every game logged with its correction.
+const nhlSeason=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1; // NHL season = the year it starts (September on)
+step('NHL schedule',['model/ingest/nhl.js','--from',String(nhlSeason),'--only','schedule']);
+step('CFB v6.3 refit',['model/features/cfb-v63.js'],['model/backtesting/league-v6.3.js','--league','cfb','--refit-only']);
+for(const lg of['cfb','nhl']){run('tools/paper-league.js','--league',lg);run('tools/paper-league.js','--league',lg,'--report')}
+// NBA v1 (model/backtesting/nba-v1.js): refresh this season's ESPN summaries, rebuild, log upcoming games at the first line seen.
+const nbaSeason=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1; // NBA season = the year it starts
+step('NBA',['model/ingest/espn-odds.js','--sport','nba','--from',String(nbaSeason)],['model/build/nba.js'],['model/features/nba.js']);
+run('tools/paper-nba.js');run('tools/paper-nba.js','--report');run('tools/paper-nba.js','--summary');

@@ -37,7 +37,7 @@ Win-first (high-hit-rate) results: about break-even in the NFL, and −3% to −
 Step 1 done: `2026-12-14-claude-nfl-model-outline.md` and `../model/backtesting/nfl-v6.3-prior.json`. Prior ridge (weights pulled toward starting guesses, kept inside fences) vs a small plain-JS MLP on top of ridge; totals main, spreads secondary; v6.2 stays champion unless a challenger passes 8 Holm-adjusted tests (closing slope + opening CLV). Next: ChatGPT writes the scripts from `2026-12-14-claude-nfl-chatgpt-prompt.md`; Wesley runs them and pastes the output back.
 
 ## NBA (started Dec 14)
-Step 1 done: `2026-12-14-claude-nba-model-plan.md` (market-plus correction for spreads and totals; ridge vs a small plain-JS neural net; walk-forward 2019-20 to 2025-26, 2026-27 holdout; bet only at >=1.5 pts spread, >=2.0 pts total). Waiting on the NBA lines download (`node model/ingest/espn-odds.js --sport nba`), which was not in the folder on Dec 14. Next: build `data/clean/nba/games.csv` from ESPN summaries, then the backtest.
+v1 done overnight: `2026-12-14-claude-nba-v1-results.md`. Market-plus ridge and a plain-JS neural net, walk-forward on 2019-20 to 2022-23 plus 2025-26 (5,851 games): no proven signal in any of the 4 Holm-corrected headline tests; the NN is worse than ridge. Live paper tracking: `tools/paper-nba.js` (in the 9 AM pass), log `Logs/paper-nba-v1.jsonl`. Gap: 2023-24 and 2024-25 have no lines in ESPN summaries; fill with `node model/ingest/espn-core-odds.js --sport nba --from 2023` (also gives opening lines for a CLV test).
 
 ## How Wesley works
 Another AI writes the scripts from a brief, Wesley runs them in Terminal and pastes the output back, and Claude reviews it. Wesley commits himself (`git add .`). Free data sources only.

@@ -11,6 +11,10 @@ if(box&&typeof GL!=='undefined'&&typeof SCAN!=='undefined'){
 const esc=GL.esc;
 // the phone site (m/) uses this file too: data-base="../" points its links and the lab one folder up, data-schedule is its games tab
 const BASE=box.dataset.base||'',SCHED=box.dataset.schedule||'#loader';
+// data-game: the phone site's game page; a tap opens it there instead of the desktop lab
+const GAMEPG=box.dataset.game||'';
+// data-picks / data-bets: where 'All Live Picks' and 'All bets' go (the phone site's own tabs)
+const PICKS=box.dataset.picks||BASE+'picks.html',BETS=box.dataset.bets||BASE+'profile.html';
 const ORDER=['nfl','nba','nhl','mlb','cfb','cbb','mma'];
 const readS=()=>{try{return JSON.parse(localStorage.getItem('lll')||'null')||{}}catch(e){return{}}};
 const key=(sp,id)=>sp+':'+id;
@@ -73,7 +77,7 @@ function edges(){const s=SCAN.settings(readS()),rows=[];let liveN=0,priced=0,wai
    <span class="nw-fig"><b class="pw ${pill(z.power)}" title="Power score: 5 = fair, each point = 2 points of edge">${isFinite(z.power)?z.power.toFixed(1):'—'}</b>${ok?(z.stake>0?`<small>${money(z.stake)}</small>`:''):'<small>confirming</small>'}</span>
   </button></li>`}).join('')}</ul>`;
  const sub=D.loaded&&liveN?`${liveN} live · ${priced} priced${waiting?` · ${waiting} confirming`:''}`:'';
- return panel('nwEdges','Best live edges',sub,body,`<a href="${BASE}picks.html">All Live Picks ›</a>`)}
+ return panel('nwEdges','Best live edges',sub,body,`<a href="${esc(PICKS)}">All Live Picks ›</a>`)}
 
 // ---------- panel 2: your open bets ----------
 function findGame(sp,gid){const L=D.games[sp]||[];return L.find(g=>String(g.id)===String(gid))||null}
@@ -96,14 +100,14 @@ function bets(){const L=typeof BT==='undefined'?[]:BT.load().filter(b=>!b.res);
   const how=g&&st==='in'?standing(b,g,x):'';
   const k=g?key(b.sp,g.id):'';if(g)GAME.set(k,[b.sp,g]);
   const tw=b.cost>0||BT.qtyOf(b)>0?BT.pnl('win',+b.stake,b.cost,BT.qtyOf(b)):NaN;
-  return `<li><${g?`button type="button" data-k="${esc(k)}"`:`a href="${BASE}profile.html"`} class="nw-row nw-bet${st==='in'?' is-live':''}">
+  return `<li><${g?`button type="button" data-k="${esc(k)}"`:`a href="${esc(BETS)}"`} class="nw-row nw-bet${st==='in'?' is-live':''}">
    <span class="nw-main"><b>${esc(par?`Parlay · ${legs} legs`:b.label||'Bet')}</b><small>${b.sp?lgTag(b.sp):''}<span>${par?'':`${esc(b.away||'')}${b.away&&b.home?' at ':''}${esc(b.home||'')} · `}${when}</span></small></span>
    <span class="nw-fig">${how||''}</span>
    <span class="nw-fig"><small>Stake</small>${isFinite(+b.stake)?money(+b.stake):'—'}</span>
    <span class="nw-fig"><small>To win</small>${isFinite(tw)?money(tw):'—'}</span>
   </${g?'button':'a'}></li>`}).join('')}</ul>${rows.length>5?`<p class="nw-more">+${rows.length-5} more open</p>`:''}`;
  const sub=L.length?`${L.length} open${live?` · ${live} live`:''} · ${money(risk)} at risk`:'';
- return panel('nwBets','Your open bets',sub,body,`<a href="${BASE}profile.html">All bets ›</a>`)}
+ return panel('nwBets','Your open bets',sub,body,`<a href="${esc(BETS)}">All bets ›</a>`)}
 
 // ---------- panel 3: today ----------
 function today(){const all=[];for(const sp of ORDER)for(const g of D.games[sp]||[])all.push([sp,g]);
@@ -123,11 +127,13 @@ function today(){const all=[];for(const sp of ORDER)for(const g of D.games[sp]||
 function panel(id,title,sub,body,foot){return `<section class="nw-p" aria-labelledby="${id}"><header class="nw-h"><h2 id="${id}">${esc(title)}</h2>${sub?`<small>${esc(sub)}</small>`:''}</header>${body}<footer class="nw-f">${foot}</footer></section>`}
 function render(){GAME.clear();box.innerHTML=edges()+bets()+today();box.setAttribute('aria-busy',D.loaded?'false':'true')}
 
-box.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const hit=GAME.get(b.dataset.k);if(hit)GL.sendToLab(hit[0],hit[1],BASE+'lab.html')});
+box.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const hit=GAME.get(b.dataset.k);if(hit){if(GAMEPG)location.href=`${GAMEPG}?sp=${encodeURIComponent(hit[0])}&id=${encodeURIComponent(hit[1].id)}&d=${GL.today()}`;else GL.sendToLab(hit[0],hit[1],BASE+'lab.html')}});
 // bets logged or settled in another tab, or loaded from the bet file
 window.addEventListener('storage',e=>{if(typeof BT!=='undefined'&&e.key===BT.KEY)render()});
 window.addEventListener('sa-bets',()=>render());
 
+// the phone site's Picks tab reads the same live games (one load for both)
+window.NOW={D,key};
 render();load();
 setInterval(()=>{if(!document.hidden&&D.loaded)load()},20e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.loaded)load()});

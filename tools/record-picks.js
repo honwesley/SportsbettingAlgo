@@ -26,7 +26,7 @@ const EVERY=Math.max(15,+arg('every',30)||30)*1000,ONCE=process.argv.includes('-
 const AL=require('./alerts.js'),ALERTS=path.join(path.dirname(FILE),'alerts.json'),SNAPS=!process.argv.includes('--no-snapshots');
 // live odds log (tools/live-odds.js): every live game's in-game spread, total and moneyline, one compressed file a day in LiveOdds/
 const LIVEODDS=!process.argv.includes('--no-live-odds'),LO=require('./live-odds.js').make(path.resolve(arg('live-odds-dir',path.join(ROOT,'LiveOdds'))));
-const PREGAME=!process.argv.includes('--no-pregame-lines'),PG=require('./pregame-lines.js').make(path.resolve(arg('pregame-lines-dir',path.join(path.dirname(FILE),'..','PregameOdds'))));
+const PREGAME=!process.argv.includes('--no-pregame-lines'),PGS=require('./pregame-lines.js').SPORTS,PG=require('./pregame-lines.js').make(path.resolve(arg('pregame-lines-dir',path.join(path.dirname(FILE),'..','PregameOdds'))));
 
 // ---------- the site's code, loaded the way the browser loads it (one shared set of globals) ----------
 function boot(){if(global.__saBooted)return;
@@ -96,7 +96,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  if(LIVEODDS){const p=LO.start(day);if(p)log(`live odds: compressed ${p} earlier day${p>1?'s':''} into .jsonl.gz`)}
  if(PREGAME){const p=PG.start(day);if(p)log(`pregame lines: compressed ${p} earlier day${p>1?'s':''} into .jsonl.gz`)}
  await Promise.all(ORDER.map(async sp=>{try{const r=await GL.fetchDay(sp,day,undefined,true);games[sp]=r.games}catch(e){games[sp]=[];fails++}}));
- if(PREGAME)for(const sp of ['nfl','cfb'])for(const g of games[sp]||[])if(g.st==='pre')try{PG.game(sp,g,{a:GL.name(g.a,sp),h:GL.name(g.h,sp)})}catch(e){log('pregame lines error: '+e.message)}
+ if(PREGAME)for(const sp of PGS)for(const g of games[sp]||[])if(g.st==='pre')try{PG.game(sp,g,{a:GL.name(g.a,sp),h:GL.name(g.h,sp)})}catch(e){log('pregame lines error: '+e.message)}
  // finished games settle their picks
  const open=new Set(PB.load().filter(b=>!b.res).map(b=>b.sp+':'+b.gid));
  for(const sp of ORDER)for(const g of games[sp]){
@@ -148,7 +148,7 @@ Text to ${alerts.text_to||'(no number set: --text-to 5551234567)'}: ${r.text===n
 Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
  const how=alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
  console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\nSnapshots: '+(SNAPS?SNAPDIR+' (every live game, for model work)':'off')+'\nLive odds: '+(LIVEODDS?LO.file('YYYY-MM-DD').replace(/YYYY-MM-DD\.jsonl$/,'')+' (live spread, total and moneyline; earlier days compressed to .jsonl.gz)':'off')+'\n');
- if(PREGAME)console.log('Pregame lines: recording NFL and college football changes in PregameOdds/\n');
+ if(PREGAME)console.log('Pregame lines: recording '+PGS.map(s=>s.toUpperCase()).join(', ')+' line changes in PregameOdds/\n');
  let lastLine='',lastAt=0;
  for(;;){
   // alert settings are read again every pass, so edits to Logs/alerts.json apply without a restart

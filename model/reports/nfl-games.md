@@ -19,7 +19,7 @@ Built 2026-12-14 from the raw downloads. One row per game in `data/clean/`. Spre
 | 2023 | 285 | 285 | 13 | 100% | 100% | 100% |
 | 2024 | 285 | 285 | 13 | 100% | 100% | 100% |
 | 2025 | 285 | 285 | 13 | 100% | 100% | 100% |
-| 2026 | 272 | 206 | 0 | 82% | 82% | 82% |
+| 2026 | 272 | 207 | 0 | 82% | 82% | 82% |
 
 - Source: nflverse games.csv (closing lines as nflverse records them; no book named).
 - Spread is the home line, negative = home favored. Kickoff times converted from US Eastern.

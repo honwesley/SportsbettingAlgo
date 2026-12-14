@@ -1,0 +1,88 @@
+{
+ "built_utc": "2026-12-14T17:02:42.476Z",
+ "games_logged": 0,
+ "markets": {
+  "spread": {
+   "rows": 0,
+   "models": {
+    "ridge": {
+     "picks": 0,
+     "settled": 0,
+     "wins": 0,
+     "losses": 0,
+     "roi": null,
+     "clv": {
+      "n": 0
+     },
+     "clv_positive": null,
+     "move_slope": null
+    },
+    "ridge_prior": {
+     "picks": 0,
+     "settled": 0,
+     "wins": 0,
+     "losses": 0,
+     "roi": null,
+     "clv": {
+      "n": 0
+     },
+     "clv_positive": null,
+     "move_slope": null
+    },
+    "mlp": {
+     "picks": 0,
+     "settled": 0,
+     "wins": 0,
+     "losses": 0,
+     "roi": null,
+     "clv": {
+      "n": 0
+     },
+     "clv_positive": null,
+     "move_slope": null
+    }
+   }
+  },
+  "total": {
+   "rows": 0,
+   "models": {
+    "ridge": {
+     "picks": 0,
+     "settled": 0,
+     "wins": 0,
+     "losses": 0,
+     "roi": null,
+     "clv": {
+      "n": 0
+     },
+     "clv_positive": null,
+     "move_slope": null
+    },
+    "ridge_prior": {
+     "picks": 0,
+     "settled": 0,
+     "wins": 0,
+     "losses": 0,
+     "roi": null,
+     "clv": {
+      "n": 0
+     },
+     "clv_positive": null,
+     "move_slope": null
+    },
+    "mlp": {
+     "picks": 0,
+     "settled": 0,
+     "wins": 0,
+     "losses": 0,
+     "roi": null,
+     "clv": {
+      "n": 0
+     },
+     "clv_positive": null,
+     "move_slope": null
+    }
+   }
+  }
+ }
+}

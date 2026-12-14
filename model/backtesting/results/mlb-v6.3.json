@@ -1,0 +1,1009 @@
+{
+ "league": "mlb",
+ "model": "league-v6.3",
+ "generated_at": "2026-12-14T08:24:43.380Z",
+ "prior_sha256": "bf945ea307c1e21aa53a19bfd7bc1a15ee7a7827d9bfc270b488d4f38b851d43",
+ "built_at": "2026-12-14T08:03:17.887Z",
+ "sanity": {
+  "ml": {
+   "n": 10337,
+   "slope": 0.9399703465993893,
+   "ok": true
+  },
+  "total": {
+   "n": 25536,
+   "slope": 0.2705585612194308,
+   "ok": false
+  }
+ },
+ "isolation": [
+  {
+   "season": 2015,
+   "maxTrain": "2014-10-28T00:00:00.000Z",
+   "minTest": "2015-04-05T00:00:00.000Z",
+   "isolated": true
+  },
+  {
+   "season": 2016,
+   "maxTrain": "2015-10-31T00:00:00.000Z",
+   "minTest": "2016-04-03T00:00:00.000Z",
+   "isolated": true
+  },
+  {
+   "season": 2017,
+   "maxTrain": "2016-11-01T00:00:00.000Z",
+   "minTest": "2017-04-02T00:00:00.000Z",
+   "isolated": true
+  },
+  {
+   "season": 2018,
+   "maxTrain": "2017-10-28T00:00:00.000Z",
+   "minTest": "2018-03-29T00:00:00.000Z",
+   "isolated": true
+  },
+  {
+   "season": 2019,
+   "maxTrain": "2018-10-27T00:00:00.000Z",
+   "minTest": "2019-03-20T00:00:00.000Z",
+   "isolated": true
+  },
+  {
+   "season": 2020,
+   "maxTrain": "2019-10-29T00:00:00.000Z",
+   "minTest": "2020-07-23T00:00:00.000Z",
+   "isolated": true
+  },
+  {
+   "season": 2021,
+   "maxTrain": "2020-10-24T00:00:00.000Z",
+   "minTest": "2021-04-01T00:00:00.000Z",
+   "isolated": true
+  }
+ ],
+ "coverage": [
+  {
+   "season": 2011,
+   "games": 2461,
+   "completed": 2461,
+   "total_close": 2461,
+   "total_open": 2461,
+   "ml_close": 1313,
+   "ml_open": 1306
+  },
+  {
+   "season": 2012,
+   "games": 2464,
+   "completed": 2464,
+   "ml_open": 1308,
+   "total_close": 2464,
+   "total_open": 2464,
+   "ml_close": 1273
+  },
+  {
+   "season": 2013,
+   "games": 2466,
+   "completed": 2466,
+   "total_close": 2466,
+   "total_open": 2466,
+   "ml_close": 1191,
+   "ml_open": 1257
+  },
+  {
+   "season": 2014,
+   "games": 2456,
+   "completed": 2456,
+   "total_close": 2456,
+   "total_open": 2456,
+   "ml_close": 1254,
+   "ml_open": 1366
+  },
+  {
+   "season": 2015,
+   "games": 2460,
+   "completed": 2460,
+   "total_close": 2460,
+   "total_open": 2460,
+   "ml_close": 1206,
+   "ml_open": 1370
+  },
+  {
+   "season": 2016,
+   "games": 2453,
+   "completed": 2453,
+   "ml_close": 1067,
+   "ml_open": 1193,
+   "total_close": 2453,
+   "total_open": 2453
+  },
+  {
+   "season": 2017,
+   "games": 2460,
+   "completed": 2460,
+   "ml_close": 1097,
+   "ml_open": 1233,
+   "total_close": 2460,
+   "total_open": 2460
+  },
+  {
+   "season": 2018,
+   "games": 2461,
+   "completed": 2461,
+   "total_close": 2461,
+   "total_open": 2461,
+   "ml_close": 910,
+   "ml_open": 948
+  },
+  {
+   "season": 2019,
+   "games": 2460,
+   "completed": 2460,
+   "ml_close": 898,
+   "ml_open": 987,
+   "total_close": 2460,
+   "total_open": 2460
+  },
+  {
+   "season": 2020,
+   "games": 939,
+   "completed": 939,
+   "total_close": 939,
+   "total_open": 937,
+   "ml_close": 344,
+   "ml_open": 362
+  },
+  {
+   "season": 2021,
+   "games": 2456,
+   "completed": 2456,
+   "ml_close": 955,
+   "total_close": 2456,
+   "total_open": 2456,
+   "ml_open": 1015
+  }
+ ],
+ "tuning": {
+  "ridgeGrid": [
+   {
+    "lambda": 10,
+    "n": 2195,
+    "mse": 0.2483444566234991
+   },
+   {
+    "lambda": 100,
+    "n": 2195,
+    "mse": 0.24813264127785897
+   },
+   {
+    "lambda": 1000,
+    "n": 2195,
+    "mse": 0.2476255690855927
+   },
+   {
+    "lambda": 3000,
+    "n": 2195,
+    "mse": 0.2474159494488759
+   },
+   {
+    "lambda": 10000,
+    "n": 2195,
+    "mse": 0.24738021039824107
+   },
+   {
+    "lambda": 30000,
+    "n": 2195,
+    "mse": 0.247431894136185
+   },
+   {
+    "lambda": 100000,
+    "n": 2195,
+    "mse": 0.24747191566825502
+   }
+  ],
+  "mlpGrid": [
+   {
+    "decay": 0.0001,
+    "n": 2195,
+    "mse": 0.2478898034974466
+   },
+   {
+    "decay": 0.001,
+    "n": 2195,
+    "mse": 0.24783186890762385
+   },
+   {
+    "decay": 0.01,
+    "n": 2195,
+    "mse": 0.24773678757700668
+   }
+  ],
+  "settings": {
+   "lambda": 10000,
+   "decay": 0.01
+  }
+ },
+ "settings": {
+  "lambda": 10000,
+  "decay": 0.01
+ },
+ "tests": [
+  {
+   "id": "H1",
+   "market": "ml",
+   "model": "ridge",
+   "endpoint": "closing slope",
+   "estimate": -0.311962359827125,
+   "lo": -1.7427043402728095,
+   "hi": 1.0908712244971526,
+   "rawP": 0.6621689155422289,
+   "n": 4981,
+   "holmP": 1,
+   "pass": false
+  },
+  {
+   "id": "H2",
+   "market": "ml",
+   "model": "ridge",
+   "endpoint": "open-to-close move slope",
+   "estimate": -5.165608109347217,
+   "lo": -12.88210012266738,
+   "hi": 2.3185668976623477,
+   "rawP": 0.9100449775112444,
+   "n": 4563,
+   "holmP": 1,
+   "pass": false
+  },
+  {
+   "id": "H3",
+   "market": "ml",
+   "model": "mlp",
+   "endpoint": "closing slope",
+   "estimate": -0.3093726234433122,
+   "lo": -1.3217060039211845,
+   "hi": 0.6464048940017748,
+   "rawP": 0.744127936031984,
+   "n": 4981,
+   "holmP": 1,
+   "pass": false
+  },
+  {
+   "id": "H4",
+   "market": "ml",
+   "model": "mlp",
+   "endpoint": "open-to-close move slope",
+   "estimate": 3.126181703727647,
+   "lo": -2.432715533749364,
+   "hi": 8.300592715743328,
+   "rawP": 0.1374312843578211,
+   "n": 4563,
+   "holmP": 0.5497251374312844,
+   "pass": false
+  },
+  {
+   "id": "H5",
+   "market": "total",
+   "model": "ridge",
+   "endpoint": "closing slope",
+   "estimate": 2.626161971961392,
+   "lo": 2.077932773847019,
+   "hi": 3.264748602540791,
+   "rawP": 0.0004997501249375312,
+   "n": 13233,
+   "holmP": 0.00399800099950025,
+   "pass": true
+  },
+  {
+   "id": "H6",
+   "market": "total",
+   "model": "ridge",
+   "endpoint": "open-to-close move slope",
+   "estimate": 0.31934979013257836,
+   "lo": 0.06319488120812765,
+   "hi": 0.7257394043730551,
+   "rawP": 0.0034982508745627187,
+   "n": 13231,
+   "holmP": 0.017491254372813594,
+   "pass": true
+  },
+  {
+   "id": "H7",
+   "market": "total",
+   "model": "mlp",
+   "endpoint": "closing slope",
+   "estimate": 1.2808263030985874,
+   "lo": 1.0751742387735008,
+   "hi": 1.5019107184853888,
+   "rawP": 0.0004997501249375312,
+   "n": 13233,
+   "holmP": 0.00399800099950025,
+   "pass": true
+  },
+  {
+   "id": "H8",
+   "market": "total",
+   "model": "mlp",
+   "endpoint": "open-to-close move slope",
+   "estimate": 0.12485321810291085,
+   "lo": 0.03689761813946918,
+   "hi": 0.2390759664575904,
+   "rawP": 0.001999000499750125,
+   "n": 13231,
+   "holmP": 0.01199400299850075,
+   "pass": true
+  }
+ ],
+ "verdicts": {
+  "ml": {
+   "selected": "ridge",
+   "live": false,
+   "mlpVsRidge": {
+    "estimate": -0.00019321920655821767,
+    "lo": -0.0004031524584894296,
+    "hi": 0.00002923314344758698,
+    "p": 0.9635182408795602,
+    "n": 4981
+   },
+   "verdict": "no proven edge over the line: shadow-log only"
+  },
+  "total": {
+   "selected": "ridge",
+   "live": false,
+   "mlpVsRidge": {
+    "estimate": 0.03823346355294138,
+    "lo": -0.011520678745985074,
+    "hi": 0.08570471288509048,
+    "p": 0.06746626686656672,
+    "n": 13233
+   },
+   "verdict": "DATA FAILED: the closing line does not predict results (slope 0.271); lines and results are misaligned, so no result here counts"
+  }
+ },
+ "exploration": {
+  "rows": [
+   {
+    "market": "ml",
+    "model": "ridge",
+    "mode": "close",
+    "bets": 155,
+    "winRate": 0.40601503759398494,
+    "roi": {
+     "estimate": 0.014129609467764885,
+     "lo": -0.23861460401070714,
+     "hi": 0.24061707986821182,
+     "p": 0.47876061969015493,
+     "n": 155
+    },
+    "clv": null
+   },
+   {
+    "market": "ml",
+    "model": "ridge",
+    "mode": "open",
+    "bets": 146,
+    "winRate": 0.4065040650406504,
+    "roi": {
+     "estimate": 0.02067166667475992,
+     "lo": -0.23041624873353597,
+     "hi": 0.26892178193887195,
+     "p": 0.4432783608195902,
+     "n": 146
+    },
+    "clv": {
+     "estimate": -0.33572992686595343,
+     "lo": -0.8528753596701089,
+     "hi": 0.0736835831718474,
+     "p": 0.9465267366316842,
+     "n": 118
+    }
+   },
+   {
+    "market": "ml",
+    "model": "mlp",
+    "mode": "close",
+    "bets": 778,
+    "winRate": 0.42120343839541546,
+    "roi": {
+     "estimate": -0.05353435416135529,
+     "lo": -0.13109481172087498,
+     "hi": 0.031297014044191045,
+     "p": 0.8920539730134932,
+     "n": 778
+    },
+    "clv": null
+   },
+   {
+    "market": "ml",
+    "model": "mlp",
+    "mode": "open",
+    "bets": 846,
+    "winRate": 0.42762284196547146,
+    "roi": {
+     "estimate": -0.03729893498481623,
+     "lo": -0.1241046426068872,
+     "hi": 0.04469710318463809,
+     "p": 0.7936031984007996,
+     "n": 846
+    },
+    "clv": {
+     "estimate": 0.11797038581485951,
+     "lo": -0.09139810339472279,
+     "hi": 0.32667209738749003,
+     "p": 0.13143428285857073,
+     "n": 639
+    }
+   },
+   {
+    "market": "total",
+    "model": "ridge",
+    "mode": "close",
+    "bets": 1940,
+    "winRate": 0.5989041095890411,
+    "roi": {
+     "estimate": 0.13486410496719695,
+     "lo": 0.09090150431352044,
+     "hi": 0.1826025547423505,
+     "p": 0.0004997501249375312,
+     "n": 1940
+    },
+    "clv": null
+   },
+   {
+    "market": "total",
+    "model": "ridge",
+    "mode": "open",
+    "bets": 1609,
+    "winRate": 0.6036866359447005,
+    "roi": {
+     "estimate": 0.14396293575908117,
+     "lo": 0.09812100662043316,
+     "hi": 0.18906221705016693,
+     "p": 0.0004997501249375312,
+     "n": 1609
+    },
+    "clv": {
+     "estimate": 0.15972653822249844,
+     "lo": 0.08299459561260056,
+     "hi": 0.2905641378194758,
+     "p": 0.0004997501249375312,
+     "n": 1609
+    }
+   },
+   {
+    "market": "total",
+    "model": "mlp",
+    "mode": "close",
+    "bets": 4726,
+    "winRate": 0.5764288879042977,
+    "roi": {
+     "estimate": 0.09594890932174763,
+     "lo": 0.06815572759292966,
+     "hi": 0.12116384311636934,
+     "p": 0.0004997501249375312,
+     "n": 4726
+    },
+    "clv": null
+   },
+   {
+    "market": "total",
+    "model": "mlp",
+    "mode": "open",
+    "bets": 4210,
+    "winRate": 0.5733830845771144,
+    "roi": {
+     "estimate": 0.09036925070179637,
+     "lo": 0.059739659673840366,
+     "hi": 0.11967740389239329,
+     "p": 0.0004997501249375312,
+     "n": 4210
+    },
+    "clv": {
+     "estimate": 0.06828978622327792,
+     "lo": 0.0012375446474945466,
+     "hi": 0.1349843760984833,
+     "p": 0.02348825587206397,
+     "n": 4210
+    }
+   }
+  ],
+  "seasons": [
+   {
+    "season": 2015,
+    "holdout": false,
+    "market": "ml",
+    "model": "ridge",
+    "games": 1076,
+    "slope": 2.0922868716789456,
+    "bets": 16,
+    "roi": 0.393125,
+    "openBets": 17,
+    "clv": 0.4259226793733218
+   },
+   {
+    "season": 2015,
+    "holdout": false,
+    "market": "ml",
+    "model": "mlp",
+    "games": 1076,
+    "slope": 0.9469976527847132,
+    "bets": 447,
+    "roi": -0.03713757948961628,
+    "openBets": 396,
+    "clv": 0.22691729161115365
+   },
+   {
+    "season": 2015,
+    "holdout": false,
+    "market": "total",
+    "model": "ridge",
+    "games": 2460,
+    "slope": 2.656944482091998,
+    "bets": 584,
+    "roi": 0.1455479452054787,
+    "openBets": 500,
+    "clv": 0.077
+   },
+   {
+    "season": 2015,
+    "holdout": false,
+    "market": "total",
+    "model": "mlp",
+    "games": 2460,
+    "slope": 1.362664213241236,
+    "bets": 1285,
+    "roi": 0.11425539441103559,
+    "openBets": 1192,
+    "clv": 0.044463087248322146
+   },
+   {
+    "season": 2016,
+    "holdout": false,
+    "market": "ml",
+    "model": "ridge",
+    "games": 962,
+    "slope": 0.3465175925106347,
+    "bets": 39,
+    "roi": 0.1910939308332076,
+    "openBets": 30,
+    "clv": -0.39393830991493034
+   },
+   {
+    "season": 2016,
+    "holdout": false,
+    "market": "ml",
+    "model": "mlp",
+    "games": 962,
+    "slope": 0.2041331150736478,
+    "bets": 94,
+    "roi": -0.010212530099828825,
+    "openBets": 71,
+    "clv": 0.014683154227456282
+   },
+   {
+    "season": 2016,
+    "holdout": false,
+    "market": "total",
+    "model": "ridge",
+    "games": 2453,
+    "slope": 2.0980173215641815,
+    "bets": 441,
+    "roi": 0.138115852401566,
+    "openBets": 402,
+    "clv": 0.11940298507462686
+   },
+   {
+    "season": 2016,
+    "holdout": false,
+    "market": "total",
+    "model": "mlp",
+    "games": 2453,
+    "slope": 1.1815937682273343,
+    "bets": 862,
+    "roi": 0.12444631934191028,
+    "openBets": 771,
+    "clv": 0.08106355382619974
+   },
+   {
+    "season": 2017,
+    "holdout": false,
+    "market": "ml",
+    "model": "ridge",
+    "games": 985,
+    "slope": -0.9608231266096733,
+    "bets": 17,
+    "roi": 0.36235294117647054,
+    "openBets": 16,
+    "clv": 0.3354346377481213
+   },
+   {
+    "season": 2017,
+    "holdout": false,
+    "market": "ml",
+    "model": "mlp",
+    "games": 985,
+    "slope": -0.8131066216990267,
+    "bets": 1,
+    "roi": 1.02,
+    "openBets": 2,
+    "clv": 2.1542258785193806
+   },
+   {
+    "season": 2017,
+    "holdout": false,
+    "market": "total",
+    "model": "ridge",
+    "games": 2460,
+    "slope": 1.648668574731702,
+    "bets": 314,
+    "roi": 0.17284308048639205,
+    "openBets": 249,
+    "clv": 0.1285140562248996
+   },
+   {
+    "season": 2017,
+    "holdout": false,
+    "market": "total",
+    "model": "mlp",
+    "games": 2460,
+    "slope": 1.0072473541569857,
+    "bets": 799,
+    "roi": 0.07372852429172773,
+    "openBets": 714,
+    "clv": 0.10084033613445378
+   },
+   {
+    "season": 2018,
+    "holdout": false,
+    "market": "ml",
+    "model": "ridge",
+    "games": 826,
+    "slope": 0.3695926684892503,
+    "bets": 35,
+    "roi": -0.3015019659239843,
+    "openBets": 21,
+    "clv": -0.3181678706697448
+   },
+   {
+    "season": 2018,
+    "holdout": false,
+    "market": "ml",
+    "model": "mlp",
+    "games": 826,
+    "slope": 0.17357940334493913,
+    "bets": 40,
+    "roi": -0.26275000000000004,
+    "openBets": 25,
+    "clv": -0.17763448051819394
+   },
+   {
+    "season": 2018,
+    "holdout": false,
+    "market": "total",
+    "model": "ridge",
+    "games": 2461,
+    "slope": 4.489060880678069,
+    "bets": 397,
+    "roi": 0.0696130066407146,
+    "openBets": 303,
+    "clv": 0.09900990099009901
+   },
+   {
+    "season": 2018,
+    "holdout": false,
+    "market": "total",
+    "model": "mlp",
+    "games": 2461,
+    "slope": 2.1660164825837915,
+    "bets": 737,
+    "roi": 0.07956087331935292,
+    "openBets": 616,
+    "clv": -0.07711038961038962
+   },
+   {
+    "season": 2019,
+    "holdout": false,
+    "market": "ml",
+    "model": "ridge",
+    "games": 824,
+    "slope": -2.1235960776889904,
+    "bets": 35,
+    "roi": -0.12428571428571428,
+    "openBets": 24,
+    "clv": -1.405898437916991
+   },
+   {
+    "season": 2019,
+    "holdout": false,
+    "market": "ml",
+    "model": "mlp",
+    "games": 824,
+    "slope": -2.1090364831329476,
+    "bets": 4,
+    "roi": -0.07500000000000001,
+    "openBets": 3,
+    "clv": -0.7183552586970473
+   },
+   {
+    "season": 2019,
+    "holdout": false,
+    "market": "total",
+    "model": "ridge",
+    "games": 2460,
+    "slope": 2.2743379333389813,
+    "bets": 126,
+    "roi": 0.12121212121212104,
+    "openBets": 95,
+    "clv": 1.0789473684210527
+   },
+   {
+    "season": 2019,
+    "holdout": false,
+    "market": "total",
+    "model": "mlp",
+    "games": 2460,
+    "slope": 0.954907053890873,
+    "bets": 774,
+    "roi": 0.05673009161381251,
+    "openBets": 680,
+    "clv": 0.17647058823529413
+   },
+   {
+    "season": 2020,
+    "holdout": false,
+    "market": "ml",
+    "model": "ridge",
+    "games": 308,
+    "slope": -1.5579453921062352,
+    "bets": 13,
+    "roi": -0.21615423289631436,
+    "openBets": 10,
+    "clv": 0.0017465968021407098
+   },
+   {
+    "season": 2020,
+    "holdout": false,
+    "market": "ml",
+    "model": "mlp",
+    "games": 308,
+    "slope": -1.5523543696457613,
+    "bets": 192,
+    "roi": -0.07447526914735425,
+    "openBets": 142,
+    "clv": -0.0931774567638293
+   },
+   {
+    "season": 2020,
+    "holdout": false,
+    "market": "total",
+    "model": "ridge",
+    "games": 939,
+    "slope": 4.196915688837434,
+    "bets": 78,
+    "roi": 0.23776223776223795,
+    "openBets": 60,
+    "clv": 0.1
+   },
+   {
+    "season": 2020,
+    "holdout": false,
+    "market": "total",
+    "model": "mlp",
+    "games": 939,
+    "slope": 1.8413333155009177,
+    "bets": 269,
+    "roi": 0.14092598850963114,
+    "openBets": 237,
+    "clv": 0.1160337552742616
+   },
+   {
+    "season": 2021,
+    "holdout": true,
+    "market": "ml",
+    "model": "ridge",
+    "games": 869,
+    "slope": 0.07072443556695591,
+    "bets": 10,
+    "roi": -0.074,
+    "openBets": 12,
+    "clv": 0.5153640399499887
+   },
+   {
+    "season": 2021,
+    "holdout": true,
+    "market": "ml",
+    "model": "mlp",
+    "games": 869,
+    "slope": 0.1115999006928253,
+    "bets": 0,
+    "roi": null,
+    "openBets": 0,
+    "clv": null
+   },
+   {
+    "season": 2021,
+    "holdout": true,
+    "market": "total",
+    "model": "ridge",
+    "games": 2456,
+    "slope": 2.129687670269323,
+    "bets": 185,
+    "roi": 0.09828009828009825,
+    "openBets": 156,
+    "clv": 0.01282051282051282
+   },
+   {
+    "season": 2021,
+    "holdout": true,
+    "market": "total",
+    "model": "mlp",
+    "games": 2456,
+    "slope": 0.9139443886964576,
+    "bets": 821,
+    "roi": 0.10009965673790196,
+    "openBets": 702,
+    "clv": 0.022792022792022793
+   }
+  ]
+ },
+ "holdout": [
+  {
+   "market": "ml",
+   "model": "ridge",
+   "slope": {
+    "estimate": 0.07072443556695591,
+    "lo": -4.3256826570246965,
+    "hi": 4.212733871505421,
+    "p": 0.4732633683158421,
+    "n": 2456
+   },
+   "bets": 10,
+   "roi": -0.074,
+   "openBets": 12,
+   "clv": 0.5153640399499887
+  },
+  {
+   "market": "ml",
+   "model": "mlp",
+   "slope": {
+    "estimate": 0.1115999006928253,
+    "lo": -4.605782605392142,
+    "hi": 4.449449993885002,
+    "p": 0.4757621189405297,
+    "n": 2456
+   },
+   "bets": 0,
+   "roi": null,
+   "openBets": 0,
+   "clv": null
+  },
+  {
+   "market": "total",
+   "model": "ridge",
+   "slope": {
+    "estimate": 2.129687670269323,
+    "lo": 1.2570961588988063,
+    "hi": 2.9043743297551394,
+    "p": 0.0004997501249375312,
+    "n": 2456
+   },
+   "bets": 185,
+   "roi": 0.09828009828009825,
+   "openBets": 156,
+   "clv": 0.01282051282051282
+  },
+  {
+   "market": "total",
+   "model": "mlp",
+   "slope": {
+    "estimate": 0.9139443886964576,
+    "lo": 0.5446812904694813,
+    "hi": 1.2351557010767673,
+    "p": 0.0004997501249375312,
+    "n": 2456
+   },
+   "bets": 821,
+   "roi": 0.10009965673790196,
+   "openBets": 702,
+   "clv": 0.022792022792022793
+  }
+ ],
+ "ablations": [
+  {
+   "market": "ml",
+   "dropped": "strength",
+   "n": 4981,
+   "slope": {
+    "estimate": -0.005781953898189073,
+    "lo": -1.390997645915485,
+    "hi": 1.4082521990201646,
+    "p": 0.4962518740629685,
+    "n": 4981
+   }
+  },
+  {
+   "market": "total",
+   "dropped": "strength",
+   "n": 13233,
+   "slope": {
+    "estimate": 2.626161971961392,
+    "lo": 2.077932773847019,
+    "hi": 3.264748602540791,
+    "p": 0.0004997501249375312,
+    "n": 13233
+   }
+  },
+  {
+   "market": "ml",
+   "dropped": "rest",
+   "n": 4981,
+   "slope": {
+    "estimate": -1.233953899452063,
+    "lo": -3.6510432189690256,
+    "hi": 1.1039626564533596,
+    "p": 0.8495752123938031,
+    "n": 4981
+   }
+  },
+  {
+   "market": "total",
+   "dropped": "rest",
+   "n": 13233,
+   "slope": {
+    "estimate": 2.626161971961392,
+    "lo": 2.077932773847019,
+    "hi": 3.264748602540791,
+    "p": 0.0004997501249375312,
+    "n": 13233
+   }
+  },
+  {
+   "market": "ml",
+   "dropped": "scoring",
+   "n": 4981,
+   "slope": {
+    "estimate": -0.311962359827125,
+    "lo": -1.722485563817373,
+    "hi": 1.166904909265917,
+    "p": 0.6586706646676662,
+    "n": 4981
+   }
+  },
+  {
+   "market": "total",
+   "dropped": "scoring",
+   "n": 13233,
+   "slope": {
+    "estimate": 2.6230379619516397,
+    "lo": 2.044619067323217,
+    "hi": 3.3056000515888035,
+    "p": 0.0004997501249375312,
+    "n": 13233
+   }
+  },
+  {
+   "market": "ml",
+   "dropped": "line_level",
+   "n": 4981,
+   "slope": {
+    "estimate": -0.445002114386643,
+    "lo": -2.088768350934568,
+    "hi": 1.238712447677712,
+    "p": 0.6826586706646677,
+    "n": 4981
+   }
+  },
+  {
+   "market": "total",
+   "dropped": "line_level",
+   "n": 13233,
+   "slope": {
+    "estimate": 1.2308779848863305,
+    "lo": 0.13135673082163332,
+    "hi": 2.4095062602267547,
+    "p": 0.015992003998001,
+    "n": 13233
+   }
+  }
+ ],
+ "latest": {
+  "through_season": 2021
+ }
+}

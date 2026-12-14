@@ -1,0 +1,401 @@
+{
+ "model": "league-v6.3",
+ "written": "2026-12-14",
+ "note": "Pre-registered settings for model/backtesting/league-v6.3.js, written before any league run. The backtest prints this file's SHA-256; changing anything after a run needs a new version. Unlike NFL v6.3 there are no informed starting weights: every weight starts at 0 (= 'the line is right') and ridge shrinks toward 0.",
+ "headline_tests": "Per market and model (ridge, MLP): closing slope = slope of (result vs closing line) on the at-close correction, over the test seasons; where openers exist, open-to-close move slope = slope of the line move (toward home/over) on the at-open correction. One-sided week-block bootstrap, Holm across all of a league's tests. Bet-level CLV and ROI are exploration only.",
+ "go_live_rule": "Per market: selected model = MLP only if its squared-error gain over ridge has a 95% interval above 0, else ridge. The market goes live on paper only if the selected model passes at least one Holm-adjusted headline test for that market AND every headline estimate of the selected model for that market is > 0. Everything else is shadow-logged on paper (no bets flagged).",
+ "defaults": {
+  "bootstrap": 2000,
+  "seed": 20261214,
+  "alpha": 0.05,
+  "min_train_rows": 300,
+  "default_price": -110,
+  "fence": 1000000,
+  "ridge_lambda": [
+   10,
+   100,
+   1000,
+   3000,
+   10000,
+   30000,
+   100000
+  ],
+  "mlp_weight_decay": [
+   0.0001,
+   0.001,
+   0.01
+  ],
+  "mlp": {
+   "hidden_units": 8,
+   "activation": "tanh",
+   "learning_rate": 0.003,
+   "batch_size": 64,
+   "max_epochs": 200,
+   "patience": 15,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ "leagues": {
+  "nhl": {
+   "data_note": "SportsBookReview archive 2011-12 to 2021-22 (open + close moneylines and totals); totals priced at -110 because the archive keeps one unlabeled total price.",
+   "train_start": 2011,
+   "tune_seasons": [
+    2013,
+    2014
+   ],
+   "test_start": 2015,
+   "test_end": 2020,
+   "holdout": [
+    2021
+   ],
+   "main_market": "ml",
+   "markets": {
+    "ml": {
+     "type": "ml",
+     "threshold": 0.03,
+     "clip": 0.08,
+     "winsorize": 1
+    },
+    "total": {
+     "type": "total",
+     "threshold": 0.3,
+     "clip": 0.8,
+     "winsorize": 5,
+     "line_center": 5.5,
+     "unit": "goals"
+    }
+   },
+   "features": {
+    "ml": [
+     "intercept",
+     "line_level",
+     "elo_diff",
+     "form_diff",
+     "b2b_home",
+     "b2b_away",
+     "rest_diff",
+     "early"
+    ],
+    "total": [
+     "intercept",
+     "line_level",
+     "scoring_sum",
+     "b2b_home",
+     "b2b_away",
+     "early"
+    ]
+   },
+   "groups": {
+    "strength": [
+     "elo_diff",
+     "form_diff"
+    ],
+    "rest": [
+     "b2b_home",
+     "b2b_away",
+     "rest_diff"
+    ],
+    "scoring": [
+     "scoring_sum"
+    ],
+    "line_level": [
+     "line_level"
+    ]
+   }
+  },
+  "mlb": {
+   "data_note": "SportsBookReview archive 2011-2021 (open + close moneylines and totals); no starting pitchers in this first pass; totals priced at -110.",
+   "train_start": 2011,
+   "tune_seasons": [
+    2013,
+    2014
+   ],
+   "test_start": 2015,
+   "test_end": 2020,
+   "holdout": [
+    2021
+   ],
+   "main_market": "ml",
+   "markets": {
+    "ml": {
+     "type": "ml",
+     "threshold": 0.03,
+     "clip": 0.08,
+     "winsorize": 1
+    },
+    "total": {
+     "type": "total",
+     "threshold": 0.5,
+     "clip": 1.5,
+     "winsorize": 8,
+     "line_center": 8.5,
+     "unit": "runs"
+    }
+   },
+   "features": {
+    "ml": [
+     "intercept",
+     "line_level",
+     "elo_diff",
+     "form_diff",
+     "b2b_home",
+     "b2b_away",
+     "rest_diff",
+     "early"
+    ],
+    "total": [
+     "intercept",
+     "line_level",
+     "scoring_sum",
+     "early"
+    ]
+   },
+   "groups": {
+    "strength": [
+     "elo_diff",
+     "form_diff"
+    ],
+    "rest": [
+     "b2b_home",
+     "b2b_away",
+     "rest_diff"
+    ],
+    "scoring": [
+     "scoring_sum"
+    ],
+    "line_level": [
+     "line_level"
+    ]
+   }
+  },
+  "cfb": {
+   "data_note": "CFBD lines 2013-2026 (median across books; openers from about 2021), v6.1 prior-only features (data/features/cfb.csv). FBS games only.",
+   "train_start": 2013,
+   "tune_seasons": [
+    2015,
+    2016
+   ],
+   "test_start": 2017,
+   "test_end": 2025,
+   "holdout": [
+    2026
+   ],
+   "main_market": "spread",
+   "markets": {
+    "spread": {
+     "type": "spread",
+     "threshold": 2.0,
+     "clip": 6,
+     "winsorize": 28
+    },
+    "total": {
+     "type": "total",
+     "threshold": 2.5,
+     "clip": 6,
+     "winsorize": 35,
+     "line_center": 55
+    }
+   },
+   "features": {
+    "spread": [
+     "intercept",
+     "line_level",
+     "eff_off_ppa_diff",
+     "eff_def_ppa_diff",
+     "eff_success_diff",
+     "eff_explosiveness_diff",
+     "eff_pass_ppa_diff",
+     "eff_rush_ppa_diff",
+     "eff_stuff_rate_diff",
+     "eff_line_yards_diff",
+     "no_history_home",
+     "no_history_away",
+     "strength_elo_diff",
+     "strength_cfbd_elo_diff",
+     "rest_diff",
+     "rest_home_short",
+     "rest_away_short",
+     "rest_home_bye",
+     "rest_away_bye",
+     "talent_composite_diff",
+     "recruiting_points_diff",
+     "fbs_vs_lower",
+     "ctx_conference",
+     "ctx_neutral",
+     "ctx_postseason",
+     "ctx_week"
+    ],
+    "total": [
+     "intercept",
+     "line_level",
+     "rest_home_short",
+     "rest_away_short",
+     "rest_home_bye",
+     "rest_away_bye",
+     "fbs_vs_lower",
+     "ctx_conference",
+     "ctx_neutral",
+     "ctx_postseason",
+     "ctx_week",
+     "no_history_home",
+     "no_history_away"
+    ]
+   },
+   "groups": {
+    "efficiency": [
+     "eff_off_ppa_diff",
+     "eff_def_ppa_diff",
+     "eff_success_diff",
+     "eff_explosiveness_diff",
+     "eff_pass_ppa_diff",
+     "eff_rush_ppa_diff",
+     "eff_stuff_rate_diff",
+     "eff_line_yards_diff",
+     "no_history_home",
+     "no_history_away"
+    ],
+    "strength": [
+     "strength_elo_diff",
+     "strength_cfbd_elo_diff"
+    ],
+    "rest": [
+     "rest_diff",
+     "rest_home_short",
+     "rest_away_short",
+     "rest_home_bye",
+     "rest_away_bye"
+    ],
+    "talent": [
+     "talent_composite_diff",
+     "recruiting_points_diff",
+     "fbs_vs_lower"
+    ],
+    "context": [
+     "ctx_conference",
+     "ctx_neutral",
+     "ctx_postseason",
+     "ctx_week"
+    ],
+    "line_level": [
+     "line_level"
+    ]
+   }
+  },
+  "mma": {
+   "data_note": "UFC only: jansen88/ufc-data (UFCStats results since 1994, betmma.tips odds Nov 2014-Dec 2023, one price per fighter, no openers). Favourite = home.",
+   "train_start": 2014,
+   "tune_seasons": [
+    2016,
+    2017
+   ],
+   "test_start": 2018,
+   "test_end": 2022,
+   "holdout": [
+    2023
+   ],
+   "main_market": "ml",
+   "markets": {
+    "ml": {
+     "type": "ml",
+     "threshold": 0.04,
+     "clip": 0.1,
+     "winsorize": 1
+    }
+   },
+   "features": {
+    "ml": [
+     "intercept",
+     "line_level",
+     "elo_diff",
+     "exp_diff",
+     "debut_fav",
+     "debut_dog",
+     "layoff_fav",
+     "layoff_dog",
+     "streak_diff",
+     "age_diff",
+     "reach_diff",
+     "height_diff"
+    ]
+   },
+   "groups": {
+    "rating": [
+     "elo_diff",
+     "streak_diff"
+    ],
+    "experience": [
+     "exp_diff",
+     "debut_fav",
+     "debut_dog",
+     "layoff_fav",
+     "layoff_dog"
+    ],
+    "physical": [
+     "age_diff",
+     "reach_diff",
+     "height_diff"
+    ],
+    "line_level": [
+     "line_level"
+    ]
+   }
+  },
+  "cbb": {
+   "data_note": "hoopR men's college basketball play-by-play: ESPN pregame spreads for the 2013-2022 seasons (season = year it ends), no totals, no opening lines; 2023 not yet extracted.",
+   "train_start": 2013,
+   "tune_seasons": [
+    2015,
+    2016
+   ],
+   "test_start": 2017,
+   "test_end": 2021,
+   "holdout": [
+    2022
+   ],
+   "main_market": "spread",
+   "markets": {
+    "spread": {
+     "type": "spread",
+     "threshold": 2.0,
+     "clip": 5,
+     "winsorize": 30
+    }
+   },
+   "features": {
+    "spread": [
+     "intercept",
+     "line_level",
+     "elo_diff",
+     "form_diff",
+     "oe_diff",
+     "de_diff",
+     "rest_diff",
+     "early",
+     "ctx_postseason"
+    ]
+   },
+   "groups": {
+    "strength": [
+     "elo_diff",
+     "form_diff"
+    ],
+    "efficiency": [
+     "oe_diff",
+     "de_diff"
+    ],
+    "rest": [
+     "rest_diff"
+    ],
+    "line_level": [
+     "line_level"
+    ]
+   }
+  }
+ }
+}

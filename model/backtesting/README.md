@@ -6,6 +6,7 @@ This directory contains model design and backtesting specifications. It does not
 - `NBA_MODEL_SPEC.md`: detailed possession-level NBA neural-network design.
 - `SPORT_MODEL_SPECIFICATIONS.md`: detailed designs for NBA, CBB, NFL, CFB, NHL, MLB, and MMA.
 - `v5-current-model.js`, `v6-elo-model.js`: backtests on `data/clean/<sport>/games.csv` (NFL 2011-2025, college football FBS). Results are in `results/`. Run with `node model/backtesting/<name>.js`; each prints a scorecard and a SUMMARY line.
+- `nba-v1.js`: NBA closing line plus a learned correction; ridge vs a plain-JS neural net, walk-forward from 2019-20. Writes `results/nba-v1.md` and the frozen live models `../nba/nba-v1-model.json` (used by `tools/paper-nba.js`).
 - Player props, game spreads, totals, team totals, period markets, and alternate lines are included as first-class targets in the sport specifications.
 
 Claude/Codex coordination notes are written to `../../messages/` rather than the project README or changelog.

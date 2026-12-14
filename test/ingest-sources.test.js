@@ -36,7 +36,7 @@ const srv=http.createServer((q,r)=>{hits[q.url]=(hits[q.url]||0)+1;const u=q.url
  assert.strictEqual(res[0].status,'failed');assert.strictEqual(hits['/mp/shots_2021.zip'],1);assert.ok(!fs.existsSync(path.join(dir,'raw/moneypuck/nhl/2021/shots.zip')));
  assert.strictEqual(NHL.seasonOf(new Date('2026-12-13')),2026);assert.strictEqual(NHL.seasonOf(new Date('2027-03-01')),2026);
  // ESPN: month scoreboards, then summaries of finished games only
- assert.deepStrictEqual(E.months('nba',2020),['202010','202011','202012','202101','202102','202103','202104','202105','202106']);
+ assert.deepStrictEqual(E.months('nba',2020),['202010','202011','202012','202101','202102','202103','202104','202105','202106','202107','202108','202109']);
  assert.deepStrictEqual(E.months('cfb',2023),['202308','202309','202310','202311','202312','202401']);
  res=await E.season('nba',2020,{dir,pause:0,log:quiet});
  assert.ok(fs.existsSync(path.join(dir,'raw/espn/nba/2020/summary/401.json.gz')));assert.ok(!fs.existsSync(path.join(dir,'raw/espn/nba/2020/summary/402.json.gz')));

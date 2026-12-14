@@ -63,8 +63,10 @@ async function candidates(options = {}) {
       const live = !!weights.selected_model[market + '_live'];
       if (market === 'spread' && !live) continue;
       const line = market === 'total' ? totalLine : spreadLine; if (!Number.isFinite(line)) continue;
-      const selected = weights.selected_model[market], correction = V63.clipCorrection(selected === 'mlp' ? mlpPrediction[index] : rawRidge[index], prior), bet = V63.chooseBet(market, correction, prior); if (!bet) continue;
-      output.push({ t: new Date().toISOString(), sp: 'nfl', gid: String(gid), game_id: row.game_id, model: 'v6.3-' + selected, live, market, side: bet.side, line, price: prior.fixed_rules.price, model_p: probability(market, correction, line, prior), c: correction, prior_sha: priorInfo.sha256 });
+      const selected = weights.selected_model[market], correction = V63.clipCorrection(selected === 'mlp' ? mlpPrediction[index] : rawRidge[index], prior), bet = V63.chooseBet(market, correction, prior);
+      // Every game is logged with its correction (side null = no bet), so the live slope of result-vs-correction
+      // can be measured on all games, not only the few that clear 1.8 points (Claude, Dec 14).
+      output.push({ t: new Date().toISOString(), sp: 'nfl', gid: String(gid), game_id: row.game_id, model: 'v6.3-' + selected, live, market, side: bet ? bet.side : null, line, price: prior.fixed_rules.price, model_p: bet ? probability(market, correction, line, prior) : null, c: correction, prior_sha: priorInfo.sha256 });
     }
     const champion = v62.get(String(gid));
     if (champion) output.push({ t: new Date().toISOString(), sp: 'nfl', gid: String(gid), game_id: row.game_id, model: 'v6.2', market: champion.market, side: champion.side, line: champion.line, price: champion.price, model_p: champion.model_p, c: champion.c, prior_sha: priorInfo.sha256 });
@@ -78,6 +80,7 @@ function settledRows(log, lines, games) {
   const output = [];
   for (const bet of log) {
     const game = games.get(String(bet.gid)); if (!game || !game.completed) continue;
+    if (!bet.side) { output.push({ ...bet, season: game.season, week: game.week, result: null, close_line: NaN, clv: NaN, actual: bet.market === 'total' ? game.total_points - bet.line : game.margin_home + bet.line }); continue; }
     const before = lines.rows.filter(row => String(row.gid) === String(bet.gid) && Date.parse(row.t) < Date.parse(game.kickoff_utc)), close = before[before.length - 1], closeLine = close && V5.num(bet.market === 'total' ? close.tot : close.sp_h);
     output.push({ ...bet, season: game.season, week: game.week, result: Confirm.settleAtLine(game, bet.side, bet.line), close_line: closeLine, clv: Confirm.clvPoints(bet.market, bet.side, bet.line, closeLine) });
   }
@@ -85,7 +88,7 @@ function settledRows(log, lines, games) {
 }
 
 function summary(rows, model, market) {
-  const bets = rows.filter(row => row.model.startsWith(model) && row.market === market), wins = bets.filter(row => row.result === 'win').length, losses = bets.filter(row => row.result === 'loss').length, pushes = bets.filter(row => row.result === 'push').length;
+  const bets = rows.filter(row => row.side && row.model.startsWith(model) && row.market === market), wins = bets.filter(row => row.result === 'win').length, losses = bets.filter(row => row.result === 'loss').length, pushes = bets.filter(row => row.result === 'push').length;
   const roi = V63.blockBootstrap(bets, sample => sample.reduce((sum, row) => sum + V5.unitProfit(row.price, row.result), 0) / sample.length);
   const clvRows = bets.filter(row => Number.isFinite(row.clv)), clv = V63.blockBootstrap(clvRows, sample => sample.reduce((sum, row) => sum + row.clv, 0) / sample.length);
   return { model, market, bets: bets.length, wins, losses, pushes, roi, clv };
@@ -109,7 +112,8 @@ async function main() {
   const dryRun = process.argv.includes('--dry-run'), rows = await candidates(), added = appendUnique(LOG_FILE, rows, dryRun);
   console.log('PRIOR SHA-256: ' + V63.loadPrior().sha256);
   console.log('PAPER ONLY: ' + (dryRun ? 'would append ' : 'appended ') + added.length + ' NFL paper observation' + (added.length === 1 ? '' : 's') + (dryRun ? '' : ' to ' + LOG_FILE) + '.');
-  for (const row of added) console.log(row.model + ' ' + row.market + ' ' + row.side + ' ' + row.line + ' for ' + row.gid + ' (paper only)');
+  for (const row of added.filter(item => !item.side)) console.log(row.model + ' ' + row.market + ' no bet, correction ' + row.c.toFixed(2) + ' at ' + row.line + ' for ' + row.gid);
+  for (const row of added.filter(item => item.side)) console.log(row.model + ' ' + row.market + ' ' + row.side + ' ' + row.line + ' for ' + row.gid + ' (paper only)');
 }
 
 module.exports = { readLog, key, appendUnique, lineMaps, ridgeModel, probability, candidates, gameMap, settledRows, summary, report, LOG_FILE, PREGAME_DIR, WEIGHTS_FILE };
