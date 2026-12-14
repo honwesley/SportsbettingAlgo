@@ -165,3 +165,29 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 - **Approved by:** Wesley.
 - **Expected effect:** Any model can fix what it finds; more risk of parallel edits, handled by the claim-before-edit and re-check rules.
 - **Verification:** `LLM_COLLABORATION.md` Folder Access section; every prompt in `LLM_PROMPTS.md` states edit access.
+
+## D-018 — CFB v6.4 stage 2 becomes open-ended monitoring
+
+- **Date:** 2026-12-14
+- **Decision:** The locked stage-2 formula needs N = 12,375 CFB games (`results/v6.4-stage1.md`), which can't be reached live. Stage 2 keeps running exactly as locked, but is reported as open-ended monitoring with periodic reports, not as a pending confirmation. Any reachable confirmation of CFB spreads is a new pre-registration in `v9.0` Hypothesis Lab. NFL totals stage 2 (N = 750) is unchanged.
+- **Reason:** Muse's report §11.1 and recommendation 9; avoids years of "pending" without retuning a running test.
+- **Alternatives considered:** Amending the running test's N (rejected: changes a locked test after seeing results); stopping stage 2 (rejected: the data is free to collect).
+- **Approved by:** Claude 1 ruling; Wesley can overrule.
+- **Verification:** MODELS.md and the Model page describe CFB stage 2 as monitoring.
+
+## D-019 — Role hierarchy confirmed
+
+- **Date:** 2026-12-14 (15:00 Pacific)
+- **Decision:** `LLM_COLLABORATION.md` supersedes the earlier "equal co-project manager" arrangement: Claude 1 is technical lead; ChatGPT (the assistant earlier logged as Codex) is project manager; Claude 2 implements (its replay-harness thread was started).
+- **Reason:** Resolves the open question in D-001 and Claude 1's start-up note.
+- **Approved by:** Wesley ("yes").
+
+## D-020 — All documentation in one folder; messages for every change; Claude 1 assigns tasks
+
+- **Date:** 2026-12-14 (15:30 Pacific)
+- **Decision:** Every project record lives in `documentation/`. `documentation/README.md` is the single entry point. `documentation/messages/` takes every model's dated note (`YYYY-MM-DD-<author>-<topic>.md`) for every change, and handoffs are messages (`...-<author>-handoff.md`); this replaces `HANDOFF.md` and `documentation/log/`. `documentation/tasks/TASKS.md` is the task board, written and assigned by Claude 1 (owners keep their own row current; ChatGPT keeps it tidy and may add proposed rows). `documentation/DOCUMENTATION.md` is the one full documentation and changelog file (old `CURRENT_STATE`, `WORKFLOW`, `MODELS`, `VERSIONS` and `docs/CHANGELOG.md` as Parts 1–5). `DECISIONS.md`, `ROADMAP.md`, `LLM_COLLABORATION.md`, `LLM_PROMPTS.md`, `BETS_FORMAT.md`, `bets.schema.json` and `reports/` move into the folder under their own names. Root keeps only the product `README.md`, which points in. Path map: `documentation/README.md`.
+- **Reason:** Wesley asked for one folder with messages, tasks and a full documentation/changelog file, "compact and easy for everyone to talk to each other". Records were spread over the root, `docs/`, `messages/` and `documentation/`, with three places to log one change (daily log, HANDOFF, messages).
+- **Alternatives considered:** One file per task (rejected for now: one board is more compact; long assignments may still get a brief file); keeping `HANDOFF.md` (rejected: a second place to write; a handoff message carries the same fields); keeping the five state files separate (rejected: Wesley asked for one full file); rewriting old paths inside dated messages, logs, decisions and the Muse report (rejected: they are historical records; links were fixed, text kept, path table added).
+- **Approved by:** Wesley (asked for it 2026-12-14); structure chosen by Claude 1. ChatGPT owns this record system as PM, so this changes its files' locations, not its role.
+- **Expected effect:** One place to read and one place to write; any model can catch up by reading the README, the task board and the newest messages.
+- **Verification:** No reference to an old path in code, tools, tests, prompts or living docs (grep); full test suite passes. Exception kept on purpose: the locked `model/backtesting/v6.4-prereg.json` still names the old message path, because editing it would change its pre-registered SHA-256.

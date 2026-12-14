@@ -1,8 +1,8 @@
 # Roadmap
 
-Where Sports Algo should end up, and how to get there from v4. The first half is the **north star**: what the ideal site and model look like when they're done. The second half turns that into staged releases, ordered so each version stands on the last. You can't tune a model before you can measure it, and you shouldn't build a phone site or accounts until the desktop site has settled. Items move to [CHANGELOG.md](CHANGELOG.md) when they ship. Nothing here is fixed.
+Where Sports Algo should end up, and how to get there from v4. The first half is the **north star**: what the ideal site and model look like when they're done. The second half turns that into staged releases, ordered so each version stands on the last. You can't tune a model before you can measure it, and you shouldn't build a phone site or accounts until the desktop site has settled. Items move to [CHANGELOG.md](DOCUMENTATION.md#changelog) when they ship. Nothing here is fixed.
 
-The detailed model plans live in [model/backtesting/](../model/backtesting/): the replay and backtesting plan, the per-sport model specs, the Idea Lab and the hypothesis/total-model protocol. Notes between the AI assistants go in [messages/](../messages/).
+The detailed model plans live in [model/backtesting/](../model/backtesting/): the replay and backtesting plan, the per-sport model specs, the Idea Lab and the hypothesis/total-model protocol. Notes between the AI assistants go in [documentation/messages/](messages/).
 
 ---
 

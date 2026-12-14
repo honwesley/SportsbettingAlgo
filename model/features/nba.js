@@ -4,7 +4,7 @@
 // data/features/nba.csv. Run from the repository root:
 //   cd ~/Documents/SportbettingAlgo && node model/build/nba.js && node model/features/nba.js
 // Spread features are "home minus away" (or home-side flags); total features are sums. The model plan with the
-// starting weight of every feature: messages/2026-12-14-claude-nba-model-plan.md.
+// starting weight of every feature: documentation/messages/2026-12-14-claude-nba-model-plan.md.
 'use strict';
 const fs=require('fs'),path=require('path'),C=require('../build/common.js');
 const {TZ,ALT}=require('../build/nba.js');

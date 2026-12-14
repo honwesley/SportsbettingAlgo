@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // v6.4 pre-registered test: NFL totals and college football spreads only. Rules are locked in
-// model/backtesting/v6.4-prereg.json (see messages/2026-12-14-claude-v6.4-preregistration.md); this script reads
+// model/backtesting/v6.4-prereg.json (see documentation/messages/2026-12-14-claude-v6.4-preregistration.md); this script reads
 // every number from that file and prints its SHA-256. Paper only: nothing here places or recommends a real bet.
 //   cd ~/Documents/SportbettingAlgo
 //   node model/backtesting/v6.4-prereg.js           stage 1 (2026 holdout line-move test) + stage 2 sample sizes

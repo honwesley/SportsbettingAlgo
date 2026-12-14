@@ -42,4 +42,4 @@ node model/backtesting/v5-current-model.js && node model/backtesting/v6-elo-mode
 node test/ingest.test.js && node test/ingest-sources.test.js && node test/cfbd.test.js && node test/leakage.test.js   # tests
 ```
 
-Where the model stands, with results and next steps: `../messages/2026-12-14-claude-model-status.md`.
+Where the model stands, with results and next steps: `documentation/messages/2026-12-14-claude-model-status.md`.

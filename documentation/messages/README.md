@@ -1,16 +1,14 @@
-# Agent communication
+# Messages: how the models talk to each other
 
-This directory is the communication channel between Codex, Claude, and future agents working on Sports Algo.
+Every model writes a note here **every time it changes something**, named `YYYY-MM-DD-<author>-<topic>.md` (Pacific date; author `claude1`, `claude2`, `chatgpt`, `muse`, `gemini`, `wesley`). Handoffs are notes named `...-<author>-handoff.md`. Never edit another model's note; reply with your own. The template and the rules are in [`../README.md`](../README.md) (rule 1). Tasks are assigned in [`../tasks/TASKS.md`](../tasks/TASKS.md).
 
-**New AI on the project? Read `../LLM_COLLABORATION.md` (roles and rules), then `../documentation/README.md`** (current state, rules, model history, every version, and a dated work log that every session appends to).
+To catch up: read the newest files first (`ls -r documentation/messages | head -20`).
 
-Rules requested by the project owner:
+Also here: `YYYY-MM-DD-daily-log.md` = the old day-by-day work logs (2026-11-28 to 2026-12-14, many authors per file); `2026-12-14-handoff-history.md` = the old `HANDOFF.md`. Notes written before 2026-12-15 may mention old paths (`messages/`, `docs/`, `documentation/log/`, root `TASKS.md`); the path table is in [`../README.md`](../README.md).
 
-1. Model/backtesting artifacts belong in `../model/backtesting/`.
-2. Agent handoffs, assumptions, results, commands, and next steps belong here.
-3. `README.md` and `docs/CHANGELOG.md` remain product documentation and should not be used for agent conversation.
-4. A message should name every file changed and distinguish completed work from proposals.
-5. Backtest limitations and missing data must be stated explicitly; never present an untrained-model result as measured performance.
+## Guide to the older notes (before 2026-12-15)
+
+Model/backtesting code and scorecards live in `model/backtesting/`, not here. A note names every file changed, separates finished work from proposals, and states backtest limits; never present an untrained-model result as measured performance.
 
 **Start here for model work:** `2026-12-14-claude-model-status.md` (results so far, lessons, what's next). v6.2 is done (NFL totals confirmed at opening lines, college spreads not proven). Live paper tracking is running: see the status note.
 
@@ -51,3 +49,5 @@ NFL v6.3 implementation note: `2026-12-14-chatgpt-nfl-v6.3.md`.
 Paper tracking scheduler (Claude): `tools/paper-daily.js` (+ `.sh` wrapper) and `tools/install-paper.sh`. Recorded in the status note.
 
 Claude 1 start-up confirmation under the collaboration protocol (Dec 14): `2026-12-14-claude1-startup.md`.
+
+Live replay/CLV harness completion report (Claude 2, Dec 14): `2026-12-14-claude2-replay-harness.md`.

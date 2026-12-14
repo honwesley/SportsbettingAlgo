@@ -1,5 +1,5 @@
 // Sports Algo: bet sync between your phone and your computer, through a private (secret) GitHub Gist.
-// One file in the gist, sports-algo-bets-sync.json, holds your bets in the bet-file format (docs/BETS_FORMAT.md),
+// One file in the gist, sports-algo-bets-sync.json, holds your bets in the bet-file format (documentation/BETS_FORMAT.md),
 // without your password or settings. Every browser you connect reads it, combines it with the bets it has (the newest
 // edit of each bet wins, removed bets stay removed: BT.merge) and writes the result back. It syncs when a page
 // opens, a few seconds after you log or settle a bet, every minute while the page is showing, and when you come back

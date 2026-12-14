@@ -13,5 +13,5 @@ This directory contains model design and backtesting specifications. It does not
 - `nba-v1-holdout.js`: pre-registered 2026-27 opening-line confirmation (NBA totals lead).
 - Player props, game spreads, totals, team totals, period markets, and alternate lines are included as first-class targets in the sport specifications.
 
-Claude/Codex coordination notes are written to `../../messages/` rather than the project README or changelog.
+Claude/Codex coordination notes are written to `documentation/messages/` rather than the project README or changelog.
 

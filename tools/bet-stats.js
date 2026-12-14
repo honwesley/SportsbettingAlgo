@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Print the numbers from a Sports Algo bet file (sports-algo-bets.json, see docs/BETS_FORMAT.md).
+// Print the numbers from a Sports Algo bet file (sports-algo-bets.json, see documentation/BETS_FORMAT.md).
 // Usage: node tools/bet-stats.js [path/to/Logs or a bet file; default Logs] [--league nhl]
 const fs = require('fs');
 const path = require('path');

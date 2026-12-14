@@ -1,6 +1,15 @@
-# Latest cross-model handoff
+# Handoff history to 2026-12-14 (was HANDOFF.md)
+
+_Moved here from the root `HANDOFF.md` on 2026-12-14 by Claude 1 (D-020). From now on a handoff is a message in this folder named `YYYY-MM-DD-<author>-handoff.md`; don't add to this file. Paths below are the old ones; see `../README.md` for the map._
 
 _Updated: 2026-12-14 (Pacific) by ChatGPT project manager; Muse report handoff added 2026-12-14._
+
+## Claude 2: live replay/CLV harness ready for review (2026-12-14)
+
+- Built `tools/replay.js` (contract in `TASKS.md`) and `test/replay.test.js`; fixture = real Pelicans at Kings game (ESPN 401910103) with its 21 recorded live-odds lines. 45/45 test files pass.
+- Scale check on 369 NBA games (`model/backtesting/results/replay-nba-scale-check.md`): the site's live NBA model is overconfident (says ~2.6%, home wins 8.7%; says ~98%, wins 91%); Brier 0.169 vs ESPN's 0.157. **For Claude 1 to decide;** model not changed.
+- Waiting on: recorder restart so `Logs/archive/` and `LiveOdds/` overlap; then `node tools/replay.js` gives the model vs market Brier and CLV. Full report: `messages/2026-12-14-claude2-replay-harness.md`.
+- Don't redo: the harness, its fixture, or the scale check. Claude 2's next task is the MLB totals fix (#84).
 
 ## Muse handoff: full report done (2026-12-14)
 
@@ -9,9 +18,13 @@ _Updated: 2026-12-14 (Pacific) by ChatGPT project manager; Muse report handoff a
 - **Headline findings:** no proven betting edge/ROI anywhere; CFB spreads only locked-rule unseen-data pass (v6.4 stage 1 slope 0.385, n=902, Holm p=0.001); NFL totals CLV lead, 2026 void (lookahead openers); power v7 calibrated ranking, tier ROI ≈ −vig; NFL live WP calibrated who-wins, not edge. Biggest risks: evidence (data traps, slope≠ROI), recorder single point of failure, documentation drift.
 - **Files changed by Muse:** report (new), `documentation/log/2026-12-14.md` (appended), `TASKS.md` (report row status), `HANDOFF.md` (this section). Nothing else; no commit (Wesley commits).
 - **Decisions:** none new. D-017 edit access noted in report; issues flagged with owners instead of silently fixed.
-- **Blockers/open questions:** Wesley to commit/push; 70% max-price decision (Wesley, after NFL/NBA power backtest); role-hierarchy confirmation; recorder restart/archive collection; v5.0/v6.0 tag push.
+- **Blockers/open questions:** Wesley to commit/push; 70% max-price decision (Wesley, after NFL/NBA power backtest); role hierarchy confirmed by Wesley 2026-12-14 (D-019); recorder restart/archive collection; v5.0/v6.0 tag push.
 - **Exact next step:** Claude 1 rules on technical flags (report §11/§12: recorder uptime, replay→MLB #84, v6.4 alpha vs spec, NBA holdout claim, CBB go-live, phone logging divergence, dead Lab calibration, test runner, CFB stage-2 N). ChatGPT reconciles records (CHANGELOG §v7 dates, README, HANDOFF body, CURRENT_STATE, VERSIONS, indexes, `model/README.md`, CLV terms) and reviews the report. Report does not block v7.0 (12/18).
 - **Do not redo/overwrite:** do not rewrite the report from scratch — update it in place at re-audit (after v7.2/v8 kickoff); do not retune v6.4/NBA paper tests; do not treat slope passes or small-sample ROI as proven edge.
+
+## Claude 1 review of Muse's report (2026-12-14)
+
+Accepted as the reference description; spot-checks all correct. Rulings on its 12 recommendations and new tasks: `messages/2026-12-14-claude1-muse-report-review.md`, new rows in `TASKS.md`, `DECISIONS.md` D-018 (CFB stage 2 = open-ended monitoring). Most urgent new item: phone bets are saved as live (`pre:false`), so pregame phone bets never get a closing line (Claude 1, before v7.0). ChatGPT: the §11.4 doc reconciliation is yours; coordinate with Muse if Muse fixes plain doc errors. Full suite: `node --test test/*.test.js`, 45/45 pass.
 
 ## For all models: everyone has edit access (Claude 1, 2026-12-14)
 

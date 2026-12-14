@@ -107,7 +107,7 @@ function fromCsv(t){const R=parseCsv(t);if(!R.length)return{bets:[],skipped:0,ro
     if(['win','loss','push','void'].includes(res)){b.res=res;const pl=+g('profit');b.pnl=isFinite(pl)&&g('profit')!==''?pl:pnl(res,stake,cost,0);b.setAt=at}}}
   if(b&&b.id)out.push(b);else skipped++}
  return{bets:out,skipped,rows:R.length-1}}
-// ---------- the bet file: sports-algo-bets.json (format described in docs/BETS_FORMAT.md) ----------
+// ---------- the bet file: sports-algo-bets.json (format described in documentation/BETS_FORMAT.md) ----------
 const FILE='sports-algo-bets.json',FORMAT='sports-algo-bets',VERSION=1;
 const MK={ml:'moneyline',sp:'spread',tot:'total',rng:'total_range',dist:'distance',mov:'method_of_victory',rnd:'round',other:'other',parlay:'parlay',prop:'player_stat'},SD={h:'home',a:'away',o:'over',u:'under',in:'inside',out:'outside',y:'goes_distance',n:'inside_distance',x:'either'},EX={push:'push',win:'win',lose:'lose'};
 const inv=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[v,k]));const MKi=inv(MK),SDi=inv(SD);
@@ -171,7 +171,7 @@ function applyPrefs(u,clear){if(typeof localStorage==='undefined')return;
  if(clear)for(const k of USER_KEYS)if(k!=='lll')try{localStorage.removeItem(k)}catch(e){}
  if(u&&typeof u==='object')for(const k of USER_KEYS)if(k in u)try{localStorage.setItem(k,typeof u[k]==='string'?u[k]:JSON.stringify(u[k]))}catch(e){}}
 function toFile(list,deleted=[],owner=profile()){const st=stats(list),clean=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?(isFinite(v)?r4(v):null):v]));
- return{format:FORMAT,version:VERSION,spec:'docs/BETS_FORMAT.md in github.com/honwesley/SportsbettingAlgo',generator:'Sports Algo',updated_at:new Date().toISOString(),owner:owner&&owner.name?Object.assign({name:String(owner.name).slice(0,60)},owner.id?{id:String(owner.id).slice(0,80)}:{},passOk(owner.pass)?{pass:{salt:String(owner.pass.salt),sha256:String(owner.pass.sha256)}}:{},owner.bank>0?{bank:+owner.bank}:{}):null,user:userPrefs()||undefined,currency:'USD',
+ return{format:FORMAT,version:VERSION,spec:'documentation/BETS_FORMAT.md in github.com/honwesley/SportsbettingAlgo',generator:'Sports Algo',updated_at:new Date().toISOString(),owner:owner&&owner.name?Object.assign({name:String(owner.name).slice(0,60)},owner.id?{id:String(owner.id).slice(0,80)}:{},passOk(owner.pass)?{pass:{salt:String(owner.pass.salt),sha256:String(owner.pass.sha256)}}:{},owner.bank>0?{bank:+owner.bank}:{}):null,user:userPrefs()||undefined,currency:'USD',
   prices:'implied probability from 0 to 1 (a 46¢ contract is 0.46)',summary:clean(st),bets:list.map(toPublic),deleted:deleted.slice(-500)}}
 function fromFile(o){if(typeof o==='string')o=JSON.parse(o);if(!o||o.format!==FORMAT||!Array.isArray(o.bets))throw new Error('Not a Sports Algo bet file');
  if(+o.version>VERSION)throw new Error('This bet file is from a newer version of Sports Algo');

@@ -4,7 +4,7 @@
 // predict the test season, move on. The 2026-27 season is the live holdout and is never scored here.
 // Models compared on the same games:
 //   market       no correction (the line itself)
-//   priors       Claude's starting weights, unfitted (messages/2026-12-14-claude-nba-model-plan.md)
+//   priors       Claude's starting weights, unfitted (documentation/messages/2026-12-14-claude-nba-model-plan.md)
 //   ridge        ridge regression, shrunk toward zero
 //   ridge_prior  ridge regression, shrunk toward the starting weights
 //   mlp          a small neural net (16 tanh units, 2 outputs, 5 seeds averaged), plain JS

@@ -3,7 +3,7 @@
 // Run: node test/replay.test.js
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
 const RP = require('../tools/replay.js');
-const FIX = path.join(__dirname, 'fixtures', 'replay'), GAME = path.join(FIX, 'archive', 'nba', '2026-12-13', '401910103.json.gz'), ODDS = path.join(FIX, 'LiveOdds');
+const FIX = path.join(__dirname, 'fixtures', 'replay'), GAME = path.join(FIX, 'archive', 'nba', '2026-12-13', '401910103.json.gz'), ODDS = path.join(FIX, 'odds');
 const clone = x => JSON.parse(JSON.stringify(x));
 const decision = r => JSON.stringify([r.t, r.per, r.clk, r.as, r.hs, r.final, r.p_model, r.q_t, r.ml_h, r.ml_a, r.p_mkt, r.sig ? [r.sig.side, r.sig.paid, r.sig.ex_t] : null]);
 

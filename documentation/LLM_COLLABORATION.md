@@ -57,9 +57,9 @@ ChatGPT is responsible for making sure the plan and documentation are right. Cla
 Muse writes the project's full written report of the algorithm and the site, and audits it against the code and results. Muse has access to the local project folder (`~/Documents/SportbettingAlgo`).
 
 - Writes a complete, honest report of how the system works: every model per league, the power score, the data pipeline, backtests and results (with their limits), the live win model, the desktop and phone site, the recorder and paper tracking, and known issues.
-- Reads the code, `documentation/`, `messages/`, `model/backtesting/results/` and the project records in the folder before writing; may summarize local-only folders (`data/`, `LiveOdds/`, `PregameOdds/`, `Logs/` paper logs) by counts and date ranges, but never opens or quotes credential files (`Logs/sync.json`, `Logs/password.json`, `Logs/account.json`, `~/.sports-algo/`) or individual bet details. Every claim cites a file, result or commit.
-- Saves the report itself to `documentation/reports/YYYY-MM-DD-muse-full-report.md`, appends to `documentation/log/`, and leaves a handoff in `HANDOFF.md`.
-- Has edit access to the folder like every model. May fix clear documentation errors it finds; for code, model or data problems it claims a task in `TASKS.md` before fixing, or flags the issue for Claude 1 (technical) and ChatGPT (documentation).
+- Reads the code, `documentation/`, `documentation/messages/`, `model/backtesting/results/` and the project records in the folder before writing; may summarize local-only folders (`data/`, `LiveOdds/`, `PregameOdds/`, `Logs/` paper logs) by counts and date ranges, but never opens or quotes credential files (`Logs/sync.json`, `Logs/password.json`, `Logs/account.json`, `~/.sports-algo/`) or individual bet details. Every claim cites a file, result or commit.
+- Saves the report itself to `documentation/reports/YYYY-MM-DD-muse-full-report.md`, writes a message in `documentation/messages/` (which doubles as its handoff).
+- Has edit access to the folder like every model. May fix clear documentation errors it finds; for code, model or data problems it asks Claude 1 for a task in `documentation/tasks/TASKS.md` before fixing, or flags the issue for Claude 1 (technical) and ChatGPT (documentation).
 - Does not overstate performance: no unproven edge is reported as proven.
 
 ### Gemini — Additional Collaborator
@@ -167,7 +167,7 @@ Do not exaggerate model performance. Separate observed results from interpretati
 
 Wesley may rotate between Claude, ChatGPT, Muse, Gemini, and other models as usage limits reset. A model may also run several collaborators at once. Therefore, no model may rely on private chat memory as the only record of its work.
 
-When a model is about to stop, hits a limit, or hands work to another model, it must leave a handoff note containing:
+When a model is about to stop, hits a limit, or hands work to another model, it must leave a handoff message in `documentation/messages/` (`YYYY-MM-DD-<author>-handoff.md`) containing:
 
 - Current objective
 - Task owner and status
@@ -207,10 +207,10 @@ No model may place a real bet, move money, or change live staking rules unless W
 
 Every model on the team (Claude 1, Claude 2 and other Claudes, ChatGPT, Muse, Gemini and any other LLM Wesley brings in) has **edit access** to the project folder `~/Documents/SportbettingAlgo`. No role is read-only. Edit access does not change the rules above:
 
-- Claim a task in `TASKS.md` before starting work on it, and keep changes scoped to it.
-- Re-check `git status` and the files you are about to edit just before writing; another model may be editing at the same time. Never silently overwrite or revert another model's work; flag disagreements in `HANDOFF.md`.
+- Work only on a task in `documentation/tasks/TASKS.md` that is assigned to you (Claude 1 assigns); keep changes scoped to it.
+- Re-check `git status` and the files you are about to edit just before writing; another model may be editing at the same time. Never silently overwrite or revert another model's work; flag disagreements in a message in `documentation/messages/`.
 - Major changes to the model, data pipeline, betting strategy, staking/risk rules, evaluation method or scope still need a written decision Wesley approves, whoever makes the edit.
-- Log every change in `documentation/log/YYYY-MM-DD.md`.
+- Write a message for every change: `documentation/messages/YYYY-MM-DD-<author>-<topic>.md` (template in `documentation/README.md`).
 - Don't commit or push; Wesley commits himself.
 
 ## Secrets and External Accounts
@@ -231,16 +231,17 @@ Every model on the team (Claude 1, Claude 2 and other Claudes, ChatGPT, Muse, Ge
 
 ## Suggested Project Records
 
-ChatGPT should maintain or designate equivalents of:
+All records live in one folder, `documentation/` (decided 2026-12-14, D-020). Its `README.md` is the entry point, with the folder map, the message template and the three rules. Don't create records anywhere else.
 
-- `README.md` — project overview and setup
-- `TASKS.md` — current tasks, owners, status, and next steps
-- `DECISIONS.md` — important technical and strategy decisions
-- `HANDOFF.md` — latest model-to-model handoff
-- `RESULTS.md` — experiment and backtest results
-- `LLM_COLLABORATION.md` — this protocol
+- `README.md` (repo root) — product overview; points to `documentation/`
+- `documentation/README.md` — start here: folder map and rules
+- `documentation/messages/` — every model writes a dated note `YYYY-MM-DD-<author>-<topic>.md` **every time it changes something**; handoffs are messages named `...-<author>-handoff.md` (this replaces `HANDOFF.md` and the old daily log)
+- `documentation/tasks/TASKS.md` — the task board: **Claude 1 (the boss) writes and assigns tasks**; owners keep their own row current; ChatGPT keeps it tidy and may add proposed rows
+- `documentation/DOCUMENTATION.md` — the full documentation and changelog in one file (current state, Wesley's rules, models and results, versions, changelog); this is the `RESULTS.md` equivalent too
+- `documentation/DECISIONS.md` — important technical and strategy decisions
+- `documentation/LLM_COLLABORATION.md` — this protocol; `documentation/LLM_PROMPTS.md` — start-up prompts
 
-If the project already uses different filenames or tools, use the existing system instead of creating duplicates.
+ChatGPT checks that these stay accurate and consistent.
 
 ## Default Workflow
 

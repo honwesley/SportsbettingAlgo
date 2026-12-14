@@ -305,7 +305,7 @@ function markdown(sc) {
   L.push('## Data', '', `| Games | Replayed | Rows (live) | With a quote | No quote | Quote age median / p90 (s) | Quote score ≠ state | One-sided market |`, '|---|---|---|---|---|---|---|---|',
     `| ${d.games} | ${d.games_replayed} | ${d.rows_live} | ${d.rows_with_quote} | ${d.rows_no_quote} | ${d.quote_age_s.median ?? '—'} / ${d.quote_age_s.p90 ?? '—'} | ${d.quote_score_mismatch} | ${d.rows_market_one_sided} |`, '');
   if (d.games_skipped.length) L.push('Skipped: ' + d.games_skipped.map(x => `${x.game} (${x.why})`).join('; '), '');
-  if (d.warnings.length) L.push('Warnings: ' + d.warnings.map(x => `${x.game}: ${x.warnings.join(', ')}`).join('; '), '');
+  if (d.warnings.length) L.push(`Data warnings in ${d.warnings.length} game(s)${d.warnings.length > 10 ? ' (first 10; all in replay-scorecard.json)' : ''}: ` + d.warnings.slice(0, 10).map(x => `${x.game}: ${x.warnings.join(', ')}`).join('; '), '');
   L.push('## Who wins (home win probability)', '', '| Forecast | Rows | Games | Brier | Log loss | Brier, each game weighted equally |', '|---|---|---|---|---|---|');
   const line = (n, s) => L.push(`| ${n} | ${s.n} | ${s.games || 0} | ${f3(s.brier)} | ${f3(s.logloss)} | ${f3(s.brier_game_weighted)} |`);
   line('Model, every live update', w.model_all_rows); line('Model, updates with a market quote', w.model_same_rows); line('Market (de-vigged live moneyline), same updates', w.market_same_rows);
