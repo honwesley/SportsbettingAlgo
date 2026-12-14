@@ -4,14 +4,29 @@ Versions follow `vMAJOR.MINOR`. A new major number marks a significant update to
 
 What's planned for v5 and later is in [ROADMAP.md](ROADMAP.md).
 
-- **v4**: live odds data for the model, playoff brackets, college rankings and the F1 season page (now)
+- **v7**: final UI, replay/QA and Christmas hardening (in progress; target 12/20, then 12/23 and 12/24 patches)
+- **v6**: frozen model research and live paper tracking (tag target `925f6e0`)
+- **v5**: measurement, CLV and the first Model page (tag target `f68c8da`)
+- **v4**: live odds data for the model, playoff brackets, college rankings and the F1 season page
 - **v3**: Live Picks, the paper-pick recorder, MMA, profiles as a Logs folder, F1 and the standings work
 - **v2**: Sports Algo, a betting site on ESPN data, with Kalshi and DraftKings prices, a bet tracker and a profile
 - **v1**: the original live betting calculator
 
+## v7: See, replay and release hardening
+
+Target `v7.0` is Sunday 2026-12-20 after the replay slice, full tests, desktop/phone QA, accessibility/performance work and test-run-1 disposition. `v7.1` is the 12/23 verified-fixes release; `v7.2` is the 12/24 Christmas lock. Neither patch accepts unrelated new features.
+
+## v6: Learn (tag target `925f6e0`)
+
+The cumulative Learn checkpoint contains the NFL/CFB market-plus work, NFL and per-league v6.3 comparisons, NBA v1, robustness checks, the pre-registered v6.4 test and live paper tracking. It is research only: no model has proven positive ROI.
+
+## v5: Measure (tag target `f68c8da`)
+
+The cumulative Measure checkpoint contains historical backtests, closing-line value in the bet tracker, daily paper tracking and the first Model page with record and CLV.
+
 ## v4: data for the model, playoff brackets and rankings
 
-### Next (not tagged yet)
+### Changes after v4.2
 - **Finished-game archive for replay backtests.** The Terminal recorder now saves each completed ESPN game feed once in `Logs/archive/<league>/<date>/<id>.json.gz`. Each atomic gzip contains the raw summary (play-by-play, period scores, box score and closing-line records) plus the final scoreboard row. Existing games are skipped before any network request. `--no-game-archive` disables it and `--archive-dir` changes the local destination. New tests: `test/game-archive.test.js` and the recorder integration test.
 - **Bet sync between phone and computer (free, no iCloud).** Bets now live in a secret GitHub Gist as well as each browser: connect a device once with a GitHub token that only has the *gist* scope, and every bet you log, settle or remove shows up on the others within about a minute (the newest edit of each bet wins, removed bets stay removed, someone else's gist is never mixed in). `js/shared/sync.js` runs on every page: it syncs on open, a few seconds after any bet change, every minute while the page shows, and when you come back to the tab. The Sync box is in the phone's More tab and at the bottom of the desktop profile page (status, last sync, Sync now, View gist, Disconnect). The token stays in that browser only; the gist has your bets but not your password or settings.
   - **Mac files follow the phone:** `tools/sync-bets.js` copies the gist into `Logs/sports-algo-bets.json` (keeping its owner, password and settings) and the profile folder's `bets-open`, `bets-settled`, `bets-removed` and `bet-summary` files, and sends anything new back. Set up once with `node tools/sync-bets.js --setup` (token saved in `Logs/sync.json`, git-ignored); the first run backs the files up to `Logs/backups/before-sync/`. Also `--dry` and `--watch`. The paper-pick recorder runs it every minute by itself once it's set up (`--no-sync` turns that off). Chrome/Edge with the Logs folder connected also write synced bets straight into it.

@@ -20,8 +20,18 @@ Versions are git tags `vMAJOR.MINOR` (renumbered 2026-12-12 at Wesley's request;
 | v4.0 | 2026-12-12 | `0ec362f` | **Live odds log** for the model (`LiveOdds/`), Stats at a Glance, playoff brackets, college rankings, the changelog. Roadmap (v5 to v10) written right after (`c60623c`). |
 | v4.1 | 2026-12-13 | `173c42b` (+ `b5c4491`) | F1 season and driver pages (`f1.html`), folder reorganization (`docs/`, `model/backtesting/`, `messages/`, `img/`, `_archive/`). |
 | v4.2 | 2026-12-13 | `0029383` | Tagged after the Dec 13 model and data day: historical data downloaders, clean NFL/CFB game tables with leakage tests, backtests v5 to v6.2, team rosters by depth chart, lab final-game projection fix, first-touchdown stat and bet. (`docs/CHANGELOG.md` still lists these under "Next"; move them under a v4.2 heading when convenient.) |
-| Next (untagged) | 2026-12-13 to 12-14 | after `0029383` | Model page and beat-the-close on bets, v7 UI step 1 (tokens, CSS split) and step 2 (Now strip), the phone site `m/` (installable app), NFL v6.3, league v6.3 models, NBA v1, robustness checks, v6.4 pre-registered test. See [log/2026-12-13.md](log/2026-12-13.md) and [log/2026-12-14.md](log/2026-12-14.md). |
+| v5.0 | 2026-12-13 | `f68c8da` | **Measure.** Cumulative release through the first Model page: historical backtests and paper tracking, closing-line value in the tracker, paper-model record/CLV on the site, plus the design-token and Now-strip groundwork that landed in parallel. Retrospective tag target defined 2026-12-14. |
+| v6.0 | 2026-12-14 | `925f6e0` | **Learn.** Cumulative research release: NFL/CFB market-plus models, per-league v6.3 runs, NBA v1, robustness checks, the pre-registered v6.4 holdout, live paper tracking, and the NBA opening-line holdout. Research remains paper-only; no ROI edge is proven. Retrospective tag target defined 2026-12-14. |
+| Next (toward v7.0) | 2026-12-14 onward | after `925f6e0` | Documentation handoff, phone/Mac bet sync, finished-game archive, live replay/CLV harness, final UI/accessibility/performance work, and release QA. See [log/2026-12-14.md](log/2026-12-14.md). |
 
-## Planned (from the release plan and `docs/ROADMAP.md`)
-- v5 Measure, v6 Learn, v7 See (UI rebuild), v8 Simulate, v9 phone/cloud, v10 Scale (roadmap themes; the phone site started early).
-- Release milestones (names assumed by Claude, confirm with Wesley): v5.0 Wed 12/16, v6.0 Fri 12/18, **final v7.0 Sun 12/20**, Christmas games 12/25.
+## Tag and release plan (defined 2026-12-14)
+
+| Tag | Target | State | Gate |
+|---|---|---|---|
+| `v5.0` | `f68c8da` | Ready to tag retrospectively | First Measure release and Model page are present. |
+| `v6.0` | `925f6e0` | Ready to tag retrospectively | Frozen research results and paper tracking are documented; no real-money claim. |
+| `v7.0` | Sun 2026-12-20 | In progress | Live replay slice, full automated suite, desktop/phone QA, accessibility/performance pass, current docs, and test-run-1 issues closed or explicitly deferred. |
+| `v7.1` | Wed 2026-12-23 | Planned hardening release | Test runs 2 and 3 complete; only verified fixes, no new features. |
+| `v7.2` | Thu 2026-12-24 | Planned Christmas lock | Christmas slate and lines verified, bankroll/limits set, recorder confirmed, go/no-go recorded. |
+
+After `v7.2`, the roadmap resumes with `v8.0` Simulate, `v9.0` phone/cloud and `v10.0` Scale. The phone app started early, but that does not change those roadmap themes.

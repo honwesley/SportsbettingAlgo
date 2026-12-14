@@ -176,6 +176,15 @@ The ideal site feels like **one calm, fast instrument panel**. It answers "what 
 
 ## The plan: v5 to v10
 
+### Release tags through Christmas (defined 2026-12-14)
+- `v5.0` points to `f68c8da`, the first Measure/Model-page checkpoint. It is a retrospective milestone tag.
+- `v6.0` points to `925f6e0`, the frozen research and paper-tracking checkpoint. It is a retrospective milestone tag and makes no real-money claim.
+- `v7.0` ships Sunday 2026-12-20 only after the replay slice, automated tests, desktop/phone QA, accessibility/performance pass and test-run-1 disposition.
+- `v7.1` is the Wednesday 2026-12-23 hardening release after test runs 2 and 3. No new features enter after `v7.0` unless they fix a verified release problem.
+- `v7.2` is the Thursday 2026-12-24 Christmas lock: slate/lines verified, bankroll and limits set, recorder healthy, and go/no-go recorded.
+
+The roadmap themes `v8.0` Simulate, `v9.0` phone/cloud and `v10.0` Scale remain unchanged after Christmas.
+
 ### v5: Measure (data and backtesting)
 *Know how good the current model really is before changing it.*
 > **Status (Dec 14, 2026):** 15 seasons of free historical data are downloaded (NFL, college football, NBA, college basketball, NHL, MLB, ESPN lines). NFL, college football and NBA game tables are built. The current model has been backtested against closing lines: it matches the market, with no proven edge. Pregame CLV and the first Model page are live. The recorder now archives every finished ESPN feed in `Logs/archive/` for future replay tests. Still to do: the other leagues' normalized tables, a normalized events table, the live replay runner and LiveOdds CLV join.
