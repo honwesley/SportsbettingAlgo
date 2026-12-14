@@ -32,7 +32,12 @@ const OUTPUT_COLUMNS = [
 function num(value) { return NFL.num(value); }
 function finite(value, fallback = 0) { return NFL.finite(value, fallback); }
 function mean(values) { return values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0; }
-function teamKey(game, side) { return String(game[side + '_id'] || game[side + '_team']); }
+// nflverse play-by-play uses today's team codes for every season (LV, LAC, LA), while games.csv, injuries and
+// snap counts keep the code of that season (OAK, SD, STL). Without this map those teams never got play-by-play
+// stats or QB EPA before their moves (Claude review, Dec 14). It also keeps one history per franchise.
+const PBP_TEAM = Object.freeze({ OAK: 'LV', SD: 'LAC', STL: 'LA' });
+function pbpTeam(code) { const text = String(code || ''); return PBP_TEAM[text] || text; }
+function teamKey(game, side) { return pbpTeam(game[side + '_team'] || game[side + '_id']); }
 function pushLast(map, key, value, limit = STREAK_GAMES) { if (!map.has(key)) map.set(key, []); const list = map.get(key); list.push(value); if (list.length > limit) list.shift(); }
 
 function playAccumulator() { return { plays: 0, epa: 0, neutral: 0, neutralPasses: 0 }; }
@@ -71,7 +76,7 @@ function observationsForGames(games, pbp) {
     if (!source) continue;
     const row = {};
     for (const [side, team] of [['home', game.home_team], ['away', game.away_team]]) {
-      const data = source.get(team); if (!data) continue;
+      const data = source.get(pbpTeam(team)); if (!data) continue;
       row[side] = {
         off_epa: data.offense.plays ? data.offense.epa / data.offense.plays : NaN,
         def_epa: data.defense.plays ? data.defense.epa / data.defense.plays : NaN,
@@ -159,7 +164,7 @@ function buildExtraFeatures(games, sources, options = {}) {
         const starter = raw[side + '_qb_id'] || '';
         if (starter) {
           lastStarter.set(key, starter);
-          const played = sources.qbGames.get(sourceId + '|' + game[side + '_team'] + '|' + starter);
+          const played = sources.qbGames.get(sourceId + '|' + pbpTeam(game[side + '_team']) + '|' + starter);
           if (played && played.dropbacks) { const value = played.epa / played.dropbacks, old = qbState.get(starter); qbState.set(starter, { epa: old ? (1 - alpha) * old.epa + alpha * value : value, dropbacks: (old ? old.dropbacks : 0) + played.dropbacks }); }
         }
         if (Number.isFinite(game.total_points) && Number.isFinite(game.total_line)) pushLast(ou, key, game.total_points - game.total_line);
@@ -224,7 +229,7 @@ async function main() {
 }
 
 module.exports = {
-  STREAK_GAMES, ROOKIE_DROPBACKS, NEUTRAL_WP_MIN, NEUTRAL_WP_MAX, NEUTRAL_LAST_QUARTER,
+  PBP_TEAM, pbpTeam, STREAK_GAMES, ROOKIE_DROPBACKS, NEUTRAL_WP_MIN, NEUTRAL_WP_MAX, NEUTRAL_LAST_QUARTER,
   OUTPUT_COLUMNS, mean, pushLast, readPbpExtra, observationsForGames, buildExtraFeatures,
   loadSources, coverage, parseArgs
 };

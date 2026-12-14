@@ -58,11 +58,13 @@ async function candidates(options = {}) {
     const rawRidge = [V63.predictRidge(ridge.total, row, safeTotal, 'open', means, prior), V63.predictRidge(ridge.spread, row, safeSpread, 'open', means, prior)];
     const mlpPrediction = MLP.predict(mlp, V63.mlpVector(row, safeTotal, safeSpread, 'open', means, prior), rawRidge);
     for (const [index, market] of ['total', 'spread'].entries()) {
-      if (market === 'total' && !weights.selected_model.total_live) continue;
-      if (market === 'spread' && !weights.selected_model.spread_live) continue;
+      // Totals are always logged as a shadow next to v6.2 (live: false until a challenger passes), so live CLV
+      // evidence builds up either way; spreads only once they pass their own tests (Claude review, Dec 14).
+      const live = !!weights.selected_model[market + '_live'];
+      if (market === 'spread' && !live) continue;
       const line = market === 'total' ? totalLine : spreadLine; if (!Number.isFinite(line)) continue;
       const selected = weights.selected_model[market], correction = V63.clipCorrection(selected === 'mlp' ? mlpPrediction[index] : rawRidge[index], prior), bet = V63.chooseBet(market, correction, prior); if (!bet) continue;
-      output.push({ t: new Date().toISOString(), sp: 'nfl', gid: String(gid), game_id: row.game_id, model: 'v6.3-' + selected, market, side: bet.side, line, price: prior.fixed_rules.price, model_p: probability(market, correction, line, prior), c: correction, prior_sha: priorInfo.sha256 });
+      output.push({ t: new Date().toISOString(), sp: 'nfl', gid: String(gid), game_id: row.game_id, model: 'v6.3-' + selected, live, market, side: bet.side, line, price: prior.fixed_rules.price, model_p: probability(market, correction, line, prior), c: correction, prior_sha: priorInfo.sha256 });
     }
     const champion = v62.get(String(gid));
     if (champion) output.push({ t: new Date().toISOString(), sp: 'nfl', gid: String(gid), game_id: row.game_id, model: 'v6.2', market: champion.market, side: champion.side, line: champion.line, price: champion.price, model_p: champion.model_p, c: champion.c, prior_sha: priorInfo.sha256 });

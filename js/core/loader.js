@@ -93,7 +93,7 @@ function parseMMA(j,feed){const out=[];
  for(const e of j.events||[]){const comps=e.competitions||[];
   comps.forEach((c,i)=>{const st=(c.status&&c.status.type)||{},R=+(c.format&&c.format.regulation&&c.format.regulation.periods)||3,post=st.state==='post';
    const f=o=>{const x=(c.competitors||[]).find(k=>+k.order===o)||(c.competitors||[])[o-1]||{},a=x.athlete||{};
-    return{id:x.id!=null?String(x.id):'',loc:a.displayName||a.fullName||'',name:(a.flag&&a.flag.alt)||'',abbr:mmaCode(a.displayName||a.fullName),short:a.shortName||'',c:o===1?MMA_RED:MMA_BLUE,alt:o===1?MMA_RED:MMA_BLUE,rank:null,score:post?(x.winner?1:0):null,win:!!x.winner,rec:recOf(x)}};
+    return{id:x.id!=null?String(x.id):'',loc:a.displayName||a.fullName||'',name:(a.flag&&a.flag.alt)||'',abbr:mmaCode(a.displayName||a.fullName),short:a.shortName||'',c:o===1?MMA_RED:MMA_BLUE,alt:o===1?MMA_RED:MMA_BLUE,rank:null,score:post?(x.winner?1:0):null,win:!!x.winner,rec:recOf(x),logo:(a.headshot&&a.headshot.href)||(x.id?`https://a.espncdn.com/i/headshots/mma/players/full/${x.id}.png`:'')}};
    const lg=feed==='ufc'?'UFC':feed==='pfl'||/^pfl\b/i.test(e.name||'')?'PFL':/^cage warriors/i.test(e.name||'')?'Cage Warriors':'MMA';
    const per=+(c.status&&c.status.period)||0,sec=+(c.status&&c.status.clock)||0,x=post?mmaHow(c,R):null,live=st.state==='in';
    out.push({id:`${feed}-${e.id}-${c.id}`,t:c.date||c.startDate||e.date,st:st.state||'pre',sd:live?`R${per} · ${mmaLeft(sec)} left`:post?(x&&x.how?`Final · ${x.how}`:'Final'):st.shortDetail||'',

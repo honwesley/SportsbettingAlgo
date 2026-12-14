@@ -57,4 +57,8 @@ assert.strictEqual(V63.chooseBet('total', priorInfo.prior.fixed_rules.bet_thresh
 const clipped = V63.chooseBet('total', 99, priorInfo.prior);
 assert.strictEqual(clipped.correction, priorInfo.prior.fixed_rules.correction_clip);
 assert.strictEqual(clipped.side, 'ov');
+// Play-by-play uses today's codes for relocated teams (Claude review, Dec 14).
+assert.strictEqual(Extra.pbpTeam('OAK'), 'LV'); assert.strictEqual(Extra.pbpTeam('SD'), 'LAC'); assert.strictEqual(Extra.pbpTeam('STL'), 'LA'); assert.strictEqual(Extra.pbpTeam('KC'), 'KC');
+// An ablation that drops line_level must still build features.
+assert.doesNotThrow(() => V63.namedFeatures(joined, 'total', 47, 'close', means, { total: priorInfo.prior.total.filter(item => item.name !== 'line_level') }));
 console.log('nfl-v6.3 tests passed');

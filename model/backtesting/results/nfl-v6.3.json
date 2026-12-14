@@ -1,0 +1,6108 @@
+{
+  "model": "nfl-v6.3",
+  "generated_at": "2026-12-14T07:42:51.819Z",
+  "prior_sha256": "c45dfbc360cdff5b66cbdb9e329d60b949a5f63e89791f9c98b0bcecdebe5367",
+  "outline_rules": {
+    "trainStart": 2012,
+    "tunePredictStart": 2013,
+    "tuneEnd": 2015,
+    "testStart": 2016,
+    "testEnd": 2025,
+    "holdout": 2026,
+    "openSeasons": [
+      2016,
+      2023,
+      2024,
+      2025
+    ],
+    "bootstrap": 2000,
+    "seed": 20261214,
+    "alpha": 0.05
+  },
+  "isolation": [
+    {
+      "season": 2016,
+      "maxTrainKickoff": 1454887800000,
+      "minTestKickoff": 1473381000000,
+      "isolated": true
+    },
+    {
+      "season": 2017,
+      "maxTrainKickoff": 1486337400000,
+      "minTestKickoff": 1504830600000,
+      "isolated": true
+    },
+    {
+      "season": 2018,
+      "maxTrainKickoff": 1517787060000,
+      "minTestKickoff": 1536279600000,
+      "isolated": true
+    },
+    {
+      "season": 2019,
+      "maxTrainKickoff": 1549236600000,
+      "minTestKickoff": 1567729200000,
+      "isolated": true
+    },
+    {
+      "season": 2020,
+      "maxTrainKickoff": 1580686200000,
+      "minTestKickoff": 1599783600000,
+      "isolated": true
+    },
+    {
+      "season": 2021,
+      "maxTrainKickoff": 1612740600000,
+      "minTestKickoff": 1631233200000,
+      "isolated": true
+    },
+    {
+      "season": 2022,
+      "maxTrainKickoff": 1644795000000,
+      "minTestKickoff": 1662682800000,
+      "isolated": true
+    },
+    {
+      "season": 2023,
+      "maxTrainKickoff": 1676244600000,
+      "minTestKickoff": 1694132400000,
+      "isolated": true
+    },
+    {
+      "season": 2024,
+      "maxTrainKickoff": 1707694200000,
+      "minTestKickoff": 1725582000000,
+      "isolated": true
+    },
+    {
+      "season": 2025,
+      "maxTrainKickoff": 1739143800000,
+      "minTestKickoff": 1757031600000,
+      "isolated": true
+    },
+    {
+      "season": 2026,
+      "maxTrainKickoff": 1770593400000,
+      "minTestKickoff": 1788999600000,
+      "isolated": true
+    }
+  ],
+  "settings": {
+    "halfLife": 8,
+    "lambda": 3000,
+    "weightDecay": 0.01
+  },
+  "tuning": {
+    "ridge": {
+      "grid": [
+        {
+          "halfLife": 4,
+          "lambda": 10,
+          "n": 801,
+          "totalMse": 184.27089832398025
+        },
+        {
+          "halfLife": 4,
+          "lambda": 100,
+          "n": 801,
+          "totalMse": 183.65793502915741
+        },
+        {
+          "halfLife": 4,
+          "lambda": 1000,
+          "n": 801,
+          "totalMse": 181.74654195648023
+        },
+        {
+          "halfLife": 4,
+          "lambda": 3000,
+          "n": 801,
+          "totalMse": 181.98260463895278
+        },
+        {
+          "halfLife": 4,
+          "lambda": 10000,
+          "n": 801,
+          "totalMse": 182.6285056103098
+        },
+        {
+          "halfLife": 4,
+          "lambda": 30000,
+          "n": 801,
+          "totalMse": 182.9890737902062
+        },
+        {
+          "halfLife": 6,
+          "lambda": 10,
+          "n": 801,
+          "totalMse": 184.22166921702296
+        },
+        {
+          "halfLife": 6,
+          "lambda": 100,
+          "n": 801,
+          "totalMse": 183.65831275032292
+        },
+        {
+          "halfLife": 6,
+          "lambda": 1000,
+          "n": 801,
+          "totalMse": 181.4330774943674
+        },
+        {
+          "halfLife": 6,
+          "lambda": 3000,
+          "n": 801,
+          "totalMse": 181.47252985982564
+        },
+        {
+          "halfLife": 6,
+          "lambda": 10000,
+          "n": 801,
+          "totalMse": 181.9730261120167
+        },
+        {
+          "halfLife": 6,
+          "lambda": 30000,
+          "n": 801,
+          "totalMse": 182.27863966204882
+        },
+        {
+          "halfLife": 8,
+          "lambda": 10,
+          "n": 801,
+          "totalMse": 184.2229549500196
+        },
+        {
+          "halfLife": 8,
+          "lambda": 100,
+          "n": 801,
+          "totalMse": 183.6846452671617
+        },
+        {
+          "halfLife": 8,
+          "lambda": 1000,
+          "n": 801,
+          "totalMse": 181.38236042750702
+        },
+        {
+          "halfLife": 8,
+          "lambda": 3000,
+          "n": 801,
+          "totalMse": 181.33691165717508
+        },
+        {
+          "halfLife": 8,
+          "lambda": 10000,
+          "n": 801,
+          "totalMse": 181.77603036780937
+        },
+        {
+          "halfLife": 8,
+          "lambda": 30000,
+          "n": 801,
+          "totalMse": 182.06033076071236
+        },
+        {
+          "halfLife": 12,
+          "lambda": 10,
+          "n": 801,
+          "totalMse": 184.41122132134015
+        },
+        {
+          "halfLife": 12,
+          "lambda": 100,
+          "n": 801,
+          "totalMse": 183.9043253202632
+        },
+        {
+          "halfLife": 12,
+          "lambda": 1000,
+          "n": 801,
+          "totalMse": 181.5574017314506
+        },
+        {
+          "halfLife": 12,
+          "lambda": 3000,
+          "n": 801,
+          "totalMse": 181.45615870807094
+        },
+        {
+          "halfLife": 12,
+          "lambda": 10000,
+          "n": 801,
+          "totalMse": 181.84060238519044
+        },
+        {
+          "halfLife": 12,
+          "lambda": 30000,
+          "n": 801,
+          "totalMse": 182.1092943591016
+        }
+      ],
+      "chosen": {
+        "halfLife": 8,
+        "lambda": 3000,
+        "n": 801,
+        "totalMse": 181.33691165717508
+      }
+    },
+    "mlp": {
+      "grid": [
+        {
+          "weightDecay": 0.0001,
+          "n": 801,
+          "totalMse": 180.8538491929424,
+          "spreadMse": 181.5325514982189
+        },
+        {
+          "weightDecay": 0.001,
+          "n": 801,
+          "totalMse": 180.85238818693864,
+          "spreadMse": 181.5321128117243
+        },
+        {
+          "weightDecay": 0.01,
+          "n": 801,
+          "totalMse": 180.73602285688787,
+          "spreadMse": 181.5195797201935
+        }
+      ],
+      "chosen": {
+        "weightDecay": 0.01,
+        "n": 801,
+        "totalMse": 180.73602285688787,
+        "spreadMse": 181.5195797201935
+      }
+    }
+  },
+  "coverage": [
+    {
+      "season": 2012,
+      "games": 267,
+      "total": 0,
+      "spread": 0
+    },
+    {
+      "season": 2013,
+      "games": 267,
+      "total": 0,
+      "spread": 0
+    },
+    {
+      "season": 2014,
+      "games": 267,
+      "total": 267,
+      "spread": 267
+    },
+    {
+      "season": 2015,
+      "games": 267,
+      "total": 267,
+      "spread": 267
+    },
+    {
+      "season": 2016,
+      "games": 267,
+      "total": 267,
+      "spread": 267
+    },
+    {
+      "season": 2017,
+      "games": 267,
+      "total": 0,
+      "spread": 0
+    },
+    {
+      "season": 2018,
+      "games": 267,
+      "total": 0,
+      "spread": 0
+    },
+    {
+      "season": 2019,
+      "games": 267,
+      "total": 0,
+      "spread": 0
+    },
+    {
+      "season": 2020,
+      "games": 269,
+      "total": 0,
+      "spread": 0
+    },
+    {
+      "season": 2021,
+      "games": 285,
+      "total": 0,
+      "spread": 0
+    },
+    {
+      "season": 2022,
+      "games": 284,
+      "total": 0,
+      "spread": 0
+    },
+    {
+      "season": 2023,
+      "games": 285,
+      "total": 192,
+      "spread": 192
+    },
+    {
+      "season": 2024,
+      "games": 285,
+      "total": 284,
+      "spread": 284
+    },
+    {
+      "season": 2025,
+      "games": 285,
+      "total": 285,
+      "spread": 285
+    },
+    {
+      "season": 2026,
+      "games": 272,
+      "total": 203,
+      "spread": 203
+    }
+  ],
+  "tests": [
+    {
+      "id": "H1",
+      "model": "ridge",
+      "market": "total",
+      "endpoint": "closing slope",
+      "estimate": 0.42853792897671084,
+      "lo": 0.08693957503608274,
+      "hi": 0.7777282003636452,
+      "rawP": 0.00849575212393803,
+      "n": 2761,
+      "holmP": 0.04247876061969015,
+      "pass": true
+    },
+    {
+      "id": "H2",
+      "model": "ridge",
+      "market": "spread",
+      "endpoint": "closing slope",
+      "estimate": 0.2520808120816362,
+      "lo": -0.21699288239304448,
+      "hi": 0.7191014348098208,
+      "rawP": 0.1504247876061969,
+      "n": 2761,
+      "holmP": 0.6016991504247876,
+      "pass": false
+    },
+    {
+      "id": "H3",
+      "model": "mlp",
+      "market": "total",
+      "endpoint": "closing slope",
+      "estimate": 0.5277909477516413,
+      "lo": 0.18560428516788596,
+      "hi": 0.8903167328248951,
+      "rawP": 0.0009995002498750624,
+      "n": 2761,
+      "holmP": 0.005997001499250375,
+      "pass": true
+    },
+    {
+      "id": "H4",
+      "model": "mlp",
+      "market": "spread",
+      "endpoint": "closing slope",
+      "estimate": 0.23532588401729737,
+      "lo": -0.24439127957896767,
+      "hi": 0.7113715352497809,
+      "rawP": 0.1839080459770115,
+      "n": 2761,
+      "holmP": 0.6016991504247876,
+      "pass": false
+    },
+    {
+      "id": "H5",
+      "model": "ridge",
+      "market": "total",
+      "endpoint": "opening CLV",
+      "estimate": 1.0082417582417582,
+      "lo": 0.6407600288061454,
+      "hi": 1.3426033591731266,
+      "rawP": 0.0004997501249375312,
+      "n": 91,
+      "holmP": 0.00399800099950025,
+      "pass": true
+    },
+    {
+      "id": "H6",
+      "model": "ridge",
+      "market": "spread",
+      "endpoint": "opening CLV",
+      "estimate": 0.030303030303030304,
+      "lo": -0.472240990990991,
+      "hi": 0.578125,
+      "rawP": 0.47276361819090457,
+      "n": 33,
+      "holmP": 0.6016991504247876,
+      "pass": false
+    },
+    {
+      "id": "H7",
+      "model": "mlp",
+      "market": "total",
+      "endpoint": "opening CLV",
+      "estimate": 0.9574468085106383,
+      "lo": 0.6225438047559448,
+      "hi": 1.2857496463932105,
+      "rawP": 0.0004997501249375312,
+      "n": 94,
+      "holmP": 0.00399800099950025,
+      "pass": true
+    },
+    {
+      "id": "H8",
+      "model": "mlp",
+      "market": "spread",
+      "endpoint": "opening CLV",
+      "estimate": 0.234375,
+      "lo": -0.352988614800759,
+      "hi": 0.8970588235294118,
+      "rawP": 0.23588205897051473,
+      "n": 32,
+      "holmP": 0.6016991504247876,
+      "pass": false
+    }
+  ],
+  "verdicts": {
+    "total": {
+      "selected": "ridge",
+      "live": false,
+      "passesHeadline": true,
+      "notWorseThanV62": false,
+      "beatsV62Clv": true,
+      "ridgeError": {
+        "estimate": -0.8069013831340888,
+        "lo": -2.2243790262640264,
+        "hi": 0.5748734184905105,
+        "p": 0.8705647176411794,
+        "reps": 2000,
+        "blocks": 215
+      },
+      "mlpError": {
+        "estimate": -0.4514266213858959,
+        "lo": -1.779426881078452,
+        "hi": 0.8014584156390975,
+        "p": 0.7636181909045477,
+        "reps": 2000,
+        "blocks": 215
+      },
+      "mlpVsRidge": {
+        "estimate": 0.35547476174819215,
+        "lo": -0.05676627933433376,
+        "hi": 0.7703219872042523,
+        "p": 0.047976011994003,
+        "reps": 2000,
+        "blocks": 215
+      },
+      "clv": {
+        "ridge": {
+          "estimate": 1.0082417582417582,
+          "lo": 0.6407600288061454,
+          "hi": 1.3426033591731266,
+          "p": 0.0004997501249375312,
+          "reps": 2000,
+          "blocks": 39
+        },
+        "mlp": {
+          "estimate": 0.9574468085106383,
+          "lo": 0.6225438047559448,
+          "hi": 1.2857496463932105,
+          "p": 0.0004997501249375312,
+          "reps": 2000,
+          "blocks": 42
+        },
+        "v62": {
+          "estimate": 0.7215909090909091,
+          "lo": 0.23164380081300814,
+          "hi": 1.25,
+          "p": 0.001999000499750125,
+          "reps": 2000,
+          "blocks": 34
+        }
+      },
+      "verdict": "v6.2 remains champion; challenger not better"
+    },
+    "spread": {
+      "selected": "ridge",
+      "live": false,
+      "passesHeadline": false,
+      "notWorseThanV62": true,
+      "beatsV62Clv": false,
+      "ridgeError": {
+        "estimate": 0.20245391058565806,
+        "lo": -0.5774240743541444,
+        "hi": 1.0346016860838185,
+        "p": 0.30134932533733133,
+        "reps": 2000,
+        "blocks": 215
+      },
+      "mlpError": {
+        "estimate": 0.19883199543678842,
+        "lo": -0.5239254292356363,
+        "hi": 0.947299583803412,
+        "p": 0.2983508245877061,
+        "reps": 2000,
+        "blocks": 215
+      },
+      "mlpVsRidge": {
+        "estimate": -0.0036219151488694123,
+        "lo": -0.29220338236506227,
+        "hi": 0.25177264494246265,
+        "p": 0.512743628185907,
+        "reps": 2000,
+        "blocks": 215
+      },
+      "clv": {
+        "ridge": {
+          "estimate": 0.030303030303030304,
+          "lo": -0.472240990990991,
+          "hi": 0.578125,
+          "p": 0.47276361819090457,
+          "reps": 2000,
+          "blocks": 29
+        },
+        "mlp": {
+          "estimate": 0.234375,
+          "lo": -0.352988614800759,
+          "hi": 0.8970588235294118,
+          "p": 0.23588205897051473,
+          "reps": 2000,
+          "blocks": 27
+        },
+        "v62": {
+          "estimate": 0.9615384615384616,
+          "lo": -0.4642857142857143,
+          "hi": 2.7857142857142856,
+          "p": 0.16691654172913542,
+          "reps": 2000,
+          "blocks": 11
+        }
+      },
+      "verdict": "spread challenger does not go live"
+    }
+  },
+  "exploration": {
+    "rows": [
+      {
+        "model": "ridge",
+        "market": "total",
+        "mode": "close",
+        "bets": 429,
+        "roi": {
+          "estimate": 0.06844670481034124,
+          "lo": -0.025588488378690228,
+          "hi": 0.16609307359307282,
+          "p": 0.0769615192403798,
+          "reps": 2000,
+          "blocks": 172
+        },
+        "clv": null
+      },
+      {
+        "model": "ridge",
+        "market": "total",
+        "mode": "open",
+        "bets": 91,
+        "roi": {
+          "estimate": 0.007992007992007921,
+          "lo": -0.19080919080919076,
+          "hi": 0.21801948051948028,
+          "p": 0.46926536731634183,
+          "reps": 2000,
+          "blocks": 39
+        },
+        "clv": {
+          "estimate": 1.0082417582417582,
+          "lo": 0.6407600288061454,
+          "hi": 1.3426033591731266,
+          "p": 0.0004997501249375312,
+          "reps": 2000,
+          "blocks": 39
+        }
+      },
+      {
+        "model": "ridge",
+        "market": "spread",
+        "mode": "close",
+        "bets": 281,
+        "roi": {
+          "estimate": -0.0006470397929473009,
+          "lo": -0.10597019823321861,
+          "hi": 0.1044816420539224,
+          "p": 0.4782608695652174,
+          "reps": 2000,
+          "blocks": 141
+        },
+        "clv": null
+      },
+      {
+        "model": "ridge",
+        "market": "spread",
+        "mode": "open",
+        "bets": 33,
+        "roi": {
+          "estimate": 0.15702479338842976,
+          "lo": -0.14420062695924765,
+          "hi": 0.478005865102639,
+          "p": 0.16241879060469766,
+          "reps": 2000,
+          "blocks": 29
+        },
+        "clv": {
+          "estimate": 0.030303030303030304,
+          "lo": -0.472240990990991,
+          "hi": 0.578125,
+          "p": 0.47276361819090457,
+          "reps": 2000,
+          "blocks": 29
+        }
+      },
+      {
+        "model": "mlp",
+        "market": "total",
+        "mode": "close",
+        "bets": 433,
+        "roi": {
+          "estimate": 0.08314087759815247,
+          "lo": -0.012604872782988106,
+          "hi": 0.18457856653072932,
+          "p": 0.04997501249375312,
+          "reps": 2000,
+          "blocks": 173
+        },
+        "clv": null
+      },
+      {
+        "model": "mlp",
+        "market": "total",
+        "mode": "open",
+        "bets": 94,
+        "roi": {
+          "estimate": 0.03675048355899413,
+          "lo": -0.1546592971456856,
+          "hi": 0.2339298414424969,
+          "p": 0.3473263368315842,
+          "reps": 2000,
+          "blocks": 42
+        },
+        "clv": {
+          "estimate": 0.9574468085106383,
+          "lo": 0.6225438047559448,
+          "hi": 1.2857496463932105,
+          "p": 0.0004997501249375312,
+          "reps": 2000,
+          "blocks": 42
+        }
+      },
+      {
+        "model": "mlp",
+        "market": "spread",
+        "mode": "close",
+        "bets": 262,
+        "roi": {
+          "estimate": -0.02671755725190836,
+          "lo": -0.13884836507366163,
+          "hi": 0.0881428518159444,
+          "p": 0.665167416291854,
+          "reps": 2000,
+          "blocks": 138
+        },
+        "clv": null
+      },
+      {
+        "model": "mlp",
+        "market": "spread",
+        "mode": "open",
+        "bets": 32,
+        "roi": {
+          "estimate": -0.07386363636363635,
+          "lo": -0.36371473354232,
+          "hi": 0.25393416927899676,
+          "p": 0.6636681659170415,
+          "reps": 2000,
+          "blocks": 27
+        },
+        "clv": {
+          "estimate": 0.234375,
+          "lo": -0.352988614800759,
+          "hi": 0.8970588235294118,
+          "p": 0.23588205897051473,
+          "reps": 2000,
+          "blocks": 27
+        }
+      },
+      {
+        "model": "v62",
+        "market": "total",
+        "mode": "close",
+        "bets": 379,
+        "roi": {
+          "estimate": 0.02038858239385945,
+          "lo": -0.07403903473575607,
+          "hi": 0.12424704605739031,
+          "p": 0.3353323338330835,
+          "reps": 2000,
+          "blocks": 170
+        },
+        "clv": null
+      },
+      {
+        "model": "v62",
+        "market": "total",
+        "mode": "open",
+        "bets": 44,
+        "roi": {
+          "estimate": 0.19421487603305784,
+          "lo": -0.06666666666666662,
+          "hi": 0.45661402990948435,
+          "p": 0.08845577211394302,
+          "reps": 2000,
+          "blocks": 34
+        },
+        "clv": {
+          "estimate": 0.7215909090909091,
+          "lo": 0.23164380081300814,
+          "hi": 1.25,
+          "p": 0.001999000499750125,
+          "reps": 2000,
+          "blocks": 34
+        }
+      },
+      {
+        "model": "v62",
+        "market": "spread",
+        "mode": "close",
+        "bets": 137,
+        "roi": {
+          "estimate": 0.032514930325149176,
+          "lo": -0.118909090909091,
+          "hi": 0.1896768535584756,
+          "p": 0.3288355822088955,
+          "reps": 2000,
+          "blocks": 94
+        },
+        "clv": null
+      },
+      {
+        "model": "v62",
+        "market": "spread",
+        "mode": "open",
+        "bets": 13,
+        "roi": {
+          "estimate": 0.02797202797202799,
+          "lo": -0.41258741258741255,
+          "hi": 0.46853146853146854,
+          "p": 0.44377811094452774,
+          "reps": 2000,
+          "blocks": 11
+        },
+        "clv": {
+          "estimate": 0.9615384615384616,
+          "lo": -0.4642857142857143,
+          "hi": 2.7857142857142856,
+          "p": 0.16691654172913542,
+          "reps": 2000,
+          "blocks": 11
+        }
+      }
+    ],
+    "bySeason": [
+      {
+        "season": 2016,
+        "model": "ridge",
+        "market": "total",
+        "games": 267,
+        "slope": 0.1961860172320334,
+        "bets": 76,
+        "roi": 0.11842105263157887
+      },
+      {
+        "season": 2016,
+        "model": "ridge",
+        "market": "spread",
+        "games": 267,
+        "slope": 1.2253520450604076,
+        "bets": 32,
+        "roi": 0.2244318181818182
+      },
+      {
+        "season": 2016,
+        "model": "mlp",
+        "market": "total",
+        "games": 267,
+        "slope": 0.17580508686625218,
+        "bets": 77,
+        "roi": 0.05430932703659978
+      },
+      {
+        "season": 2016,
+        "model": "mlp",
+        "market": "spread",
+        "games": 267,
+        "slope": 1.2526802281919447,
+        "bets": 32,
+        "roi": 0.2244318181818182
+      },
+      {
+        "season": 2016,
+        "model": "v62",
+        "market": "total",
+        "games": 267,
+        "slope": 0.448986918154998,
+        "bets": 48,
+        "roi": 0.07386363636363638
+      },
+      {
+        "season": 2016,
+        "model": "v62",
+        "market": "spread",
+        "games": 267,
+        "slope": 0.6630978169445871,
+        "bets": 20,
+        "roi": 0.1
+      },
+      {
+        "season": 2017,
+        "model": "ridge",
+        "market": "total",
+        "games": 267,
+        "slope": 0.10732615544777634,
+        "bets": 61,
+        "roi": 0.06408345752608048
+      },
+      {
+        "season": 2017,
+        "model": "ridge",
+        "market": "spread",
+        "games": 267,
+        "slope": -0.25048797517297433,
+        "bets": 48,
+        "roi": -0.06439393939393938
+      },
+      {
+        "season": 2017,
+        "model": "mlp",
+        "market": "total",
+        "games": 267,
+        "slope": 0.18143419481161907,
+        "bets": 66,
+        "roi": 0.04132231404958679
+      },
+      {
+        "season": 2017,
+        "model": "mlp",
+        "market": "spread",
+        "games": 267,
+        "slope": -0.3037687900178564,
+        "bets": 45,
+        "roi": -0.08686868686868685
+      },
+      {
+        "season": 2017,
+        "model": "v62",
+        "market": "total",
+        "games": 267,
+        "slope": 0.9416423242168607,
+        "bets": 37,
+        "roi": 0.08353808353808355
+      },
+      {
+        "season": 2017,
+        "model": "v62",
+        "market": "spread",
+        "games": 267,
+        "slope": -0.3043334983748118,
+        "bets": 22,
+        "roi": 0.12809917355371903
+      },
+      {
+        "season": 2018,
+        "model": "ridge",
+        "market": "total",
+        "games": 267,
+        "slope": 0.05762882708841345,
+        "bets": 44,
+        "roi": -0.17561983471074377
+      },
+      {
+        "season": 2018,
+        "model": "ridge",
+        "market": "spread",
+        "games": 267,
+        "slope": 0.7842543906614544,
+        "bets": 43,
+        "roi": 0.044397463002114175
+      },
+      {
+        "season": 2018,
+        "model": "mlp",
+        "market": "total",
+        "games": 267,
+        "slope": 0.28778533787696225,
+        "bets": 40,
+        "roi": -0.09318181818181817
+      },
+      {
+        "season": 2018,
+        "model": "mlp",
+        "market": "spread",
+        "games": 267,
+        "slope": 1.182461645396531,
+        "bets": 35,
+        "roi": -0.01818181818181818
+      },
+      {
+        "season": 2018,
+        "model": "v62",
+        "market": "total",
+        "games": 267,
+        "slope": 0.3612899117826469,
+        "bets": 41,
+        "roi": -0.16186252771618623
+      },
+      {
+        "season": 2018,
+        "model": "v62",
+        "market": "spread",
+        "games": 267,
+        "slope": 0.8980666278523181,
+        "bets": 17,
+        "roi": 0.1229946524064171
+      },
+      {
+        "season": 2019,
+        "model": "ridge",
+        "market": "total",
+        "games": 267,
+        "slope": 0.8350047909749646,
+        "bets": 36,
+        "roi": 0.11363636363636366
+      },
+      {
+        "season": 2019,
+        "model": "ridge",
+        "market": "spread",
+        "games": 267,
+        "slope": -1.07564707312699,
+        "bets": 33,
+        "roi": 0.0716253443526171
+      },
+      {
+        "season": 2019,
+        "model": "mlp",
+        "market": "total",
+        "games": 267,
+        "slope": 0.6102629174921418,
+        "bets": 41,
+        "roi": 0.09534368070953439
+      },
+      {
+        "season": 2019,
+        "model": "mlp",
+        "market": "spread",
+        "games": 267,
+        "slope": -1.133425406306702,
+        "bets": 29,
+        "roi": 0.02194357366771161
+      },
+      {
+        "season": 2019,
+        "model": "v62",
+        "market": "total",
+        "games": 267,
+        "slope": -0.19784601498357762,
+        "bets": 39,
+        "roi": -0.06993006993006991
+      },
+      {
+        "season": 2019,
+        "model": "v62",
+        "market": "spread",
+        "games": 267,
+        "slope": -0.5583680553828078,
+        "bets": 17,
+        "roi": 0.23529411764705882
+      },
+      {
+        "season": 2020,
+        "model": "ridge",
+        "market": "total",
+        "games": 269,
+        "slope": 1.1003526019174927,
+        "bets": 25,
+        "roi": 0.06909090909090909
+      },
+      {
+        "season": 2020,
+        "model": "ridge",
+        "market": "spread",
+        "games": 269,
+        "slope": 0.15315170751383292,
+        "bets": 36,
+        "roi": -0.3106060606060607
+      },
+      {
+        "season": 2020,
+        "model": "mlp",
+        "market": "total",
+        "games": 269,
+        "slope": 1.0930309431997078,
+        "bets": 26,
+        "roi": 0.027972027972027972
+      },
+      {
+        "season": 2020,
+        "model": "mlp",
+        "market": "spread",
+        "games": 269,
+        "slope": 0.1322700363094081,
+        "bets": 36,
+        "roi": -0.3106060606060607
+      },
+      {
+        "season": 2020,
+        "model": "v62",
+        "market": "total",
+        "games": 269,
+        "slope": -0.09835880550214296,
+        "bets": 38,
+        "roi": -0.04545454545454543
+      },
+      {
+        "season": 2020,
+        "model": "v62",
+        "market": "spread",
+        "games": 269,
+        "slope": -0.6853297908776473,
+        "bets": 11,
+        "roi": -0.30578512396694213
+      },
+      {
+        "season": 2021,
+        "model": "ridge",
+        "market": "total",
+        "games": 285,
+        "slope": 1.3733499310565018,
+        "bets": 43,
+        "roi": 0.26638477801268484
+      },
+      {
+        "season": 2021,
+        "model": "ridge",
+        "market": "spread",
+        "games": 285,
+        "slope": 0.40322661918561026,
+        "bets": 26,
+        "roi": 0.17482517482517484
+      },
+      {
+        "season": 2021,
+        "model": "mlp",
+        "market": "total",
+        "games": 285,
+        "slope": 1.3875604537016568,
+        "bets": 42,
+        "roi": 0.25108225108225096
+      },
+      {
+        "season": 2021,
+        "model": "mlp",
+        "market": "spread",
+        "games": 285,
+        "slope": 0.4075133438528585,
+        "bets": 25,
+        "roi": 0.22181818181818183
+      },
+      {
+        "season": 2021,
+        "model": "v62",
+        "market": "total",
+        "games": 285,
+        "slope": 0.8907556758802921,
+        "bets": 34,
+        "roi": 0.12299465240641713
+      },
+      {
+        "season": 2021,
+        "model": "v62",
+        "market": "spread",
+        "games": 285,
+        "slope": -0.08523787990461261,
+        "bets": 12,
+        "roi": 0.12121212121212122
+      },
+      {
+        "season": 2022,
+        "model": "ridge",
+        "market": "total",
+        "games": 284,
+        "slope": -0.03965671443340383,
+        "bets": 36,
+        "roi": 0.19444444444444442
+      },
+      {
+        "season": 2022,
+        "model": "ridge",
+        "market": "spread",
+        "games": 284,
+        "slope": -0.5305102658366393,
+        "bets": 22,
+        "roi": -0.13223140495867766
+      },
+      {
+        "season": 2022,
+        "model": "mlp",
+        "market": "total",
+        "games": 284,
+        "slope": -0.015397862898248547,
+        "bets": 35,
+        "roi": 0.17402597402597406
+      },
+      {
+        "season": 2022,
+        "model": "mlp",
+        "market": "spread",
+        "games": 284,
+        "slope": -0.5303706653791784,
+        "bets": 21,
+        "roi": -0.09090909090909087
+      },
+      {
+        "season": 2022,
+        "model": "v62",
+        "market": "total",
+        "games": 284,
+        "slope": 1.5255897839652852,
+        "bets": 24,
+        "roi": 0.27272727272727276
+      },
+      {
+        "season": 2022,
+        "model": "v62",
+        "market": "spread",
+        "games": 284,
+        "slope": -0.8736872541407501,
+        "bets": 10,
+        "roi": 0.054545454545454564
+      },
+      {
+        "season": 2023,
+        "model": "ridge",
+        "market": "total",
+        "games": 285,
+        "slope": -0.35176048813365296,
+        "bets": 45,
+        "roi": 0.0404040404040404
+      },
+      {
+        "season": 2023,
+        "model": "ridge",
+        "market": "spread",
+        "games": 285,
+        "slope": 0.10607912102831492,
+        "bets": 15,
+        "roi": -0.10909090909090911
+      },
+      {
+        "season": 2023,
+        "model": "mlp",
+        "market": "total",
+        "games": 285,
+        "slope": 0.3784522916689665,
+        "bets": 34,
+        "roi": 0.18181818181818185
+      },
+      {
+        "season": 2023,
+        "model": "mlp",
+        "market": "spread",
+        "games": 285,
+        "slope": 0.3757656346543764,
+        "bets": 10,
+        "roi": -0.23636363636363633
+      },
+      {
+        "season": 2023,
+        "model": "v62",
+        "market": "total",
+        "games": 285,
+        "slope": 1.880157486400275,
+        "bets": 39,
+        "roi": -0.018648018648018624
+      },
+      {
+        "season": 2023,
+        "model": "v62",
+        "market": "spread",
+        "games": 285,
+        "slope": -0.8669876536323798,
+        "bets": 8,
+        "roi": -0.28409090909090906
+      },
+      {
+        "season": 2024,
+        "model": "ridge",
+        "market": "total",
+        "games": 285,
+        "slope": 0.29231572697211367,
+        "bets": 34,
+        "roi": -0.15775401069518713
+      },
+      {
+        "season": 2024,
+        "model": "ridge",
+        "market": "spread",
+        "games": 285,
+        "slope": 1.7827637935867546,
+        "bets": 12,
+        "roi": 0.4318181818181818
+      },
+      {
+        "season": 2024,
+        "model": "mlp",
+        "market": "total",
+        "games": 285,
+        "slope": 0.42476603694514786,
+        "bets": 44,
+        "roi": 0.06404958677685951
+      },
+      {
+        "season": 2024,
+        "model": "mlp",
+        "market": "spread",
+        "games": 285,
+        "slope": 0.8730992015656416,
+        "bets": 15,
+        "roi": 0.14545454545454545
+      },
+      {
+        "season": 2024,
+        "model": "v62",
+        "market": "total",
+        "games": 285,
+        "slope": 0.22891359575470485,
+        "bets": 39,
+        "roi": 0.053613053613053636
+      },
+      {
+        "season": 2024,
+        "model": "v62",
+        "market": "spread",
+        "games": 285,
+        "slope": 2.7032696554665376,
+        "bets": 3,
+        "roi": 0.9090909090909091
+      },
+      {
+        "season": 2025,
+        "model": "ridge",
+        "market": "total",
+        "games": 285,
+        "slope": 1.4230240786691917,
+        "bets": 29,
+        "roi": 0.11912225705329157
+      },
+      {
+        "season": 2025,
+        "model": "ridge",
+        "market": "spread",
+        "games": 285,
+        "slope": 0.6983950971874215,
+        "bets": 14,
+        "roi": -0.1818181818181818
+      },
+      {
+        "season": 2025,
+        "model": "mlp",
+        "market": "total",
+        "games": 285,
+        "slope": 1.4441769832673768,
+        "bets": 28,
+        "roi": 0.09090909090909094
+      },
+      {
+        "season": 2025,
+        "model": "mlp",
+        "market": "spread",
+        "games": 285,
+        "slope": 0.697116214409427,
+        "bets": 14,
+        "roi": -0.1818181818181818
+      },
+      {
+        "season": 2025,
+        "model": "v62",
+        "market": "total",
+        "games": 285,
+        "slope": 0.6265090740778713,
+        "bets": 40,
+        "roi": 0.0022727272727272735
+      },
+      {
+        "season": 2025,
+        "model": "v62",
+        "market": "spread",
+        "games": 285,
+        "slope": -0.24472229797437153,
+        "bets": 17,
+        "roi": -0.3262032085561497
+      },
+      {
+        "season": 2026,
+        "model": "ridge",
+        "market": "total",
+        "games": 206,
+        "slope": 0.5770447366040539,
+        "bets": 16,
+        "roi": 0.07386363636363635
+      },
+      {
+        "season": 2026,
+        "model": "ridge",
+        "market": "spread",
+        "games": 206,
+        "slope": 0.7482667513813521,
+        "bets": 4,
+        "roi": -0.5227272727272727
+      },
+      {
+        "season": 2026,
+        "model": "mlp",
+        "market": "total",
+        "games": 206,
+        "slope": 0.5035518388553876,
+        "bets": 16,
+        "roi": 0.19318181818181818
+      },
+      {
+        "season": 2026,
+        "model": "mlp",
+        "market": "spread",
+        "games": 206,
+        "slope": 0.8515642561854121,
+        "bets": 4,
+        "roi": -0.5227272727272727
+      },
+      {
+        "season": 2026,
+        "model": "v62",
+        "market": "total",
+        "games": 206,
+        "slope": -0.04911694666576634,
+        "bets": 26,
+        "roi": -0.04545454545454545
+      },
+      {
+        "season": 2026,
+        "model": "v62",
+        "market": "spread",
+        "games": 206,
+        "slope": 0.7883713726918798,
+        "bets": 8,
+        "roi": 0.6704545454545454
+      }
+    ]
+  },
+  "ablations": [
+    {
+      "market": "total",
+      "dropped": "qb",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.47379225726134916,
+        "lo": 0.045053314194304785,
+        "hi": 0.9023980878298812,
+        "p": 0.015492253873063468,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "total",
+      "dropped": "efficiency_pace",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.7586220467644655,
+        "lo": 0.30369123022792827,
+        "hi": 1.2090983292480122,
+        "p": 0.0009995002498750624,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "total",
+      "dropped": "streaks",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.4323967328100129,
+        "lo": 0.07973347537936017,
+        "hi": 0.7924715017499249,
+        "p": 0.0074962518740629685,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "total",
+      "dropped": "weather_context",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.2817233505235791,
+        "lo": -0.10928691580986999,
+        "hi": 0.67617038501764,
+        "p": 0.08345827086456771,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "total",
+      "dropped": "injuries",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.2785240047599,
+        "lo": -0.07680380395969562,
+        "hi": 0.6501938999982453,
+        "p": 0.07596201899050475,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "total",
+      "dropped": "line_level",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.3604973388843903,
+        "lo": 0.02876215776558565,
+        "hi": 0.6906146535419465,
+        "p": 0.01649175412293853,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "spread",
+      "dropped": "qb",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.29171107702326704,
+        "lo": -0.3143011732987431,
+        "hi": 0.9036374514207077,
+        "p": 0.17641179410294852,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "spread",
+      "dropped": "efficiency_pace",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.23403141491048374,
+        "lo": -0.36103314581359464,
+        "hi": 0.8594979786419302,
+        "p": 0.21839080459770116,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "spread",
+      "dropped": "streaks",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.20812668241238216,
+        "lo": -0.2654381740488608,
+        "hi": 0.6829664500286604,
+        "p": 0.19940029985007496,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "spread",
+      "dropped": "weather_context",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.3016280924358972,
+        "lo": -0.15896254111543143,
+        "hi": 0.7550249586347577,
+        "p": 0.09895052473763119,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "spread",
+      "dropped": "injuries",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.20821417204091017,
+        "lo": -0.27204598677842307,
+        "hi": 0.674073202128928,
+        "p": 0.19640179910044978,
+        "reps": 2000,
+        "blocks": 215
+      }
+    },
+    {
+      "market": "spread",
+      "dropped": "line_level",
+      "n": 2761,
+      "slope": {
+        "estimate": 0.2303528233561461,
+        "lo": -0.20487442878059625,
+        "hi": 0.6535542072275595,
+        "p": 0.15142428785607195,
+        "reps": 2000,
+        "blocks": 215
+      }
+    }
+  ],
+  "permutations": null,
+  "latest_weights": {
+    "total": [
+      {
+        "name": "intercept",
+        "start": 0,
+        "min": -1.5,
+        "max": 1.5,
+        "weight": -0.2357176189492392,
+        "on_fence": false
+      },
+      {
+        "name": "line_level",
+        "start": 0,
+        "min": -0.08,
+        "max": 0.08,
+        "weight": -0.08,
+        "on_fence": true
+      },
+      {
+        "name": "qb_change_count",
+        "start": -0.8,
+        "min": -3,
+        "max": 1,
+        "weight": -0.6238854871753774,
+        "on_fence": false
+      },
+      {
+        "name": "qb_downgrade_sum",
+        "start": -0.6,
+        "min": -2,
+        "max": 0,
+        "weight": -0.14387344454275613,
+        "on_fence": false
+      },
+      {
+        "name": "qb_epa_sum",
+        "start": 0.5,
+        "min": -0.5,
+        "max": 1.5,
+        "weight": 0.2661454026220998,
+        "on_fence": false
+      },
+      {
+        "name": "qb_rookie_count",
+        "start": -0.5,
+        "min": -2,
+        "max": 0.5,
+        "weight": -0.3855713523275043,
+        "on_fence": false
+      },
+      {
+        "name": "off_epa_sum",
+        "start": 0.4,
+        "min": -0.5,
+        "max": 1.5,
+        "weight": 0.15166972801636244,
+        "on_fence": false
+      },
+      {
+        "name": "def_epa_sum",
+        "start": 0.4,
+        "min": -0.5,
+        "max": 1.5,
+        "weight": 0.27764787187875956,
+        "on_fence": false
+      },
+      {
+        "name": "pace_sum",
+        "start": 0.5,
+        "min": -0.5,
+        "max": 1.5,
+        "weight": 0.2283135875954731,
+        "on_fence": false
+      },
+      {
+        "name": "pass_rate_sum",
+        "start": 0.2,
+        "min": -0.5,
+        "max": 1,
+        "weight": 0.06927227118999922,
+        "on_fence": false
+      },
+      {
+        "name": "ou_resid_sum",
+        "start": -0.03,
+        "min": -0.15,
+        "max": 0.05,
+        "weight": -0.035518835516070865,
+        "on_fence": false
+      },
+      {
+        "name": "ctx_wind15",
+        "start": -1.5,
+        "min": -4,
+        "max": 0,
+        "weight": -1.751212379605965,
+        "on_fence": false
+      },
+      {
+        "name": "ctx_cold32",
+        "start": -0.5,
+        "min": -2,
+        "max": 0.5,
+        "weight": -0.12095979364432914,
+        "on_fence": false
+      },
+      {
+        "name": "ctx_dome",
+        "start": 0.3,
+        "min": -1,
+        "max": 1.5,
+        "weight": 0.6331302236741915,
+        "on_fence": false
+      },
+      {
+        "name": "short_rest_count",
+        "start": -0.3,
+        "min": -1.5,
+        "max": 0.5,
+        "weight": -0.12239985159906656,
+        "on_fence": false
+      },
+      {
+        "name": "ctx_division",
+        "start": -0.3,
+        "min": -1.5,
+        "max": 0.5,
+        "weight": -0.5236458576794873,
+        "on_fence": false
+      },
+      {
+        "name": "inj_ol_sum",
+        "start": -0.2,
+        "min": -1,
+        "max": 0.3,
+        "weight": -0.2499968227931129,
+        "on_fence": false
+      },
+      {
+        "name": "inj_skill_sum",
+        "start": -0.3,
+        "min": -1,
+        "max": 0.3,
+        "weight": 0.2566846228978843,
+        "on_fence": false
+      },
+      {
+        "name": "inj_def_sum",
+        "start": 0.3,
+        "min": -0.3,
+        "max": 1,
+        "weight": 0.6037513768902099,
+        "on_fence": false
+      },
+      {
+        "name": "ctx_postseason",
+        "start": 0,
+        "min": -2,
+        "max": 2,
+        "weight": 0.09053354695586949,
+        "on_fence": false
+      },
+      {
+        "name": "early_season",
+        "start": 0,
+        "min": -1.5,
+        "max": 1.5,
+        "weight": -0.04585640212317787,
+        "on_fence": false
+      }
+    ],
+    "spread": [
+      {
+        "name": "intercept",
+        "start": 0,
+        "min": -1.5,
+        "max": 1.5,
+        "weight": 0.08720373531681291,
+        "on_fence": false
+      },
+      {
+        "name": "line_level",
+        "start": 0,
+        "min": -0.05,
+        "max": 0.05,
+        "weight": 0.05,
+        "on_fence": true
+      },
+      {
+        "name": "qb_change_diff",
+        "start": -1,
+        "min": -3,
+        "max": 1,
+        "weight": -0.3487231239516122,
+        "on_fence": false
+      },
+      {
+        "name": "qb_downgrade_diff",
+        "start": -0.8,
+        "min": -2.5,
+        "max": 0,
+        "weight": -0.2622326287927486,
+        "on_fence": false
+      },
+      {
+        "name": "qb_epa_diff",
+        "start": 0.6,
+        "min": -0.5,
+        "max": 1.5,
+        "weight": 0.2979649077766567,
+        "on_fence": false
+      },
+      {
+        "name": "eff_off_epa_diff",
+        "start": 0.3,
+        "min": -0.5,
+        "max": 1,
+        "weight": 0.18799971011990738,
+        "on_fence": false
+      },
+      {
+        "name": "eff_def_epa_diff",
+        "start": -0.3,
+        "min": -1,
+        "max": 0.5,
+        "weight": -0.12396121056827254,
+        "on_fence": false
+      },
+      {
+        "name": "strength_elo_diff",
+        "start": 0.1,
+        "min": -0.3,
+        "max": 0.5,
+        "weight": 0.06160180969262845,
+        "on_fence": false
+      },
+      {
+        "name": "rest_diff",
+        "start": 0.05,
+        "min": -0.2,
+        "max": 0.3,
+        "weight": 0.04030034713034731,
+        "on_fence": false
+      },
+      {
+        "name": "rest_home_bye",
+        "start": 0.3,
+        "min": -0.5,
+        "max": 1,
+        "weight": -0.22701869552141488,
+        "on_fence": false
+      },
+      {
+        "name": "rest_away_bye",
+        "start": -0.3,
+        "min": -1,
+        "max": 0.5,
+        "weight": -0.3367973803935959,
+        "on_fence": false
+      },
+      {
+        "name": "ats_resid_diff",
+        "start": -0.03,
+        "min": -0.1,
+        "max": 0.05,
+        "weight": -0.057368147055579986,
+        "on_fence": false
+      },
+      {
+        "name": "inj_ol_diff",
+        "start": -0.3,
+        "min": -1,
+        "max": 0.3,
+        "weight": -0.02899117769660077,
+        "on_fence": false
+      },
+      {
+        "name": "inj_skill_diff",
+        "start": -0.3,
+        "min": -1,
+        "max": 0.3,
+        "weight": -0.5205944316690065,
+        "on_fence": false
+      },
+      {
+        "name": "inj_front_diff",
+        "start": -0.2,
+        "min": -1,
+        "max": 0.3,
+        "weight": -0.19449208664948775,
+        "on_fence": false
+      },
+      {
+        "name": "inj_secondary_diff",
+        "start": -0.2,
+        "min": -1,
+        "max": 0.3,
+        "weight": -0.2965887901447954,
+        "on_fence": false
+      },
+      {
+        "name": "ctx_neutral",
+        "start": 0,
+        "min": -1.5,
+        "max": 1.5,
+        "weight": -0.2058778969808139,
+        "on_fence": false
+      }
+    ]
+  },
+  "weights_by_season": [
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.45033232165488096,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.08,
+      "on_fence": true
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.539644328950775,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.3662948812757935,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.4033738245345499,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.27447419560235164,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.29973187904165954,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.4021695319861871,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.38102929972024335,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.16398839496369422,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.04399733431595707,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.5093268624873173,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": 0.12964820727080145,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.39118816632049064,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.32611168738580265,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.7482709045027478,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.13811538746242813,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.08624987724603754,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.4450958027211813,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": -0.1696662722367645,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.1048684844659812,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.10663487949131058,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.04041031176803724,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.45194410348494246,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.3222116111149241,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.4675220053518931,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.22951556851528143,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.16191549149145446,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.08009572813292933,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.02521038499121047,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.061019480274687184,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.4634455983823777,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.050277442179946605,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.12065302102077628,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.15727680866031374,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.07297983792070463,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.26230250295007895,
+      "on_fence": false
+    },
+    {
+      "season": 2016,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.43105362174581896,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.3421181292600583,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.06944501898783902,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.6552649250570527,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.2936918553980755,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.3712176570352601,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.37312306017212693,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.27966024278984186,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.40429298912998485,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.36304614218479647,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.14322958718987458,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.041794560934140815,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.337524304518669,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.23306723332263274,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.35413246111667285,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.3920665985955004,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.6127301906436764,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.14656205739867267,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.06367682534133282,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.46055638787225306,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": -0.10733464413859733,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.17635649625339758,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.22767745823250765,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.044893997505628766,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.4419658086858072,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.2601553870745048,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.4637744501783574,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.24371065839350756,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.16083724826294177,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.083868314575065,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.029603828975957154,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.09385908531944276,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.48964512594822956,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.054434943062367666,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.1453401378633914,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.010427517285775683,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.12436628720138301,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.3290244301401135,
+      "on_fence": false
+    },
+    {
+      "season": 2017,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.49845580126879935,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.1885002856584032,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.08,
+      "on_fence": true
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.7180762900316193,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.27291241090556306,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.34504946621737637,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.25751048740460925,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.2449327230077353,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.3343260489297395,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.35525625418954904,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.16674134558415496,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.044332056467760055,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.4830438082755582,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.41131550643131387,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.2848446446895604,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.34092235701497664,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.7349294175391643,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.20613270118535754,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.06885831512569651,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.3970416774907908,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": 0.037201621894674235,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.07324824948564078,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.3146737207871312,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.045474442828751134,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.6715415241971374,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.313189320678888,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.4317329385416503,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.20943606706376328,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.142452965772745,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.07775405833045092,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.02668148564266473,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.37514735852478215,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.8518960691697807,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.054168527172286436,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.04296427099474611,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.0017228625380311265,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.11440531745672736,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.35984684957899443,
+      "on_fence": false
+    },
+    {
+      "season": 2018,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.498396762558203,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.2627699571963458,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.08,
+      "on_fence": true
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.6030777865378191,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.10632215958027927,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.31686672559941603,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.23197753505978017,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.23963136467686366,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.3242974206750783,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.3425863271030045,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.14790959853687644,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.041467946063186045,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.7186267633687884,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.3684982290378384,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.22902524794370574,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.1465035702040873,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.7429891007769106,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.1967252034130548,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.06674521087667648,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.38136006698698743,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": -0.25109529125388635,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.12752281156994122,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.3004831220526095,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.04968248165719122,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.5395684226819228,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.49885449568240825,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.4102437326084374,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.2032827140067428,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.12298324289520467,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.07463036309044516,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.021613713608665062,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.47212011096846573,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.9982679616349119,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.0626190823260701,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.06460539216072957,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.20871455334764805,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.07894731209293789,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.40708783170938284,
+      "on_fence": false
+    },
+    {
+      "season": 2019,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.9267523733919648,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.21449151292765284,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.08,
+      "on_fence": true
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.4536435122927942,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.10249354737676217,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.30526362732510454,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.3132463917788242,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.208970553187968,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.3485569925927323,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.345626233846275,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.13929391599329763,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.03877476824428045,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.6295448835671529,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.5902366399980329,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.29468160664343596,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.18380622509032876,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.7887171166231787,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.17957636683581554,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.05412934290487256,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.40310523932651204,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": -0.22396458653752152,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.032517155628273654,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.04753106950431369,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.046754644364851446,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.49787290741835083,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.42916336773364766,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.3673338818121823,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.2131830492526784,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.09686221422322455,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.07585296677371967,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.014830831015722627,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.3728949990389694,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.6037766472285293,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.06157471025082852,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.04452824770238823,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.23863734548505516,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.038907309373637705,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.15404595318799194,
+      "on_fence": false
+    },
+    {
+      "season": 2020,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.8988634662777947,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.2612310493247914,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.08,
+      "on_fence": true
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.6347426985426057,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.1798754954691726,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.3124222392597533,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.37961525391203366,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.1998684016405835,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.3743491764479253,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.320589886185813,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.11658836564071656,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.04617293629367263,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.4465454201855574,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.47913637506150175,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.4868807538995141,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.13511693884080775,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.6709791947697186,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.2250974440729958,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.11461189537473403,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.49395031397793876,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": -0.3645244523442451,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.23030441411056007,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.06113381128712071,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.05,
+      "on_fence": true
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.45469980435849455,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.3130503291158769,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.34769547090880926,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.2127706321335396,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.10606343994885002,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.07442835886354307,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.01384877872517926,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.29351621337626993,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.42363173795215675,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.061700895542073635,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.05158651580746341,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.3329974063819578,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.039468151763190004,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.12264958320057213,
+      "on_fence": false
+    },
+    {
+      "season": 2021,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.8192308259076833,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.30773448486790744,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.08,
+      "on_fence": true
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.6518654104153365,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.15589577039121919,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.31972334094903204,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.5373590347788407,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.1875396144970828,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.32486066954484494,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.32158304477822663,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.10867617173645283,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.050185094547973486,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.7106052658288988,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.3003729915476635,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.5048063692883406,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.16037303027501315,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.5735656256100935,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.2237391739669468,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.08226387728982774,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.49100165591604567,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": -0.36937281611607287,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.22239270207174697,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.0713259401047231,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.05,
+      "on_fence": true
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.46221884088813675,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.26802325927160303,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.3472641624433056,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.19709587356864758,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.10778742503897253,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.07300498056705311,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.007750360985854034,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.2708714844152468,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.2871253403439712,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.06312992525779465,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.0018578647722282027,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.4365015100088413,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.1234278503991195,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.08276971810992523,
+      "on_fence": false
+    },
+    {
+      "season": 2022,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.47462965045603217,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.27151228194716276,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.08,
+      "on_fence": true
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.7089637895321149,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.10769992140498671,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.302859107365973,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.5911013729066961,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.18053435185822725,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.32819637890252423,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.29370863944654135,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.08941267031292353,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.04559790675636712,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.6686325629061416,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.17387835069503108,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.6047757091359731,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.19173575692035913,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.5948229778430401,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.22119518517477935,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.036944949727955374,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.45634100110350395,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": -0.19532582332721726,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.045818069541811265,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.039671216151239926,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.05,
+      "on_fence": true
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.41977916504719587,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.28319755667472607,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.32454729191206927,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.1921123508587273,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.06242391245870501,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.061739226485125316,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.006058989623208579,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.26065653963023405,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.16520367644796616,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.0559156370970403,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.04964210969243723,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.42679945779607315,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.03538659030921409,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.2643995208877369,
+      "on_fence": false
+    },
+    {
+      "season": 2023,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.8131664291775882,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.22887707533502494,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.08,
+      "on_fence": true
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.6572649401153494,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.1331247757096876,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.2896730724689076,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.48344379320637376,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.15913117402532198,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.25439078568835355,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.2789368809382616,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.06238817708470342,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.03731536463626546,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.7681248148568611,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.09274034543039446,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.642789386374762,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.03842513960798837,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.6136727809573678,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.20615773800953124,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.05339100909746682,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.45000175204367215,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": -0.13569997411100254,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.08176814151597285,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.044902970134731116,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.05,
+      "on_fence": true
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.42715100342874823,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.2456152551535505,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.31884865898639375,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.1653596119846727,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.08353677934012829,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.05563158558998212,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.021689864354880472,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.2060327985225572,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.25601913871469417,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.05710847419391327,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.0345877154284483,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.45833075350078734,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.061523937907754664,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.23822074383457043,
+      "on_fence": false
+    },
+    {
+      "season": 2024,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.7453834869160356,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.24515219197676916,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.08,
+      "on_fence": true
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.614663490455528,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.2298911731618576,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.28181837000097615,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.447601225696691,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.16336830452735027,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.24227201653625433,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.245674629576418,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.07377549492246338,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.03586787976146075,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.7182010288827239,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.12673984576262376,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.610374296005858,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.12543981691608896,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.4812265521957719,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.21058122662374915,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.15678852626048098,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.5329441376107507,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": -0.04046115036682824,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.03824383154559482,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.06975315937041449,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.05,
+      "on_fence": true
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.4752711534565859,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.2705945659402824,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.3037151320498679,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.18662715045927927,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.0599727966136665,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.06376374260396456,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.015867950124541647,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.2623275647015184,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.20802320370853858,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.05341882670066484,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.02624451097003678,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.525008905245792,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.1654229169817377,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.3215862425434537,
+      "on_fence": false
+    },
+    {
+      "season": 2025,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.03466048789558113,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.29101445979108,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.08,
+      "max": 0.08,
+      "weight": -0.08,
+      "on_fence": true
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "qb_change_count",
+      "start": -0.8,
+      "min": -3,
+      "max": 1,
+      "weight": -0.5925138988015946,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "qb_downgrade_sum",
+      "start": -0.6,
+      "min": -2,
+      "max": 0,
+      "weight": -0.1516754147906042,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "qb_epa_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.27440078534063156,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "qb_rookie_count",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.3990381017522285,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "off_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.17557856654696308,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "def_epa_sum",
+      "start": 0.4,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.24134656948083172,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "pace_sum",
+      "start": 0.5,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.24472955001269747,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "pass_rate_sum",
+      "start": 0.2,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.08054428011199583,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "ou_resid_sum",
+      "start": -0.03,
+      "min": -0.15,
+      "max": 0.05,
+      "weight": -0.03529902904661798,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "ctx_wind15",
+      "start": -1.5,
+      "min": -4,
+      "max": 0,
+      "weight": -1.7254556187353953,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "ctx_cold32",
+      "start": -0.5,
+      "min": -2,
+      "max": 0.5,
+      "weight": -0.12979118017453783,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "ctx_dome",
+      "start": 0.3,
+      "min": -1,
+      "max": 1.5,
+      "weight": 0.612456126967378,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "short_rest_count",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.11607765502743869,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "ctx_division",
+      "start": -0.3,
+      "min": -1.5,
+      "max": 0.5,
+      "weight": -0.5595320686367193,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "inj_ol_sum",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.2009152375737769,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "inj_skill_sum",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": 0.28941524779666805,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "inj_def_sum",
+      "start": 0.3,
+      "min": -0.3,
+      "max": 1,
+      "weight": 0.5873721450771437,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "ctx_postseason",
+      "start": 0,
+      "min": -2,
+      "max": 2,
+      "weight": 0.04347118079319755,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "total",
+      "name": "early_season",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.040586052362307244,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "intercept",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": 0.10878514509862039,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "line_level",
+      "start": 0,
+      "min": -0.05,
+      "max": 0.05,
+      "weight": 0.05,
+      "on_fence": true
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "qb_change_diff",
+      "start": -1,
+      "min": -3,
+      "max": 1,
+      "weight": -0.39822040590532587,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "qb_downgrade_diff",
+      "start": -0.8,
+      "min": -2.5,
+      "max": 0,
+      "weight": -0.2955578551183064,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "qb_epa_diff",
+      "start": 0.6,
+      "min": -0.5,
+      "max": 1.5,
+      "weight": 0.30111642284996115,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "eff_off_epa_diff",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": 0.18682629239489912,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "eff_def_epa_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.11963665715529376,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "strength_elo_diff",
+      "start": 0.1,
+      "min": -0.3,
+      "max": 0.5,
+      "weight": 0.05954719270900783,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "rest_diff",
+      "start": 0.05,
+      "min": -0.2,
+      "max": 0.3,
+      "weight": 0.02125980586450724,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "rest_home_bye",
+      "start": 0.3,
+      "min": -0.5,
+      "max": 1,
+      "weight": -0.24877856515208624,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "rest_away_bye",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.5,
+      "weight": -0.2973855498898215,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "ats_resid_diff",
+      "start": -0.03,
+      "min": -0.1,
+      "max": 0.05,
+      "weight": -0.05617963156278353,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "inj_ol_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.054660575128425926,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "inj_skill_diff",
+      "start": -0.3,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.519638646689517,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "inj_front_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.1718964129726951,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "inj_secondary_diff",
+      "start": -0.2,
+      "min": -1,
+      "max": 0.3,
+      "weight": -0.30243104095795414,
+      "on_fence": false
+    },
+    {
+      "season": 2026,
+      "market": "spread",
+      "name": "ctx_neutral",
+      "start": 0,
+      "min": -1.5,
+      "max": 1.5,
+      "weight": -0.07300520848560717,
+      "on_fence": false
+    }
+  ],
+  "fence_streak": {
+    "total:intercept": false,
+    "total:line_level": false,
+    "total:qb_change_count": false,
+    "total:qb_downgrade_sum": false,
+    "total:qb_epa_sum": false,
+    "total:qb_rookie_count": false,
+    "total:off_epa_sum": false,
+    "total:def_epa_sum": false,
+    "total:pace_sum": false,
+    "total:pass_rate_sum": false,
+    "total:ou_resid_sum": false,
+    "total:ctx_wind15": false,
+    "total:ctx_cold32": false,
+    "total:ctx_dome": false,
+    "total:short_rest_count": false,
+    "total:ctx_division": false,
+    "total:inj_ol_sum": false,
+    "total:inj_skill_sum": false,
+    "total:inj_def_sum": false,
+    "total:ctx_postseason": false,
+    "total:early_season": false,
+    "spread:intercept": false,
+    "spread:line_level": false,
+    "spread:qb_change_diff": false,
+    "spread:qb_downgrade_diff": false,
+    "spread:qb_epa_diff": false,
+    "spread:eff_off_epa_diff": false,
+    "spread:eff_def_epa_diff": false,
+    "spread:strength_elo_diff": false,
+    "spread:rest_diff": false,
+    "spread:rest_home_bye": false,
+    "spread:rest_away_bye": false,
+    "spread:ats_resid_diff": false,
+    "spread:inj_ol_diff": false,
+    "spread:inj_skill_diff": false,
+    "spread:inj_front_diff": false,
+    "spread:inj_secondary_diff": false,
+    "spread:ctx_neutral": false
+  }
+}

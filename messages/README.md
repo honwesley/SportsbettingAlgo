@@ -12,7 +12,7 @@ Rules requested by the project owner:
 
 **Start here for model work:** `2026-12-14-claude-model-status.md` (results so far, lessons, what's next). v6.2 is done (NFL totals confirmed at opening lines, college spreads not proven). Live paper tracking is running: see the status note.
 
-**NFL model v6.3 (Dec 14):** `2026-12-14-claude-nfl-model-outline.md` (what the model is, starting weights, fences, test plan; numbers in `../model/backtesting/nfl-v6.3-prior.json`) and `2026-12-14-claude-nfl-chatgpt-prompt.md` (prompt and files for ChatGPT to write the scripts). NFL comes before NBA for now.
+**NFL model v6.3 (Dec 14):** `2026-12-14-claude-nfl-model-outline.md` (what the model is, starting weights, fences, test plan; numbers in `../model/backtesting/nfl-v6.3-prior.json`) and `2026-12-14-claude-nfl-chatgpt-prompt.md` (prompt and files for ChatGPT to write the scripts). Review and first run: `2026-12-14-claude-v6.3-review.md`. NFL comes before NBA for now.
 
 **NBA model (Dec 14):** `2026-12-14-claude-nba-model-plan.md`: what the model is, starting feature weights, test plan. Step 1 of 3.
 

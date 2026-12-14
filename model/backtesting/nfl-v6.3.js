@@ -64,7 +64,7 @@ function sourceNumber(text, fallback = NaN) { const match = String(text || '').m
 function namedFeatures(row, market, baseline, mode, means, prior) {
   const n = row.nfl, x = row.extra, open = mode === 'open', values = {};
   const spec = prior[market], lineSpec = spec.find(item => item.name === 'line_level'), restSpec = spec.find(item => item.name === 'rest_diff');
-  const lineCenter = market === 'total' ? sourceNumber(lineSpec.source) : 0;
+  const lineCenter = market === 'total' && lineSpec ? sourceNumber(lineSpec.source) : 0; // line_level may be dropped in an ablation
   const restCap = restSpec ? sourceNumber(restSpec.source) : Infinity;
   values.intercept = 1;
   values.line_level = market === 'total' ? baseline - lineCenter : baseline;
@@ -359,7 +359,7 @@ function writeWeights(fit, settings, priorInfo, verdict, file = WEIGHTS_FILE) {
     fenceStreak[market + ':' + weight.name] = !!side && history.length >= 3 && history.every(entry => { const found = entry[market].find(item => item.name === weight.name); return found && Math.abs(found.weight - found[side]) <= 1e-8; });
   }
   const selectedModel = verdict ? { total: verdict.total.selected, total_live: verdict.total.live, spread: verdict.spread.selected, spread_live: verdict.spread.live } : old && old.selected_model ? old.selected_model : { total: 'ridge', total_live: false, spread: 'ridge', spread_live: false };
-  const payload = { model: priorInfo.prior.model, prior_sha256: priorInfo.sha256, fitted_at: snapshot.at, through_season: fit.season - 1, selection: settings, selected_model: selectedModel, ridge: { total: snapshot.total, spread: snapshot.spread }, mlp: fit.mlp, fence_streak, history };
+  const payload = { model: priorInfo.prior.model, prior_sha256: priorInfo.sha256, fitted_at: snapshot.at, through_season: fit.season - 1, selection: settings, selected_model: selectedModel, ridge: { total: snapshot.total, spread: snapshot.spread }, mlp: fit.mlp, fence_streak: fenceStreak, history };
   fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(payload, null, 2) + '\n'); return payload;
 }
 
