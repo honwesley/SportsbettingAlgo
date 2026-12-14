@@ -33,3 +33,5 @@ v6 brief (Elo ratings and a fitted model, for the AI writing the script): `2026-
 v6 Elo implementation note: `2026-12-14-codex-v6-elo-model.md`.
 
 v6.1 brief (features as a correction on top of the closing line, for the AI writing the script): `2026-12-14-claude-v6.1-features-brief.md`.
+
+v6.1 market-plus implementation note: `2026-12-14-codex-v6.1-market-plus.md`.
