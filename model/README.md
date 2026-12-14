@@ -8,10 +8,22 @@ Everything for the betting model that isn't the website. The site's live model s
   - `fetch.js`: the shared downloader. It's resumable, skips files it already has, retries with backoff, and never overwrites a raw file (old copies go to `versions/`).
   - `nflverse.js`: NFL from nflverse. Schedules with closing spread, total and moneyline; play-by-play, injuries, rosters, depth charts, snap counts, participation. 2011 to now, about 1 GB.
   - `coverage-nfl.js`: writes `reports/nfl-coverage.md`, what the download holds season by season.
+  - `hoopr.js`: NBA and men's college basketball from the sportsdataverse (hoopR) releases. Play-by-play, player and team box scores, schedules, one parquet file per season, 2012 to now. NBA is about 400 MB; college is about 100 MB a season.
+  - `nhl.js`: NHL from the league's own API (schedule, play-by-play and shift charts per game, stored gzipped) plus MoneyPuck shot files. About 2,900 requests a season, so a full run takes hours.
+  - `retrosheet.js`: MLB play-by-play (regular season and postseason) and game logs from Retrosheet, 2011 to now. Retrosheet's notice must travel with anything built from it (it's in the file).
+  - `espn-odds.js`: ESPN game summaries for the pregame lines in them (spread, total, moneyline), any league. Lines start about 2016 (NHL about 2020). Thousands of requests a season.
+  - `cfbd.js`: college football from CollegeFootballData with the free key. Per season: games, betting lines, advanced game stats, EPA by game, drives, pregame win probabilities, SP+/Elo/SRS/FPI (end-of-season, so they leak if used on that same season), recruiting, talent, FBS teams; then play-by-play week by week. 2011 to now is about 500 calls; it checks the free 1,000-a-month limit first and leaves the rest for next month.
+  - `keys.js`: free API keys (CollegeFootballData so far). Keys live in `~/.sports-algo/<name>.key`, outside this project, so they never reach GitHub. `node model/ingest/keys.js check cfbd` tests one.
+  - `cli.js`: shared `--from --to --only --sport --dry --pause` handling.
 - `reports/`: coverage reports.
 
 ```
 node model/ingest/nflverse.js            # download (run again any time to pick up new weeks)
 node model/ingest/coverage-nfl.js        # what you have
-node test/ingest.test.js                 # tests
+node model/ingest/hoopr.js               # NBA + college basketball (--sport nba to skip college)
+node model/ingest/retrosheet.js          # MLB
+node model/ingest/nhl.js --only moneypuck  # NHL shot files (fast); then node model/ingest/nhl.js for the rest (hours)
+node model/ingest/cfbd.js               # college football (needs the free key in ~/.sports-algo/cfbd.key)
+node model/ingest/espn-odds.js --sport nba # betting lines; also nhl, mlb, nfl, cfb, cbb
+node test/ingest.test.js && node test/ingest-sources.test.js && node test/cfbd.test.js   # tests
 ```

@@ -3,7 +3,7 @@
 // recorded in data/manifests/<source>.jsonl (url, time, HTTP status, bytes, sha256, path, license). A file that
 // is already in the manifest with a matching checksum is skipped, so a run can be stopped and started again.
 // Free sources only. No keys are written to the manifest.
-const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),zlib=require('zlib');
 
 const ROOT=path.resolve(__dirname,'../..');
 const DATA=process.env.SA_DATA_DIR||path.join(ROOT,'data');
@@ -17,7 +17,7 @@ function readManifest(source,dir=DATA){const p=manifestPath(source,dir);if(!fs.e
 function appendManifest(source,rec,dir=DATA){const p=manifestPath(source,dir);fs.mkdirSync(path.dirname(p),{recursive:true});fs.appendFileSync(p,JSON.stringify(rec)+'\n')}
 
 // one file. o: {source, sport, family, season, url, dest (relative to the data folder), license, refresh, dir,
-// retries, minBytes, headers}. Returns the manifest record ('skipped' when it was already there).
+// retries, minBytes, headers, gzip, check(buf) -> reason to reject or null}. Returns the manifest record ('skipped' when it was already there).
 async function download(o){const dir=o.dir||DATA,dest=path.join(dir,o.dest),rel=path.relative(dir,dest).split(path.sep).join('/');
  const have=readManifest(o.source,dir).get(rel);
  if(have&&!o.refresh&&fs.existsSync(dest)&&await sha256(dest)===have.sha256)return Object.assign({},have,{skipped:true});
@@ -29,7 +29,10 @@ async function download(o){const dir=o.dir||DATA,dest=path.join(dir,o.dest),rel=
   try{const r=await fetch(o.url,{headers:Object.assign({'User-Agent':'sports-algo-data/1.0'},o.headers||{})});
    if(r.status===404){const rec=Object.assign(base,{requested_at_utc:t0,received_at_utc:new Date().toISOString(),http_status:404,status:'missing',error:'not found'});appendManifest(o.source,rec,dir);return rec}
    if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{http:r.status,retry:r.status>=500||r.status===429});
-   const buf=Buffer.from(await r.arrayBuffer());
+   let buf=Buffer.from(await r.arrayBuffer());
+   if(o.check){const why=o.check(buf);if(why)throw Object.assign(new Error(why),{retry:false})}
+   // JSON from per-game APIs is stored gzipped (o.gzip) to save space; the checksum is of the stored bytes
+   if(o.gzip)buf=zlib.gzipSync(buf,{level:9,mtime:0});
    if(buf.length<(o.minBytes??1))throw Object.assign(new Error(`only ${buf.length} bytes`),{retry:true});
    const sum=crypto.createHash('sha256').update(buf).digest('hex');
    // a refreshed file that hasn't changed: nothing to keep, nothing to record

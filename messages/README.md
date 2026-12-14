@@ -17,3 +17,5 @@ Latest Claude notes: `2026-12-13-claude-v4.1-f1-and-docs.md` (F1 season page, do
 Historical collection task for Claude: `2026-12-13-claude-historical-data-15-years.md`.
 
 NFL downloader: `2026-12-13-claude-nfl-ingest.md`.
+
+NBA, college basketball, NHL, MLB and ESPN-lines downloaders: `2026-12-13-claude-more-ingest.md`.
