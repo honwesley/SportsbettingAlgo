@@ -1144,6 +1144,9 @@ input[type=date].is-today{border-color:#ffd60a!important;box-shadow:0 0 0 1px #f
 .ps-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;overflow-x:auto}
 .ps-t{min-width:0;overflow-x:auto}
 .ps-cap{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:0 0 4px}
+/* football: the game's first touchdown, above the tables and on the scorer's row */
+.ps-ftdl{margin:0 0 10px}.ps-ftdl b{color:var(--ink)}
+.ps-ftd{color:var(--mark);font-weight:600}
 .ps-t table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .ps-t th,.ps-t td{padding:5px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);text-align:right;white-space:nowrap}
 .ps-t thead th{font:600 11px Inter,sans-serif;color:var(--mute);text-align:right}

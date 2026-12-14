@@ -12,6 +12,7 @@ What's planned for v5 and later is in [ROADMAP.md](ROADMAP.md).
 ## v4: data for the model, playoff brackets and rankings
 
 ### Next (not tagged yet)
+- **Football: first touchdown.** The lab's player stats for NFL and college games show who scored the game's first touchdown (name, team, quarter and clock) above the tables, with a *first TD* tag on that player's row. *First touchdown of the game* is a new player bet next to *Any touchdown*, with Yes or No instead of a line; it settles from ESPN's scoring plays (a defensive or return touchdown counts, and no touchdown in the game means Yes loses). New test: `test/firsttd.test.js`.
 - **Model page** (`model.html`, in the menu): the paper-tracked v6.2 picks, NFL totals and college football spreads, each with the line it was logged at, the line now or at the close, a chart of every move, its closing line value and its result, plus each market's record, ROI and mean CLV with the verdict. The daily paper pass now also writes `model/reports/paper-v62.json` (`node tools/paper-v62.js --summary`), the copy the site reads; commit it to publish.
 - **Bet tracker: beat the close.** Pregame moneyline, spread and total bets pick up the sportsbook's closing line (DraftKings via ESPN) once the game starts, and each bet shows whether it beat it and by how much. *Beat the close* in the Bets tab and on the profile adds it up. Saved in the bet file as `closing_line` (docs/BETS_FORMAT.md).
 - **Model backtests on 15 seasons** (NFL 2011–2025, college football FBS from 2013), scored against the closing lines:

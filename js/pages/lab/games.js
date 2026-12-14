@@ -103,7 +103,7 @@ function psRender(){const body=$('psBody');if(!body)return;const here=LF.id&&LF.
  if(!here){$('psSrc').textContent='';body.innerHTML='<p class="cap">No game loaded.</p>';return}
  const J=LF.raw,P=J?PS.parse(J):[];$('psSrc').textContent=P.length?['ESPN box score',LF.st==='final'?'final':LF.last?'updated '+lfAgo():''].filter(Boolean).join(' · '):'';
  if(!P.length){body.innerHTML=`<p class="cap">${LF.st==='pre'||LF.st==='wait'?'The game hasn’t started yet.':'No box score yet.'}</p>`;return}
- const f=PS.fam(st.sport),mine=P.filter(p=>p.side===PSV.side||(!p.side&&PSV.side==='a')),live=LF.st==='live';
+ const N0=names(),f=PS.fam(st.sport),mine=P.filter(p=>p.side===PSV.side||(!p.side&&PSV.side==='a')),live=LF.st==='live';
  const sit=(J&&(J.situation||(J.header&&J.header.competitions&&J.header.competitions[0]&&J.header.competitions[0].situation)))||{};
  const sid=x=>x&&String((x.athlete&&x.athlete.id)||x.playerId||x.id||'');
  const fmt=v=>v==null||v===''||(typeof v==='number'&&!isFinite(v))?'–':typeof v==='number'?String(Math.round(v*10)/10):String(v);
@@ -124,13 +124,13 @@ function psRender(){const body=$('psBody');if(!body)return;const here=LF.id&&LF.
   const th=(l,key,cls='')=>{const sel=S.k===key;return `<th scope="col" class="${cls}${sel?' on':''}" aria-sort="${sel?(S.d<0?'descending':'ascending'):'none'}"><button type="button" class="ps-so" data-t="${id}" data-k="${esc(key)}">${esc(l)}<i aria-hidden="true">${sel?(key===''?(S.d<0?'':'↑'):(S.d<0?'↓':'↑')):''}</i></button></th>`};
   const n=cols.length+2;
   return `<div class="ps-t"><p class="ps-cap">${title}</p><table><thead><tr>${th('Player','','ps-pc')}${cols.map(c=>th(c.l,c.l,c.hi?'ps-hi':'')).join('')}<th><span class="vh">Bet</span></th></tr></thead><tbody>${R.map(p=>{const isOn=on.has(p.id),op=PSV.open===id+':'+p.id;
-   return `<tr class="ps-r${p.dnp?' dnp':''}${isOn?' on':''}${op?' open':''}" data-pk="${esc(id+':'+p.id)}"><th scope="row" class="ps-pl" tabindex="0"><span class="ps-nm">${isOn?`<i class="ps-on" title="${f==='mlb'?(cat==='batting'?'At bat now':'Pitching now'):'On the floor now'}"><span class="vh">In the game now</span></i>`:''}<b><span class="ps-sh">${esc(p.short||p.name)}</span><span class="ps-fn">${esc(p.name)}</span></b></span><small>${p.jersey?'#'+esc(p.jersey)+' · ':''}${esc(p.pos)}${p.starter?' · starter':''}${p.dnp?' · did not play':''}</small></th>${cols.map(c=>`<td${c.hi?' class="ps-hi"':''}>${esc(cv(p,c,cat).show)}</td>`).join('')}<td><button type="button" class="ps-bet" data-pid="${esc(p.id)}" title="Bet on ${esc(p.name)}">+ Bet</button></td></tr>
+   return `<tr class="ps-r${p.dnp?' dnp':''}${isOn?' on':''}${op?' open':''}" data-pk="${esc(id+':'+p.id)}"><th scope="row" class="ps-pl" tabindex="0"><span class="ps-nm">${isOn?`<i class="ps-on" title="${f==='mlb'?(cat==='batting'?'At bat now':'Pitching now'):'On the floor now'}"><span class="vh">In the game now</span></i>`:''}<b><span class="ps-sh">${esc(p.short||p.name)}</span><span class="ps-fn">${esc(p.name)}</span></b></span><small>${p.jersey?'#'+esc(p.jersey)+' · ':''}${esc(p.pos)}${p.starter?' · starter':''}${p.dnp?' · did not play':''}${p.v.firstTD===1?' · <b class="ps-ftd">first TD</b>':''}</small></th>${cols.map(c=>`<td${c.hi?' class="ps-hi"':''}>${esc(cv(p,c,cat).show)}</td>`).join('')}<td><button type="button" class="ps-bet" data-pid="${esc(p.id)}" title="Bet on ${esc(p.name)}">+ Bet</button></td></tr>
    <tr class="ps-x${op?' open':''}" aria-hidden="${!op}"><td colspan="${n}"><div class="ps-xw"><div class="ps-xi">${op?psCard(p,J):''}</div></div></td></tr>`}).join('')}</tbody></table></div>`};
  let h='';
  if(f==='bb')h=table('bb','',mine,PSCOLS.bb,Object.keys((mine[0]||{}).cats||{})[0]);
  else if(f==='hk'){const sk=mine.filter(p=>!p.goalie);h=table('hk','Skaters',sk,PSCOLS.hk,'forwards')+table('hkG','Goalies',mine.filter(p=>p.goalie),PSCOLS.hkG,'goalies')}
  else if(f==='mlb'){const has=c=>mine.filter(p=>p.cats[c]);h=table('mlbB','Batting',has('batting'),PSCOLS.mlbB,'batting')+table('mlbP','Pitching',has('pitching'),PSCOLS.mlbP,'pitching')}
- else{const has=c=>mine.filter(p=>p.cats[c]);h=table('fbP','Passing',has('passing'),PSCOLS.fbP,'passing')+table('fbR','Rushing',has('rushing'),PSCOLS.fbR,'rushing')+table('fbC','Receiving',has('receiving'),PSCOLS.fbC,'receiving')}
+ else{const has=c=>mine.filter(p=>p.cats[c]);const ft=PS.firstTD(J,P),pn=['','1st','2nd','3rd','4th'];h=`<p class="cap ps-ftdl">First touchdown: ${ft?`<b>${esc(ft.name||'unknown')}</b>${ft.side?` (${esc(N0[ft.side]||'')})`:''}${ft.period?` · ${ft.period<=4?pn[ft.period]:'OT'}${ft.clock?' '+esc(ft.clock):''}`:''}`:LF.st==='final'?'none (no touchdowns)':'not yet'}</p>`+table('fbP','Passing',has('passing'),PSCOLS.fbP,'passing')+table('fbR','Rushing',has('rushing'),PSCOLS.fbR,'rushing')+table('fbC','Receiving',has('receiving'),PSCOLS.fbC,'receiving')}
  body.innerHTML=h||'<p class="cap">No stats for this team yet.</p>';
  {const xi=PSV.open&&body.querySelector('tr.ps-x.open .ps-xi'),pid=PSV.open&&PSV.open.split(':')[1],p=xi&&P.find(q=>q.id===pid);if(p)psAth(xi,p)}}
 // the expanded player card: headshot, a game photo from ESPN's news and highlights (else any recent ESPN photo of the player, else a team card), full name, season stats
@@ -175,16 +175,18 @@ function otPlayers(){const here=LF.id&&LF.sp===st.sport,P=here&&LF.raw?PS.parse(
  $('oPlayer').hidden=!P.length;$('oPName').hidden=!!P.length;
  if(P.length){const g=k=>P.filter(p=>p.side===k&&!p.dnp).sort((a,b)=>a.name.localeCompare(b.name));$('oPlayer').innerHTML=[['a',N.a],['h',N.h]].map(([k,n])=>`<optgroup label="${esc(n)}">${g(k).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.pos?` (${esc(p.pos)})`:''}</option>`).join('')}</optgroup>`).join('');if(cur&&P.some(p=>p.id===cur))$('oPlayer').value=cur}
  const sv=$('oStat').value;$('oStat').innerHTML=PS.props(st.sport).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');if(sv&&PS.props(st.sport).some(p=>p[0]===sv))$('oStat').value=sv;
- $('w_oLine').hidden=$('oStat').value==='anyTD';
+ otYN();
  $('oGame').textContent=here?`Game: ${N.a} @ ${N.h}${P.length?'':' · type the name: the player list comes from the box score once the game starts'}`:'No game loaded: load one from the header so the bet can settle itself. Otherwise you mark it won or lost.'}
 function otBet(){const here=LF.id&&LF.sp===st.sport,N=names();$('oErr').textContent='';
  if(OT.kind==='text'){const d=$('oDesc').value.trim();if(!d){$('oErr').textContent='Say what the bet is first.';return null}return{rule:{m:'other'},label:d}}
  const P=here&&LF.raw?PS.parse(LF.raw):[],p=P.find(x=>x.id===$('oPlayer').value),name=p?p.name:$('oPName').value.trim(),stat=$('oStat').value,L=num($('oLine').value);
  if(!name){$('oErr').textContent='Pick or type the player.';return null}
- if(stat!=='anyTD'&&!isFinite(L)){$('oErr').textContent='Enter the line, like 25.5.';return null}
- const rule={m:'prop',pid:p?p.id:null,pname:name,stat,L:stat==='anyTD'?0.5:L,p:$('oOU').value};return{rule,label:PS.label(st.sport,rule)}}
+ if(!PS.yesNo(stat)&&!isFinite(L)){$('oErr').textContent='Enter the line, like 25.5.';return null}
+ const rule={m:'prop',pid:p?p.id:null,pname:name,stat,L:PS.yesNo(stat)?0.5:L,p:$('oOU').value};return{rule,label:PS.label(st.sport,rule)}}
 document.querySelector('#oKind').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){OT.kind=b.dataset.k;otKind()}});
-$('oStat').addEventListener('change',()=>{$('w_oLine').hidden=$('oStat').value==='anyTD'});
+// yes/no stats (any touchdown, first touchdown) have no line: the over/under box becomes Yes or No
+function otYN(){const yn=PS.yesNo($('oStat').value),o=$('oOU').options;$('w_oLine').hidden=yn;$('l_oOU').textContent=yn?'Yes or no':'Over or under';o[0].textContent=yn?'Yes':'Over';o[1].textContent=yn?'No':'Under'}
+$('oStat').addEventListener('change',otYN);
 ['oLine','oDesc','oPName'].forEach(id=>$(id).addEventListener('input',()=>{$('oErr').textContent=''}));
 $('oLog').addEventListener('click',()=>{const o=otBet();if(!o)return;btTicket({listed:NaN,cost:NaN,mp:NaN,edge:NaN,power:NaN},o.rule,o.label,null,'other')});
 $('oLeg').addEventListener('click',()=>{const o=otBet();if(!o)return;plPush(o.rule,o.label);$('plErr').textContent='';document.getElementById('plLegs').scrollIntoView({behavior:'smooth',block:'nearest'})});

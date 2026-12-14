@@ -8,7 +8,7 @@ const PROPS={
  bb:[['points','Points'],['rebounds','Rebounds'],['assists','Assists'],['threes','Threes made'],['steals','Steals'],['blocks','Blocks'],['pra','Pts + Reb + Ast'],['pr','Pts + Reb'],['pa','Pts + Ast']],
  hk:[['goals','Goals'],['assists','Assists'],['hpoints','Points (G + A)'],['shots','Shots on goal'],['saves','Saves'],['hits','Hits'],['blockedShots','Blocked shots']],
  mlb:[['hits','Hits'],['homeRuns','Home runs'],['RBIs','RBIs'],['runs','Runs scored'],['hrr','Hits + Runs + RBIs'],['walks','Walks'],['pK','Strikeouts (pitcher)'],['pOuts','Outs recorded (pitcher)']],
- fb:[['passingYards','Passing yards'],['passingTouchdowns','Passing TDs'],['completions','Completions'],['rushingYards','Rushing yards'],['receivingYards','Receiving yards'],['receptions','Receptions'],['rushRecYards','Rush + Rec yards'],['anyTD','Any touchdown (1+)']]};
+ fb:[['passingYards','Passing yards'],['passingTouchdowns','Passing TDs'],['completions','Completions'],['rushingYards','Rushing yards'],['receivingYards','Receiving yards'],['receptions','Receptions'],['rushRecYards','Rush + Rec yards'],['anyTD','Any touchdown (1+)'],['firstTD','First touchdown of the game']]};
 const fam=sp=>sp==='nba'||sp==='cbb'?'bb':sp==='nhl'?'hk':sp==='mlb'?'mlb':'fb';
 const props=sp=>PROPS[fam(sp)];
 const propLabel=(sp,k)=>{const x=props(sp).find(p=>p[0]===k);return x?x[1]:k};
@@ -31,7 +31,26 @@ function parse(j){const box=(j&&j.boxscore&&j.boxscore.players)||[],c=(j&&j.head
   v.hpoints=(v.goals||0)+(v.assists||0);v.shots=v.shotsTotal;v.completions=v.completions;v.rushRecYards=(v.rushingYards||0)+(v.receivingYards||0);v.anyTD=(v.rushingTouchdowns||0)+(v.receivingTouchdowns||0);
   // baseball: a pitcher's strikeouts and outs from the pitching table (the batting table has strikeouts too)
   v.hrr=(v.hits||0)+(v.runs||0)+(v.RBIs||0);const pc=p.cats.pitching;if(pc){const at=k=>pc.stats[pc.keys.indexOf(k)];v.pK=num(at('strikeouts'));const ip=String(at('fullInnings.partInnings')??'');const m=ip.match(/^(\d+)(?:\.(\d))?$/);v.pOuts=m?(+m[1])*3+(+m[2]||0):NaN}}
+ // football: who scored the game's first touchdown (1 for that player, 0 for everyone else; NaN until a touchdown or the final)
+ if(fam0(j)==='fb'){const ft=firstTD(j,out),done=final(j);for(const p of out)p.v.firstTD=ft?(ft.id===p.id?1:0):done?0:NaN}
  return out}
+const final=j=>{const c=(j&&j.header&&j.header.competitions&&j.header.competitions[0])||{};return!!(c.status&&c.status.type&&c.status.type.completed)};
+// a summary is football if its box score has passing/rushing/receiving tables or its scoring plays are touchdowns and field goals
+const fam0=j=>((j&&j.boxscore&&j.boxscore.players)||[]).some(T=>(T.statistics||[]).some(S=>/^(passing|rushing|receiving)$/.test(S.name||'')))||((j&&j.scoringPlays)||[]).some(isTD)?'fb':'';
+const isTD=p=>!!p&&(/^TD$/i.test((p.scoringType&&p.scoringType.abbreviation)||'')||/touchdown/i.test((p.scoringType&&(p.scoringType.name||p.scoringType.displayName))||'')||/touchdown/i.test((p.type&&p.type.text)||'')||/^TD$/i.test((p.type&&p.type.abbreviation)||''));
+// the game's first touchdown and who scored it: {id, name, side, text, period, clock}, {id:null,...} when the scorer can't be matched to the box score, null before any touchdown.
+// ESPN's scoring plays come in game order. The scorer is the play's "scorer" participant when ESPN gives one, otherwise the name the play's text starts with
+// ("Dalton Kincaid 12 Yd pass from Josh Allen (Tyler Bass Kick)" → Dalton Kincaid; "Jeremiyah Love 3 Yd Run" → Jeremiyah Love). Defensive and return touchdowns count too.
+function firstTD(j,P){const list=(j&&j.scoringPlays&&j.scoringPlays.length?j.scoringPlays:((j&&j.plays)||[]).filter(p=>p&&p.scoringPlay));
+ const td=list.find(isTD);if(!td)return null;P=P||parse(j);
+ const tid=String((td.team&&td.team.id)||''),mates=P.filter(p=>!tid||p.teamId===tid||!p.teamId);
+ const part=(td.participants||[]).find(x=>x&&x.athlete&&(!x.type||/scorer/i.test(x.type)))||null,pid=part&&String(part.athlete.id||'');
+ let p=pid&&P.find(x=>x.id===pid);
+ const who=(String(td.text||'').match(/^(.+?)\s+\d+\s*(?:yd|yard)/i)||[])[1]||'';
+ if(!p&&who){const w=nrm(who.replace(/\./g,'. ')),parts=w.split(' ').filter(Boolean),last=parts[parts.length-1]||'',ini=(parts[0]||'')[0]||'';
+  p=mates.find(x=>nrm(x.name)===w)||mates.find(x=>{const n=nrm(x.name).split(' ');return n[n.length-1]===last&&n[0][0]===ini})||mates.filter(x=>nrm(x.name).split(' ').pop()===last).length===1&&mates.find(x=>nrm(x.name).split(' ').pop()===last)||null}
+ const c=(j&&j.header&&j.header.competitions&&j.header.competitions[0])||{},side=((c.competitors||[]).find(t=>String(t.id??(t.team&&t.team.id))===tid)||{}).homeAway;
+ return{id:p?p.id:null,name:p?p.name:who,side:side==='home'?'h':side==='away'?'a':'',text:td.text||'',period:(td.period&&td.period.number)||0,clock:(td.clock&&td.clock.displayValue)||''}}
 // news and highlight pictures from the same summary whose caption names the player (an in-game photo for the player card)
 function photo(j,p){if(!j||!p)return '';const last=nrm(p.name).split(' ').filter(Boolean).pop();if(!last||last.length<3)return '';
  const out=[];const add=(url,cap)=>{if(url&&cap&&!/^espn\./.test(cap)&&!/stitcher/.test(url))out.push({url,cap:nrm(cap)})};
@@ -47,9 +66,10 @@ function value(j,rule){const P=parse(j);const p=P.find(x=>rule.pid&&x.id===Strin
 // win / loss / push for a player-stat bet, or null when it can't be decided from this summary
 function outcome(rule,j){if(!rule||rule.m!=='prop')return null;const r=value(j,rule);if(!r.found||!isFinite(r.v))return null;
  if(r.dnp)return 'void';
- if(rule.stat==='anyTD')return(r.v>=1)===(rule.p!=='u')?'win':'loss';
+ if(rule.stat==='anyTD'||rule.stat==='firstTD')return(r.v>=1)===(rule.p!=='u')?'win':'loss';
  const d=(r.v-rule.L)*(rule.p==='u'?-1:1);return Math.abs(d)<1e-9?'push':d>0?'win':'loss'}
-const label=(sp,rule)=>rule.stat==='anyTD'?`${rule.pname} ${rule.p==='u'?'no touchdown':'scores a touchdown'}`:`${rule.pname} ${rule.p==='u'?'under':'over'} ${rule.L} ${propLabel(sp,rule.stat).toLowerCase()}`;
+const yesNo=k=>k==='anyTD'||k==='firstTD';
+const label=(sp,rule)=>rule.stat==='anyTD'?`${rule.pname} ${rule.p==='u'?'no touchdown':'scores a touchdown'}`:rule.stat==='firstTD'?`${rule.pname} ${rule.p==='u'?'does not score the first touchdown':'scores the first touchdown'}`:`${rule.pname} ${rule.p==='u'?'under':'over'} ${rule.L} ${propLabel(sp,rule.stat).toLowerCase()}`;
 // columns for the lab's player table
 const COLS={bb:[['MIN','minutes'],['PTS','points'],['REB','rebounds'],['AST','assists'],['3PM','threes'],['STL','steals'],['BLK','blocks'],['PF','fouls']],
  hk:[['G','goals'],['A','assists'],['PTS','hpoints'],['SOG','shots'],['HIT','hits'],['TOI','timeOnIce'],['+/-','plusMinus']],
@@ -57,5 +77,5 @@ const COLS={bb:[['MIN','minutes'],['PTS','points'],['REB','rebounds'],['AST','as
  fbP:[['C/ATT','completions'],['YDS','passingYards'],['TD','passingTouchdowns'],['INT','interceptions']],
  fbR:[['CAR','rushingAttempts'],['YDS','rushingYards'],['TD','rushingTouchdowns']],
  fbC:[['REC','receptions'],['YDS','receivingYards'],['TD','receivingTouchdowns'],['TGT','receivingTargets']]};
-return{parse,value,outcome,props,propLabel,label,COLS,fam,nrm,photo}})();
+return{parse,value,outcome,props,propLabel,label,COLS,fam,nrm,photo,firstTD,yesNo}})();
 if(typeof module!=='undefined')module.exports={PS};
