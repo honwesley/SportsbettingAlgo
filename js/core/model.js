@@ -73,6 +73,8 @@ function model(I,cfg){if(cfg.poss==='mma')return mmaModel(I,cfg);if(cfg.poss==='
  const hk=cfg.poss==='hk',tied=I.hs===I.as;
  // hockey: a tie at the end of regulation (or in overtime) still has a winner to come; a goal in overtime ends it
  if(hk&&I.period>cfg.per&&!tied){tRem=0}else if(hk&&tRem<=0&&tied&&I.period>=cfg.per)tRem=1e-3;
+ // a finished game (I.final, from the live feed) has nothing left to play, whatever the period box says
+ if(I.final){tRem=0;el=Math.max(el,L)}
  const f=tRem/L,curM=I.hs-I.as,curT=I.hs+I.as,sdM=I.sdM||cfg.sdM,sdT=I.sdT||cfg.sdT;
  let sM=Math.max(sdM*Math.sqrt(f),.45),sT=Math.max(sdT*Math.sqrt(f),.45);
  let pm=0,pt=0;
@@ -359,7 +361,10 @@ function dist(I,cfg,r){
  if(cfg.poss!=='hk')ot=pm.get(0)||0;
  return{pm,pt,cells,max,best,ot,pOT};
 }
-function fairLine(map,sign){let best=0,bd=9;for(let x=-150;x<=400;x+=.5){const a=sumIf(map,k=>sign*(k-x)>0),b=sumIf(map,k=>sign*(k-x)<0),d=Math.abs(a-b);if(d<bd){bd=d;best=x}}return best}
+// the line that splits the outcomes most evenly, searched over the outcomes' own range (a fixed range
+// broke on big totals: anything past it came back as the range's first value)
+function fairLine(map,sign){let lo=Infinity,hi=-Infinity;for(const k of map.keys()){if(k<lo)lo=k;if(k>hi)hi=k}if(!isFinite(lo))return 0;
+ let best=0,bd=9;for(let x=Math.floor(lo)-1;x<=Math.ceil(hi)+1;x+=.5){const a=sumIf(map,k=>sign*(k-x)>0),b=sumIf(map,k=>sign*(k-x)<0),d=Math.abs(a-b);if(d<bd){bd=d;best=x}}return best}
 const power=(mp,price)=>isFinite(mp)&&price>0&&price<1?Math.max(0,Math.min(10,5+50*(mp-price))):NaN;
 const verdict=x=>!isFinite(x)?'':x>=8?'Strong':x>=6?'Lean':x>4?'Fair, no edge':x>2?'Overpriced':'Avoid';
 // o = {yn: Yes/No contracts, mlTeam/spTeam: 'h'|'a' team the contract asks about}

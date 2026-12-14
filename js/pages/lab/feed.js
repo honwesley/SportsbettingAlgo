@@ -66,7 +66,8 @@ function lfApply(r){if(LF.sp!==st.sport)return;const c=SPORTS[LF.sp];
  if(r.state==='in'&&LF.snap!=null){if(lfPrices()===LF.snap&&LIVEP.some(k=>$(k).value!=='')){LIVEP.forEach(k=>$(k).value='');LF.note='The game has started, so the pregame prices were cleared from Live Lines. Type in the current prices to price the bets.'}LF.snap=null}
  const set=(id,v)=>{if(v==null||v===''&&id!=='clock'||LF.held.has(id))return;const s=String(v);if($(id).value!==s)$(id).value=s};
  if(isFinite(r.as))set('as',r.as);if(isFinite(r.hs))set('hs',r.hs);
- const per=r.half&&c.per%2===0?'ht':String(Math.min(r.period||1,c.per+1));if(!LF.held.has('period')&&$('period').querySelector(`option[value="${per}"]`))$('period').value=per;
+ // a final game is at least at the end of regulation: ESPN's final summary can carry no period, which read as the 1st
+ const per=r.final?String(Math.min(Math.max(r.period||0,c.per),c.per+1)):r.half&&c.per%2===0?'ht':String(Math.min(r.period||1,c.per+1));if(!LF.held.has('period')&&$('period').querySelector(`option[value="${per}"]`))$('period').value=per;
  if(r.final||r.endPer)set('clock','0:00');else if(!r.half&&r.clock)set('clock',r.clock);
  if(c.poss!=='bb'&&r.poss!=null){set('poss',r.poss);if(r.poss&&r.ytg!=null)set('ytg',r.ytg);if(c.poss==='fb'&&r.poss&&r.dd)set('dd',r.dd)}
  if(r.run){set('runA',r.run.a);set('runH',r.run.h);set('runMin',r.run.min)}

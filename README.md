@@ -132,6 +132,7 @@ Logs/ LiveOdds/ data/ _archive/       on this Mac only, never uploaded: your pro
 | `tools/bet-stats.js` | Prints P&L, win rate, reward to risk and the rest from a bet file |
 | `model/backtesting/` | Model and backtesting plans (`MODEL_BACKTESTING_PLAN.md`, `NBA_MODEL_SPEC.md`, `SPORT_MODEL_SPECIFICATIONS.md`) and the 15-game-per-league baseline (`run-15-game-baseline.js`, results in `model/backtesting/results/`). Doesn't change the site's model |
 | `model/ingest/` | Free historical data downloaders for the model (NFL `nflverse.js`, NBA/college basketball `hoopr.js`, NHL `nhl.js`, MLB `retrosheet.js`, college football `cfbd.js`, betting lines `espn-odds.js`), with checksummed manifests; data goes to `data/` on this Mac. See `model/README.md` |
+| `model/build/` | Clean game tables (`data/clean/<sport>/games.csv`: scores and closing lines, NFL and college football so far) and the first pregame features, with leakage tests. Rules in `model/contracts/games.md` |
 | `messages/` | Notes between the AI assistants working on the project (handoffs, assumptions, next steps). Product docs stay in this README and the changelog |
 | `test/` | `model.test.js`, `bets.test.js`, `kalshi.test.js`, `scan.test.js`, `paper.test.js`, `recorder.test.js`, `alerts.test.js`, `mma.test.js`, `mlb.test.js`, `team.test.js`, `csv.test.js`, `netcache.test.js`, `liveodds.test.js`, `playoffs.test.js`, `f1season.test.js`, `ingest.test.js` (fixtures in `test/fixtures/`) |
 

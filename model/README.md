@@ -15,6 +15,11 @@ Everything for the betting model that isn't the website. The site's live model s
   - `cfbd.js`: college football from CollegeFootballData with the free key. Per season: games, betting lines, advanced game stats, EPA by game, drives, pregame win probabilities, SP+/Elo/SRS/FPI (end-of-season, so they leak if used on that same season), recruiting, talent, FBS teams; then play-by-play week by week. 2011 to now is about 500 calls; it checks the free 1,000-a-month limit first and leaves the rest for next month.
   - `keys.js`: free API keys (CollegeFootballData so far). Keys live in `~/.sports-algo/<name>.key`, outside this project, so they never reach GitHub. `node model/ingest/keys.js check cfbd` tests one.
   - `cli.js`: shared `--from --to --only --sport --dry --pause` handling.
+- `build/`: turns raw downloads into one clean game table per league, `data/clean/<sport>/games.csv`, following `contracts/games.md` (every column is PREGAME or RESULT).
+  - `common.js`: the column list, result columns, validation, CSV, coverage report.
+  - `nfl.js`, `cfb.js`: the NFL and college football tables (scores plus closing lines). Each also writes `reports/<sport>-games.md`.
+  - `features.js`: the first pregame features (each team's form so far), built only from games that finished before kickoff. `test/leakage.test.js` proves no later result can move them.
+- `contracts/games.md`: the game-table rules and the known leakage traps in the raw data.
 - `reports/`: coverage reports.
 
 ```
@@ -25,5 +30,6 @@ node model/ingest/retrosheet.js          # MLB
 node model/ingest/nhl.js --only moneypuck  # NHL shot files (fast); then node model/ingest/nhl.js for the rest (hours)
 node model/ingest/cfbd.js               # college football (needs the free key in ~/.sports-algo/cfbd.key)
 node model/ingest/espn-odds.js --sport nba # betting lines; also nhl, mlb, nfl, cfb, cbb
-node test/ingest.test.js && node test/ingest-sources.test.js && node test/cfbd.test.js   # tests
+node model/build/nfl.js && node model/build/cfb.js   # clean game tables (offline, from what's downloaded)
+node test/ingest.test.js && node test/ingest-sources.test.js && node test/cfbd.test.js && node test/leakage.test.js   # tests
 ```

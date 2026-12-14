@@ -8,6 +8,8 @@ function read(){const c=SPORTS[st.sport],n=k=>num($(k).value),z=k=>{const v=n(k)
  ODDS.forEach(k=>{I[k]=toProb($(k).value,st.fmt);$(k).classList.toggle('bad',$(k).value.trim()!==''&&!isFinite(I[k]));
   const h=$('h_'+k);if(h)h.textContent=isFinite(I[k])?`${(I[k]*100).toFixed(1)}% · ${toAm(I[k])} · ${(1/I[k]).toFixed(2)}`:$(k).value.trim()?'Not a valid price':''});
  if(isMLB()){const p=$('period').value;I.half=$('half').value==='bot'?'bot':'top';I.outs=pre?0:+$('outs').value||0;I.bases=pre?0:+$('bases').value&7;I.final=p==='99';I.clock=0;I.poss=0;bbDia(pre||I.final||I.outs>=3)}
+ // the followed game is over: the model plays nothing more out (the period box alone can be wrong, ESPN sometimes sends no period once a game ends)
+ if(!pre&&typeof LF!=='undefined'&&LF.st==='final'&&LF.id&&LF.sp===st.sport)I.final=true;
  I.blow=st.blowOn!==false;$('blowTog').setAttribute('aria-pressed',I.blow);$('blowTxt').textContent=I.blow?'On':'Off';
  return I}
 

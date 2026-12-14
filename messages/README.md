@@ -19,3 +19,5 @@ Historical collection task for Claude: `2026-12-13-claude-historical-data-15-yea
 NFL downloader: `2026-12-13-claude-nfl-ingest.md`.
 
 NBA, college basketball, NHL, MLB and ESPN-lines downloaders: `2026-12-13-claude-more-ingest.md`.
+
+Clean game tables and leakage tests: `2026-12-14-claude-game-tables.md`.
