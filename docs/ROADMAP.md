@@ -1,8 +1,8 @@
 # Roadmap
 
-Where Sports Algo should end up, and how to get there from v4. The first half is the **north star**: what the ideal site and model look like when they're done. The second half turns that into **v5 to v10**, ordered so each version stands on the last. You can't tune a model before you can measure it, and you shouldn't build a phone site or accounts until the desktop site has settled. Items move to [CHANGELOG.md](CHANGELOG.md) when they ship. Nothing here is fixed.
+Where Sports Algo should end up, and how to get there from v4. The first half is the **north star**: what the ideal site and model look like when they're done. The second half turns that into staged releases, ordered so each version stands on the last. You can't tune a model before you can measure it, and you shouldn't build a phone site or accounts until the desktop site has settled. Items move to [CHANGELOG.md](CHANGELOG.md) when they ship. Nothing here is fixed.
 
-The detailed model plans live in [model/backtesting/](../model/backtesting/): the replay and backtesting plan, the per-sport model specs and the first 15-game baseline. The v5, v6 and v8 items below follow them. Notes between the AI assistants go in [messages/](../messages/).
+The detailed model plans live in [model/backtesting/](../model/backtesting/): the replay and backtesting plan, the per-sport model specs, the Idea Lab and the hypothesis/total-model protocol. Notes between the AI assistants go in [messages/](../messages/).
 
 ---
 
@@ -174,7 +174,7 @@ The ideal site feels like **one calm, fast instrument panel**. It answers "what 
 
 ---
 
-## The plan: v5 to v10
+## The plan: v5 onward
 
 ### Release tags through Christmas (defined 2026-12-14)
 - `v5.0` points to `f68c8da`, the first Measure/Model-page checkpoint. It is a retrospective milestone tag.
@@ -183,7 +183,7 @@ The ideal site feels like **one calm, fast instrument panel**. It answers "what 
 - `v7.1` is the Wednesday 2026-12-23 hardening release after test runs 2 and 3. No new features enter after `v7.0` unless they fix a verified release problem.
 - `v7.2` is the Thursday 2026-12-24 Christmas lock: slate/lines verified, bankroll and limits set, recorder healthy, and go/no-go recorded.
 
-The roadmap themes `v8.0` Simulate, `v9.0` phone/cloud and `v10.0` Scale remain unchanged after Christmas.
+After Christmas the roadmap is `v8.0` Idea Lab, `v9.0` Hypothesis Lab, `v10.0` Total Model, `v11.0` Go Anywhere and `v12.0` Scale.
 
 ### v5: Measure (data and backtesting)
 *Know how good the current model really is before changing it.*
@@ -219,22 +219,45 @@ The roadmap themes `v8.0` Simulate, `v9.0` phone/cloud and `v10.0` Scale remain 
 - **Dashboards**: bankroll, CLV and calibration of your bets, plus the model scorecards from v5 and v6.
 - **Accessibility pass** (contrast, keyboard, chart tables, reduced motion) and **performance pass** (cache-first paint, lazy charts, smarter polling).
 
-### v8: Simulate (sport engines)
-*Replace the generic time-and-score model with a real simulation per sport, one sport at a time, each shipped only when it beats v6 in the backtest.*
-- **Basketball**: a possession simulation with lineups on the floor, foul trouble and end-game strategy.
-- **Football**: a drive and play simulation with an expected-points base, fourth-down decisions and the clock.
-- **Hockey**: goal rates by strength state, goalie quality, score effects and pull timing.
-- **Baseball**: batter versus pitcher event rates, times through the order, bullpen, park and weather.
-- **Player ratings** feeding all four, and **player props** priced from the same simulations.
-- **Ensemble**: simulation, a fitted live win-probability model (trained on your logs) and the market, with learned weights per sport and game state.
+### v8: Idea Lab
+*Capture, deduplicate and check ideas before spending confirmation data on them.*
+- Give every raw idea a permanent ID and record its source, mechanism and intended sport/market.
+- Check free-data availability, timestamps, leakage risk and whether the idea is distinct from earlier work.
+- Prototype only on discovery data and record all material variants.
+- End each review as **Promote**, **Park**, **Merge**, **Reject** or **Needs data**. Only Promote creates a formal hypothesis; an attractive discovery result is not evidence.
+- Begin with the team-strength, availability, matchup, market-behavior, live-state, regime and decision-policy ideas in `model/backtesting/IDEA_LAB.md`.
 
-### v9: Go anywhere (phone and the cloud)
+### v9: Hypothesis Lab
+*Test Wesley's and the project's model hypotheses in isolation before they can affect the combined model.*
+- Maintain a permanent hypothesis registry with one falsifiable claim, mechanism, direction, population, primary endpoint, minimum useful effect, multiplicity family, fixed sample/stopping rule and untouched confirmation set per hypothesis.
+- Separate discovery data from confirmation data. Exploration can generate a hypothesis but cannot confirm it.
+- Test related hypotheses as one family with Holm correction; cluster uncertainty by game/week rather than treating snapshots as independent.
+- Give every hypothesis one verdict: **Confirmed**, **Rejected** or **Inconclusive**. Only Confirmed hypotheses enter the candidate library; Inconclusive ones wait for more forward data.
+- Candidate families include team/player ratings, rest/travel, injuries/lineups, weather, pace/efficiency, game-state effects, market-reaction lag, and the sport engines below:
+  - basketball possession simulation with lineups, foul trouble and end-game strategy
+  - football drive/play simulation with expected points, fourth downs and clock management
+  - hockey strength-state/goalie/score-effect and pull-timing model
+  - baseball batter-pitcher, bullpen, park and weather model
+  - MMA fighter-specific striking, grappling and finish model
+- Full protocol and registry fields: `model/backtesting/HYPOTHESIS_TESTING_PLAN.md`.
+
+### v10: Total Model
+*Compile confirmed hypotheses into one calibrated model, then test that locked model on a different untouched holdout.*
+- Freeze the eligible component list before assembly. Confirmation makes a hypothesis eligible, not automatically useful when correlated signals are combined.
+- Fit each sport/market jointly on total-model build data with the market as its prior; measure every component's incremental contribution and shrink redundant signals.
+- Learn only registered interactions, ensemble weights and calibration in the build zone.
+- Freeze the complete architecture, feature schema, parameters, calibration and policy hashes before opening the total-model final holdout.
+- Compare once against the previous champion and no-vig market on Brier score, log loss, calibration and segment stability. Keep hit-rate policy and betting-edge/ROI claims separate.
+- A final-holdout failure sends the model back to research. A post-holdout change is a new version and requires new forward data.
+- Only a passing locked model goes to live paper tracking; real-money use still requires sustained forward evidence.
+
+### v11: Go anywhere (phone and the cloud)
 *Take the site off one Mac.*
 - **The phone app** (installable PWA): Now, My bets, Quick log, one-game view, with push notifications.
 - **Cloud recorder and database**: logging runs on a schedule even when the Mac is off; Logs data moves into the database, with export kept.
 - **Real accounts and sync** between desktop and phone, replacing the file-based password.
 
-### v10: Scale (more markets, friends, risk)
+### v12: Scale (more markets, friends, risk)
 *Grow what the model can price and who can use it.*
 - **New leagues** where feeds and odds exist: soccer (EPL, MLS, Champions League), WNBA, tennis; **F1 betting** if a free odds source appears.
 - **Correlated parlays and same-game parlays** priced from the simulations.

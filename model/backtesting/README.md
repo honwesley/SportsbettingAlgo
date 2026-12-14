@@ -3,6 +3,8 @@
 This directory contains model design and backtesting specifications. It does not change the current website model.
 
 - `MODEL_BACKTESTING_PLAN.md`: complete replay, data, evaluation, leakage, policy, and 264-test plan.
+- `IDEA_LAB.md`: the `v8.0` idea intake, feasibility workflow, dispositions and initial idea bank.
+- `HYPOTHESIS_TESTING_PLAN.md`: the `v9.0` hypothesis registry/testing gates and `v10.0` total-model assembly/final-holdout protocol.
 - `NBA_MODEL_SPEC.md`: detailed possession-level NBA neural-network design.
 - `SPORT_MODEL_SPECIFICATIONS.md`: detailed designs for NBA, CBB, NFL, CFB, NHL, MLB, and MMA.
 - `v5-current-model.js`, `v6-elo-model.js`: backtests on `data/clean/<sport>/games.csv` (NFL 2011-2025, college football FBS). Results are in `results/`. Run with `node model/backtesting/<name>.js`; each prints a scorecard and a SUMMARY line.

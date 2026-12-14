@@ -70,7 +70,7 @@ function modelCard(g){if(g.st!=='in')return '';
  const bar=isFinite(wH)?`<div class="pgm-wp"><b>${pct(wA)}</b><div class="pgm-wp-bar" role="img" aria-label="${esc(short(g.a,SP))} ${pct(wA)}, ${esc(short(g.h,SP))} ${pct(wH)}"><i style="width:${(wA*100).toFixed(1)}%"></i></div><b>${pct(wH)}</b></div>`:'';
  const P=(o.picks||[]).slice(0,3);
  return `<section class="pg-grp pgm-card pgm-mini"><h2>Model<small>${P.length?`${(o.picks||[]).length} pick${(o.picks||[]).length>1?'s':''}`:'pass'}</small></h2>${bar}
-  ${P.length?`<ul>${P.map(lineRow).join('')}</ul>`:`<p class="pg-none">No line beats the model by ${(S.thresh*100).toFixed(1)} pts right now.</p>`}</section>`}
+  ${P.length?`<ul>${P.map(lineRow).join('')}</ul>`:`<p class="pg-none">No line is positive EV and either 70%+ likely to hit or ${(S.thresh*100).toFixed(1)} pts of edge right now.</p>`}</section>`}
 
 // the Log box: the line (spreads and totals), your price and the stake, all filled in from the model and all
 // changeable, since the book's number may have moved by the time you bet

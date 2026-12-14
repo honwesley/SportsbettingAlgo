@@ -87,7 +87,7 @@
     <ul>
       <li>EV is long-run: a +EV bet still loses often. A 55% bet loses 45% of the time.</li>
       <li>Small edges (1–3 points) are common and fragile; large "edges" usually mean the model is missing something (an injury, a goalie change, weather).</li>
-      <li>Sports Algo's <b>Power score</b> turns edge into 0–10: 5 means fair, each 2 points of edge adds or subtracts 1, and 10 is 10+ points of edge.</li>
+      <li>Sports Algo's <b>Power score</b> (0–10) is built around winning: 70% of it is the model's chance the bet hits (from its projected margin and points: 50% = 0, 70% = 5, 90%+ = 10) and 30% is edge (5 = fair price). A bet that costs more than the model thinks it's worth is capped at 5, so it never shows as a Lean or Strong.</li>
     </ul>
   </section>
   <section class="sec" id="bankroll">

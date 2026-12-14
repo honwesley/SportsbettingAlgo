@@ -1,0 +1,1834 @@
+[
+ {
+  "league": "nhl",
+  "settings": {
+   "lambda": 100000,
+   "decay": 0.01
+  },
+  "markets": {
+   "ml": {
+    "type": "ml",
+    "sigma": null,
+    "tiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 911,
+       "hit": 0.6915477497255763,
+       "predicted": 0.6929769817403624,
+       "roi": -0.028578060782400022
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 4412,
+       "hit": 0.5936083408884859,
+       "predicted": 0.5918809131431276,
+       "roi": -0.02309064480937996
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 2185,
+       "hit": 0.5231121281464531,
+       "predicted": 0.5222525478339446,
+       "roi": -0.0327581221274081
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 6586,
+       "hit": 0.43319161858487704,
+       "predicted": 0.4372566474951234,
+       "roi": -0.03502358248910896
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 922,
+       "hit": 0.5151843817787418,
+       "predicted": 0.4964673200883867,
+       "roi": -0.007480386497491661
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ],
+     "hitOnly": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 858,
+       "hit": 0.6981351981351981,
+       "predicted": 0.6952819031473924,
+       "roi": -0.022878387916685766
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 2706,
+       "hit": 0.6134515890613451,
+       "predicted": 0.6131973263157615,
+       "roi": -0.024906053878758747
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 3944,
+       "hit": 0.5400608519269777,
+       "predicted": 0.5395981030321692,
+       "roi": -0.03021354749763595
+      }
+     ]
+    },
+    "holdoutTiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 375,
+       "hit": 0.7306666666666667,
+       "predicted": 0.7110424278820954,
+       "roi": 0.005572516767688745
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 768,
+       "hit": 0.6328125,
+       "predicted": 0.5912414871739241,
+       "roi": 0.04609448209352171
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 257,
+       "hit": 0.556420233463035,
+       "predicted": 0.5178472572745078,
+       "roi": 0.04800680294131318
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 1397,
+       "hit": 0.42090193271295634,
+       "predicted": 0.427856053526278,
+       "roi": -0.049580950485971935
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 3,
+       "hit": 0.6666666666666666,
+       "predicted": 0.5019965775018592,
+       "roi": 0.2619047619047619
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ]
+    },
+    "winners": {
+     "games": 7508,
+     "hit": 0.5845764517847629,
+     "marketHit": 0.5837773042088439,
+     "brier": 0.23972929025786985,
+     "marketBrier": 0.23970634608765976,
+     "bands": [
+      {
+       "band": "50-60%",
+       "games": 4887,
+       "predicted": 0.5492165207663028,
+       "hit": 0.5504399427051361
+      },
+      {
+       "band": "60-70%",
+       "games": 2325,
+       "predicted": 0.6383221763265331,
+       "hit": 0.6391397849462366
+      },
+      {
+       "band": "70-80%",
+       "games": 289,
+       "predicted": 0.7274792417113026,
+       "hit": 0.71280276816609
+      },
+      {
+       "band": "80-90%",
+       "games": 7,
+       "predicted": 0.8110083530174741,
+       "hit": 1
+      },
+      {
+       "band": "90-100%",
+       "games": 0,
+       "predicted": null,
+       "hit": null
+      }
+     ]
+    }
+   },
+   "total": {
+    "type": "total",
+    "sigma": {
+     "2015": 2.1286179530086056,
+     "2016": 2.1172307789797076,
+     "2017": 2.1224733500080903,
+     "2018": 2.1446056866875867,
+     "2019": 2.155859782812122,
+     "2020": 2.1622413163392156,
+     "2021": 2.1670430156797003
+    },
+    "tiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 4762,
+       "hit": 0.4972862957937585,
+       "predicted": 0.5289064564513458,
+       "roi": -0.04701996869153639
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 2746,
+       "hit": 0.492923574605742,
+       "predicted": 0.5249942498921695,
+       "roi": -0.053102032708734356
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 7508,
+       "hit": 0.49572153734590285,
+       "predicted": 0.527503282148106,
+       "roi": -0.049244442291856046
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ],
+     "hitOnly": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 7508,
+       "hit": 0.49572153734590285,
+       "predicted": 0.527503282148106,
+       "roi": -0.049244442291856046
+      }
+     ]
+    },
+    "holdoutTiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 3,
+       "hit": 1,
+       "predicted": 0.5267973214910839,
+       "roi": 0.6060606060606061
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 1397,
+       "hit": 0.537023186237846,
+       "predicted": 0.5229219190201349,
+       "roi": 0.024142643326608933
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 1400,
+       "hit": 0.537714712471994,
+       "predicted": 0.5229277075227053,
+       "roi": 0.02538961038961034
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ]
+    },
+    "winners": null
+   }
+  }
+ },
+ {
+  "league": "mlb",
+  "settings": {
+   "lambda": 10000,
+   "decay": 0.01
+  },
+  "markets": {
+   "ml": {
+    "type": "ml",
+    "sigma": null,
+    "tiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 48,
+       "hit": 0.6956521739130435,
+       "predicted": 0.6840668255993788,
+       "roi": -0.014517173938926637
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 2079,
+       "hit": 0.5852608929532006,
+       "predicted": 0.5884252341560327,
+       "roi": -0.04619025944894758
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 3395,
+       "hit": 0.5139791937581274,
+       "predicted": 0.5171766216560457,
+       "roi": -0.05710592256812732
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 365,
+       "hit": 0.37888198757763975,
+       "predicted": 0.41904050320899827,
+       "roi": -0.04175933134573019
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 3109,
+       "hit": 0.4690961057520543,
+       "predicted": 0.47270998704755074,
+       "roi": -0.005486858773578619
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 1925,
+       "hit": 0.48226544622425627,
+       "predicted": 0.48313577295112026,
+       "roi": -0.06414128590726573
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 123,
+       "hit": 0.5178571428571429,
+       "predicted": 0.48239114436332925,
+       "roi": -0.048001988585256714
+      }
+     ],
+     "hitOnly": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 86,
+       "hit": 0.7142857142857143,
+       "predicted": 0.6828412506174599,
+       "roi": -0.021452660763929883
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 1336,
+       "hit": 0.6077116512992456,
+       "predicted": 0.6080048478661059,
+       "roi": -0.066672726900461
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 4100,
+       "hit": 0.5305847480463487,
+       "predicted": 0.5358717407128403,
+       "roi": -0.07060322750773043
+      }
+     ]
+    },
+    "holdoutTiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 18,
+       "hit": 0.7058823529411765,
+       "predicted": 0.6718701857735131,
+       "roi": 0.030084324688491624
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 421,
+       "hit": 0.5866666666666667,
+       "predicted": 0.5938899598855321,
+       "roi": -0.04918434392081928
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 516,
+       "hit": 0.5178197064989518,
+       "predicted": 0.5238570827654278,
+       "roi": -0.07438504249044516
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 38,
+       "hit": 0.53125,
+       "predicted": 0.42485796982517615,
+       "roi": 0.30116170149062216
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 549,
+       "hit": 0.4723320158102767,
+       "predicted": 0.4692033389336783,
+       "roi": 0.004999151691836996
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 338,
+       "hit": 0.5,
+       "predicted": 0.48678982900752116,
+       "roi": -0.044892998180504365
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 30,
+       "hit": 0.37037037037037035,
+       "predicted": 0.497523754907655,
+       "roi": -0.33356926449080854
+      }
+     ]
+    },
+    "winners": {
+     "games": 4981,
+     "hit": 0.5518972093957036,
+     "marketHit": 0.5561132302750452,
+     "brier": 0.2449295309086586,
+     "marketBrier": 0.24494703477171398,
+     "bands": [
+      {
+       "band": "50-60%",
+       "games": 4216,
+       "predicted": 0.5423047946828525,
+       "hit": 0.5332068311195446
+      },
+      {
+       "band": "60-70%",
+       "games": 748,
+       "predicted": 0.6257765141498722,
+       "hit": 0.6537433155080213
+      },
+      {
+       "band": "70-80%",
+       "games": 17,
+       "predicted": 0.7123966247145407,
+       "hit": 0.7058823529411765
+      },
+      {
+       "band": "80-90%",
+       "games": 0,
+       "predicted": null,
+       "hit": null
+      },
+      {
+       "band": "90-100%",
+       "games": 0,
+       "predicted": null,
+       "hit": null
+      }
+     ]
+    }
+   },
+   "total": {
+    "type": "total",
+    "sigma": {
+     "2015": 3.8648451453907104,
+     "2016": 3.8833522350636582,
+     "2017": 3.9071777700164168,
+     "2018": 3.9412691400149145,
+     "2019": 3.9520213191507167,
+     "2020": 3.9856612062358283,
+     "2021": 3.991152607095838
+    },
+    "tiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 81,
+       "hit": 0.6625,
+       "predicted": 0.6040890162331867,
+       "roi": 0.2615039281705948
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 6328,
+       "hit": 0.5578163771712159,
+       "predicted": 0.5445609815897402,
+       "roi": 0.062018733478914914
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 6824,
+       "hit": 0.5022181428789965,
+       "predicted": 0.5129423927917408,
+       "roi": -0.039486305019716804
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 116,
+       "hit": 0.6608695652173913,
+       "predicted": 0.5986224435295052,
+       "roi": 0.25940438871473376
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 2859,
+       "hit": 0.5810510732790526,
+       "predicted": 0.5561233143953408,
+       "roi": 0.10327832363509176
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 9182,
+       "hit": 0.5135410764872521,
+       "predicted": 0.5223674154886168,
+       "roi": -0.018841211065128084
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 1076,
+       "hit": 0.5196078431372549,
+       "predicted": 0.5018857436265545,
+       "roi": -0.0076039202433255074
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ],
+     "hitOnly": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 164,
+       "hit": 0.65,
+       "predicted": 0.593916465705043,
+       "roi": 0.23503325942350334
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 13069,
+       "hit": 0.5282354823228284,
+       "predicted": 0.5277776389518023,
+       "roi": 0.00808297219652223
+      }
+     ]
+    },
+    "holdoutTiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 2,
+       "hit": 0.5,
+       "predicted": 0.5935053086043693,
+       "roi": -0.04545454545454547
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 1135,
+       "hit": 0.5450324976787372,
+       "predicted": 0.5399478326123296,
+       "roi": 0.03844613536243435
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 1319,
+       "hit": 0.5071428571428571,
+       "predicted": 0.5146526474127445,
+       "roi": -0.03039492728651202
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 5,
+       "hit": 0.6666666666666666,
+       "predicted": 0.5914597789478062,
+       "roi": 0.16363636363636364
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 353,
+       "hit": 0.5623100303951368,
+       "predicted": 0.5524207474726467,
+       "roi": 0.06850373422611399
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 1958,
+       "hit": 0.5168359166221272,
+       "predicted": 0.5234692536133068,
+       "roi": -0.012721701179310969
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 140,
+       "hit": 0.5367647058823529,
+       "predicted": 0.5017748773154891,
+       "roi": 0.024025974025974044
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ]
+    },
+    "winners": null
+   }
+  }
+ },
+ {
+  "league": "mma",
+  "settings": {
+   "lambda": 1000,
+   "decay": 0.01
+  },
+  "markets": {
+   "ml": {
+    "type": "ml",
+    "sigma": null,
+    "tiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 65,
+       "hit": 0.859375,
+       "predicted": 0.8977052635401446,
+       "roi": -0.0060035119285747176
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 141,
+       "hit": 0.8848920863309353,
+       "predicted": 0.7980339308100391,
+       "roi": 0.13191339275393127
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 444,
+       "hit": 0.7188940092165899,
+       "predicted": 0.7141510946483685,
+       "roi": -0.004628012448178851
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 784,
+       "hit": 0.5727272727272728,
+       "predicted": 0.5669355925790762,
+       "roi": 0.011531323686922496
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 176,
+       "hit": 0.45454545454545453,
+       "predicted": 0.4970394928778598,
+       "roi": -0.06118715797936145
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 78,
+       "hit": 0.3684210526315789,
+       "predicted": 0.5037047518590738,
+       "roi": -0.14872040828875363
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 615,
+       "hit": 0.47775947281713343,
+       "predicted": 0.5082922090836737,
+       "roi": -0.030959265533940385
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 914,
+       "hit": 0.5027870680044593,
+       "predicted": 0.5006934565711383,
+       "roi": 0.02558065187229258
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 3,
+       "hit": 0,
+       "predicted": 0.3600678012936573,
+       "roi": -1
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ],
+     "hitOnly": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 107,
+       "hit": 0.8962264150943396,
+       "predicted": 0.8736618346730058,
+       "roi": 0.060168626527454874
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 102,
+       "hit": 0.8484848484848485,
+       "predicted": 0.7807417578031077,
+       "roi": 0.10657406748633243
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 427,
+       "hit": 0.7320574162679426,
+       "predicted": 0.7182808500220702,
+       "roi": 0.0010134349489757197
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 408,
+       "hit": 0.6408977556109726,
+       "predicted": 0.6177832938149264,
+       "roi": 0.0035849040831290317
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 566,
+       "hit": 0.5599284436493739,
+       "predicted": 0.536294063201144,
+       "roi": 0.02434021122216084
+      }
+     ]
+    },
+    "holdoutTiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 15,
+       "hit": 1,
+       "predicted": 0.9106157361941274,
+       "roi": 0.1426479656427331
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 21,
+       "hit": 0.8571428571428571,
+       "predicted": 0.7980766727118772,
+       "roi": 0.10663782271933823
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 90,
+       "hit": 0.7586206896551724,
+       "predicted": 0.7099774242289355,
+       "roi": 0.057262912942611856
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 114,
+       "hit": 0.5803571428571429,
+       "predicted": 0.5878805273683945,
+       "roi": -0.029861113168842907
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 35,
+       "hit": 0.5714285714285714,
+       "predicted": 0.50576690038022,
+       "roi": 0.15303350476268893
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 73,
+       "hit": 0.6111111111111112,
+       "predicted": 0.5992584113676744,
+       "roi": 0.04615470385448819
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 199,
+       "hit": 0.5435897435897435,
+       "predicted": 0.5112310584249734,
+       "roi": 0.05534035521321078
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 3,
+       "hit": 0.3333333333333333,
+       "predicted": 0.5584805948633044,
+       "roi": -0.38888888888888884
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ]
+    },
+    "winners": {
+     "games": 1583,
+     "hit": 0.6664560960202148,
+     "marketHit": 0.6645609602021478,
+     "brier": 0.21162968200780527,
+     "marketBrier": 0.21089314901907436,
+     "bands": [
+      {
+       "band": "50-60%",
+       "games": 669,
+       "predicted": 0.5450691259903987,
+       "hit": 0.5680119581464873
+      },
+      {
+       "band": "60-70%",
+       "games": 471,
+       "predicted": 0.6485343401933171,
+       "hit": 0.6794055201698513
+      },
+      {
+       "band": "70-80%",
+       "games": 275,
+       "predicted": 0.742005413998976,
+       "hit": 0.7418181818181818
+      },
+      {
+       "band": "80-90%",
+       "games": 140,
+       "predicted": 0.8390297248973632,
+       "hit": 0.9071428571428571
+      },
+      {
+       "band": "90-100%",
+       "games": 28,
+       "predicted": 0.9298534322256603,
+       "hit": 0.8571428571428571
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "league": "cfb",
+  "settings": {
+   "lambda": 10000,
+   "decay": 0.01
+  },
+  "markets": {
+   "spread": {
+    "type": "spread",
+    "sigma": {
+     "2017": 14.701359126446425,
+     "2018": 14.677099968014188,
+     "2019": 14.691553174223428,
+     "2020": 14.64006342724336,
+     "2021": 14.655726345899579,
+     "2022": 14.665730315845035,
+     "2023": 14.628113177461318,
+     "2024": 14.594704423849898,
+     "2025": 14.56703387409829,
+     "2026": 14.535499943748178
+    },
+    "tiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 6,
+       "hit": 0.6666666666666666,
+       "predicted": 0.5980425996404127,
+       "roi": 0.2727272727272727
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 1087,
+       "hit": 0.5314553990610329,
+       "predicted": 0.5350954014527435,
+       "roi": 0.014301246131972842
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 6618,
+       "hit": 0.5029230769230769,
+       "predicted": 0.511271863189604,
+       "roi": -0.039163163823182474
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 7,
+       "hit": 0.5714285714285714,
+       "predicted": 0.5961505270497024,
+       "roi": 0.0909090909090909
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 142,
+       "hit": 0.5827338129496403,
+       "predicted": 0.5519952388968044,
+       "roi": 0.11011523687580012
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 6316,
+       "hit": 0.5024979854955681,
+       "predicted": 0.5162864549880402,
+       "roi": -0.03997063734239234
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 1246,
+       "hit": 0.521311475409836,
+       "predicted": 0.5018640358857814,
+       "roi": -0.004669487815555292
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ],
+     "hitOnly": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 7,
+       "hit": 0.5714285714285714,
+       "predicted": 0.5961505270497024,
+       "roi": 0.0909090909090909
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 7704,
+       "hit": 0.507006874669487,
+       "predicted": 0.514616461553159,
+       "roi": -0.03149485509298667
+      }
+     ]
+    },
+    "holdoutTiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 92,
+       "hit": 0.5714285714285714,
+       "predicted": 0.537665555339132,
+       "roi": 0.08992094861660056
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 810,
+       "hit": 0.50375,
+       "predicted": 0.509981876447279,
+       "roi": -0.03782267115600451
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 22,
+       "hit": 0.5909090909090909,
+       "predicted": 0.5531434487666764,
+       "roi": 0.12809917355371903
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 688,
+       "hit": 0.5162241887905604,
+       "predicted": 0.5146173014771418,
+       "roi": -0.014270613107822521
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 192,
+       "hit": 0.4816753926701571,
+       "predicted": 0.5017454472215482,
+       "roi": -0.08001893939393942
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ]
+    },
+    "winners": {
+     "games": 7711,
+     "hit": 0.7582674101932304,
+     "marketHit": 0.7581377253274543,
+     "brier": 0.1584530965798737,
+     "marketBrier": 0.15833027772700622,
+     "bands": [
+      {
+       "band": "50-60%",
+       "games": 1742,
+       "predicted": 0.5613513679732512,
+       "hit": 0.547646383467279
+      },
+      {
+       "band": "60-70%",
+       "games": 1697,
+       "predicted": 0.650504540976849,
+       "hit": 0.6588096641131408
+      },
+      {
+       "band": "70-80%",
+       "games": 1266,
+       "predicted": 0.7501987097496616,
+       "hit": 0.7701421800947867
+      },
+      {
+       "band": "80-90%",
+       "games": 1269,
+       "predicted": 0.8455900786538502,
+       "hit": 0.8849487785657998
+      },
+      {
+       "band": "90-100%",
+       "games": 1737,
+       "predicted": 0.9590224404129325,
+       "hit": 0.9654576856649395
+      }
+     ]
+    }
+   },
+   "total": {
+    "type": "total",
+    "sigma": {
+     "2017": 15.976728638554434,
+     "2018": 16.026542587391326,
+     "2019": 15.94683266096156,
+     "2020": 15.895511677450525,
+     "2021": 15.960515507599874,
+     "2022": 15.882965430117203,
+     "2023": 15.78171943125183,
+     "2024": 15.7407013441378,
+     "2025": 15.711922432616667,
+     "2026": 15.66782019431643
+    },
+    "tiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 11,
+       "hit": 0.45454545454545453,
+       "predicted": 0.6170376106938261,
+       "roi": -0.13223140495867766
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 103,
+       "hit": 0.5294117647058824,
+       "predicted": 0.5390615761448717,
+       "roi": 0.010591350397175665
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 7490,
+       "hit": 0.49871777567822917,
+       "predicted": 0.5073824087982074,
+       "roi": -0.04738439130962119
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 16,
+       "hit": 0.5,
+       "predicted": 0.6069720120702448,
+       "roi": -0.04545454545454542
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 16,
+       "hit": 0.5,
+       "predicted": 0.5692081275748985,
+       "roi": -0.04545454545454547
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 5664,
+       "hit": 0.5046411995715816,
+       "predicted": 0.5095372146744701,
+       "roi": -0.03619350282486001
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 1908,
+       "hit": 0.482521186440678,
+       "predicted": 0.5019711877275485,
+       "roi": -0.07799695063846096
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ],
+     "hitOnly": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 21,
+       "hit": 0.5238095238095238,
+       "predicted": 0.6010635063822961,
+       "roi": 1.057355261547768e-17
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 7583,
+       "hit": 0.4990001333155579,
+       "predicted": 0.5077117221218903,
+       "roi": -0.046851210243004184
+      }
+     ]
+    },
+    "holdoutTiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 1,
+       "hit": 0,
+       "predicted": 0.5968552975912674,
+       "roi": -1
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 20,
+       "hit": 0.5,
+       "predicted": 0.5366987177329976,
+       "roi": -0.04545454545454544
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 881,
+       "hit": 0.502844141069397,
+       "predicted": 0.5127754146032569,
+       "roi": -0.039933959343721175
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 3,
+       "hit": 0.3333333333333333,
+       "predicted": 0.5896601611694665,
+       "roi": -0.3636363636363636
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 1,
+       "hit": 0,
+       "predicted": 0.5821649144614192,
+       "roi": -1
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 823,
+       "hit": 0.5060827250608273,
+       "predicted": 0.5140610317987695,
+       "roi": -0.03380094996133899
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 75,
+       "hit": 0.47297297297297297,
+       "predicted": 0.5020419669183316,
+       "roi": -0.09575757575757576
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ]
+    },
+    "winners": null
+   }
+  }
+ },
+ {
+  "league": "cbb",
+  "settings": {
+   "lambda": 30000,
+   "decay": 0.0001
+  },
+  "markets": {
+   "spread": {
+    "type": "spread",
+    "sigma": {
+     "2017": 10.771123804444361,
+     "2018": 10.846611907415989,
+     "2019": 10.882366076536231,
+     "2020": 10.91094979814903,
+     "2021": 10.936422988031497,
+     "2022": 10.983383253914967
+    },
+    "tiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 907,
+       "hit": 0.5480984340044742,
+       "predicted": 0.5319057096212162,
+       "roi": 0.045705121780093956
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 20607,
+       "hit": 0.5056163095650453,
+       "predicted": 0.5089539860596045,
+       "roi": -0.034061682482119944
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 34,
+       "hit": 0.6764705882352942,
+       "predicted": 0.5472934573921899,
+       "roi": 0.2914438502673794
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 16083,
+       "hit": 0.5095057034220533,
+       "predicted": 0.5125413365731473,
+       "roi": -0.026792830374249395
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 5397,
+       "hit": 0.5000945358290793,
+       "predicted": 0.501884012101394,
+       "roi": -0.04436808327859032
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ],
+     "hitOnly": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 21514,
+       "hit": 0.5074160072027674,
+       "predicted": 0.5099263047282323,
+       "roi": -0.030698826134352857
+      }
+     ]
+    },
+    "holdoutTiers": {
+     "new": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 116,
+       "hit": 0.5175438596491229,
+       "predicted": 0.5310134773976422,
+       "roi": -0.01175548589341691
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 5244,
+       "hit": 0.48734299516908214,
+       "predicted": 0.5086482136182822,
+       "roi": -0.0687018930725995
+      }
+     ],
+     "old": [
+      {
+       "tier": "Strong 8-10",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      },
+      {
+       "tier": "Lean 6-8",
+       "bets": 1,
+       "hit": 1,
+       "predicted": 0.5476770263689945,
+       "roi": 0.9090909090909091
+      },
+      {
+       "tier": "Fair 4-6",
+       "bets": 3979,
+       "hit": 0.4821882951653944,
+       "predicted": 0.5116087602578436,
+       "roi": -0.07848020288331672
+      },
+      {
+       "tier": "Weak 2-4",
+       "bets": 1380,
+       "hit": 0.5044182621502209,
+       "predicted": 0.5019292614567372,
+       "roi": -0.03642951251646919
+      },
+      {
+       "tier": "Avoid 0-2",
+       "bets": 0,
+       "hit": null,
+       "predicted": null,
+       "roi": null
+      }
+     ]
+    },
+    "winners": {
+     "games": 21514,
+     "hit": 0.7282234823835642,
+     "marketHit": 0.7283629264664869,
+     "brier": 0.1779125893447602,
+     "marketBrier": 0.1780520161667011,
+     "bands": [
+      {
+       "band": "50-60%",
+       "games": 4318,
+       "predicted": 0.5634741898966775,
+       "hit": 0.5500231588698472
+      },
+      {
+       "band": "60-70%",
+       "games": 5550,
+       "predicted": 0.6497104104950385,
+       "hit": 0.638018018018018
+      },
+      {
+       "band": "70-80%",
+       "games": 4845,
+       "predicted": 0.7486814210965622,
+       "hit": 0.7426212590299278
+      },
+      {
+       "band": "80-90%",
+       "games": 3697,
+       "predicted": 0.8480167097360332,
+       "hit": 0.8574519880984582
+      },
+      {
+       "band": "90-100%",
+       "games": 3104,
+       "predicted": 0.9519181228810737,
+       "hit": 0.9610180412371134
+      }
+     ]
+    }
+   }
+  }
+ }
+]

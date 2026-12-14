@@ -365,8 +365,17 @@ function dist(I,cfg,r){
 // broke on big totals: anything past it came back as the range's first value)
 function fairLine(map,sign){let lo=Infinity,hi=-Infinity;for(const k of map.keys()){if(k<lo)lo=k;if(k>hi)hi=k}if(!isFinite(lo))return 0;
  let best=0,bd=9;for(let x=Math.floor(lo)-1;x<=Math.ceil(hi)+1;x+=.5){const a=sumIf(map,k=>sign*(k-x)>0),b=sumIf(map,k=>sign*(k-x)<0),d=Math.abs(a-b);if(d<bd){bd=d;best=x}}return best}
-const power=(mp,price)=>isFinite(mp)&&price>0&&price<1?Math.max(0,Math.min(10,5+50*(mp-price))):NaN;
-const verdict=x=>!isFinite(x)?'':x>=8?'Strong':x>=6?'Lean':x>4?'Fair, no edge':x>2?'Overpriced':'Avoid';
+// Power score (v7, Dec 14 2026: built around winning). 0 to 10, mostly "how likely is this bet to hit", with the edge as a bonus:
+//   hit part  = the model's chance the bet wins (from its projected margin and points): 50% = 0, 70% = 5, 90% or more = 10
+//   edge part = the old score: 5 at a fair price, each point of edge = 0.5, 0 to 10
+//   power     = 70% hit part + 30% edge part. A bet the model says costs more than it's worth (negative EV) is a bad bet:
+//   its power is capped at 5 (Fair) so it can never read as Lean or Strong, however likely it is to hit.
+// Backtest by tier: model/backtesting/power-v7.js (results/power-v7.md).
+const HIT_W=.7,BAD_CAP=5;
+const hitScore=mp=>isFinite(mp)?Math.max(0,Math.min(10,25*(mp-.5))):NaN;
+const edgeScore=(mp,price)=>isFinite(mp)&&price>0&&price<1?Math.max(0,Math.min(10,5+50*(mp-price))):NaN;
+const power=(mp,price,ev)=>{const e=edgeScore(mp,price);if(!isFinite(e))return NaN;const v=HIT_W*hitScore(mp)+(1-HIT_W)*e;return (isFinite(ev)?ev<0:mp<price)?Math.min(v,BAD_CAP):v};
+const verdict=x=>!isFinite(x)?'':x>=8?'Strong':x>=6?'Lean':x>4?'Fair':x>2?'Weak':'Avoid';
 // o = {yn: Yes/No contracts, mlTeam/spTeam: 'h'|'a' team the contract asks about}
 // In Yes/No mode there are no pushes: a tie on the number settles NO.
 function price(I,r,names,o={}){
@@ -375,7 +384,7 @@ function price(I,r,names,o={}){
  const add=(key,grp,label,listed,fair,w,push,yes)=>{const l=Math.max(0,1-w-push),mp=w+l>0?w/(w+l):0;
   const x={key,grp,label,listed,fair,w,push,mp,yes};
   // cost = the listed price plus the fee per contract; edge, EV, stake and power all use what you actually pay
-  if(isFinite(listed)){const cost=Math.min(.995,listed+fee),b=1/cost-1;x.cost=cost;x.ev=w*b-l;x.kelly=Math.max(0,(b*w-l)/b);x.edge=mp-cost;x.power=power(mp,cost)}
+  if(isFinite(listed)){const cost=Math.min(.995,listed+fee),b=1/cost-1;x.cost=cost;x.ev=w*b-l;x.kelly=Math.max(0,(b*w-l)/b);x.edge=mp-cost;x.power=power(mp,cost,x.ev);x.hit=hitScore(mp)}
   sides.push(x)};
  const ml=pair(I.mlH,I.mlA);
  if(yn){const C=o.mlTeam==='a'?'a':'h',q=`${names[C]} wins`;
@@ -403,7 +412,7 @@ function price(I,r,names,o={}){
  return{sides,wH,p0,mk,fairS:-fairLine(pm,1),fairT:fairLine(pt,1)};
 }
 // Rate any line at any price. S = {mkt:'ml'|'sp'|'tot', pick:'h'|'a'|'o'|'u', line, side:'yes'|'no', price}
-// Power score: 5 = price equals the model's probability; each point = 2 percentage points of edge; 0 to 10.
+// Power score: see power() above (mostly the chance the bet hits, plus edge as a bonus; bad bets capped at 5).
 function rate(r,S,yn,fee=0){
  const{pm,pt}=r.D,p0=pm.get(0)||0;let w,pu=0;
  if(S.mkt==='ml'){const wH=sumIf(pm,m=>m>0)+p0/2;w=S.pick==='a'?1-wH:wH}
@@ -417,18 +426,21 @@ function rate(r,S,yn,fee=0){
  else{if(!isFinite(S.line))return null;const ov=S.pick!=='u';w=sumIf(pt,t=>ov?t>S.line:t<S.line);pu=sumIf(pt,t=>t===S.line)}
  if(yn){if(S.side==='no')w=1-w;pu=0}
  const l=Math.max(0,1-w-pu),mp=w+l>0?w/(w+l):0,out={w,push:pu,mp};
- if(S.price>0&&S.price<1){const cost=Math.min(.995,S.price+fee),b=1/cost-1;out.cost=cost;out.ev=w*b-l;out.edge=mp-cost;out.score=power(mp,cost);out.kelly=Math.max(0,(b*w-l)/b)}
+ if(S.price>0&&S.price<1){const cost=Math.min(.995,S.price+fee),b=1/cost-1;out.cost=cost;out.ev=w*b-l;out.edge=mp-cost;out.score=power(mp,cost,out.ev);out.hit=hitScore(mp);out.kelly=Math.max(0,(b*w-l)/b)}
  return out;
 }
 function recommend(P,I){
  const ok=P.sides.filter(x=>isFinite(x.ev)&&isFinite(x.edge)),cap=I.maxP>0&&I.maxP<1?I.maxP:1;
  // a line priced above your limit (80% by default) is never recommended, however big the edge
  ok.forEach(x=>{x.over=x.listed>cap+1e-9});
- const pass=x=>x.edge>=I.thresh&&x.ev>0;
+ // v7 (built around winning): a bet qualifies if it isn't a bad bet (positive EV after the fee) AND either it is likely to hit
+ // (model chance at least I.hitMin, 70% by default) or it beats the model by the minimum edge. Ranked by power, which is mostly hit chance.
+ const hitMin=isFinite(I.hitMin)?I.hitMin:.7;
+ const pass=x=>x.ev>0&&(x.mp>=hitMin||x.edge>=I.thresh);
  const good=ok.filter(x=>pass(x)&&!x.over).sort((a,b)=>(b.power-a.power)||(b.ev-a.ev)); // strongest power score first
  const near=[...ok].filter(x=>!x.over).sort((a,b)=>b.edge-a.edge)[0]||null;
  const capped=ok.filter(x=>pass(x)&&x.over).sort((a,b)=>b.edge-a.edge);
  return{best:good[0]||null,others:good.slice(1),near,capped,cap,count:ok.length};
 }
 
-if(typeof module!=='undefined')module.exports={mmaProps,MMA_KO,mlbModel,mlbTable,mlbPlay,mlbTrans,MLB,mmaModel,mmaW,pbin,MMA_W,hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,verdict,rate};
+if(typeof module!=='undefined')module.exports={mmaProps,MMA_KO,mlbModel,mlbTable,mlbPlay,mlbTrans,MLB,mmaModel,mmaW,pbin,MMA_W,hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,hitScore,edgeScore,verdict,rate,HIT_W,BAD_CAP};

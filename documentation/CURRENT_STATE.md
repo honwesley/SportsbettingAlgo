@@ -7,7 +7,7 @@ A betting website for college basketball (CBB), college football (CFB), NFL, NBA
 
 - **Stack:** plain HTML, CSS and vanilla JavaScript. No build step, no dependencies, no server. Hosted on GitHub Pages. All live data comes from ESPN's public APIs in the browser (Kalshi is blocked from browsers, so only the Node recorder reads it).
 - **Live site:** https://honwesley.github.io/SportsbettingAlgo/index.html. Phone site: https://honwesley.github.io/SportsbettingAlgo/m/
-- **Latest pushed tag:** `v4.2` (2026-12-13, commit `0029383`). The catch-up tag plan sets `v5.0` at `f68c8da` and `v6.0` at `925f6e0`; Wesley still needs to create/push them. `v7.0` remains gated for Sun 12/20, followed by hardening tags `v7.1` on 12/23 and `v7.2` on 12/24. Full gates: [VERSIONS.md](VERSIONS.md).
+- **Latest pushed tag:** `v4.2` (2026-12-13, commit `0029383`). The catch-up tags `v5.0` at `f68c8da` and `v6.0` at `925f6e0` now exist locally but still need to be pushed. `v7.0` remains gated for Sun 12/20, followed by hardening tags `v7.1` on 12/23 and `v7.2` on 12/24. Full gates: [VERSIONS.md](VERSIONS.md).
 
 ## Pages (desktop, repo root)
 | Page | What it is | Main JS |
@@ -50,13 +50,16 @@ Separate pages, not a responsive version of the desktop: `m/index.html` (tabs No
 - Full model history and verdicts: [MODELS.md](MODELS.md).
 
 ## Model status in one paragraph (Dec 14)
-Nothing has a proven betting edge (no ROI is proven). The closing line is very hard to beat. **College football spreads are the only lead confirmed on unseen data** (v6.4 stage 1: line-move slope 0.385, Holm p 0.001). **NFL totals' v6.4 stage 1 is void**, because ESPN's stored 2026 NFL "opening" lines are season-long lookahead lines; don't use 2026 ESPN core NFL openers as openers. NFL totals go to live stage 2 with no claim. NBA, NHL, CBB, MMA and MLB show no proven edge (an NBA totals opening-line lead and an NHL totals line-move lead are only leads; MLB totals data failed). Everything is paper-tracked only; no real bets from the model. Wesley wants the focus on predicting wins.
+Nothing has a proven betting edge (no ROI is proven). The closing line is very hard to beat. **College football spreads are the only lead confirmed on unseen data** (v6.4 stage 1: line-move slope 0.385, Holm p 0.001). **NFL totals' v6.4 stage 1 is void**, because ESPN's stored 2026 NFL "opening" lines are season-long lookahead lines; don't use 2026 ESPN core NFL openers as openers. NFL totals go to live stage 2 with no claim. NBA, NHL, CBB, MMA and MLB show no proven edge (an NBA totals opening-line lead and an NHL totals line-move lead are only leads; MLB totals data failed). Everything is paper-tracked only; no real bets from the model. Wesley wants the focus on predicting wins: since Dec 14 the **power score is built around winning** (70% chance to hit + 30% edge, bad bets capped at 5; see MODELS.md and `model/backtesting/results/power-v7.md`). An **NFL live win-probability model** (drive simulation, calibrated) was built in a separate thread and still has to be copied into the repo (`tools/live-wp-nfl.js`, `model/live/`).
 
 ## Active work after Dec 14
 - **Finished-game archive** is implemented in `tools/game-archive.js` and the recorder, with focused and integration tests. It begins collecting replay data after the recorder is restarted; it cannot recreate games the recorder did not see unless a historical downloader is run.
 - **Bet sync between phone and Mac**, the **NBA opening-line holdout**, and the latest **phone polish** are implemented and committed in `925f6e0`; their old “uncommitted” handoff notes are closed.
 - The v5 critical path still needs the remaining league coverage/clean tables, a normalized events table, and the live replay runner that consumes `Logs/archive/` plus `LiveOdds/`.
+- **Power score v7** is in `js/core/model.js`; next: run its backtest for NFL and NBA and feed the NFL live win model into it.
 - **v6.4 stage 2** runs live by itself (recorder + daily pass) until each market reaches its N or fails at N/2.
 
 ## Plan to the release
 Everything done and pushed by **Sun 12/20** as `v7.0`. Test run 1 is 12/19. Test runs 2 and 3 plus verified fixes become `v7.1` on 12/23. The Christmas slate, bankroll/limits, recorder and go/no-go lock become `v7.2` on 12/24. Christmas games are 12/25 and the review is 12/26. Spreadsheet `Release plan 12-13 to 12-20.xlsx` (Mac only); Apple Calendar events "SA: <task>" in his "Self Learn/Research" calendar mirror it.
+
+After Christmas, `v8.0` is the Idea Lab: raw ideas get permanent IDs, feasibility/leakage checks and a Promote/Park/Merge/Reject/Needs-data disposition. `v9.0` is the Hypothesis Lab, where promoted ideas are registered, tested in isolated families and classified Confirmed/Rejected/Inconclusive. `v10.0` compiles only confirmed candidates into the total model, fits and calibrates them jointly, then opens a separate final holdout once. See `model/backtesting/IDEA_LAB.md` and `model/backtesting/HYPOTHESIS_TESTING_PLAN.md`.

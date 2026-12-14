@@ -1,0 +1,46 @@
+{
+  "tunedOn": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020
+  ],
+  "states": 19872,
+  "sims": 200,
+  "picked": {
+    "ratings": {
+      "source": "ratings",
+      "k": 1,
+      "sigma": 0.9,
+      "formW": 0.5,
+      "home": 0.04,
+      "n": 200,
+      "logLoss": 0.4561961990085853,
+      "brier": 0.15024506059162482
+    },
+    "spread": {
+      "source": "spread",
+      "k": 1.5,
+      "sigma": 1.2,
+      "formW": 0.5,
+      "home": 0.04,
+      "n": 200,
+      "logLoss": 0.44500434331026,
+      "brier": 0.14584436059796627
+    },
+    "blend": {
+      "source": "blend",
+      "k": 1.5,
+      "sigma": 1.2,
+      "formW": 0.5,
+      "home": 0.04,
+      "n": 200,
+      "logLoss": 0.447722592824957,
+      "brier": 0.14678605986580093
+    }
+  },
+  "main": "spread",
+  "note": "Picked by lowest log loss on 2015-2020 states. Do not re-tune on test seasons."
+}

@@ -16,6 +16,9 @@ What's planned for v5 and later is in [ROADMAP.md](ROADMAP.md).
 
 Target `v7.0` is Sunday 2026-12-20 after the replay slice, full tests, desktop/phone QA, accessibility/performance work and test-run-1 disposition. `v7.1` is the 12/23 verified-fixes release; `v7.2` is the 12/24 Christmas lock. Neither patch accepts unrelated new features.
 
+### Changes toward v7.0
+- **Power score built around winning.** The 0-10 power score is now 70% the model's chance the bet hits (50% = 0, 70% = 5, 90%+ = 10) and 30% edge (5 = fair). A bet priced worse than the model's chance is capped at 5 (Fair). Suggested bets need positive EV and either a 70%+ chance to hit or the minimum edge, ranked by power. Labels: Strong, Lean, Fair, Weak, Avoid. Backtest by tier: `model/backtesting/power-v7.js` (`results/power-v7.md`).
+
 ## v6: Learn (tag target `925f6e0`)
 
 The cumulative Learn checkpoint contains the NFL/CFB market-plus work, NFL and per-league v6.3 comparisons, NBA v1, robustness checks, the pre-registered v6.4 test and live paper tracking. It is research only: no model has proven positive ROI.

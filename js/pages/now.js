@@ -68,13 +68,13 @@ function edges(){const s=SCAN.settings(readS()),rows=[];let liveN=0,priced=0,wai
  let body;
  if(!D.loaded)body='<p class="nw-empty">Loading live games…</p>';
  else if(!liveN)body='<p class="nw-empty">No games are live right now. Suggested bets show up here once games start.</p>';
- else if(!top.length)body=`<p class="nw-empty">${priced?`Pass: no line beats the model by ${(s.thresh*100).toFixed(1)} pts with positive EV right now.`:'Waiting for live lines…'}</p>`;
+ else if(!top.length)body=`<p class="nw-empty">${priced?`Pass: no line is both positive EV and either 70%+ likely to hit or ${(s.thresh*100).toFixed(1)} pts better than the model right now.`:'Waiting for live lines…'}</p>`;
  else body=`<ul class="nw-list">${top.map(({x,z,ok})=>{const{sp,g}=x;GAME.set(key(sp,g.id),[sp,g]);
   return `<li><button type="button" class="nw-row nw-edge${ok?'':' is-wait'}" data-k="${esc(key(sp,g.id))}" title="Open ${esc(nm(g.a,sp))} at ${esc(nm(g.h,sp))} in the lab">
    <span class="nw-main"><b>${esc(z.label)}</b><small>${lgTag(sp)}<span>${esc(nm(g.a,sp))} at ${esc(nm(g.h,sp))} · ${esc(score(x))} ${esc(stTxt(g,x.r))}</span></small></span>
    <span class="nw-fig"><small>Price</small>${esc(pr(z.listed))}</span>
    <span class="nw-fig pos"><small>Edge</small>${pts(z.edge)}</span>
-   <span class="nw-fig"><b class="pw ${pill(z.power)}" title="Power score: 5 = fair, each point = 2 points of edge">${isFinite(z.power)?z.power.toFixed(1):'—'}</b>${ok?(z.stake>0?`<small>${money(z.stake)}</small>`:''):'<small>confirming</small>'}</span>
+   <span class="nw-fig"><b class="pw ${pill(z.power)}" title="Power score (0-10): mostly the model's chance this bet hits (50% = 0, 70% = 5, 90% = 10), plus edge as a bonus. A bet priced worse than the model's chance is capped at 5.">${isFinite(z.power)?z.power.toFixed(1):'—'}</b>${ok?(z.stake>0?`<small>${money(z.stake)}</small>`:''):'<small>confirming</small>'}</span>
   </button></li>`}).join('')}</ul>`;
  const sub=D.loaded&&liveN?`${liveN} live · ${priced} priced${waiting?` · ${waiting} confirming`:''}`:'';
  return panel('nwEdges','Best live edges',sub,body,`<a href="${esc(PICKS)}">All Live Picks ›</a>`)}

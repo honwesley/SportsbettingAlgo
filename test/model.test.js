@@ -50,11 +50,17 @@ assert.strictEqual(M.toAm(0.5), '−100');
   near(r.meanM, 10 + 3 * 24 / 48, 1e-9, 'no-momentum mean margin');
 }
 
-// Power score: 5 at a fair price, 8 at 6 points of edge, capped at 0 and 10
-assert.strictEqual(M.power(0.5, 0.5), 5);
-near(M.power(0.56, 0.5), 8, 1e-9, 'power at +6 pts');
+// Power score v7 (built around winning): 70% hit chance (50% = 0, 90% = 10) + 30% edge (5 = fair), bad bets capped at 5
+near(M.power(0.5, 0.5), 1.5, 1e-9, 'coin flip at a fair price is weak');
+near(M.power(0.56, 0.5), 0.7 * 1.5 + 0.3 * 8, 1e-9, 'small favorite with 6 pts of edge');
 assert.strictEqual(M.power(0.9, 0.5), 10);
 assert.strictEqual(M.power(0.2, 0.5), 0);
+near(M.power(0.8, 0.75), 0.7 * 7.5 + 0.3 * 7.5, 1e-9, '80% to hit at a good price is a Lean');
+assert.strictEqual(M.power(0.8, 0.85), 5, 'likely to hit but overpriced: capped at 5 (Fair)');
+assert.strictEqual(M.power(0.8, 0.79, -0.01), 5, 'negative EV (e.g. pushes) is capped too');
+assert.ok(M.power(0.85, 0.8) > M.power(0.55, 0.48), 'a likely winner outranks a coin flip with more edge');
+assert.strictEqual(M.verdict(M.power(0.8, 0.85)), 'Fair');
+near(M.hitScore(0.7), 5, 1e-9, '70% to hit = 5');
 
 // Yes/No: NO on a spread wins whenever YES loses, and a tie on the number settles NO
 {
@@ -94,6 +100,19 @@ assert.ok(M.epDD(30, 4, 1) < M.epDD(30, 3, 1), '4th down is worth less than 3rd'
   ] };
   const R = M.recommend(P, { thresh: 0.03 });
   assert.deepStrictEqual([R.best, ...R.others].map(x => x.label), ['B', 'C', 'A']);
+}
+
+// v7: a bet 70%+ likely to hit qualifies without the minimum edge, but never with negative EV
+{
+  const P = { sides: [
+    { label: 'Likely', mp: 0.78, ev: 0.02, edge: 0.01, power: 6.1 },
+    { label: 'Flip', mp: 0.55, ev: 0.02, edge: 0.01, power: 2.0 },
+    { label: 'Bad', mp: 0.90, ev: -0.03, edge: -0.02, power: 5 },
+  ] };
+  const R = M.recommend(P, { thresh: 0.03 });
+  assert.deepStrictEqual([R.best, ...R.others].map(x => x.label), ['Likely']);
+  const R2 = M.recommend(P, { thresh: 0.03, hitMin: 0.95 });
+  assert.strictEqual(R2.best, null, 'hitMin raises the bar');
 }
 
 // Blowout slowdown in the final period
