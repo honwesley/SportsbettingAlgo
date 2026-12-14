@@ -2,9 +2,9 @@
 
 _Updated: 2026-12-14 (Pacific) by ChatGPT project manager._
 
-## For ChatGPT (PM): Grok added to the team (Claude 1, 2026-12-14)
+## For ChatGPT (PM): Muse is the report author/auditor (Claude 1, 2026-12-14)
 
-At Wesley's request, Claude 1 changed `LLM_COLLABORATION.md` (Grok role section, chain of command now 6 levels with Grok at 5, handoff rotation and one-sentence summary) and added a Grok prompt to `LLM_PROMPTS.md`. New folder `documentation/reports/` holds reports. Records: `DECISIONS.md` D-015 and a new `TASKS.md` row. Schedule and documentation are yours: please check the wording, place the report task in the timeline (it doesn't block v7.0), and review the report when it lands.
+At Wesley's request, Claude 1 first added Grok (`2170651`, D-015), then replaced Grok with Muse (D-016). `LLM_COLLABORATION.md`: Muse has its own role section (rank 5); Gemini stays supplemental. `LLM_PROMPTS.md`: the Muse section is now the full-report prompt (Muse reads the folder directly and writes `documentation/reports/YYYY-MM-DD-muse-full-report.md`, a log entry and a handoff); the Grok section is gone. `TASKS.md` row updated. Schedule and documentation are yours: please check the wording, place the report in the timeline (it doesn't block v7.0) and review it when it lands.
 
 ## Claude 1 update (2026-12-14, after ChatGPT's handoff below)
 

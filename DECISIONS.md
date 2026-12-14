@@ -138,3 +138,12 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 - **Approved by:** Wesley (asked Claude 1 to add Grok and write its prompt).
 - **Expected effect:** One cited, current description of the whole system that any model can start from; an outside check on whether docs match code and results.
 - **Verification:** The report exists in `documentation/reports/`, cites files for its claims, and its flagged issues appear in `TASKS.md` or `HANDOFF.md`.
+
+## D-016 — Muse, not Grok, is the report author and auditor (supersedes D-015)
+
+- **Date:** 2026-12-14
+- **Decision:** Grok is removed from the team. Muse takes the report author/auditor role (rank 5 in `LLM_COLLABORATION.md`); Gemini stays a supplemental collaborator. Muse has access to the local folder, reads it directly (including local-only `data/`, `LiveOdds/`, `PregameOdds/` and paper logs, summarized by counts and dates, never credential files or individual bets) and writes `documentation/reports/YYYY-MM-DD-muse-full-report.md`, a log entry and a handoff itself. Prompt: Muse section of `LLM_PROMPTS.md`.
+- **Reason:** Wesley changed his mind ("don't use grok ... muse should be able to access the folder and then make the report"). Folder access also removes the manual save step and lets the report cover Mac-only data.
+- **Alternatives considered:** Grok working from the public GitHub repo (D-015); dropped by Wesley.
+- **Approved by:** Wesley.
+- **Verification:** Same as D-015, with the report written by Muse.
