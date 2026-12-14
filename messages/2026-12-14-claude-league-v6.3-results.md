@@ -59,3 +59,16 @@ node model/features/ufc-v63.js && node model/backtesting/league-v6.3.js --league
 node test/league-v6.3.test.js
 ```
 Full reports: `model/backtesting/results/<league>-v6.3.md`.
+
+## Robustness checks (Dec 14, morning; exploration only, frozen verdicts unchanged)
+Script: `node model/backtesting/league-v6.3-robust.js --league <cfb|nhl|mlb|cbb|mma>` (about 1 to 3 minutes each). Reports: `model/backtesting/results/<league>-v6.3-robust.md`.
+
+- **CFB spread holds up.** The closing slope is positive in 7 of 9 seasons and in both halves (2017–21: 0.82, 2022–25: 1.02, both above 0). The line-move slope is positive in all 5 opener seasons. Shuffling corrections within each season gives p 0.004 (closing) and 0.002 (moves). It's positive at every lambda from 10 to 100,000. The efficiency group alone carries it (closing 1.27, moves 0.31). It's strongest in conference games and week 5 onward, and it disappears in non-conference games. Bets: the corrections are small. Thresholds were swept for reporting only; 1.5 points gave 221 bets at +7.6% ROI at the close, but none of the thresholds is proven.
+- **CFB total**: positive in 7 of 9 seasons but driven by 2021–25 (the 2017–21 half isn't significant). At-open corrections also predict the result against the closing line (2.68, 1.58 to 3.91), so information is left at the close. Tuning lambda for totals on their own (1,000 instead of 10,000) still passes (0.66) and gives 128 bets that went 70-57 against the closing line.
+- **NHL totals: a design flaw, then a likely data trap.** The main run tuned lambda on the moneyline and reused it for totals (100,000, which is why there were zero bets). Tuned on totals' own seasons, lambda is 10: closing slope 1.20 (0.63 to 1.72), line-move slope 0.84 (0.54 to 1.17), and 39 bets that went 21-9 against the line. In the 2021 holdout the line moves still agree (1.34, 0.91 to 1.93), but the closing slope doesn't (0.58, −0.99 to 2.01). The weight doing the work is `line_level` (−0.28: low totals go over, high totals go under). The archive keeps one total price and the backtest ignores juice, and a 5.5 with −130 on the over is really closer to 5.7. So much of this "edge" is probably just the juice. It needs real over/under prices (the recorder now saves them) before anyone trusts it.
+- **NHL moneyline**: the line-move slope flips sign between subsets and training windows, so it's noise. No edge.
+- **MLB**: tuning moneyline and totals separately doesn't rescue anything. The totals data fails the data check either way.
+- **College basketball**: positive in 5 of 5 seasons with permutation p 0.002, but all of it comes from spreads over 7 points (|spread| ≤ 7: 0.46, not significant). That's where undetected sign flips would sit, so it stays untrusted.
+- **MMA**: nothing in any split, threshold or lambda (permutation p 0.17).
+
+Next if wanted: a v6.4 with lambda tuned per market (pre-registered), and NHL totals rebuilt on juice-adjusted lines once the recorder has real over/under prices.

@@ -16,6 +16,7 @@
 // (the fitted models for live paper picks, trained on every finished season).
 'use strict';
 const fs=require('fs'),path=require('path');
+const C_ok=n=>typeof n==='number'&&isFinite(n);
 
 const LIVE_SEASON=2026,FIRST_TEST=2019;
 const THRESH={spread:1.5,total:2.0},CAP=4;
@@ -79,11 +80,12 @@ function bootRoi(units,n=2000,seed=9){if(!units.length)return[null,null];const r
 // ---------- data ----------
 function loadData(){const C=require('../build/common.js'),F=require('../features/nba.js');
  const games=new Map(C.readGames(path.join(C.DATA,'clean/nba/games.csv')).map(g=>[g.game_id,g]));
+ const of=path.join(C.DATA,'clean/nba/open_lines.csv'),opens=new Map(fs.existsSync(of)?C.readCsv(of).map(o=>[o.game_id,{spread:C.num(o.spread_open),total:C.num(o.total_open)}]):[]);
  const rows=[];for(const f of C.readCsv(path.join(C.DATA,'features/nba.csv'))){const g=games.get(f.game_id);
   if(!g||!g.completed||!C.ok(g.spread_home)||!C.ok(g.total_line))continue;
   const x={};for(const k of F.FEATURES)x[k]=Number(f[k]);
   rows.push({game_id:g.game_id,season:g.season,kickoff_utc:g.kickoff_utc,home:g.home_team,away:g.away_team,spread:g.spread_home,total:g.total_line,
-   ys:g.margin_home+g.spread_home,yt:g.total_points-g.total_line,x})}
+   ys:g.margin_home+g.spread_home,yt:g.total_points-g.total_line,x,open:opens.get(g.game_id)||null,margin:g.margin_home,points:g.total_points})}
  return{rows,F}}
 
 function standardizer(rows,keys){const mu={},s={};for(const k of keys){const v=rows.map(r=>r.x[k]);mu[k]=mean(v);s[k]=sd(v)}return{mu,s,keys,f:r=>keys.map(k=>(r.x[k]-mu[k])/s[k])}}
@@ -123,8 +125,11 @@ function run({log=console.log}={}){const {rows,F}=loadData(),t0=Date.now();
   const rs=fitRidge(train,SK,'ys',PRIORS.spread),rt=fitRidge(train,TK,'yt',PRIORS.total),nn=fitMLP(train,ALLK,log);
   for(const k of['ridge','ridge_prior']){weights[k].spread.push(rs[k].raw);weights[k].total.push(rt[k].raw)}
   for(const r of test){const p=nn.predict(r);
+   // the same models at the OPENING line: the two line-based features and the net's line inputs use the open
+   let open=null;if(r.open&&C_ok(r.open.spread)&&C_ok(r.open.total)){const x2=Object.assign({},r.x,{net_gap:r.x.net_gap-r.spread+r.open.spread,eff_total_gap:r.x.eff_total_gap+r.total-r.open.total}),r2=Object.assign({},r,{x:x2,spread:r.open.spread,total:r.open.total}),q=nn.predict(r2);
+    open={spread:{priors:SK.reduce((a,k)=>a+(PRIORS.spread[k]||0)*x2[k],0),ridge:rs.ridge.predict(r2),ridge_prior:rs.ridge_prior.predict(r2),mlp:q.s},total:{priors:TK.reduce((a,k)=>a+(PRIORS.total[k]||0)*x2[k],0),ridge:rt.ridge.predict(r2),ridge_prior:rt.ridge_prior.predict(r2),mlp:q.t}}}
    preds.push({r,spread:{market:0,priors:SK.reduce((a,k)=>a+(PRIORS.spread[k]||0)*r.x[k],0),ridge:rs.ridge.predict(r),ridge_prior:rs.ridge_prior.predict(r),mlp:p.s},
-    total:{market:0,priors:TK.reduce((a,k)=>a+(PRIORS.total[k]||0)*r.x[k],0),ridge:rt.ridge.predict(r),ridge_prior:rt.ridge_prior.predict(r),mlp:p.t}})}}
+    total:{market:0,priors:TK.reduce((a,k)=>a+(PRIORS.total[k]||0)*r.x[k],0),ridge:rt.ridge.predict(r),ridge_prior:rt.ridge_prior.predict(r),mlp:p.t},open})}}
  // ---------- scoring ----------
  const MODELS=['market','priors','ridge','ridge_prior','mlp'],res={};
  for(const mk of['spread','total']){const tgt=mk==='spread'?'ys':'yt';res[mk]={};
@@ -135,6 +140,14 @@ function run({log=console.log}={}){const {rows,F}=loadData(),t0=Date.now();
    for(const b of bets){const k=b.p.r.season;bySeason[k]=bySeason[k]||{n:0,u:0,w:0};bySeason[k].n++;bySeason[k].u+=b.units;bySeason[k].w+=b.win}
    res[mk][m]={n:Y.length,rmse,rmse_market:base,slope:m==='market'?null:slope(P,Y),bets:bets.length,win:bets.length?mean(bets.map(b=>b.win)):null,
     roi:bets.length?mean(units):null,roi_lo:lo,roi_hi:hi,bySeason,_bets:bets}}}
+ // opening-line test: bet at the open when the correction clears the threshold; CLV = how far the line moved our way by the close
+ const openRes={};for(const mk of['spread','total']){openRes[mk]={};
+  for(const m of['priors','ridge','ridge_prior','mlp']){const clv=[],units=[];
+   for(const p of preds){if(!p.open)continue;const v=clip(p.open[mk][m]);if(Math.abs(v)<THRESH[mk])continue;const s=v>0?1:-1,r=p.r;
+    clv.push(mk==='spread'?s*(r.open.spread-r.spread):s*(r.total-r.open.total));
+    units.push(settle(s,mk==='spread'?r.margin+r.open.spread:r.points-r.open.total).units)}
+   const n=clv.length,mu=mean(clv),se=n>1?sd(clv)/Math.sqrt(n):null;
+   openRes[mk][m]={games:preds.filter(p=>p.open).length,bets:n,clv:n?mu:null,clv_lo:se?mu-1.96*se:null,clv_hi:se?mu+1.96*se:null,clv_pos:n?clv.filter(x=>x>0).length/n:null,roi:units.length?mean(units):null}}}
  const head=[['ridge','spread'],['mlp','spread'],['ridge','total'],['mlp','total']],ps=head.map(([m,k])=>res[k][m].slope?res[k][m].slope.p:1),adj=holm(ps);
  head.forEach(([m,k],i)=>res[k][m].holm_p=adj[i]);
  // ---------- final fit on every finished season, for live paper picks ----------
@@ -145,7 +158,7 @@ function run({log=console.log}={}){const {rows,F}=loadData(),t0=Date.now();
   ridge_prior:{spread:{intercept:fs_.ridge_prior.intercept,weights:fs_.ridge_prior.raw,lambda:fs_.ridge_prior.lambda,mu:fs_.ridge_prior.st.mu},total:{intercept:ft.ridge_prior.intercept,weights:ft.ridge_prior.raw,lambda:ft.ridge_prior.lambda,mu:ft.ridge_prior.st.mu}},
   ridge:{spread:{intercept:fs_.ridge.intercept,weights:fs_.ridge.raw,lambda:fs_.ridge.lambda,mu:fs_.ridge.st.mu},total:{intercept:ft.ridge.intercept,weights:ft.ridge.raw,lambda:ft.ridge.lambda,mu:ft.ridge.st.mu}},
   mlp:{standardize:fn.st,scale:fn.scale,decay:fn.decay,nets:fn.nets.map(n=>({W1:n.W1,b1:n.b1,W2:n.W2,b2:n.b2}))}};
- return{res,weights,live,tests,seasons,n:rows.length,secs:(Date.now()-t0)/1000,SK,TK}}
+ return{res,openRes,weights,live,tests,seasons,n:rows.length,secs:(Date.now()-t0)/1000,SK,TK}}
 
 // ridge prediction from saved raw weights (the live paper pass uses this)
 function ridgeRaw(m,x){return m.intercept+Object.keys(m.weights).reduce((a,k)=>a+m.weights[k]*(x[k]-m.mu[k]),0)}
@@ -154,7 +167,7 @@ function mlpRaw(m,x,spread,total){const xx=Object.assign({},x,{_spread:spread,_t
 
 // ---------- report ----------
 const f2=(v,d=2)=>v==null||!isFinite(v)?'-':v.toFixed(d),pct=v=>v==null?'-':(v>=0?'+':'')+(100*v).toFixed(1)+'%';
-function report(o){const {res,weights,tests,secs}=o,L=[];
+function report(o){const {res,openRes,weights,tests,secs}=o,L=[];
  L.push('# NBA v1 backtest: the line plus a learned correction','',`Run ${new Date().toISOString().slice(0,16)}Z in ${secs.toFixed(0)}s. Walk-forward, test seasons ${tests[0]}-${String(tests[0]+1).slice(2)} to ${tests[tests.length-1]}-${String(tests[tests.length-1]+1).slice(2)}; each trains on every earlier season from 2016-17. Lines are ESPN's pickcenter lines near tip-off (about the close). 2026-27 is the live holdout and is not scored.`,'');
  L.push('## Headline tests (pre-registered, Holm-corrected across these 4)','','| Model | Market | Slope (95% CI) | p | Holm p | Verdict |','|---|---|---|---|---|---|');
  for(const [m,k] of[['ridge','spread'],['mlp','spread'],['ridge','total'],['mlp','total']]){const r=res[k][m],s=r.slope;
@@ -166,6 +179,9 @@ function report(o){const {res,weights,tests,secs}=o,L=[];
   L.push('','By season (bets, ROI):','','| Model | '+tests.map(s=>s+'-'+String(s+1).slice(2)).join(' | ')+' |','|---|'+tests.map(()=>'---').join('|')+'|');
   for(const m of['priors','ridge','ridge_prior','mlp']){const b=res[k][m].bySeason;L.push(`| ${m} | `+tests.map(s=>b[s]?`${b[s].n}, ${pct(b[s].u/b[s].n)}`:'0').join(' | ')+' |')}
   L.push('')}
+ if(openRes&&openRes.spread.ridge.games){L.push('## At the opening line (CLV test)','',`Games with an opening line in the test seasons: ${openRes.spread.ridge.games} (ESPN core odds, about 2023 on). Bet at the open when the correction clears the threshold; CLV is how many points the line moved toward the pick by the close. Mean CLV above 0 with an interval that excludes 0 is the evidence that found the NFL totals lead.`,'','| Market | Model | Bets | Mean CLV pts (95% CI) | CLV > 0 | ROI at open |','|---|---|---|---|---|---|');
+  for(const k of['spread','total'])for(const m of Object.keys(openRes[k])){const r=openRes[k][m];L.push(`| ${k} | ${m} | ${r.bets} | ${r.clv==null?'-':f2(r.clv)+' ('+f2(r.clv_lo)+' to '+f2(r.clv_hi)+')'} | ${r.clv_pos==null?'-':(100*r.clv_pos).toFixed(0)+'%'} | ${pct(r.roi)} |`)}L.push('')}
+ else L.push('## At the opening line (CLV test)','','No opening lines yet: run `node model/ingest/espn-core-odds.js --sport nba --from 2023`, then `node model/build/nba.js`.','');
  L.push('## Learned weights vs the starting weights','','Points of correction per unit of the feature, averaged over the walk-forward fits. ridge = shrunk toward zero; ridge_prior = shrunk toward Claude\'s starting weights.','');
  for(const k of['spread','total']){const keys=Object.keys(weights.ridge[k][0]);L.push(`### ${k==='spread'?'Spread':'Total'}`,'','| Feature | Start | ridge | ridge_prior |','|---|---|---|---|');
   for(const f of keys){const av=w=>mean(w.map(x=>x[f]));L.push(`| ${f} | ${f2(PRIORS[k][f]||0,3)} | ${f2(av(weights.ridge[k]),3)} | ${f2(av(weights.ridge_prior[k]),3)} |`)}L.push('')}
@@ -178,10 +194,10 @@ function report(o){const {res,weights,tests,secs}=o,L=[];
 
 if(require.main===module){const C=require('../build/common.js');console.log('NBA v1 backtest');const o=run();
  const dir=path.join(__dirname,'results');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'nba-v1.md'),report(o));
- const slim=JSON.parse(JSON.stringify(o.res,(k,v)=>k==='_bets'?undefined:v));fs.writeFileSync(path.join(dir,'nba-v1.json'),JSON.stringify({tests:o.tests,res:slim,weights:o.weights},null,1));
+ const slim=JSON.parse(JSON.stringify(o.res,(k,v)=>k==='_bets'?undefined:v));fs.writeFileSync(path.join(dir,'nba-v1.json'),JSON.stringify({tests:o.tests,res:slim,open:o.openRes,weights:o.weights},null,1));
  const md=path.join(__dirname,'..','nba');fs.mkdirSync(md,{recursive:true});fs.writeFileSync(path.join(md,'nba-v1-model.json'),JSON.stringify(o.live));
  const bets=['game_id,season,kickoff_utc,home,away,market,model,side,line,correction,units,win'];
  for(const k of['spread','total'])for(const m of['ridge','ridge_prior','mlp'])for(const b of o.res[k][m]._bets)bets.push([b.p.r.game_id,b.p.r.season,b.p.r.kickoff_utc,b.p.r.home,b.p.r.away,k,m,k==='spread'?(b.side>0?'home':'away'):(b.side>0?'over':'under'),k==='spread'?b.p.r.spread:b.p.r.total,b.edge.toFixed(2),b.units.toFixed(4),b.win].join(','));
  fs.mkdirSync(path.join(C.DATA,'backtests'),{recursive:true});fs.writeFileSync(path.join(C.DATA,'backtests/nba-v1-bets.csv'),bets.join('\n')+'\n');
  console.log(report(o))}
-module.exports={ridge,solve,trainMLP,mlpPredict,settle,slope,holm,bootRoi,PRIORS,THRESH,CAP,run,ridgeRaw,mlpRaw};
+module.exports={loadData,fitRidge,fitMLP,clip,mean,sd,bootRoi,LIVE_SEASON,FIRST_TEST,ridge,solve,trainMLP,mlpPredict,settle,slope,holm,bootRoi,PRIORS,THRESH,CAP,run,ridgeRaw,mlpRaw};

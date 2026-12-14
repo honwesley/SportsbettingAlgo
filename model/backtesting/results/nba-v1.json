@@ -365,6 +365,84 @@
    }
   }
  },
+ "open": {
+  "spread": {
+   "priors": {
+    "games": 0,
+    "bets": 0,
+    "clv": null,
+    "clv_lo": null,
+    "clv_hi": null,
+    "clv_pos": null,
+    "roi": null
+   },
+   "ridge": {
+    "games": 0,
+    "bets": 0,
+    "clv": null,
+    "clv_lo": null,
+    "clv_hi": null,
+    "clv_pos": null,
+    "roi": null
+   },
+   "ridge_prior": {
+    "games": 0,
+    "bets": 0,
+    "clv": null,
+    "clv_lo": null,
+    "clv_hi": null,
+    "clv_pos": null,
+    "roi": null
+   },
+   "mlp": {
+    "games": 0,
+    "bets": 0,
+    "clv": null,
+    "clv_lo": null,
+    "clv_hi": null,
+    "clv_pos": null,
+    "roi": null
+   }
+  },
+  "total": {
+   "priors": {
+    "games": 0,
+    "bets": 0,
+    "clv": null,
+    "clv_lo": null,
+    "clv_hi": null,
+    "clv_pos": null,
+    "roi": null
+   },
+   "ridge": {
+    "games": 0,
+    "bets": 0,
+    "clv": null,
+    "clv_lo": null,
+    "clv_hi": null,
+    "clv_pos": null,
+    "roi": null
+   },
+   "ridge_prior": {
+    "games": 0,
+    "bets": 0,
+    "clv": null,
+    "clv_lo": null,
+    "clv_hi": null,
+    "clv_pos": null,
+    "roi": null
+   },
+   "mlp": {
+    "games": 0,
+    "bets": 0,
+    "clv": null,
+    "clv_lo": null,
+    "clv_hi": null,
+    "clv_pos": null,
+    "roi": null
+   }
+  }
+ },
  "weights": {
   "ridge": {
    "spread": [

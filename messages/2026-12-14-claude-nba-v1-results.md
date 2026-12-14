@@ -38,3 +38,13 @@ For every upcoming NBA game the recorder prices, it logs the spread and total on
 1. Wesley: run the two downloads, then rebuild and re-run (commands in the thread).
 2. Re-score with 2023-24 and 2024-25 added, plus an **opening-line** section (bet at the open, grade on CLV), the test that found the NFL totals lead.
 3. Let paper tracking run for a few hundred games before retuning anything.
+
+## Extra backtests (Dec 14, afternoon): `model/backtesting/nba-v1-explore.js`
+Full tables: `model/backtesting/results/nba-v1-explore.md`. All of it is exploration (about 90 tests), so it's corrected with Benjamini-Hochberg.
+- **Each feature alone:** none of the 22 shows signal beyond the line (every BH q = 0.95). The best is 3-point luck on spreads, with p = 0.19.
+- **Dropping feature groups:** dropping the *schedule* group (back-to-backs, rest, travel, altitude) makes both models a little better. Spread slope goes 0.31 → 0.67 and total slope 0.38 → 0.80, both just above zero. The schedule features look like noise the market already prices, and they're a candidate to cut. That's one result out of 16 ablations, so it's a lead, not a finding.
+- **Threshold sweep:** at every minimum correction from 0.5 to 3 points, no ROI interval is clearly above zero. The bigger samples (0.5 to 1 point) run −1% to −7%, about the cost of the −110 price.
+- **Subsets** (playoffs, first 10 games, big spreads, back-to-backs, tanking season): nothing holds up. The best cells are small (first 10 games: spreads +11.9% on 29 bets).
+- **Simple market biases, no model** (9,600+ games, 2016-17 to 2025-26): home teams cover 49.8%, overs hit 50.0%, and no favorite/underdog or total bucket and no single season is different from 50% after correction. Moneylines by price: every bucket loses about the vig (−2% to −6%), except +250 to +500 underdogs at +4.4% on 2,202 bets, which is within noise (about ±7.6%).
+
+**Bottom line:** the NBA closing line is efficient against everything tried here. The two tests that could still find something are (1) **opening lines** (the market is softer early; the CLV section is built into `nba-v1.js` and fills in once `espn-core-odds.js --sport nba` runs) and (2) **live paper CLV** from `tools/paper-nba.js`.

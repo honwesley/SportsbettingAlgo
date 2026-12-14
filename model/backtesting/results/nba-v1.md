@@ -1,6 +1,6 @@
 # NBA v1 backtest: the line plus a learned correction
 
-Run 2026-12-14T11:06Z in 8s. Walk-forward, test seasons 2019-20 to 2025-26; each trains on every earlier season from 2016-17. Lines are ESPN's pickcenter lines near tip-off (about the close). 2026-27 is the live holdout and is not scored.
+Run 2026-12-14T17:42Z in 9s. Walk-forward, test seasons 2019-20 to 2025-26; each trains on every earlier season from 2016-17. Lines are ESPN's pickcenter lines near tip-off (about the close). 2026-27 is the live holdout and is not scored.
 
 ## Headline tests (pre-registered, Holm-corrected across these 4)
 
@@ -50,6 +50,10 @@ By season (bets, ROI):
 | ridge | 0 | 0 | 0 | 48, +7.4% | 90, -17.3% |
 | ridge_prior | 3, -36.4% | 0 | 5, +90.9% | 48, +7.4% | 90, -17.3% |
 | mlp | 154, -8.3% | 42, -38.5% | 39, -16.8% | 17, +12.3% | 72, -20.5% |
+
+## At the opening line (CLV test)
+
+No opening lines yet: run `node model/ingest/espn-core-odds.js --sport nba --from 2023`, then `node model/build/nba.js`.
 
 ## Learned weights vs the starting weights
 

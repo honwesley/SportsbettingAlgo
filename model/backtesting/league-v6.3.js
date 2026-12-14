@@ -360,6 +360,6 @@ function run(league, opts = {}) {
   return rep;
 }
 
-module.exports = { marketSanity, leagueSha, finite, implied, noVig, decimalToAmerican, unitProfit, logit, loadPrior, leagueConfig, loadRows, featureFile, baseline, target, vector, spec, fitRidge, predictRidge, fitMlp, tune, walkForward, bets, settle, clv, slope, blockBootstrap, holm, headlineTests, verdicts, weightsFile, liveCorrection, isolation, run };
+module.exports = { mulberry32, marketSanity, leagueSha, finite, implied, noVig, decimalToAmerican, unitProfit, logit, loadPrior, leagueConfig, loadRows, featureFile, baseline, target, vector, spec, fitRidge, predictRidge, fitMlp, tune, walkForward, bets, settle, clv, slope, blockBootstrap, holm, headlineTests, verdicts, weightsFile, liveCorrection, isolation, run };
 
 if (require.main === module) { try { const a = parseArgs(process.argv); run(a.league, a); } catch (e) { console.error(e.stack || e.message); process.exitCode = 1; } }
