@@ -179,9 +179,9 @@ The ideal site feels like **one calm, fast instrument panel**. It answers "what 
 ### Release tags through Christmas (defined 2026-12-14)
 - `v5.0` points to `f68c8da`, the first Measure/Model-page checkpoint. It is a retrospective milestone tag.
 - `v6.0` points to `925f6e0`, the frozen research and paper-tracking checkpoint. It is a retrospective milestone tag and makes no real-money claim.
-- `v7.0` ships Sunday 2026-12-20 only after the replay slice, automated tests, desktop/phone QA, accessibility/performance pass and test-run-1 disposition.
-- `v7.1` is the Wednesday 2026-12-23 hardening release after test runs 2 and 3. No new features enter after `v7.0` unless they fix a verified release problem.
-- `v7.2` is the Thursday 2026-12-24 Christmas lock: slate/lines verified, bankroll and limits set, recorder healthy, and go/no-go recorded.
+- `v7.0` is the Friday 2026-12-18 feature-complete candidate. The replay slice and all intended Christmas features must be present; nothing new enters afterward.
+- `v7.1` is the Saturday 2026-12-19 hardening build after automated tests and desktop/phone QA. Only verified release fixes are allowed.
+- `v7.2` is the Sunday 2026-12-20 final release and Christmas lock. All code, tests, fixes, documentation and pushes are finished by this gate. The 12/23–12/24 calendar items are operational verification only, not development or release work.
 
 After Christmas the roadmap is `v8.0` Idea Lab, `v9.0` Hypothesis Lab, `v10.0` Total Model, `v11.0` Go Anywhere and `v12.0` Scale.
 

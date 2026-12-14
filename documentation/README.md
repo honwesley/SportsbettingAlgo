@@ -15,6 +15,7 @@ Other places with detail (this folder points to them; it doesn't replace them):
 - `docs/CHANGELOG.md`: the user-facing changelog, newest first. Full detail of every feature.
 - `docs/ROADMAP.md`: the north star and the v5-onward plan.
 - `docs/BETS_FORMAT.md`, `docs/bets.schema.json`: the bet file format.
+- `reports/`: full written reports of the algorithm and the site (Grok writes them; see `reports/README.md`).
 - `messages/`: hand-off notes and briefs between AI assistants (model work especially). `messages/README.md` lists them; `messages/2026-12-14-claude-model-status.md` is the model summary.
 - `model/README.md`, `model/backtesting/README.md`: the data pipeline and the backtests.
 - `README.md` (repo root): the full feature list of the site.

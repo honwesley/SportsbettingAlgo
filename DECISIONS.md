@@ -15,7 +15,7 @@ Important approved decisions live here; detailed evidence remains in the linked 
 ## D-002 — Release tag sequence through Christmas
 
 - **Date:** 2026-12-14
-- **Decision:** Retrospective `v5.0` targets `f68c8da`; retrospective `v6.0` targets `925f6e0`; gated releases are `v7.0` on 2026-12-20, `v7.1` on 2026-12-23 and `v7.2` on 2026-12-24.
+- **Decision:** Retrospective `v5.0` targets `f68c8da`; retrospective `v6.0` targets `925f6e0`; the Christmas train is `v7.0` feature-complete on 2026-12-18, `v7.1` hardening on 2026-12-19 and final `v7.2` on 2026-12-20.
 - **Reason:** The work after v4.2 is interleaved, so cumulative checkpoints are more honest than feature-pure tags.
 - **Alternatives considered:** Retag commits by feature stream or skip catch-up tags; rejected because both would obscure the shipped history.
 - **Approved by:** Wesley requested the new tag set and created the two retrospective tags locally.
@@ -92,7 +92,7 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 ## D-010 — Release by Sunday 12/20 for the Christmas games
 
 - **Date:** 2026-12-14 (first said Friday 12/18)
-- **Decision:** Everything done and pushed by Sun 12/20 as `v7.0`, ready to bet the 12/25 games (tag details in D-002).
+- **Decision:** Everything in the Christmas-release scope—features, integrations, fixes, testing, documentation, tags and pushes—is done by Sun 12/20. Nothing is deliberately carried to 12/23 or 12/24; those dates are operational checks only. Future evidence-gated research (`v8+`) remains a separate post-release program because its untouched samples cannot honestly be completed on a calendar deadline.
 - **Approved by:** Wesley.
 
 ## D-011 — Bet sync through a secret GitHub Gist
@@ -128,3 +128,13 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 - **Date:** 2026-12-14
 - **Decision:** Every session that changes code, models, data or plans appends to `documentation/log/YYYY-MM-DD.md` (Pacific date) and updates the state files and these records.
 - **Approved by:** Wesley.
+
+## D-015 — Grok joins the team as report author and auditor
+
+- **Date:** 2026-12-14
+- **Decision:** Add Grok to `LLM_COLLABORATION.md` as report author/auditor (rank 5, below the Claude implementers and above other supplemental models). Grok writes the full report of the algorithm and site functionality to `documentation/reports/` and flags mismatches; it changes no code, models, data or staking. A ready-to-paste Grok prompt is in `LLM_PROMPTS.md`.
+- **Reason:** Wesley wants a full written report of the algorithm and functionality kept in the project folder.
+- **Alternatives considered:** Grok as a general supplemental collaborator under the existing "other models" role; rejected because Wesley asked for a named team member with this job.
+- **Approved by:** Wesley (asked Claude 1 to add Grok and write its prompt).
+- **Expected effect:** One cited, current description of the whole system that any model can start from; an outside check on whether docs match code and results.
+- **Verification:** The report exists in `documentation/reports/`, cites files for its claims, and its flagged issues appear in `TASKS.md` or `HANDOFF.md`.

@@ -7,7 +7,7 @@ A betting website for college basketball (CBB), college football (CFB), NFL, NBA
 
 - **Stack:** plain HTML, CSS and vanilla JavaScript. No build step, no dependencies, no server. Hosted on GitHub Pages. All live data comes from ESPN's public APIs in the browser (Kalshi is blocked from browsers, so only the Node recorder reads it).
 - **Live site:** https://honwesley.github.io/SportsbettingAlgo/index.html. Phone site: https://honwesley.github.io/SportsbettingAlgo/m/
-- **Latest pushed tag:** `v4.2` (2026-12-13, commit `0029383`). The catch-up tags `v5.0` at `f68c8da` and `v6.0` at `925f6e0` now exist locally but still need to be pushed. `v7.0` remains gated for Sun 12/20, followed by hardening tags `v7.1` on 12/23 and `v7.2` on 12/24. Full gates: [VERSIONS.md](VERSIONS.md).
+- **Latest pushed tag:** `v4.2` (2026-12-13, commit `0029383`). The catch-up tags `v5.0` at `f68c8da` and `v6.0` at `925f6e0` now exist locally but still need to be pushed. The Christmas train is `v7.0` feature-complete on Fri 12/18, `v7.1` hardening on Sat 12/19 and final `v7.2` on Sun 12/20. Everything is done and pushed by Sunday; 12/23–12/24 are checks only. Full gates: [VERSIONS.md](VERSIONS.md).
 
 ## Pages (desktop, repo root)
 | Page | What it is | Main JS |
@@ -60,6 +60,6 @@ Nothing has a proven betting edge (no ROI is proven). The closing line is very h
 - **v6.4 stage 2** runs live by itself (recorder + daily pass) until each market reaches its N or fails at N/2.
 
 ## Plan to the release
-Everything done and pushed by **Sun 12/20** as `v7.0`. Test run 1 is 12/19. Test runs 2 and 3 plus verified fixes become `v7.1` on 12/23. The Christmas slate, bankroll/limits, recorder and go/no-go lock become `v7.2` on 12/24. Christmas games are 12/25 and the review is 12/26. Spreadsheet `Release plan 12-13 to 12-20.xlsx` (Mac only); Apple Calendar events "SA: <task>" in his "Self Learn/Research" calendar mirror it.
+Everything is done and pushed by **Sun 12/20**. `v7.0` is feature-complete Friday 12/18, `v7.1` is the tested hardening build Saturday 12/19, and `v7.2` is the final Sunday release. No feature, integration, known fix, release test or documentation task is intentionally carried past Sunday. The 12/23 slate check and 12/24 recorder/go-no-go check are operational verification only. Christmas games are 12/25 and the review is 12/26. Spreadsheet `Release plan 12-13 to 12-20.xlsx` (Mac only); Apple Calendar events "SA: <task>" in his "Self Learn/Research" calendar mirror it.
 
 After Christmas, `v8.0` is the Idea Lab: raw ideas get permanent IDs, feasibility/leakage checks and a Promote/Park/Merge/Reject/Needs-data disposition. `v9.0` is the Hypothesis Lab, where promoted ideas are registered, tested in isolated families and classified Confirmed/Rejected/Inconclusive. `v10.0` compiles only confirmed candidates into the total model, fits and calibrates them jointly, then opens a separate final holdout once. See `model/backtesting/IDEA_LAB.md` and `model/backtesting/HYPOTHESIS_TESTING_PLAN.md`.

@@ -2,6 +2,10 @@
 
 _Updated: 2026-12-14 (Pacific) by ChatGPT project manager._
 
+## For ChatGPT (PM): Grok added to the team (Claude 1, 2026-12-14)
+
+At Wesley's request, Claude 1 changed `LLM_COLLABORATION.md` (Grok role section, chain of command now 6 levels with Grok at 5, handoff rotation and one-sentence summary) and added a Grok prompt to `LLM_PROMPTS.md`. New folder `documentation/reports/` holds reports. Records: `DECISIONS.md` D-015 and a new `TASKS.md` row. Schedule and documentation are yours: please check the wording, place the report task in the timeline (it doesn't block v7.0), and review the report when it lands.
+
 ## Claude 1 update (2026-12-14, after ChatGPT's handoff below)
 
 - **Read and confirmed:** `LLM_COLLABORATION.md` and `LLM_PROMPTS.md`. Start-up confirmation (role, state, priority, conflicts): `messages/2026-12-14-claude1-startup.md`.
@@ -12,7 +16,7 @@ _Updated: 2026-12-14 (Pacific) by ChatGPT project manager._
 
 ## Current objective
 
-Reach the gated `v7.0` release without duplicating the active Claude model work, while keeping the post-Christmas Idea → Hypothesis → Total Model plan and records accurate.
+Finish and push the entire Christmas release train by Sunday 2026-12-20 without duplicating active Claude work. `v7.0` freezes features Friday, `v7.1` hardens Saturday and `v7.2` is final Sunday; no development tail is planned afterward.
 
 ## Ownership and status
 

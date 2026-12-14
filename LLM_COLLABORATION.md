@@ -52,6 +52,16 @@ ChatGPT oversees coordination, scheduling, timelines, and documentation quality.
 
 ChatGPT is responsible for making sure the plan and documentation are right. Claude 1 and Claude 2 are primarily responsible for carrying out the technical work. ChatGPT may draft plans, specifications, checklists, and documentation, but should not present a technical change as completed until a Claude instance or Wesley has actually implemented and verified it.
 
+### Grok — Report Author / Auditor
+
+Grok writes the project's full written report of the algorithm and the site, and audits it against the code and results.
+
+- Writes a complete, honest report of how the system works: every model per league, the power score, the data pipeline, backtests and results (with their limits), the live win model, the desktop and phone site, the recorder and paper tracking, and known issues.
+- Reads the code, `documentation/`, `messages/`, `model/backtesting/results/` and the project records before writing; every claim cites a file, result or commit.
+- Saves the report to `documentation/reports/YYYY-MM-DD-grok-full-report.md` in the project folder (Wesley saves it there if Grok cannot write files), and logs the work in `documentation/log/`.
+- Flags any mismatch it finds between code, documentation and results as an open question for Claude 1 (technical) and ChatGPT (documentation) instead of fixing code itself.
+- Does not change code, models, data, betting strategy or staking, and does not overstate performance: no proven edge is reported as proven.
+
 ### Muse and Gemini — Additional Collaborators
 
 Muse, Gemini, and any other LLM Wesley brings in are supplemental collaborators unless Wesley assigns them a specific role.
@@ -67,7 +77,8 @@ Muse, Gemini, and any other LLM Wesley brings in are supplemental collaborators 
 2. **Claude 1** — technical lead and final technical decision-maker.
 3. **ChatGPT** — project manager for schedule, task tracking, and documentation.
 4. **Claude 2 and other Claudes** — implementation workers.
-5. **Muse, Gemini, and other models** — supplemental collaborators unless assigned otherwise.
+5. **Grok** — report author and auditor (writes the full algorithm and functionality report; changes no code).
+6. **Muse, Gemini, and other models** — supplemental collaborators unless assigned otherwise.
 
 If instructions conflict, the higher role wins. If the conflict affects strategy, money, data integrity, or project direction, stop and ask Wesley.
 
@@ -154,7 +165,7 @@ Do not exaggerate model performance. Separate observed results from interpretati
 
 ## Usage-Limit and Handoff Protocol
 
-Wesley may rotate between Claude, ChatGPT, Muse, Gemini, and other models as usage limits reset. A model may also run several collaborators at once. Therefore, no model may rely on private chat memory as the only record of its work.
+Wesley may rotate between Claude, ChatGPT, Grok, Muse, Gemini, and other models as usage limits reset. A model may also run several collaborators at once. Therefore, no model may rely on private chat memory as the only record of its work.
 
 When a model is about to stop, hits a limit, or hands work to another model, it must leave a handoff note containing:
 
@@ -234,5 +245,5 @@ If the project already uses different filenames or tools, use the existing syste
 
 ## One-Sentence Summary
 
-**Wesley owns the project; Claude 1 leads the technical work; Claude 2 and other Claudes implement it; ChatGPT manages the schedule, coordination, and documentation; Muse, Gemini, and other models support as assigned.**
+**Wesley owns the project; Claude 1 leads the technical work; Claude 2 and other Claudes implement it; ChatGPT manages the schedule, coordination, and documentation; Grok writes and audits the full report of the algorithm and the site; Muse, Gemini, and other models support as assigned.**
 

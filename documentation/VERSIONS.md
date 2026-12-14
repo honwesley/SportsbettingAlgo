@@ -30,8 +30,8 @@ Versions are git tags `vMAJOR.MINOR` (renumbered 2026-12-12 at Wesley's request;
 |---|---|---|---|
 | `v5.0` | `f68c8da` | Created locally; push pending | First Measure release and Model page are present. |
 | `v6.0` | `925f6e0` | Created locally; push pending | Frozen research results and paper tracking are documented; no real-money claim. |
-| `v7.0` | Sun 2026-12-20 | In progress | Live replay slice, full automated suite, desktop/phone QA, accessibility/performance pass, current docs, and test-run-1 issues closed or explicitly deferred. |
-| `v7.1` | Wed 2026-12-23 | Planned hardening release | Test runs 2 and 3 complete; only verified fixes, no new features. |
-| `v7.2` | Thu 2026-12-24 | Planned Christmas lock | Christmas slate and lines verified, bankroll/limits set, recorder confirmed, go/no-go recorded. |
+| `v7.0` | Fri 2026-12-18 | Planned feature-complete candidate | Live replay slice and every intended Christmas feature are present; feature freeze begins. |
+| `v7.1` | Sat 2026-12-19 | Planned hardening build | Full automated suite and desktop/phone QA complete; only verified release fixes. |
+| `v7.2` | Sun 2026-12-20 | Final deadline | All code, fixes, tests, documentation and pushes complete; Christmas configuration and recorder checklist ready. No development is planned after Sunday. |
 
 After `v7.2`, the roadmap continues with `v8.0` Idea Lab, `v9.0` Hypothesis Lab, `v10.0` Total Model, `v11.0` Go Anywhere (phone/cloud), and `v12.0` Scale. The phone app started early; the numbering reflects the required idea-triage, hypothesis and combined-model evidence gates.
