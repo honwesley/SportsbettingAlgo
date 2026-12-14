@@ -32,6 +32,11 @@ assert.strictEqual(N.rowOf({game_id:'y',season:'2025',week:'22',game_type:'SB',g
 const l=B.lineOf([{provider:'ESPN Bet',spread:-1.5,overUnder:58.5,homeMoneyline:-115,awayMoneyline:-105},{provider:'DraftKings',spread:3,overUnder:62.5,homeMoneyline:136,awayMoneyline:-162},{provider:'Bovada',spread:3,overUnder:62.5}]);
 assert.deepStrictEqual([l.spread_home,l.total_line,l.ml_home,l.line_books,l.line_spread_range],[3,62.5,136,3,4.5]);
 assert.deepStrictEqual(B.lineOf([]),{});
+// a swapped moneyline (favorite on the wrong side of the spread) is dropped; the next book's is used, or none
+const sw=B.lineOf([{provider:'consensus',spread:12,overUnder:44,homeMoneyline:-520,awayMoneyline:375},{provider:'Bovada',spread:12,homeMoneyline:400,awayMoneyline:-550}]);
+assert.deepStrictEqual([sw.spread_home,sw.ml_home,sw.ml_away],[12,400,-550]);
+assert.strictEqual(B.lineOf([{provider:'consensus',spread:12,homeMoneyline:-520,awayMoneyline:375}]).ml_home,null);
+assert.strictEqual(B.lineOf([{provider:'consensus',spread:-0.5,homeMoneyline:105,awayMoneyline:-125}]).ml_home,105,'a pick-em can go either way');
 const cg=B.rowOf({id:1,season:2025,week:1,seasonType:'regular',startDate:'2025-08-23T16:00:00.000Z',completed:true,neutralSite:true,homeTeam:'K',awayTeam:'I',homeId:1,awayId:2,homeClassification:'fbs',awayClassification:'fbs',homePoints:21,awayPoints:24,homePostgameWinProbability:0.05,homePostgameElo:1666},null);
 assert.deepStrictEqual([cg.kickoff_utc,cg.margin_home,cg.neutral,cg.spread_home],['2025-08-23T16:00Z',-3,true,null]);
 assert.ok(!('homePostgameElo' in cg)&&!('homePostgameWinProbability' in cg),'postgame fields never enter the table');

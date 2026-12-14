@@ -10,7 +10,9 @@ Rules requested by the project owner:
 4. A message should name every file changed and distinguish completed work from proposals.
 5. Backtest limitations and missing data must be stated explicitly; never present an untrained-model result as measured performance.
 
-Current handoff: `2026-12-13-codex-backtesting-handoff.md`.
+**Start here for model work:** `2026-12-14-claude-model-status.md` (results so far, lessons, what's next). Next task: `2026-12-14-claude-v6.1-features-brief.md`.
+
+Original handoff: `2026-12-13-codex-backtesting-handoff.md`.
 
 Latest Claude notes: `2026-12-13-claude-v4.1-f1-and-docs.md` (F1 season page, doc links) and `2026-12-13-claude-folder-reorg.md` (new folder layout), `2026-12-13-claude-data-source-inventory.md` (15-year data sources; detail in `model/source_inventory.yaml`).
 
@@ -21,3 +23,13 @@ NFL downloader: `2026-12-13-claude-nfl-ingest.md`.
 NBA, college basketball, NHL, MLB and ESPN-lines downloaders: `2026-12-13-claude-more-ingest.md`.
 
 Clean game tables and leakage tests: `2026-12-14-claude-game-tables.md`.
+
+v5 backtest brief (for the AI that writes the backtest script): `2026-12-14-claude-v5-backtest-brief.md`.
+
+Review of the first v5 backtest run, with fixes for the script: `2026-12-14-claude-v5-review.md`.
+
+v6 brief (Elo ratings and a fitted model, for the AI writing the script): `2026-12-14-claude-v6-elo-brief.md`.
+
+v6 Elo implementation note: `2026-12-14-codex-v6-elo-model.md`.
+
+v6.1 brief (features as a correction on top of the closing line, for the AI writing the script): `2026-12-14-claude-v6.1-features-brief.md`.

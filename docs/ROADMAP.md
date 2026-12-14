@@ -178,6 +178,7 @@ The ideal site feels like **one calm, fast instrument panel**. It answers "what 
 
 ### v5: Measure (data and backtesting)
 *Know how good the current model really is before changing it.*
+> **Status (Dec 14, 2026):** 15 seasons of free historical data are downloaded (NFL, college football, NBA, college basketball, NHL, MLB, ESPN lines). The NFL and college football game tables are built. The current model has been backtested against closing lines: it matches the market, with no proven edge. Still to do: CLV, the model page, and the other leagues' tables.
 - **Game archive**: save each finished game's ESPN feed (play-by-play, period scores, closing pregame lines) next to the live odds log.
 - **Backtest runner** (`tools/backtest.js`): replay archived games through the current model against the logged live lines.
 - **Scorecards**: calibration, Brier / log loss against the de-vigged market, CLV, and ROI by edge bucket, sport, period and price, with confidence intervals.
@@ -190,6 +191,7 @@ The ideal site feels like **one calm, fast instrument panel**. It answers "what 
 
 ### v6: Learn (ratings and a better model)
 *Fit the model to what v5 measured, and keep only what the backtest says helps.*
+> **Status (Dec 14, 2026):** Elo ratings plus a fitted model that ignores the line did worse than the market, with no signal (`model/backtesting/results/v6-elo-model.md`). Next is v6.1: keep the market line as the base and learn a correction from efficiency (EPA), rest, QB changes, injuries and talent, keeping only the groups that show a signal.
 - **Fitted spreads (SDs)** per sport, period and margin; pace and scoring rate by period for totals.
 - **Market prior done right**: de-vig closing lines into strength and pace, and blend the live line by its measured reliability (in place of the hand-set momentum weight).
 - **Team ratings** (Elo or Glicko with uncertainty) for every league, updated nightly by the recorder.

@@ -12,6 +12,11 @@ What's planned for v5 and later is in [ROADMAP.md](ROADMAP.md).
 ## v4: data for the model, playoff brackets and rankings
 
 ### Next (not tagged yet)
+- **Model backtests on 15 seasons** (NFL 2011–2025, college football FBS from 2013), scored against the closing lines:
+  - **v5, the current model:** exactly as accurate as the betting market (Brier 0.211 vs 0.210 NFL, 0.178 vs 0.178 college), because it's built on the line. The site's picks made +11.7% (NFL) and +7.6% (college) at closing prices, but both ranges include zero, so that's not proven. The high-hit-rate (win-first) picks broke even in the NFL and lost about 5% in college.
+  - **v6, Elo team ratings without the line:** less accurate than the market, with no information the line didn't already have. Its picks lost 5–7.5%.
+  - Results: `model/backtesting/results/`. Next: the line plus a correction from efficiency, rest, QB and injury data (v6.1).
+- **Fix: college football moneylines with home and away swapped** in the source data (neutral sites) are dropped from the game table. They made the first backtest show a fake +29%.
 - **Lab: finished games no longer project a whole extra game.** When ESPN's final summary came without a period, the lab read it as the 1st quarter with the clock at 0:00 and projected three more quarters on top of the final score (a 116–106 final showed a projected 261–247). A followed game that's over now shows the actual result: 100% for the winner, the final score as the projected final, and no spread of outcomes. The period box is also set to the end of regulation (or overtime) when a game ends.
 - **Lab: fair total no longer shows −150 on big totals.** The fair line was only searched between −150 and 400, so any total past 400 came back as −150. It now searches the outcomes' own range.
 - New test: `test/final.test.js`.

@@ -2,7 +2,12 @@
 
 Everything for the betting model that isn't the website. The site's live model stays in `js/core/model.js`.
 
-- `backtesting/`: the model plans and specs, and the 15-game-per-league baseline (`run-15-game-baseline.js`).
+- `backtesting/`: the model plans and specs, the 15-game-per-league baseline (`run-15-game-baseline.js`), and the backtests on the clean game tables with their results in `backtesting/results/`:
+  - `v5-current-model.js`: the site's current model against 15 seasons of closing lines. It matches the market exactly (it's built on the line), and its edge is not proven.
+  - `v6-elo-model.js`: Elo ratings plus a fitted margin model that doesn't see the line. It's worse than the market, with no signal beyond the line.
+  - `v6.1-market-plus.js` (to be written, see `messages/2026-12-14-claude-v6.1-features-brief.md`): the market line plus a feature correction.
+- `ratings/elo.js`: team Elo ratings from earlier games only (v6).
+- `features/` (v6.1, to be written): pregame feature tables `data/features/<sport>.csv` (efficiency, rest, QB, injuries, talent).
 - `source_inventory.yaml`: every historical data source checked so far, with coverage, license and cost. Free sources only.
 - `ingest/`: downloaders. Each file goes to `data/raw/<source>/<sport>/<season>/` and is recorded in `data/manifests/<source>.jsonl` (URL, time, bytes, sha256). `data/` stays on this Mac and isn't uploaded.
   - `fetch.js`: the shared downloader. It's resumable, skips files it already has, retries with backoff, and never overwrites a raw file (old copies go to `versions/`).
@@ -31,5 +36,8 @@ node model/ingest/nhl.js --only moneypuck  # NHL shot files (fast); then node mo
 node model/ingest/cfbd.js               # college football (needs the free key in ~/.sports-algo/cfbd.key)
 node model/ingest/espn-odds.js --sport nba # betting lines; also nhl, mlb, nfl, cfb, cbb
 node model/build/nfl.js && node model/build/cfb.js   # clean game tables (offline, from what's downloaded)
+node model/backtesting/v5-current-model.js && node model/backtesting/v6-elo-model.js   # backtests (print a scorecard)
 node test/ingest.test.js && node test/ingest-sources.test.js && node test/cfbd.test.js && node test/leakage.test.js   # tests
 ```
+
+Where the model stands, with results and next steps: `../messages/2026-12-14-claude-model-status.md`.
