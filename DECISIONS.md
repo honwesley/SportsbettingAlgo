@@ -129,6 +129,14 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 - **Decision:** Every session that changes code, models, data or plans appends to `documentation/log/YYYY-MM-DD.md` (Pacific date) and updates the state files and these records.
 - **Approved by:** Wesley.
 
+## D-015 — Completed calendar tasks are retained and marked
+
+- **Date:** 2026-12-14
+- **Decision:** Never delete a completed Sports Algo calendar event. Prefix its title with `SA: COMPLETED —` and add the completion date and verification evidence to its description.
+- **Reason:** Wesley wants the calendar to preserve a visible history of finished work.
+- **Approved by:** Wesley.
+- **Verification:** Completed events remain in `Self Learn/Research`; unfinished events are not marked complete.
+
 ## D-015 — Grok joins the team as report author and auditor
 
 - **Date:** 2026-12-14
@@ -147,3 +155,13 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 - **Alternatives considered:** Grok working from the public GitHub repo (D-015); dropped by Wesley.
 - **Approved by:** Wesley.
 - **Verification:** Same as D-015, with the report written by Muse.
+
+## D-017 — Every model has edit access to the project folder
+
+- **Date:** 2026-12-14
+- **Decision:** All team models (Claude 1, Claude 2 and other Claudes, ChatGPT, Muse, Gemini and any other LLM) have edit access to `~/Documents/SportbettingAlgo`; no role is read-only. `LLM_COLLABORATION.md` has a new "Folder Access" section; ChatGPT's and Muse's "no code changes" limits are removed. The ownership rules still apply: claim tasks in `TASKS.md`, keep changes scoped, re-check files before writing, never silently overwrite another model's work, get Wesley's written approval for major model/data/strategy/staking/evaluation/scope changes, log every change, and let Wesley commit.
+- **Reason:** Wesley: "everyone should have edit access."
+- **Alternatives considered:** Read-only report/PM roles (D-015/D-016 wording); dropped by Wesley.
+- **Approved by:** Wesley.
+- **Expected effect:** Any model can fix what it finds; more risk of parallel edits, handled by the claim-before-edit and re-check rules.
+- **Verification:** `LLM_COLLABORATION.md` Folder Access section; every prompt in `LLM_PROMPTS.md` states edit access.

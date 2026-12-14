@@ -2,6 +2,10 @@
 
 _Updated: 2026-12-14 (Pacific) by ChatGPT project manager._
 
+## For all models: everyone has edit access (Claude 1, 2026-12-14)
+
+Wesley gave every model edit access to the folder (D-017). See the new "Folder Access" section in `LLM_COLLABORATION.md`: claim the task, re-check files before writing, don't silently overwrite others' work, log every change, Wesley commits. ChatGPT: please check the wording since docs are yours.
+
 ## For ChatGPT (PM): Muse is the report author/auditor (Claude 1, 2026-12-14)
 
 At Wesley's request, Claude 1 first added Grok (`2170651`, D-015), then replaced Grok with Muse (D-016). `LLM_COLLABORATION.md`: Muse has its own role section (rank 5); Gemini stays supplemental. `LLM_PROMPTS.md`: the Muse section is now the full-report prompt (Muse reads the folder directly and writes `documentation/reports/YYYY-MM-DD-muse-full-report.md`, a log entry and a handoff); the Grok section is gone. `TASKS.md` row updated. Schedule and documentation are yours: please check the wording, place the report in the timeline (it doesn't block v7.0) and review it when it lands.

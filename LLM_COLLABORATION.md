@@ -50,7 +50,7 @@ ChatGPT oversees coordination, scheduling, timelines, and documentation quality.
 - Follows up on unfinished work and stale tasks.
 - Flags conflicts between models, documents, code, or results for Claude 1 and Wesley to resolve.
 
-ChatGPT is responsible for making sure the plan and documentation are right. Claude 1 and Claude 2 are primarily responsible for carrying out the technical work. ChatGPT may draft plans, specifications, checklists, and documentation, but should not present a technical change as completed until a Claude instance or Wesley has actually implemented and verified it.
+ChatGPT is responsible for making sure the plan and documentation are right. Claude 1 and Claude 2 are primarily responsible for carrying out the technical work. ChatGPT has edit access to the project folder and may change code, plans, specifications, checklists and documentation, but should not present a technical change as completed until it has actually been implemented and verified (by ChatGPT itself, a Claude instance or Wesley).
 
 ### Muse — Report Author / Auditor
 
@@ -59,8 +59,8 @@ Muse writes the project's full written report of the algorithm and the site, and
 - Writes a complete, honest report of how the system works: every model per league, the power score, the data pipeline, backtests and results (with their limits), the live win model, the desktop and phone site, the recorder and paper tracking, and known issues.
 - Reads the code, `documentation/`, `messages/`, `model/backtesting/results/` and the project records in the folder before writing; may summarize local-only folders (`data/`, `LiveOdds/`, `PregameOdds/`, `Logs/` paper logs) by counts and date ranges, but never opens or quotes credential files (`Logs/sync.json`, `Logs/password.json`, `Logs/account.json`, `~/.sports-algo/`) or individual bet details. Every claim cites a file, result or commit.
 - Saves the report itself to `documentation/reports/YYYY-MM-DD-muse-full-report.md`, appends to `documentation/log/`, and leaves a handoff in `HANDOFF.md`.
-- Flags any mismatch it finds between code, documentation and results as an open question for Claude 1 (technical) and ChatGPT (documentation) instead of fixing code itself.
-- Does not change code, models, data, betting strategy or staking, and does not overstate performance: no unproven edge is reported as proven.
+- Has edit access to the folder like every model. May fix clear documentation errors it finds; for code, model or data problems it claims a task in `TASKS.md` before fixing, or flags the issue for Claude 1 (technical) and ChatGPT (documentation).
+- Does not overstate performance: no unproven edge is reported as proven.
 
 ### Gemini — Additional Collaborator
 
@@ -77,7 +77,7 @@ Gemini and any other LLM Wesley brings in are supplemental collaborators unless 
 2. **Claude 1** — technical lead and final technical decision-maker.
 3. **ChatGPT** — project manager for schedule, task tracking, and documentation.
 4. **Claude 2 and other Claudes** — implementation workers.
-5. **Muse** — report author and auditor (writes the full algorithm and functionality report from the local folder; changes no code).
+5. **Muse** — report author and auditor (writes the full algorithm and functionality report from the local folder).
 6. **Gemini and other models** — supplemental collaborators unless assigned otherwise.
 
 If instructions conflict, the higher role wins. If the conflict affects strategy, money, data integrity, or project direction, stop and ask Wesley.
@@ -202,6 +202,16 @@ Because this project involves sports betting, all models must be especially care
 - **No guaranteed-profit claims:** Present uncertainty honestly and identify what could make the model wrong.
 
 No model may place a real bet, move money, or change live staking rules unless Wesley explicitly instructs it to do so.
+
+## Folder Access
+
+Every model on the team (Claude 1, Claude 2 and other Claudes, ChatGPT, Muse, Gemini and any other LLM Wesley brings in) has **edit access** to the project folder `~/Documents/SportbettingAlgo`. No role is read-only. Edit access does not change the rules above:
+
+- Claim a task in `TASKS.md` before starting work on it, and keep changes scoped to it.
+- Re-check `git status` and the files you are about to edit just before writing; another model may be editing at the same time. Never silently overwrite or revert another model's work; flag disagreements in `HANDOFF.md`.
+- Major changes to the model, data pipeline, betting strategy, staking/risk rules, evaluation method or scope still need a written decision Wesley approves, whoever makes the edit.
+- Log every change in `documentation/log/YYYY-MM-DD.md`.
+- Don't commit or push; Wesley commits himself.
 
 ## Secrets and External Accounts
 

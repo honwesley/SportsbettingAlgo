@@ -23,6 +23,7 @@
 - **Focus (Dec 14): predicting who wins**, not only beating the odds. Edge-only betting was recommended by Claude (win-first picks lose money in backtests); keep both views visible and say which one a result is about.
 - **Release goal:** everything done and pushed by **Sunday 2026-12-20**, ready to bet the **Christmas games (12/25)**. Plan spreadsheet: `Release plan 12-13 to 12-20.xlsx` in the repo folder (gitignored, on his Mac only).
 - Keep the documentation in this folder updated after every work session (see README.md).
+- **Apple Calendar completion rule:** never delete a completed Sports Algo event. Rename it to `SA: COMPLETED — <task>` and add `Status: Completed YYYY-MM-DD` plus the verifying commit/result to its description. Leave unfinished events unchanged; do not mark them complete merely because work started.
 
 ## How model work is run
 - Dec 13 to early Dec 14: Claude wrote a brief in `messages/`; Wesley gave it to another AI (Codex, ChatGPT, Grok) to write the script; he ran it in Terminal and pasted the output back for Claude to review.
