@@ -1,12 +1,12 @@
-// Sports Algo phone site: one game (m/game.html?sp=nba&id=401...&d=2026-12-13). The minimal lab:
-//  · the scoreboard (logos, short names, score, status)
-//  · the lines: spread, total and moneyline, pregame and DraftKings live
-//  · the model's read once the game is live: each side's chance to win, and every line it likes right now
-//    (the same model and settings as the lab and Live Picks; one look, so check the price before you bet)
-//  · log any priced line as a bet (stake = the model's Kelly stake or your own), and your bets on this game
+// Sports Algo phone site: one game (m/game.html?sp=nba&id=401...&d=2026-12-13). A preview of the lab, not the lab:
+//  · the scoreboard (logos, short names, score, status); a team opens its phone team page
+//  · once the game is live, the model: each side's chance to win and its top 3 picks (same model and settings as
+//    the lab and Live Picks; one look, so check the price before you bet). Log opens a stake box (Kelly stake or yours).
+//  · the lines in a small grid: spread, total, moneyline (DraftKings live once it starts, else pregame)
+//  · your bets on this game
 // Refreshes every 20 seconds while the game is live and the page is visible.
 {
-const{$,esc,readS,logo,short,status,lines}=PH;
+const{$,esc,readS,logo,short,status,lines,teamUrl}=PH;
 const q=new URLSearchParams(location.search),SP=q.get('sp')||'',ID=q.get('id')||'',DAY=q.get('d')||GL.today();
 const X={g:null,r:null,lo:null,out:null,err:'',at:0,busy:false};
 const pct=p=>isFinite(p)?(p*100).toFixed(1)+'%':'—';
@@ -38,47 +38,45 @@ async function load(fresh){if(X.busy)return;X.busy=true;
 // each side's chance to win from the model's final-margin map (home margin > 0 = home wins, a tie splits)
 function winH(m){try{const pm=m.D&&m.D.pm;if(!pm)return NaN;let w=0;for(const[k,v]of pm)if(k>0)w+=v;return w+(pm.get(0)||0)/2}catch(e){return NaN}}
 
+// a side of the scoreboard; a team opens its own page (m/team.html)
+function side(t){const u=teamUrl(SP,t.id),in_=`${logo(t,SP)}<b>${esc(short(t,SP))}</b><em>${esc(t.rec||'')}</em>`;
+ return u?`<a class="pg-tm pgm-tm" href="${esc(u)}" aria-label="${esc(short(t,SP))}: team page">${in_}</a>`:`<span class="pg-tm pgm-tm">${in_}</span>`}
 function board(g){const sc=(t,o)=>SP==='mma'||g.st==='pre'||t.score==null?'':`<strong class="pg-sc${g.st==='post'?(t.win?' up':''):(o.score==null||t.score>=o.score?' up':'')}">${esc(t.score)}</strong>`;
  const r=X.r||{},st=g.st==='in'?(r.half?'Halftime':r.detail?GL.status({sd:r.detail}):status(g)):status(g);
  const ev=GL.evTag?GL.evTag(g,SP):'';
  return `<section class="pgm-board is-${esc(g.st)}"><div class="pgm-sides">
-  <span class="pg-tm pgm-tm">${logo(g.a,SP)}<b>${esc(short(g.a,SP))}</b><em>${esc(g.a.rec||'')}</em></span>
+  ${side(g.a)}
   ${sc(g.a,g.h)||'<span></span>'}
   <span class="pg-st"><b>${g.st==='in'?'<i class="pg-dot" aria-hidden="true"></i> ':''}${esc(st)}</b>${lines(g,SP)}</span>
   ${sc(g.h,g.a)||'<span></span>'}
-  <span class="pg-tm pgm-tm">${logo(g.h,SP)}<b>${esc(short(g.h,SP))}</b><em>${esc(g.h.rec||'')}</em></span>
- </div>${ev?`<p class="pgm-ev">${ev}</p>`:''}${g.venue?`<p class="pgm-ven">${esc(g.venue)}</p>`:''}</section>`}
+  ${side(g.h)}
+ </div>${ev?`<p class="pgm-ev">${ev}</p>`:''}</section>`}
 
-function linesCard(g){const pre=g.o||(X.lo&&X.lo.pre)||null,lv=g.st==='in'&&X.lo&&X.lo.live||null;if(!pre&&!lv)return '';
- const A=esc(g.a.abbr||short(g.a,SP)),H=esc(g.h.abbr||short(g.h,SP));
- const col=(o,k)=>{if(!o)return '<td>—</td>';
-  if(k==='spA'){const x=GL.num(o.spH);return `<td>${isFinite(x)?sgn(-x):'—'}<small>${am(o.spAo)}</small></td>`}
-  if(k==='spH')return `<td>${sgn(o.spH)}<small>${am(o.spHo)}</small></td>`;
-  if(k==='ov')return `<td>o${esc(o.tot||'—')}<small>${am(o.ov)}</small></td>`;
-  if(k==='un')return `<td>u${esc(o.tot||'—')}<small>${am(o.un)}</small></td>`;
-  return `<td>${am(o[k])}</td>`};
- const rowsFor=SP==='mma'?[['mlA',A],['mlH',H]]:[['spA',`${A} spread`],['spH',`${H} spread`],['ov','Over'],['un','Under'],['mlA',`${A} moneyline`],['mlH',`${H} moneyline`]];
- return `<section class="pg-grp pgm-card" data-sec="Lines"><h2>Lines<small>DraftKings</small></h2>
-  <table class="pgm-lines"><thead><tr><th></th><th>Pregame</th>${lv?'<th class="is-live">Live</th>':''}</tr></thead>
-  <tbody>${rowsFor.map(([k,l])=>`<tr><th>${l}</th>${col(pre,k)}${lv?col(lv,k):''}</tr>`).join('')}</tbody></table></section>`}
+// the lines, small: spread, total and moneyline for each side (DraftKings live once the game is on, else pregame)
+function linesCard(g){const pre=g.o||(X.lo&&X.lo.pre)||null,lv=g.st==='in'&&X.lo&&X.lo.live||null,o=lv||pre;if(!o)return '';
+ const A=esc(g.a.abbr||short(g.a,SP)),H=esc(g.h.abbr||short(g.h,SP)),x=GL.num(o.spH);
+ const cell=(v,odds)=>`<td>${v}${odds?`<small>${odds}</small>`:''}</td>`;
+ const rows=SP==='mma'?[[A,'','',cell(am(o.mlA))],[H,'','',cell(am(o.mlH))]]
+  :[[A,cell(isFinite(x)?sgn(-x):'—',am(o.spAo)),cell('o'+esc(o.tot||'—'),am(o.ov)),cell(am(o.mlA))],[H,cell(sgn(o.spH),am(o.spHo)),cell('u'+esc(o.tot||'—'),am(o.un)),cell(am(o.mlH))]];
+ return `<section class="pg-grp pgm-card pgm-mini"><h2>${lv?'<span class="is-live">Live lines</span>':g.st==='post'?'Closing lines':'Lines'}<small>DraftKings</small></h2>
+  <table class="pgm-lines"><thead><tr><th></th>${SP==='mma'?'<th>Moneyline</th>':'<th>Spread</th><th>Total</th><th>Money</th>'}</tr></thead>
+  <tbody>${rows.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).join('')}</tr>`).join('')}</tbody></table></section>`}
 
-function modelCard(g){if(g.st==='pre')return `<section class="pg-grp pgm-card"><h2>Model</h2><p class="pg-none">The model reads the game once it starts: each side's chance to win and the live lines it likes.</p></section>`;
- if(g.st==='post')return '';
- const o=X.out;if(!o)return `<section class="pg-grp pgm-card"><h2>Model</h2><p class="pg-none">${X.lo&&X.lo.live?'Can\'t price this game right now.':'Waiting for DraftKings\' live lines…'}</p></section>`;
+// the model, small: the win-chance bar and its top picks (at most 3). Nothing before the game or after it.
+function modelCard(g){if(g.st!=='in')return '';
+ const o=X.out;if(!o)return `<section class="pg-grp pgm-card pgm-mini"><h2>Model</h2><p class="pg-none">${X.lo&&X.lo.live?'Can\'t price this game right now.':'Waiting for live lines…'}</p></section>`;
  const wH=winH(o.m),wA=1-wH,S=SCAN.settings(readS());
- const bar=isFinite(wH)?`<div class="pgm-wp"><div class="pgm-wp-l"><b>${pct(wA)}</b><span>${esc(short(g.a,SP))}</span></div><div class="pgm-wp-bar" role="img" aria-label="${esc(short(g.a,SP))} ${pct(wA)}, ${esc(short(g.h,SP))} ${pct(wH)}"><i style="width:${(wA*100).toFixed(1)}%"></i></div><div class="pgm-wp-l r"><b>${pct(wH)}</b><span>${esc(short(g.h,SP))}</span></div></div>`:'';
- const P=o.picks||[],rest=(o.lines||[]).filter(z=>!P.includes(z)).sort((p,q)=>(q.edge||-1)-(p.edge||-1));
- return `<section class="pg-grp pgm-card" data-sec="Model"><h2>Model<small>chance to win</small></h2>${bar}
-  <h3 class="pgm-sub">Model's picks<small>${P.length?`${P.length} line${P.length>1?'s':''}`:'none'}</small></h3>
-  ${P.length?`<ul>${P.map(lineRow).join('')}</ul><p class="pgm-note">One look at the lines: check the price before you bet. Live Picks waits for a second update to confirm.</p>`:`<p class="pg-none">Pass: no line beats the model by ${(S.thresh*100).toFixed(1)} points with positive EV right now.</p>`}
-  ${rest.length?`<details class="pgm-all"><summary>Every live line <small>${rest.length}</small></summary><ul>${rest.map(lineRow).join('')}</ul></details>`:''}</section>`}
+ const bar=isFinite(wH)?`<div class="pgm-wp"><b>${pct(wA)}</b><div class="pgm-wp-bar" role="img" aria-label="${esc(short(g.a,SP))} ${pct(wA)}, ${esc(short(g.h,SP))} ${pct(wH)}"><i style="width:${(wA*100).toFixed(1)}%"></i></div><b>${pct(wH)}</b></div>`:'';
+ const P=(o.picks||[]).slice(0,3);
+ return `<section class="pg-grp pgm-card pgm-mini"><h2>Model<small>${P.length?`${(o.picks||[]).length} pick${(o.picks||[]).length>1?'s':''}`:'pass'}</small></h2>${bar}
+  ${P.length?`<ul>${P.map(lineRow).join('')}</ul>`:`<p class="pg-none">No line beats the model by ${(S.thresh*100).toFixed(1)} pts right now.</p>`}</section>`}
 
-// one priced line, tap Log to put it in your bet tracker (the lab's ticket, minimal: the stake is the model's
-// Kelly stake, or type your own)
+// one pick: label, price and edge; Log opens a stake box (the model's Kelly stake, or your own)
 const LOGGED=new Map();
-function lineRow(z){const k=z.key,done=LOGGED.get(k);
- return `<li class="pk-r pgm-line" data-key="${esc(k)}"><span class="pk-l"><b>${esc(z.label)}</b><small>Model ${pct(z.mp)}</small></span><span class="nw-fig"><small>Price</small>${esc(pr(z.listed))}</span><span class="nw-fig ${z.edge>0?'pos':'neg'}"><small>Edge</small>${pts(z.edge)}</span><span class="nw-fig"><b class="pw ${pill(z.power)}">${isFinite(z.power)?z.power.toFixed(1):'—'}</b>${z.stake>0?`<small>${money(z.stake)}</small>`:''}</span>
-  <span class="pgm-log">${done?`<em class="pos">Logged ${money(done)} ✓</em>`:`<label><span>Stake $</span><input type="number" inputmode="decimal" min="0" step="1" value="${z.stake>0?z.stake.toFixed(0):''}" placeholder="0"></label><button type="button" class="btn sm" data-log="${esc(k)}">Log bet</button>`}</span></li>`}
+function lineRow(z){const k=z.key,done=LOGGED.get(k),open=X.open===k;
+ return `<li class="pgm-line${open?' is-open':''}" data-key="${esc(k)}"><span class="pk-l"><b>${esc(z.label)}</b><small>${esc(pr(z.listed))} · <span class="${z.edge>0?'pos':'neg'}">${pts(z.edge)}</span></small></span>
+  ${done?`<em class="pos">${money(done)} ✓</em>`:open?'':`<button type="button" class="btn sm" data-open="${esc(k)}">Log</button>`}
+  ${open&&!done?`<span class="pgm-log"><label><span>$</span><input type="number" inputmode="decimal" min="0" step="1" value="${esc(X.typed&&X.typed[k]!=null?X.typed[k]:z.stake>0?z.stake.toFixed(0):'')}" placeholder="Stake"></label><button type="button" class="btn sm tkt-go" data-log="${esc(k)}">Log bet</button><button type="button" class="btn sm" data-open="">Cancel</button></span>`:''}</li>`}
 function logBet(k,stake){const o=X.out,g=X.g;if(!o||!g||typeof BT==='undefined')return false;const z=(o.lines||[]).find(x=>x.key===k);if(!z||!isFinite(z.cost)||!(stake>0))return false;
  const I=o.I,S=readS(),now=Date.now(),rule=BT.ruleFromSide(z.key,z.yes,I.spLine,I.totLine,S.mode==='yn');if(!rule)return false;
  const r=X.r||{},state=`${GL.name(g.a,SP)} ${r.as??g.a.score??0}, ${GL.name(g.h,SP)} ${r.hs??g.h.score??0} · ${r.detail?GL.status({sd:r.detail}):status(g)}`;
@@ -86,29 +84,30 @@ function logBet(k,stake){const o=X.out,g=X.g;if(!o||!g||typeof BT==='undefined')
  L.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,6),at:new Date(now).toISOString(),sp:SP,gid:String(g.id),gt:g.t,away:GL.name(g.a,SP),home:GL.name(g.h,SP),label:z.label,rule,
   listed:z.listed,cost:z.cost,mp:z.mp,fair:isFinite(z.fair)?z.fair:null,edge:z.edge,power:z.power,stake:Math.round(stake*100)/100,mdl:true,state,pre:false,mode:S.mode||'book',ct:S.mode==='yn'?(z.yes?'yes':'no'):null,src:'phone',mod:new Date(now).toISOString()});
  BT.save(L);window.dispatchEvent(new CustomEvent('sa-bets',{detail:{}}));LOGGED.set(k,stake);return true}
-$('gm').addEventListener('click',e=>{const b=e.target.closest('button[data-log]');if(!b)return;const li=b.closest('li'),v=parseFloat(li.querySelector('input').value);
- if(!(v>0)){li.querySelector('input').focus();return}if(logBet(b.dataset.log,v)){b.blur();render()}});
+$('gm').addEventListener('click',e=>{const op=e.target.closest('button[data-open]');if(op){X.open=op.dataset.open||null;X.pending=false;document.activeElement&&document.activeElement.blur();render();if(X.open){const i=$('gm').querySelector('.pgm-log input');if(i)i.focus()}return}
+ const b=e.target.closest('button[data-log]');if(!b)return;const li=b.closest('li'),v=parseFloat(li.querySelector('input').value);
+ if(!(v>0)){li.querySelector('input').focus();return}if(logBet(b.dataset.log,v)){X.open=null;b.blur();render();PH.buzz&&PH.buzz();PH.toast&&PH.toast(`Bet logged: $${Math.round(v)}`)}});
 function betsCard(){if(typeof BT==='undefined')return '';const L=BT.load().filter(b=>b.sp===SP&&String(b.gid)===ID);if(!L.length)return '';
- return `<section class="pg-grp pgm-card" data-sec="Your bets"><h2>Your bets<small>${L.length}</small></h2><ul>${L.map(b=>{const r=b.res,p=+b.pnl||0;
+ return `<section class="pg-grp pgm-card pgm-mini" data-sec="Your bets"><h2>Your bets<small>${L.length}</small></h2><ul>${L.map(b=>{const r=b.res,p=+b.pnl||0;
   return `<li class="pk-r"><span class="pk-l"><b>${esc(b.label||'Bet')}</b><small>${money(+b.stake||0)} at ${esc(pr(b.cost))}</small></span>${r?`<span class="pb-res pb-${esc(r)}">${r==='win'?'W':r==='loss'?'L':r==='push'?'P':'—'}</span><span class="nw-fig ${p>0?'pos':p<0?'neg':''}">${p>0?'+':''}${money(p)}</span>`:'<span class="nw-fig"><small>Open</small></span>'}</li>`}).join('')}</ul></section>`}
 
 function render(){const g=X.g,box=$('gm');
- // don't redraw under your thumb while you type a stake; keep 'Every live line' open across refreshes
+ // don't redraw under your thumb while you type a stake
  const ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&ae.closest('.pgm-log');if(typing){X.pending=true;return}X.pending=false;
- const wasOpen=!!box.querySelector('.pgm-all[open]');
- $('phTitle').textContent=GL.NAME[SP]||'Game';
- if(!g){box.innerHTML=`<p class="nw-empty pg-msg">${X.err?esc(X.err):'Loading the game…'}</p><p class="pk-foot"><a href="./#games">All games ›</a></p>`;return}
+  $('phTitle').textContent=GL.NAME[SP]||'Game';
+ if(!g){box.innerHTML=X.err?`<p class="nw-empty pg-msg">${esc(X.err)}</p><p class="pk-foot"><a href="./#games">All games ›</a></p>`:'<div class="ph-skel" aria-busy="true" aria-label="Loading the game"><section class="pgm-board sk-board"><i class="sk sk-c sk-big"></i><i class="sk sk-m"></i><i class="sk sk-c sk-big"></i></section><section class="pg-grp pgm-card"><h2><i class="sk sk-h"></i></h2><i class="sk sk-bar"></i><i class="sk sk-line"></i><i class="sk sk-line"></i></section></div>';return}
  document.title=`${short(g.a,SP)} at ${short(g.h,SP)} · Sports Algo`;
  const fol=$('gmFol'),on=GL.isFollowed(SP,g.id);fol.hidden=SP==='mma';fol.setAttribute('aria-pressed',on);fol.classList.toggle('on',on);fol.setAttribute('aria-label',on?'Stop following this game':'Follow this game');
  box.innerHTML=board(g)+modelCard(g)+linesCard(g)+betsCard()+
   `${X.err?`<p class="pg-none">${esc(X.err)}</p>`:''}`;
- if(wasOpen){const d=box.querySelector('.pgm-all');if(d)d.open=true}
 }
+$('gm').addEventListener('input',e=>{const li=e.target.closest('.pgm-line');if(li){X.typed=X.typed||{};X.typed[li.dataset.key]=e.target.value}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(X.pending)render()},400));
 $('gmFol').addEventListener('click',()=>{if(X.g){GL.toggleFollow(SP+':'+X.g.id,X.g);render()}});
 window.addEventListener('sa-bets',render);
 
 render();load();
+PH.refresh=()=>load(true);
 setInterval(()=>{if(!document.hidden&&X.g&&X.g.st==='in'&&Date.now()-X.at>=20e3)load(true)},5e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&X.g&&X.g.st!=='post')load(true)});
 }

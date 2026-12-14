@@ -13,13 +13,19 @@ const NONE=sp=>sp==='mma'?'fights':sp==='f1'?'sessions':'games';
 
 // ---------- tabs (hash: #now, #games, #picks, #bets; js/phone/views.js draws Picks and Bets) ----------
 const VIEWS={now:['vNow','Now'],games:['vGames','Games'],picks:['vPicks','Live Picks'],bets:['vBets','Your Bets'],more:['vMore','More']};
-function show(){const h=location.hash.replace('#','')||'now',v=VIEWS[h]||VIEWS.now;
+// each tab keeps its own scroll spot; the new tab slides in from the side it sits on in the tab bar
+const KEYS=Object.keys(VIEWS),POS={};let cur=null;
+function show(){const h0=location.hash.replace('#',''),h=VIEWS[h0]?h0:'now',v=VIEWS[h];
+ if(cur&&cur!==h)POS[cur]=scrollY;const from=cur;cur=h;
  for(const[id]of Object.values(VIEWS))$(id).hidden=id!==v[0];
+ const el=$(v[0]);el.classList.remove('ph-in-l','ph-in-r');if(from&&from!==h){void el.offsetWidth;el.classList.add(KEYS.indexOf(h)>KEYS.indexOf(from)?'ph-in-r':'ph-in-l')}
  $('phTitle').textContent=v[1];
  for(const a of document.querySelectorAll('.ph-tabs a[data-v]')){const on=a.dataset.v===v[0];a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  if(v[0]==='vGames')G.load();
  window.dispatchEvent(new CustomEvent('ph-view',{detail:h}));
- scrollTo(0,0);if(typeof SEC!=='undefined'){SEC.unpin();SEC.open(false);SEC.build()}}
+ scrollTo(0,from===h?scrollY:POS[h]||0);if(typeof SEC!=='undefined'){SEC.unpin();SEC.open(false);SEC.build()}}
+// pull to refresh (js/phone/app.js): the open tab's data, fresh from ESPN
+PH.refresh=()=>cur==='games'?G.load(true):cur==='more'?Promise.resolve(window.dispatchEvent(new CustomEvent('ph-view',{detail:'more'}))):window.NOW&&NOW.load?NOW.load():null;
 addEventListener('hashchange',show);
 
 // ---------- Games tab ----------
@@ -39,7 +45,7 @@ function lgBar(){const live=ORDER.reduce((s,sp)=>s+(G.games[sp]||[]).filter(g=>g
 function render(){const d=G.day,t=GL.today();
  $('gDay').innerHTML=`<b>${esc(d===t?'Today':d===GL.shiftDay(t,1)?'Tomorrow':d===GL.shiftDay(t,-1)?'Yesterday':(()=>{const[y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x,12).toLocaleDateString([],{weekday:'long'})})())}</b><small>${esc((()=>{const[y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x,12).toLocaleDateString([],{month:'short',day:'numeric'})})())}</small>`;
  lgBar();
- if(G.loaded!==d){$('gOut').innerHTML='<p class="nw-empty pg-msg">Loading games…</p>';return}
+ if(G.loaded!==d){$('gOut').innerHTML=PH.skel(['NFL','NBA','NHL']);return}
  const today=d===t,lv=G.lg==='live';
  const secs=ALL.map(sp=>{if(sp==='f1'){const ev=((G.f1&&G.f1.events)||[]).map(e=>({e,L:e.today.filter(x=>!lv||x.st==='in')})).filter(z=>z.L.length);return{sp,n:ev.reduce((s,z)=>s+z.L.length,0),ev}}
   const L=(G.games[sp]||[]).filter(g=>!lv||g.st==='in');return{sp,n:L.length,L}});
@@ -52,7 +58,7 @@ G.load=async function(fresh){if(G.busy){G.again=true;return}G.busy=true;G.again=
   typeof F1==='undefined'?null:F1.day(d,undefined,fresh).then(r=>{if(G.day===d)G.f1=r}).catch(()=>{if(G.day===d)G.f1={err:true,events:[],n:0}})]);
   if(G.day===d){G.loaded=d;G.t=Date.now()}}
  finally{G.busy=false}render();if(G.again||G.loaded!==G.day)G.load()};
-function go(d){G.day=d;G.games={};G.err={};G.f1=null;G.loaded='';render();G.load()}
+function go(d){const out=$('gOut'),fw=d>G.day;out.classList.remove('ph-in-l','ph-in-r');void out.offsetWidth;out.classList.add(fw?'ph-in-r':'ph-in-l');G.day=d;G.games={};G.err={};G.f1=null;G.loaded='';render();G.load()}
 $('gPrev').addEventListener('click',()=>go(GL.shiftDay(G.day,-1)));
 $('gNext').addEventListener('click',()=>go(GL.shiftDay(G.day,1)));
 $('gDay').addEventListener('click',()=>{if(G.day!==GL.today())go(GL.today())});

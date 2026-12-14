@@ -133,7 +133,7 @@ window.addEventListener('storage',e=>{if(typeof BT!=='undefined'&&e.key===BT.KEY
 window.addEventListener('sa-bets',()=>render());
 
 // the phone site's Picks tab reads the same live games (one load for both)
-window.NOW={D,key};
+window.NOW={D,key,load};
 render();load();
 setInterval(()=>{if(!document.hidden&&D.loaded)load()},20e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.loaded)load()});

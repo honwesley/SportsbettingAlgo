@@ -104,7 +104,9 @@ Logs/ LiveOdds/ data/ _archive/       on this Mac only, never uploaded: your pro
 | `bracket.html` | The College Football Playoff bracket |
 | `model.html` | The model page: v6.2 paper picks (NFL totals, college spreads) with record and closing line value |
 | `m/index.html` | The phone site: Now, Games, Picks, Bets and More tabs (`js/phone/ui.js`, `phone.js`, `views.js`, `more.js`, `css/phone.css`) |
-| `m/game.html` | The phone game page: score, chance to win, the model's picks with Log bet, lines (`js/phone/game.js`) |
+| `m/game.html` | The phone game page, a small preview: score, chance to win, the model's top picks with Log, lines grid (`js/phone/game.js`) |
+| `m/team.html` | The phone team page: record, streak, next game, results, games to play (`js/phone/team.js`) |
+| `m/sw.js` | The phone site's service worker: works offline, opens like an app from the home screen (`js/phone/app.js` adds gestures and the install card) |
 | `f1.html` | The Formula 1 season: championship by round, calendar, each driver's season (`js/pages/f1.js`) |
 | `css/styles.css` | Loads every style part in order (`@import`s); pages link only this file |
 | `css/00-tokens.css` | Design tokens: palette, light/dark colors, fonts, radii, spacing and type scales. Use these in new CSS |

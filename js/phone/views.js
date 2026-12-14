@@ -25,7 +25,7 @@ function picks(){const N=window.NOW;if(!N)return;const D=N.D,S=typeof SCAN!=='un
  const b=$('tPicks');b.hidden=!count;b.textContent=count;
  if(!on('vPicks'))return;
  let h;
- if(!D.loaded)h='<p class="nw-empty pg-msg">Loading live games…</p>';
+ if(!D.loaded)h=PH.skel(['',''],2);
  else if(!liveN)h='<p class="nw-empty pg-msg">No games are live right now. The model\'s picks show up here once games start.</p>';
  else if(!games.length)h=`<p class="nw-empty pg-msg">${priced?`Pass: no line beats the model by ${(S.thresh*100).toFixed(1)} points with positive EV right now.`:'Waiting for live lines…'}<br><small>${liveN} live · ${priced} priced</small></p>`;
  else h=`<p class="pk-sum">${count} pick${count===1?'':'s'}${wait?` · ${wait} confirming`:''} in ${games.length} game${games.length===1?'':'s'} · ${liveN} live</p>`+games.map(({x,L})=>{const{sp,g}=x;

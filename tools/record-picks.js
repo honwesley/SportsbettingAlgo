@@ -77,10 +77,12 @@ function snapFinal(day,sp,g){const k=sp+':'+g.id;if(!SNAP.seen.has(k)||SNAP.fin.
 // tracking sees lines days ahead (model/backtesting/v6.4-prereg.json, stage 2). Same file and format as today's lines.
 const AHEAD={nfl:'football/nfl/scoreboard?',cfb:'football/college-football/scoreboard?groups=80&limit=300&'},AHEAD_DAYS=8,AHEAD_EVERY=30*60e3;let aheadAt=0;
 async function aheadLines(GL,pg=PG,force=false){if(!force&&Date.now()-aheadAt<AHEAD_EVERY)return 0;aheadAt=Date.now();let n=0;
- const ymd=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,''),range=ymd(Date.now())+'-'+ymd(Date.now()+AHEAD_DAYS*864e5);
- for(const [sp,url] of Object.entries(AHEAD)){try{const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+url+'dates='+range);if(!r.ok)throw new Error('HTTP '+r.status);
+ // one request per day (ESPN answered a date range with HTTP 400), the same day format the site's own fetchDay uses
+ const ymd=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
+ for(const [sp,url] of Object.entries(AHEAD))for(let d=0;d<=AHEAD_DAYS;d++){const day=ymd(Date.now()+d*864e5);
+  try{const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+url+'dates='+day);if(!r.ok)throw new Error('HTTP '+r.status);
    for(const g of GL.parse(await r.json()))if(g.st==='pre'&&pg.game(sp,g,{a:GL.name(g.a,sp),h:GL.name(g.h,sp)}))n++}
-  catch(e){log('week-ahead lines ('+sp+'): '+e.message)}}
+  catch(e){log('week-ahead lines ('+sp+' '+day+'): '+e.message)}}
  if(n)log(`week-ahead lines: ${n} new NFL/college line${n===1?'':'s'} saved`);return n}
 
 // ---------- one pass ----------

@@ -37,7 +37,11 @@ function pts(t,o,g,sp){if(sp==='mma'||g.st==='pre'||t.score==null)return '<stron
 const status=g=>g.st==='in'?(g.half?'Halftime':GL.status(g)):g.st==='post'?(GL.status(g)||'Final'):GL.tm(g.t);
 // the phone game page for a game (m/game.html); day = the Pacific day it's listed under
 const gameUrl=(sp,g,day)=>`game.html?sp=${encodeURIComponent(sp)}&id=${encodeURIComponent(g.id)}&d=${encodeURIComponent(day||(typeof ptKey==='function'?ptKey(g.t):GL.today()))}`;
+// the phone team page (m/team.html); only the five team leagues have one
+const teamUrl=(sp,id)=>GL.STF&&GL.STF[sp]&&id?`team.html?sp=${encodeURIComponent(sp)}&id=${encodeURIComponent(id)}`:'';
+// gray placeholder rows that shimmer while the data loads (heads = section titles; rows per section)
+const skel=(heads=['',''],n=3)=>`<div class="ph-skel" aria-busy="true" aria-label="Loading">${heads.map(h=>`<section class="pg-grp"><h2>${h?esc(h):'<i class="sk sk-h"></i>'}</h2><ul>${Array.from({length:n},()=>'<li><span class="pg-g sk-row"><i class="sk sk-c"></i><i class="sk sk-t"></i><i class="sk sk-m"></i><i class="sk sk-t"></i><i class="sk sk-c"></i></span></li>').join('')}</ul></section>`).join('')}</div>`;
 // the header's height, so sticky bars sit right under it
 {const top=document.querySelector('.ph-top');if(top){const f=()=>document.documentElement.style.setProperty('--toph',top.getBoundingClientRect().height+'px');if('ResizeObserver'in window)new ResizeObserver(f).observe(top);f()}}
 theme();tick();setInterval(tick,5e3);
-return{$,esc,readS,writeS,theme,tick,sgn,lines,logo,short,team,pts,status,gameUrl,COLLEGE,nm}})();
+return{$,esc,readS,writeS,theme,tick,sgn,lines,logo,short,team,pts,status,gameUrl,teamUrl,skel,COLLEGE,nm}})();

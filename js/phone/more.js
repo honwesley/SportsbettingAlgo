@@ -22,7 +22,10 @@ function settings(){const S=readS();
  return `<section class="pg-grp mo-sec" data-sec="Settings" data-n="1"><h2>Settings</h2>
   <div class="mo-row"><span>Odds</span>${seg('moFmt',[['prob','Prob %'],['am','American'],['dec','Decimal']],S.fmt||'prob')}</div>
   <div class="mo-row"><span>Markets</span>${seg('moMode',[['book','Sportsbook'],['yn','Yes / No']],S.mode||'book')}</div>
-  <div class="mo-row"><span>Look</span>${seg('moTheme',[['dark','Dark'],['light','Light']],S.theme==='light'?'light':'dark')}</div></section>`}
+  <div class="mo-row"><span>Look</span>${seg('moTheme',[['dark','Dark'],['light','Light']],S.theme==='light'?'light':'dark')}</div>${app()}</section>`}
+// the app on the home screen: installed already, one tap on Android, or how to on iPhone
+function app(){const st=PH.installState?PH.installState():'';if(!st)return '';
+ return `<div class="mo-row"><span>App</span>${st==='app'?'<small class="mo-ok">On your home screen ✓</small>':`<button type="button" class="btn sm" id="moApp">${st==='prompt'?'Install':'Add to Home Screen'}</button>`}</div>`}
 
 function standings(){const sp=M.lg,c=M.st[sp];
  let body;
@@ -30,7 +33,7 @@ function standings(){const sp=M.lg,c=M.st[sp];
  else if(c.err)body='<p class="pg-none">Couldn\'t reach ESPN for standings. Try again in a minute.</p>';
  else if(!c.length)body='<p class="pg-none">No standings for this league right now.</p>';
  else body=c.map((g,i)=>{const pro=!PH.COLLEGE.has(sp),rows=g.rows||[];
-  const T=`<table class="mo-st"><thead><tr><th></th><th>Team</th><th>W-L</th>${pro?'<th>GB</th>':''}<th>Strk</th></tr></thead><tbody>${rows.map((r,k)=>`<tr${r.clinch?' class="is-cl"':''}><td>${k+1}</td><td><span class="mo-tm">${r.logo?`<img src="${esc(r.logo)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">`:''}<b>${esc(pro?(r.name||r.loc):(r.loc||r.name))}</b></span></td><td>${esc(r.rec)}</td>${pro?`<td>${esc(r.gb||'—')}</td>`:''}<td>${esc(r.strk||'')}</td></tr>`).join('')}</tbody></table>`;
+  const T=`<table class="mo-st"><thead><tr><th></th><th>Team</th><th>W-L</th>${pro?'<th>GB</th>':''}<th>Strk</th></tr></thead><tbody>${rows.map((r,k)=>`<tr${r.clinch?' class="is-cl"':''}><td>${k+1}</td><td><a class="mo-tm" href="${esc(PH.teamUrl(sp,r.id))}">${r.logo?`<img src="${esc(r.logo)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">`:''}<b>${esc(pro?(r.name||r.loc):(r.loc||r.name))}</b></a></td><td>${esc(r.rec)}</td>${pro?`<td>${esc(r.gb||'—')}</td>`:''}<td>${esc(r.strk||'')}</td></tr>`).join('')}</tbody></table>`;
   return pro||c.length<3?`<h3 class="pgm-sub">${esc(g.name)}</h3>${T}`:`<details class="pgm-all mo-conf"${i===0?' open':''}><summary>${esc(g.name)} <small>${rows.length}</small></summary>${T}</details>`}).join('');
  return `<section class="pg-grp mo-sec" data-sec="Standings" data-n="1"><h2>Standings</h2>${seg('moLg',LGS,sp)}${body}</section>`}
 
@@ -41,7 +44,7 @@ function draw(){if($('vMore').hidden)return;
  $('mOut').innerHTML=you()+settings()+standings()+`<p class="pk-foot"><a href="../index.html?full=1">Open the full desktop site</a></p>`;
  loadSt(M.lg);window.dispatchEvent(new Event('ph-drawn'))}
 
-$('mOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.closest('.ph-seg');
+$('mOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='moApp'){PH.install();return}const g=b.closest('.ph-seg');
  if(g){const k=b.dataset.k;
   if(g.id==='moFmt')writeS({fmt:k});
   if(g.id==='moMode')writeS({mode:k});
