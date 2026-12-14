@@ -2257,9 +2257,30 @@ body{background-image:radial-gradient(1100px 420px at 50% -180px,color-mix(in sr
 .ros-inj{align-self:flex-start;margin-top:2px;padding:0 6px;border-radius:99px;font:700 10px Inter,sans-serif;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 50%,transparent)}
 .ros-ph{flex:none;width:96px;height:58px;margin:0 0 0 auto;border-radius:8px;overflow:hidden;border:1px solid var(--line)}.ros-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ros-st{display:flex;flex-wrap:wrap;gap:8px 18px;min-width:0}
-.ros-hov{display:none;position:absolute;z-index:8;right:12px;top:calc(100% - 6px);padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 14px 30px rgba(0,0,0,.35)}
-.ros-p:hover .ros-hov,.ros-p:focus-within .ros-hov{display:block}
-.ros-p:hover,.ros-p:focus-within{z-index:7}
+/* hover a player: the row itself grows to show the last 5 games of the hovered stat */
+.ros-hov{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.ros-hov-in{min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 18px}
+.ros-p.open .ros-hov{grid-template-rows:1fr}.ros-p.open .ros-hov-in{padding-top:8px;border-top:1px dashed var(--line)}
+.ros-p.open{border-color:color-mix(in srgb,var(--mark) 55%,var(--line))}
+.ros-hint{font-size:11.5px}
+.ros-p.open .ros-st .ath-grid>span{cursor:default}
+.ros-p .ath-grid>span.on{border-color:var(--mark);box-shadow:0 0 0 1px var(--mark) inset}
+.ros-p.flash{animation:tmFlash 1.2s ease 2}
+.ros-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.ros-tags .ros-inj{margin-top:0}
+.ros-dep{font:700 10.5px Inter,sans-serif;font-style:normal;padding:1px 7px;border-radius:99px;color:var(--mute);border:1px solid var(--line)}
+.ros-dep.st{color:var(--markText,var(--mark));border-color:color-mix(in srgb,var(--mark) 60%,transparent)}
+.ros-bar{flex-wrap:wrap;gap:8px 12px}
+.ros-pos{display:flex;flex-wrap:wrap;margin:8px 0 6px}.ros-pos:empty{display:none}
+/* the depth chart view: one table per formation */
+.dc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:4px 22px}
+.dc-t{width:100%;border-collapse:collapse;font:500 13px Inter,sans-serif}
+.dc-t th,.dc-t td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.dc-t thead th{font:600 10.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.dc-t tbody th{font:700 14px "Barlow Condensed",sans-serif;color:var(--mute);width:46px}
+.dc-p{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:1px 4px;color:var(--ink)}
+.dc-p:hover,.dc-p:focus-visible{background:color-mix(in srgb,var(--mark) 16%,transparent)}
+.dc-p.st{font-weight:700}.dc-p i{font-style:normal;font-size:11px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.ros-hov{transition:none}.ros-p.flash{animation:none}}
 /* ---------- the log-in card: your bet file is your passkey (js/shared/profile-button.js) ---------- */
 .sa-login::backdrop{background:rgba(8,10,14,.72);backdrop-filter:blur(6px)}
 .sa-login-a{flex-direction:column;align-items:stretch}

@@ -12,3 +12,6 @@ LiveOdds/
 
 # historical data for the model (downloaded by model/ingest/, about 1 GB for the NFL alone)
 data/
+
+# personal release plan spreadsheet (kept on this Mac, not published)
+Release plan*.xlsx

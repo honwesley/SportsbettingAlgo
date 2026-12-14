@@ -11,6 +11,16 @@ What's planned for v5 and later is in [ROADMAP.md](ROADMAP.md).
 
 ## v4: data for the model, playoff brackets and rankings
 
+### Next (not tagged yet)
+- **Lab: finished games no longer project a whole extra game.** When ESPN's final summary came without a period, the lab read it as the 1st quarter with the clock at 0:00 and projected three more quarters on top of the final score (a 116–106 final showed a projected 261–247). A followed game that's over now shows the actual result: 100% for the winner, the final score as the projected final, and no spread of outcomes. The period box is also set to the end of regulation (or overtime) when a game ends.
+- **Lab: fair total no longer shows −150 on big totals.** The fair line was only searched between −150 and 400, so any total past 400 came back as −150. It now searches the outcomes' own range.
+- New test: `test/final.test.js`.
+- **Team rosters by importance**, for every league: starters first, by ESPN's depth chart (Brock Purdy before the 49ers' backup QBs), then the second string and so on, with practice squad and injured reserve last. Each player carries a tag such as "Starter · QB", "2nd · WLB" or "Rotation 1". College teams have no ESPN depth chart, so they're ordered by this season's team leaders.
+- **Roster filters**: offense, defense or special teams (guards/forwards/centers in basketball, forwards/defense/goalies in hockey, hitters/pitchers in baseball), then any position in it.
+- **Depth chart view** on the Roster tab: each formation (offense, defense, special teams; power play and penalty kill in hockey) with starter to fourth string and injury tags. College depth charts are built from the roster and season stats. Click a name to jump to the player's card.
+- **Roster hover**: the player's row grows in place to show their last 5 games. Rest the pointer on any stat in the row (season or last game) to chart that stat instead.
+- New test: `test/roster.test.js`.
+
 ### v4.1 (2026-12-13)
 - **F1 season page** (`f1.html`): the championship after any round of the season, for drivers or constructors, with a slider to step through it, each one's move and points that round, and a chart of points through the season. Below it is the full calendar: the podium, pole, fastest lap and sprint winner for each race run, and the session times in Pacific for races still to come.
 - **F1 driver pages** (`f1.html?d=VER`): one driver's season race by race, with grid, finish, places gained, sprint, points, running total and championship place after every round, and upcoming races. Season totals include wins, podiums, poles, average finish and grid, DNFs and the teammate head-to-head. A points chart compares them with their teammate and the leader.

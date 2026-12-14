@@ -59,7 +59,12 @@
     <ol class="tm-list" id="tmList" aria-describedby="tmCap"></ol>
   </section>
   <section class="tm-roster" id="tmRoster" aria-labelledby="tmRosT" hidden>
-    <div class="tm-bar"><h2 id="tmRosT">Roster</h2><p class="cap tm-rcap" id="tmRosCap"></p></div>
+    <div class="tm-bar ros-bar"><h2 id="tmRosT">Roster</h2>
+      <div class="seg sm" id="rosV" aria-label="View"><button type="button" data-v="list" aria-pressed="true">By importance</button><button type="button" data-v="depth" aria-pressed="false">Depth chart</button></div>
+      <div class="seg sm" id="rosU" aria-label="Unit"></div>
+    </div>
+    <div class="seg sm ros-pos" id="rosP" aria-label="Position"></div>
+    <p class="cap tm-rcap" id="tmRosCap"></p>
     <div id="tmRos" class="tm-ros"></div>
   </section>
   <section class="sd" aria-label="League Standings" id="standings"></section>

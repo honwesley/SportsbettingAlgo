@@ -195,23 +195,49 @@ cpEl.addEventListener('click',e=>{const b=e.target.closest('.gm');if(!b||!CP.id)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')cpHide()});
 addEventListener('scroll',()=>{if(!cpEl.hidden)cpHide()},{passive:true});
 
-// ---------- Roster tab: every player with their card, season stats and last game; hover for the last 5 games ----------
-const RV={list:null,busy:false,err:false,O:new Map(),q:[],run:0,io:null};
+// ---------- Roster tab: every player by importance (depth chart first), filters by unit and position, and a depth chart view ----------
+// Hover a player: their row grows to show the last 5 games; hover any stat in the row to chart that stat instead.
+const RV={list:null,dc:[],busy:false,err:false,O:new Map(),q:[],run:0,io:null,view:'list',u:'',pos:'',hov:'',stat:new Map()};
+const UN=ATH.UNITS[SP]||[];
 function setTab(t){const r=t==='roster'&&ATH.ok(SP);document.querySelector('.tm-sched').hidden=r;$('tmRoster').hidden=!r;
  [...$('tmTabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===(r?'roster':'sched')));
  try{history.replaceState(null,'',location.pathname+location.search+(r?'#roster':''))}catch(e){}if(r)loadRoster()}
 const rosInfo=p=>[p.jersey?'#'+p.jersey:'',p.pos,p.ht,p.wt,p.age?p.age+' yrs':''].filter(Boolean).map(esc).join(' · ');
-function rosRow(p){const o=RV.O.get(p.id);
- return `<li class="ros-p" data-pid="${esc(p.id)}" tabindex="0"><div class="ros-card"><figure class="ros-hs">${p.head?`<img src="${esc(p.head)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc(p.name.split(' ').map(x=>x[0]).join('').slice(0,3))}</span></figure>
-  <div class="ros-who"><b>${esc(p.name)}</b><small>${rosInfo(p)}</small>${p.inj?`<span class="ros-inj">${esc(p.inj)}</span>`:''}</div>${o&&o.photo?`<figure class="ros-ph"><img src="${esc(o.photo)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.remove()"></figure>`:''}</div>
+const TIERS=[[0,'Starters'],[1,'Second string'],[2,'Third string'],[3,'Depth'],[90,'Off the depth chart'],[98,'Practice squad'],[99,'Injured reserve / out']];
+const tierName=p=>!RV.dc.length&&p.tier===90?(p.lead>0?'Top contributors':'Rest of the roster'):(TIERS.filter(([t])=>p.tier>=t).pop()||[0,''])[1];
+function rosRow(p){const o=RV.O.get(p.id),open=RV.hov===p.id;
+ return `<li class="ros-p${open?' open':''}" data-pid="${esc(p.id)}" tabindex="0"><div class="ros-card"><figure class="ros-hs">${p.head?`<img src="${esc(p.head)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span>${esc(p.name.split(' ').map(x=>x[0]).join('').slice(0,3))}</span></figure>
+  <div class="ros-who"><b>${esc(p.name)}</b><small>${rosInfo(p)}</small><span class="ros-tags">${p.depthTxt?`<em class="ros-dep${p.tier===0?' st':''}">${esc(p.depthTxt)}</em>`:''}${p.inj?`<span class="ros-inj">${esc(p.inj)}</span>`:''}</span></div>${o&&o.photo?`<figure class="ros-ph"><img src="${esc(o.photo)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentNode.remove()"></figure>`:''}</div>
   <div class="ros-st">${o?rosStats(o):o===null?'<small class="cap">No stats this season.</small>':'<small class="cap">Loading stats…</small>'}</div>
-  <div class="ros-hov" aria-hidden="true"></div></li>`}
+  <div class="ros-hov"><div class="ros-hov-in">${open?rosChart(p.id):''}</div></div></li>`}
 const rosStats=o=>(ATH.seasonHTML(o,12)+ATH.lastHTML(SP,o,10))||'<small class="cap">No stats this season.</small>';
-function rosPaint(){const L=RV.list||[];if(!L.length){$('tmRos').innerHTML=`<p class="cap">${RV.busy?'Loading the roster…':RV.err?"Couldn't reach ESPN for the roster. Try again in a minute.":'ESPN has no roster for this team.'}</p>`;return}
- let h='',g=null;for(const p of L){if(p.group!==g){if(g!==null)h+='</ol>';g=p.group;h+=`${g?`<h3 class="ros-g">${esc(g)}</h3>`:''}<ol class="ros-list">`}h+=rosRow(p)}
- $('tmRos').innerHTML=h+'</ol>';$('tmRosCap').textContent=`${L.length} players${past()?' · this season\'s roster':''}. Season stats and the last game from ESPN; hover a player for the last 5 games.`;
+// the filters: unit (offense/defense, guards/forwards...) then the positions in it
+const rosShown=()=>(RV.list||[]).filter(p=>(!RV.u||p.unit===RV.u)&&(!RV.pos||p.pos===RV.pos));
+function rosBar(){const L=RV.list||[];
+ $('rosU').innerHTML=[['','All'],...UN].filter(([u])=>!u||L.some(p=>p.unit===u)).map(([u,l])=>`<button type="button" data-u="${u}" aria-pressed="${RV.u===u}">${esc(l)}</button>`).join('');
+ const P=[...new Set(L.filter(p=>p.pos&&(!RV.u||p.unit===RV.u)).map(p=>p.pos))].sort((a,b)=>(ATH.POS[SP]||[]).indexOf(a)-(ATH.POS[SP]||[]).indexOf(b));
+ if(RV.pos&&!P.includes(RV.pos))RV.pos='';
+ $('rosP').innerHTML=P.length>1?[`<button type="button" data-p="" aria-pressed="${!RV.pos}">All positions</button>`,...P.map(x=>`<button type="button" data-p="${esc(x)}" aria-pressed="${RV.pos===x}">${esc(x)}</button>`)].join(''):'';
+ [...$('rosV').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===RV.view))}
+function rosPaint(){const L=RV.list||[];rosBar();
+ if(!L.length){$('tmRos').innerHTML=`<p class="cap">${RV.busy?'Loading the roster…':RV.err?"Couldn't reach ESPN for the roster. Try again in a minute.":'ESPN has no roster for this team.'}</p>`;$('tmRosCap').textContent='';return}
+ if(RV.view==='depth'){depthPaint();return}
+ const S=rosShown();let h='',g=null;
+ for(const p of S){const t=tierName(p);if(t!==g){if(g!==null)h+='</ol>';g=t;h+=`<h3 class="ros-g">${esc(t)}</h3><ol class="ros-list">`}h+=rosRow(p)}
+ $('tmRos').innerHTML=S.length?h+'</ol>':'<p class="cap">No players match these filters.</p>';
+ $('tmRosCap').textContent=`${S.length===L.length?L.length+' players':`${S.length} of ${L.length} players`}${past()?' · this season\'s roster':''}. ${RV.dc.length?'Starters first, by ESPN\'s depth chart, then the backups':'Ordered by this season\'s stats (ESPN has no depth chart for college teams)'}. Hover a player for the last 5 games, then hover any stat to chart it.`;
  RV.io&&RV.io.disconnect();RV.io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){RV.io.unobserve(e.target);rosQueue(e.target.dataset.pid)}}),{rootMargin:'300px 0px'});
  $('tmRos').querySelectorAll('li.ros-p').forEach(li=>{if(!RV.O.has(li.dataset.pid))RV.io.observe(li)})}
+// depth chart view: each formation (offense, defense, special teams...) as position rows, starter to fourth string
+function depthPaint(){const L=RV.list||[],by=new Map(L.map(p=>[p.id,p])),built=!RV.dc.length,F=built?ATH.pseudoDepth(SP,L):RV.dc;
+ const keep=s=>{const ps=s.players.map(x=>by.get(x.id)).filter(Boolean);return(!RV.u||ps.some(p=>p.unit===RV.u)||(!ps.length&&!RV.u))&&(!RV.pos||ps.some(p=>p.pos===RV.pos))};
+ const cols=Math.min(4,Math.max(1,...F.flatMap(f=>f.slots.map(s=>s.players.length))));
+ const cards=F.map(f=>{const S=f.slots.filter(keep);if(!S.length)return'';
+  return `<section class="dc-f"><h3 class="ros-g">${esc(f.name)}</h3><table class="dc-t"><thead><tr><th>Pos</th>${ORDH.slice(0,cols).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${S.map(s=>`<tr><th title="${esc(s.name||s.abbr)}">${esc(s.abbr)}</th>${Array.from({length:cols},(_,i)=>{const x=s.players[i];if(!x)return'<td></td>';const p=by.get(x.id);
+   return `<td><button type="button" class="dc-p${i===0?' st':''}" data-pid="${esc(x.id)}" title="${p?esc(rosInfo(p)):''}">${p&&p.jersey?`<i>#${esc(p.jersey)}</i>`:''}${esc(x.name)}${x.inj?` <span class="ros-inj">${esc(x.inj)}</span>`:''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></section>`}).join('');
+ $('tmRos').innerHTML=cards?`<div class="dc">${cards}</div>`:'<p class="cap">No depth chart positions match these filters.</p>';
+ $('tmRosCap').textContent=built?'ESPN has no depth chart for college teams, so this one is built from the roster: each position\'s players ordered by this season\'s stats. Click a player for their card.':'ESPN\'s depth chart, starter first. Click a player for their card.'}
+const ORDH=['Starter','2nd','3rd','4th'];
 // stats load as players scroll into view, four at a time
 let rosAct=0;
 function rosQueue(pid){if(!RV.q.includes(pid))RV.q.push(pid);rosNext()}
@@ -220,13 +246,30 @@ function rosNext(){while(rosAct<4&&RV.q.length){const pid=RV.q.shift(),p=(RV.lis
 function rosFill(pid){const li=$('tmRos').querySelector(`li.ros-p[data-pid="${CSS.escape(pid)}"]`),p=(RV.list||[]).find(x=>x.id===pid);if(!li||!p)return;
  const n=document.createElement('div');n.innerHTML=rosRow(p);li.replaceWith(n.firstElementChild)}
 async function loadRoster(){if(RV.list||RV.busy)return;RV.busy=true;rosPaint();
- try{RV.list=await ATH.roster(SP,ID)}catch(e){RV.err=true;RV.list=null}RV.busy=false;rosPaint()}
-// hover (or focus) a player: their last 5 games as a chart, built the first time
-function rosHover(li){const pid=li.dataset.pid,o=RV.O.get(pid),box=li.querySelector('.ros-hov');if(!box||box.dataset.done)return;
- if(o===undefined){box.innerHTML='<small class="cap">Loading…</small>';return}
- const k=o&&ATH.key(SP,o);box.innerHTML=o&&k?ATH.chart(SP,o,k)||'<small class="cap">No recent games.</small>':'<small class="cap">No recent games.</small>';box.dataset.done=1}
-$('tmRos').addEventListener('mouseover',e=>{const li=e.target.closest('li.ros-p');if(li)rosHover(li)});
-$('tmRos').addEventListener('focusin',e=>{const li=e.target.closest('li.ros-p');if(li)rosHover(li)});
+ try{const L=await ATH.roster(SP,ID),[dc,lead]=await Promise.all([ATH.depth(SP,ID,L.season,L),ATH.leaders(SP,ID,L.season)]);RV.dc=dc;RV.list=ATH.rank(SP,L,dc,lead)}
+ catch(e){RV.err=true;RV.list=null}RV.busy=false;rosPaint()}
+// the expanded row: last 5 games of the hovered stat (the player's main stat until one is hovered)
+function rosChart(pid){const o=RV.O.get(pid);if(o===undefined)return'<small class="cap">Loading the last 5 games…</small>';if(!o)return'<small class="cap">No recent games.</small>';
+ const k=RV.stat.get(pid)||ATH.key(SP,o),c=k&&ATH.chart(SP,o,k);
+ return (c||`<small class="cap">${k?`No game-by-game numbers for ${esc(k)}.`:'No recent games.'}</small>`)+'<small class="cap ros-hint">Hover any stat to chart its last 5 games.</small>'}
+function rosMark(li){const k=RV.stat.get(li.dataset.pid)||(RV.O.get(li.dataset.pid)&&ATH.key(SP,RV.O.get(li.dataset.pid)));
+ li.querySelectorAll('.ros-st .ath-grid>span').forEach(s=>{const i=s.querySelector('i');s.classList.toggle('on',!!i&&i.textContent===k)})}
+let rosT=0;
+function rosOpen(li){const pid=li.dataset.pid;if(RV.hov===pid&&li.classList.contains('open'))return;
+ $('tmRos').querySelectorAll('li.ros-p.open').forEach(x=>{if(x!==li)x.classList.remove('open')});RV.hov=pid;li.querySelector('.ros-hov-in').innerHTML=rosChart(pid);li.classList.add('open');rosMark(li)}
+function rosClose(li){li.classList.remove('open');if(RV.hov===li.dataset.pid)RV.hov=''}
+$('tmRos').addEventListener('mouseover',e=>{const li=e.target.closest('li.ros-p');if(!li)return;
+ clearTimeout(rosT);if(!li.classList.contains('open'))rosT=setTimeout(()=>rosOpen(li),140);
+ const s=e.target.closest('.ros-st .ath-grid>span');if(s&&li.classList.contains('open')){const l=(s.querySelector('i')||{}).textContent;if(l&&RV.stat.get(li.dataset.pid)!==l){RV.stat.set(li.dataset.pid,l);li.querySelector('.ros-hov-in').innerHTML=rosChart(li.dataset.pid);rosMark(li)}}});
+$('tmRos').addEventListener('mouseout',e=>{const li=e.target.closest('li.ros-p');if(!li||li.contains(e.relatedTarget))return;clearTimeout(rosT);rosClose(li)});
+$('tmRos').addEventListener('focusin',e=>{const li=e.target.closest('li.ros-p');if(li)rosOpen(li)});
+$('tmRos').addEventListener('focusout',e=>{const li=e.target.closest('li.ros-p');if(li&&!li.contains(e.relatedTarget))rosClose(li)});
+// depth chart: a click on a player shows their card in the list
+$('tmRos').addEventListener('click',e=>{const b=e.target.closest('.dc-p');if(!b)return;RV.view='list';RV.u='';RV.pos='';rosPaint();
+ const li=$('tmRos').querySelector(`li.ros-p[data-pid="${CSS.escape(b.dataset.pid)}"]`);if(li){li.scrollIntoView({behavior:'smooth',block:'center'});li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash');li.focus({preventScroll:true})}});
+$('rosV').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){RV.view=b.dataset.v;rosPaint()}});
+$('rosU').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(b){RV.u=b.dataset.u;RV.pos='';rosPaint()}});
+$('rosP').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){RV.pos=b.dataset.p;rosPaint()}});
 $('tmTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab)});
 if(!ATH.ok(SP)){const b=document.querySelector('#tmTabs [data-tab=roster]');if(b)b.remove()}
 
