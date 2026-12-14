@@ -90,7 +90,7 @@ function panel(){const c=cfg();
  const st=busy?'Syncing…':c.err?`<span class="sy-bad">Not synced: ${esc(c.err)}</span>`:c.last?`Synced ${esc(ago(c.last))}${c.n!=null?` · ${c.n} bet${c.n===1?'':'s'}`:''}`:'Not synced yet';
  return `<div class="sy-box is-on" data-sync>
   <p class="sy-st"><span class="sy-dot${c.err?' bad':''}" aria-hidden="true"></span><span><b>On${c.login?` · ${esc(c.login)}`:''}</b><small>${st}</small></span></p>
-  <div class="sy-row"><button type="button" class="btn" data-sy="now">Sync now</button>${c.url?`<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">Open the gist</a>`:''}<button type="button" class="btn" data-sy="off">Disconnect</button></div>
+  <div class="sy-row"><button type="button" class="btn" data-sy="now">Sync now</button>${c.url?`<a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">View gist</a>`:''}<button type="button" class="btn" data-sy="off">Disconnect</button></div>
   <p class="sy-cap">Syncs when you open the site, a few seconds after you log or settle a bet, and every minute while it's open. On the Mac, the recorder (or <code>node tools/sync-bets.js</code>) copies them into your Logs files.</p></div>`}
 // hook a container that holds panel(): buttons, and redraw when the status changes. redraw() puts panel() back in
 function bind(root,redraw){if(!root||root.dataset.syBound)return;root.dataset.syBound='1';
@@ -103,5 +103,9 @@ function bind(root,redraw){if(!root||root.dataset.syBound)return;root.dataset.sy
  root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='syTok'){e.preventDefault();const g=root.querySelector('[data-sy=go]');if(g)g.click()}});
  // don't redraw while the token is being typed
  window.addEventListener('sa-sync',()=>{const i=root.querySelector('#syTok');if(i&&i===document.activeElement)return;redraw()})}
+// any page with an element marked data-sync-home (the desktop profile page) gets the box there, once you're logged in
+if(typeof document!=='undefined'&&!BT.FRAMED){const mount=()=>document.querySelectorAll('[data-sync-home]').forEach(el=>{
+  const draw=()=>{el.hidden=!loggedIn();const b=el.querySelector('[data-sync-body]')||el;b.innerHTML=panel()};draw();bind(el,draw)});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount()}
 return{KEY,GFILE,cfg,on,sync,connect,disconnect,panel,bind,sig,payload}})();
 if(typeof module!=='undefined')module.exports={SYNC};

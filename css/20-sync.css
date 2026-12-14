@@ -1,0 +1,21 @@
+/* 20-sync.css — the Sync box (js/shared/sync.js): phone More tab and desktop profile page */
+.sy-box{display:grid;gap:var(--sp-2,8px)}
+.sy-p,.sy-cap,.sy-m{margin:0;font-size:var(--fs-sm,13px);line-height:1.45;color:var(--mute)}
+.sy-p b{color:var(--ink,inherit)}
+.sy-cap{font-size:12px}
+.sy-cap code{font-size:11px;padding:1px 4px;border-radius:4px;background:var(--board,rgba(127,127,127,.15))}
+.sy-steps{margin:0;padding-left:1.2em;display:grid;gap:4px;font-size:var(--fs-sm,13px);line-height:1.45}
+.sy-steps a{color:var(--accent,inherit);font-weight:600}
+.sy-row{display:flex;flex-wrap:wrap;gap:var(--sp-2,8px);align-items:center}
+.sy-row .btn{min-height:40px;justify-content:center;text-decoration:none}
+.sy-in{flex:1;min-width:0;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:500 14px var(--font-mono,monospace)}
+.sy-m.bad,.sy-bad{color:var(--bad)}
+.sy-st{display:flex;align-items:center;gap:10px;margin:0}
+.sy-st b{display:block;font-size:15px}
+.sy-st small{display:block;font-size:12px;color:var(--mute)}
+.sy-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
+.sy-dot.bad{background:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 20%,transparent)}
+.ph .sy-row .btn{flex:1}
+/* desktop profile page */
+.pf-sync[hidden]{display:none}
+.pf-sync .sy-box{max-width:720px}

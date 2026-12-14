@@ -48,3 +48,25 @@ Full tables: `model/backtesting/results/nba-v1-explore.md`. All of it is explora
 - **Simple market biases, no model** (9,600+ games, 2016-17 to 2025-26): home teams cover 49.8%, overs hit 50.0%, and no favorite/underdog or total bucket and no single season is different from 50% after correction. Moneylines by price: every bucket loses about the vig (−2% to −6%), except +250 to +500 underdogs at +4.4% on 2,202 bets, which is within noise (about ±7.6%).
 
 **Bottom line:** the NBA closing line is efficient against everything tried here. The two tests that could still find something are (1) **opening lines** (the market is softer early; the CLV section is built into `nba-v1.js` and fills in once `espn-core-odds.js --sport nba` runs) and (2) **live paper CLV** from `tools/paper-nba.js`.
+
+## Full data and opening lines (Dec 14, evening)
+After `espn-core-odds.js --sport nba --from 2023`, every season from 2016-17 on has lines (13,222 games), and 2023-24 on has opening lines. Opening and closing lines are taken from the same book's record (ESPN BET, DraftKings). Betfair's NBA "opens" are left out because they're often not lines at all (a total of 175 against a 227 close), and so are moves over 6 points (spread) or 10 (total).
+
+**Closing line, 7 test seasons (8,917 games):** still no proven signal. Ridge spreads slope 0.45 (−0.09 to 0.99), ridge totals 0.54 (−0.16 to 1.25), Holm p 0.20 for both. The neural net is ~0 and loses on totals (−13.1%).
+
+**Opening line, 2023-24 to 2025-26 (2,590 games), CLV = points the line moved toward the pick by the close:**
+| Market | Model | Bets | Mean CLV (95% CI) |
+|---|---|---|---|
+| total | starting weights (unfitted) | 225 | **+0.74 (0.31 to 1.17)** |
+| total | starting weights without missing players | 208 | +0.56 (0.12 to 0.99) |
+| spread | ridge | 33 | +0.70 (0.08 to 1.31) |
+| spread | starting weights | 219 | +0.18 (−0.10 to 0.45) |
+| total | ridge, ridge_prior, NN | 22–48 | negative, not significant |
+
+The totals lead comes from pace and the efficiency projection: drop either one and it fades. "Missing players" is removed for the confirmation because live picks can't see who sits.
+
+**Pre-registered holdout, 2026-27 at the open** (`model/backtesting/nba-v1-holdout.js`, 355 games, 2 tests, Holm):
+- T1 totals, starting weights without missing players: **20 bets, mean CLV +1.35 (0.08 to 2.62), Holm p 0.038: passes, barely.** ROI at the open −4.5%, and only 55% of picks beat the close.
+- T2 spreads, frozen ridge: 0 bets in the holdout (it rarely reaches 1.5 points), so this is untested.
+
+**Verdict:** NBA totals at the opening line are a real lead, the same shape as the NFL totals result. It's confirmed only barely, on 20 bets, so it's not a proven edge. Live paper tracking is the test. `tools/paper-nba.js` now also logs the starting weights as model `start`, and it logged its first 11 games tonight.

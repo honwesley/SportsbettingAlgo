@@ -1,5 +1,6 @@
 // Sports Algo phone site (m/index.html): the More tab, so nothing needs the desktop site.
 //  · You: who's logged in, your record, save your bet file (a phone can't write into it by itself), log in or out
+//  · Sync: phone ↔ computer through a secret GitHub Gist (js/shared/sync.js)
 //  · Settings: odds format, market style and light/dark, the same settings the desktop uses (localStorage 'lll')
 //  · Standings: every league's standings by conference or division (ESPN), minimal rows
 //  · and, last, a small link to the full desktop site
@@ -16,7 +17,10 @@ function you(){if(typeof BT==='undefined')return '';const P=BT.profile(),name=(P
  return `<section class="pg-grp mo-sec" data-sec="You" data-n="1"><h2>You</h2>
   <div class="mo-you"><span class="mo-av">${esc(ini||'?')}</span><span class="pk-l"><b>${esc(inn&&name?name:'Not logged in')}</b><small>${inn?`${S.wins}–${S.losses}${S.pushes?`–${S.pushes}`:''} · ${isFinite(S.profit)?money(S.profit):'$0.00'} · ${S.open} open`:'Log in with your passkey to load your bets'}</small></span></div>
   <div class="mo-act">${inn?`<button type="button" class="btn" id="moSave">Save my bet file</button><button type="button" class="btn" id="moOut">Log out</button>`:`<button type="button" class="btn tkt-go" id="moIn">Log in</button>`}</div>
-  ${inn?`<p class="pg-none">A phone can't save into your passkey file by itself: after logging bets here, tap <b>Save my bet file</b> and replace the old ${esc(BT.FILE)} with it (in Files or iCloud Drive).</p>`:''}</section>`}
+  ${inn&&!(typeof SYNC!=='undefined'&&SYNC.on())?`<p class="pg-none">A phone can't save into your passkey file by itself: turn on <b>Sync</b> below so bets logged here reach your computer, or tap <b>Save my bet file</b> and replace the old ${esc(BT.FILE)} with it.</p>`:''}</section>`}
+// Sync: the shared box from js/shared/sync.js (only once you're logged in: it syncs your bets)
+function sync(){if(typeof SYNC==='undefined'||!(PC&&PC.loggedIn()))return '';
+ return `<section class="pg-grp mo-sec" data-sec="Sync" data-n="1"><h2>Sync<small>phone ↔ computer</small></h2><div id="moSync">${SYNC.panel()}</div></section>`}
 
 function settings(){const S=readS();
  return `<section class="pg-grp mo-sec" data-sec="Settings" data-n="1"><h2>Settings</h2>
@@ -41,7 +45,7 @@ async function loadSt(sp){if(M.st[sp]||M.busy[sp])return;M.busy[sp]=true;
  try{M.st[sp]=await GL.standingsFull(sp)}catch(e){M.st[sp]={err:true}}finally{M.busy[sp]=false}if(!$('vMore').hidden)draw()}
 
 function draw(){if($('vMore').hidden)return;
- $('mOut').innerHTML=you()+settings()+standings()+`<p class="pk-foot"><a href="../index.html?full=1">Open the full desktop site</a></p>`;
+ $('mOut').innerHTML=you()+sync()+settings()+standings()+`<p class="pk-foot"><a href="../index.html?full=1">Open the full desktop site</a></p>`;
  loadSt(M.lg);window.dispatchEvent(new Event('ph-drawn'))}
 
 $('mOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='moApp'){PH.install();return}const g=b.closest('.ph-seg');
@@ -56,6 +60,8 @@ $('mOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.id==='moOut'&&PC){if(typeof window.showOpenFilePicker!=='function'&&BT.load().length){saveFile();setTimeout(()=>PC.logout(),1200)}else PC.logout()}
  if(b.id==='moSave')saveFile()});
 function saveFile(){if(typeof BT==='undefined')return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n'],{type:'application/json'}));a.download=BT.FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+// the Sync box redraws itself (status, after Connect) without redrawing the whole tab
+if(typeof SYNC!=='undefined')SYNC.bind($('mOut'),()=>{const b=$('moSync');if(b)b.innerHTML=SYNC.panel();else draw()});
 window.addEventListener('ph-view',draw);
 window.addEventListener('sa-bets',draw);
 draw();

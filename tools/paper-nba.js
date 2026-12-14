@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // NBA v1 paper tracking. Paper only: it never places or recommends a real bet.
 // For every upcoming NBA game the recorder has priced (PregameOdds/, written by tools/record-picks.js), it logs the
-// spread and the total ONCE, at the first line seen, with each frozen model's correction (model/nba/nba-v1-model.json,
+// spread and the total ONCE, at the first line seen, with each frozen model's correction (and Claude's unfitted starting weights, "start") (model/nba/nba-v1-model.json,
 // trained on 2016-17 to 2025-26 by model/backtesting/nba-v1.js). Each model "picks" a side only when its correction
 // clears the backtest's threshold (1.5 points spread, 2.0 total). Every row is kept either way, so the report can
 // also ask whether the line MOVES toward the model's correction (the closing-line test), which needs no bet at all.
@@ -23,7 +23,8 @@ const PREGAME_DIR=path.resolve(option('pregame-lines-dir',path.join(ROOT,'Pregam
 const LOG=path.resolve(option('file',path.join(ROOT,'Logs','paper-nba-v1.jsonl')));
 const MODEL=path.resolve(option('model',path.join(ROOT,'model','nba','nba-v1-model.json')));
 const SUMMARY=path.resolve(option('summary-file',path.join(ROOT,'model','reports','paper-nba.json')));
-const MODELS=['ridge','ridge_prior','mlp'];
+// start = Claude's starting weights, unfitted: the NBA totals lead (opening-line CLV in 2023-26, passed the 2026-27 holdout barely)
+const MODELS=['start','ridge','ridge_prior','mlp'];
 const num=v=>{if(v==null||v==='')return null;const x=Number(String(v).replace('−','-'));return isFinite(x)?x:null};
 
 // ESPN short names (as the recorder writes them) to the abbreviations the game table uses
@@ -37,8 +38,9 @@ const key=r=>r.gid+':'+r.market;
 
 // corrections from the frozen models for one feature row
 function corrections(model,x,spread,total){const nn=M.mlpRaw(model.mlp,x,spread,total),cap=v=>Math.max(-model.cap,Math.min(model.cap,v));
- return{spread:{ridge:cap(M.ridgeRaw(model.ridge.spread,x)),ridge_prior:cap(M.ridgeRaw(model.ridge_prior.spread,x)),mlp:cap(nn.s)},
-  total:{ridge:cap(M.ridgeRaw(model.ridge.total,x)),ridge_prior:cap(M.ridgeRaw(model.ridge_prior.total,x)),mlp:cap(nn.t)}}}
+ const lin=w=>cap(Object.keys(w).reduce((a,k)=>a+w[k]*(x[k]||0),0));
+ return{spread:{start:lin(M.PRIORS.spread),ridge:cap(M.ridgeRaw(model.ridge.spread,x)),ridge_prior:cap(M.ridgeRaw(model.ridge_prior.spread,x)),mlp:cap(nn.s)},
+  total:{start:lin(M.PRIORS.total),ridge:cap(M.ridgeRaw(model.ridge.total,x)),ridge_prior:cap(M.ridgeRaw(model.ridge_prior.total,x)),mlp:cap(nn.t)}}}
 
 // upcoming games the recorder priced, with features built from every finished game before them
 function upcoming({now=Date.now(),data}={}){
