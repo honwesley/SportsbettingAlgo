@@ -107,6 +107,7 @@ Logs/ LiveOdds/ data/ _archive/       on this Mac only, never uploaded: your pro
 | `css/01-base.css` … `css/18-model.css` | The styles, in cascade order (later files win ties); each file's first line says what it covers |
 | `js/pages/home.js` | Home page script: header menu, the all-league game list, live scores and lines, My Teams and Comp |
 | `js/pages/lab/` | The lab, in parts that share one scope and load in order: `core.js` (state, quick entry, save and load), `render.js` (runs the model, slip, stats, ladder, Rate a Line, charts), `charts.js` (chart hover and ranges, MMA panels), `controls.js` (tabs, menu, colors), `feed.js` (live feed, bet links, live prices), `bets.js` (bet tracker and bet file), `games.js` (Load a Game, start-up, player stats, parlays) |
+| `js/pages/now.js` | The home page's Now strip: best live edges (same model scan as Live Picks), your open bets with live status, today's games |
 | `js/pages/profile.js` | The Profile page script |
 | `js/pages/picks.js` | Live Picks: loads every live game's feed and live lines and draws the suggestions |
 | `js/pages/bracket.js` | The CFP bracket: field, schedule, ESPN results and your picks |
