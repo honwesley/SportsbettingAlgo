@@ -371,3 +371,26 @@ html:has(body.ph){overscroll-behavior-y:none;background:var(--bg)}
 .ph .pgm-log input{width:100%;box-sizing:border-box;height:38px;text-align:center}
 .ph .pgm-log-go{flex:1 1 100%;display:grid;grid-template-columns:1fr auto;gap:var(--sp-2)}
 .ph .pgm-log-go .btn{justify-content:center;min-height:40px}
+
+/* ---------- Tab bar: floating glass bar, the open tab sits on a sliding glass pill (Dec 14) ---------- */
+body.ph{--tabgap:10px;padding-bottom:calc(var(--tabh) + var(--safe-b) + var(--tabgap) + var(--sp-4))}
+.ph .ph-tabs{left:12px;right:12px;bottom:calc(var(--safe-b) + var(--tabgap));height:var(--tabh);padding:6px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--white) 14%,transparent);border-radius:30px;
+ background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);
+ box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 color-mix(in srgb,var(--white) 18%,transparent)}
+:root[data-mode=light] .ph .ph-tabs{border-color:rgba(0,0,0,.08);box-shadow:0 10px 30px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.7)}
+.ph .ph-tabs a{z-index:1;border-radius:24px}
+.ph .ph-tabs a.on{color:var(--ink);font-weight:700}
+.ph .ph-pill{position:absolute;z-index:0;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 5);border-radius:24px;pointer-events:none;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--white) 22%,transparent),color-mix(in srgb,var(--white) 8%,transparent)),color-mix(in srgb,var(--mark) 14%,transparent);
+ border:1px solid color-mix(in srgb,var(--white) 26%,transparent);
+ box-shadow:inset 0 1px 1px color-mix(in srgb,var(--white) 35%,transparent),inset 0 -1px 2px rgba(0,0,0,.12),0 4px 14px rgba(0,0,0,.22);
+ backdrop-filter:blur(8px) saturate(200%);-webkit-backdrop-filter:blur(8px) saturate(200%);
+ transform:translateX(calc(var(--ti,0) * 100%)) scale(1);transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s}
+:root[data-mode=light] .ph .ph-pill{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.55)),color-mix(in srgb,var(--mark) 22%,transparent);border-color:rgba(0,0,0,.06);box-shadow:inset 0 1px 1px #fff,0 4px 14px rgba(0,0,0,.12)}
+.ph .ph-pill[hidden]{display:block;opacity:0}
+.ph .ph-tabs.is-press .ph-pill{transform:translateX(calc(var(--ti,0) * 100%)) scale(.94)}
+.ph .ph-badge{top:4px}
+.ph .ph-toast{bottom:calc(var(--tabh) + var(--safe-b) + var(--tabgap) + 14px)}
+.ph .ph-sheet{bottom:calc(var(--tabh) + var(--safe-b) + var(--tabgap) + 12px)}
+@media(min-width:700px){.ph .ph-tabs{left:50%;right:auto;width:560px;transform:translateX(-50%);border-radius:30px;border-bottom:1px solid color-mix(in srgb,var(--white) 14%,transparent)}}
+@media(prefers-reduced-motion:reduce){.ph .ph-pill{transition:none}}

@@ -16,13 +16,16 @@
 // data for testing and fitting the model; picks and texts don't use it. A row is only written when something changed.
 // Live odds: every live game's in-game spread, total and moneyline (and the score) each time one moves, in
 // LiveOdds/YYYY-MM-DD.jsonl; earlier days are compressed to .jsonl.gz. See tools/live-odds.js for the fields.
-// Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)   --no-alerts   --no-snapshots   --no-live-odds   --live-odds-dir path   --no-pregame-lines   --pregame-lines-dir path
+// Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)   --no-alerts   --no-snapshots   --no-live-odds   --live-odds-dir path   --no-pregame-lines   --pregame-lines-dir path   --no-sync
+// Bet sync: once node tools/sync-bets.js --setup has been run, each pass also copies bets logged on the phone (through
+// the secret sync gist) into Logs/sports-algo-bets.json and the profile folder, at most once a minute.
 // Needs Node 18 or newer. Ctrl+C stops it.
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..');
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0&&process.argv[i+1]&&!process.argv[i+1].startsWith('--')?process.argv[i+1]:d};
 const FILE=path.resolve(arg('file',path.join(ROOT,'Logs','sports-algo-paper.json')));
 const EVERY=Math.max(15,+arg('every',30)||30)*1000,ONCE=process.argv.includes('--once'),QUIET=process.argv.includes('--no-alerts');
+const NOSYNC=process.argv.includes('--no-sync');
 const AL=require('./alerts.js'),ALERTS=path.join(path.dirname(FILE),'alerts.json'),SNAPS=!process.argv.includes('--no-snapshots');
 // live odds log (tools/live-odds.js): every live game's in-game spread, total and moneyline, one compressed file a day in LiveOdds/
 const LIVEODDS=!process.argv.includes('--no-live-odds'),LO=require('./live-odds.js').make(path.resolve(arg('live-odds-dir',path.join(ROOT,'LiveOdds'))));
@@ -176,7 +179,12 @@ Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the inte
   if(ONCE)break;
   // nothing on and nothing starting within 15 minutes: check every 5 minutes
   const idle=s&&!s.live&&!(s.soon-Date.now()<15*60e3);
-  await new Promise(r=>setTimeout(r,idle?5*60e3:EVERY))}}
+  // the wait, a minute at a time, so phone bets reach the files in Logs/ within about a minute (tools/sync-bets.js)
+  const until=Date.now()+(idle?5*60e3:EVERY);await syncBets();
+  while(Date.now()<until){await new Promise(r=>setTimeout(r,Math.min(60e3,until-Date.now())));await syncBets()}}}
+// bet sync with the phone (tools/sync-bets.js): only once it's set up (Logs/sync.json); quiet unless bets moved
+let SB=null;
+async function syncBets(){if(NOSYNC)return;try{if(!SB)SB=require('./sync-bets.js').make(path.dirname(FILE));await SB.tick(log)}catch(e){log('bet sync failed: '+e.message)}}
 // anything unexpected is logged, and the loop keeps going (record-picks.command restarts it if it ever quits)
 process.on('unhandledRejection',e=>log('error: '+(e&&e.message||e)));
 if(require.main===module)main();

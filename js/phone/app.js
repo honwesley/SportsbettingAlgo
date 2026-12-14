@@ -32,6 +32,14 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 // ---------- the header gets a shadow once the page scrolls ----------
 {const top=document.querySelector('.ph-top');let on=false;const f=()=>{const s=scrollY>4;if(s!==on){on=s;top&&top.classList.toggle('is-scrolled',s)}};addEventListener('scroll',f,{passive:true});f()}
 
+// ---------- the glass pill behind the open tab; it slides to the tab you pick ----------
+{const bar=document.querySelector('.ph-tabs');if(bar){const pill=document.createElement('i');pill.className='ph-pill';pill.setAttribute('aria-hidden','true');bar.prepend(pill);
+ const A=[...bar.querySelectorAll('a')],place=()=>{const i=A.findIndex(a=>a.classList.contains('on'));pill.hidden=i<0;if(i>=0)bar.style.setProperty('--ti',i)};
+ place();addEventListener('hashchange',()=>setTimeout(place));addEventListener('ph-view',place);new MutationObserver(place).observe(bar,{subtree:true,attributes:true,attributeFilter:['class']});
+ // press: the pill jumps to the tab under your thumb right away (the page follows)
+ bar.addEventListener('pointerdown',e=>{const a=e.target.closest('a');if(!a)return;const i=A.indexOf(a);if(i>=0){bar.style.setProperty('--ti',i);pill.hidden=false;bar.classList.add('is-press')}});
+ addEventListener('pointerup',()=>bar.classList.remove('is-press'));addEventListener('pointercancel',()=>{bar.classList.remove('is-press');place()})}}
+
 // ---------- tap the tab you're on: back to the top ----------
 document.querySelector('.ph-tabs')?.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;PH.buzz();
  if(a.classList.contains('on')&&a.dataset.v&&!document.getElementById(a.dataset.v).hidden){e.preventDefault();scrollTo({top:0,behavior:calm?'auto':'smooth'})}});

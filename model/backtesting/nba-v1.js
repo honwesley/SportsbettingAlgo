@@ -80,7 +80,12 @@ function bootRoi(units,n=2000,seed=9){if(!units.length)return[null,null];const r
 // ---------- data ----------
 function loadData(){const C=require('../build/common.js'),F=require('../features/nba.js');
  const games=new Map(C.readGames(path.join(C.DATA,'clean/nba/games.csv')).map(g=>[g.game_id,g]));
- const of=path.join(C.DATA,'clean/nba/open_lines.csv'),opens=new Map(fs.existsSync(of)?C.readCsv(of).map(o=>[o.game_id,{spread:C.num(o.spread_open),total:C.num(o.total_open)}]):[]);
+ const of=path.join(C.DATA,'clean/nba/open_lines.csv'),opens=new Map();
+ // opening and closing line from the SAME book record, so a move is a real move, not two books disagreeing. Betfair's NBA
+ // "opens" are often not lines at all (totals of 175 against a 227 close), so that book is left out, and so is any move
+ // over 6 points (spread) or 10 (total), which is far more likely a bad record than a real move.
+ if(fs.existsSync(of))for(const o of C.readCsv(of)){if(/betfair/i.test(o.book))continue;const so=C.num(o.spread_open),sc=C.num(o.spread_close),to=C.num(o.total_open),tc=C.num(o.total_close);
+  if(![so,sc,to,tc].every(C.ok)||Math.abs(so-sc)>6||Math.abs(to-tc)>10||to<150)continue;opens.set(o.game_id,{spread:so,total:to,spreadClose:sc,totalClose:tc,book:o.book})}
  const rows=[];for(const f of C.readCsv(path.join(C.DATA,'features/nba.csv'))){const g=games.get(f.game_id);
   if(!g||!g.completed||!C.ok(g.spread_home)||!C.ok(g.total_line))continue;
   const x={};for(const k of F.FEATURES)x[k]=Number(f[k]);
@@ -144,7 +149,7 @@ function run({log=console.log}={}){const {rows,F}=loadData(),t0=Date.now();
  const openRes={};for(const mk of['spread','total']){openRes[mk]={};
   for(const m of['priors','ridge','ridge_prior','mlp']){const clv=[],units=[];
    for(const p of preds){if(!p.open)continue;const v=clip(p.open[mk][m]);if(Math.abs(v)<THRESH[mk])continue;const s=v>0?1:-1,r=p.r;
-    clv.push(mk==='spread'?s*(r.open.spread-r.spread):s*(r.total-r.open.total));
+    clv.push(mk==='spread'?s*(r.open.spread-r.open.spreadClose):s*(r.open.totalClose-r.open.total));
     units.push(settle(s,mk==='spread'?r.margin+r.open.spread:r.points-r.open.total).units)}
    const n=clv.length,mu=mean(clv),se=n>1?sd(clv)/Math.sqrt(n):null;
    openRes[mk][m]={games:preds.filter(p=>p.open).length,bets:n,clv:n?mu:null,clv_lo:se?mu-1.96*se:null,clv_hi:se?mu+1.96*se:null,clv_pos:n?clv.filter(x=>x>0).length/n:null,roi:units.length?mean(units):null}}}
@@ -179,7 +184,7 @@ function report(o){const {res,openRes,weights,tests,secs}=o,L=[];
   L.push('','By season (bets, ROI):','','| Model | '+tests.map(s=>s+'-'+String(s+1).slice(2)).join(' | ')+' |','|---|'+tests.map(()=>'---').join('|')+'|');
   for(const m of['priors','ridge','ridge_prior','mlp']){const b=res[k][m].bySeason;L.push(`| ${m} | `+tests.map(s=>b[s]?`${b[s].n}, ${pct(b[s].u/b[s].n)}`:'0').join(' | ')+' |')}
   L.push('')}
- if(openRes&&openRes.spread.ridge.games){L.push('## At the opening line (CLV test)','',`Games with an opening line in the test seasons: ${openRes.spread.ridge.games} (ESPN core odds, about 2023 on). Bet at the open when the correction clears the threshold; CLV is how many points the line moved toward the pick by the close. Mean CLV above 0 with an interval that excludes 0 is the evidence that found the NFL totals lead.`,'','| Market | Model | Bets | Mean CLV pts (95% CI) | CLV > 0 | ROI at open |','|---|---|---|---|---|---|');
+ if(openRes&&openRes.spread.ridge.games){L.push('## At the opening line (CLV test)','',`Games with an opening line in the test seasons: ${openRes.spread.ridge.games} (ESPN core odds, 2023-24 on; ESPN BET and DraftKings, open and close from the same book; Betfair and moves over 6 / 10 points left out as bad records). Bet at the open when the correction clears the threshold; CLV is how many points the line moved toward the pick by the close. Mean CLV above 0 with an interval that excludes 0 is the evidence that found the NFL totals lead.`,'','| Market | Model | Bets | Mean CLV pts (95% CI) | CLV > 0 | ROI at open |','|---|---|---|---|---|---|');
   for(const k of['spread','total'])for(const m of Object.keys(openRes[k])){const r=openRes[k][m];L.push(`| ${k} | ${m} | ${r.bets} | ${r.clv==null?'-':f2(r.clv)+' ('+f2(r.clv_lo)+' to '+f2(r.clv_hi)+')'} | ${r.clv_pos==null?'-':(100*r.clv_pos).toFixed(0)+'%'} | ${pct(r.roi)} |`)}L.push('')}
  else L.push('## At the opening line (CLV test)','','No opening lines yet: run `node model/ingest/espn-core-odds.js --sport nba --from 2023`, then `node model/build/nba.js`.','');
  L.push('## Learned weights vs the starting weights','','Points of correction per unit of the feature, averaged over the walk-forward fits. ridge = shrunk toward zero; ridge_prior = shrunk toward Claude\'s starting weights.','');
