@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model · Sports Algo</title>
+<meta name="claude:search" content="Sports Algo model page: the frozen v6.2 model's paper picks (NFL totals and college football spreads), logged at the opening line, with the running record, ROI and closing line value (how far the line moved toward each pick by kickoff). Paper only: no real bets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="css/styles.css">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+</head>
+<body class="home bk-page md-page">
+<header class="top" id="top">
+  <a class="brand" href="index.html" aria-label="Sports Algo home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo</span></a>
+  <div class="hnav">
+    <a class="hprof" href="profile.html" id="mprof"><span class="mp-av" id="mpAv" aria-hidden="true"></span><span class="mp-t"><b id="mpName">Profile</b><span class="mp-pl" id="mpPl"></span></span></a>
+    <div class="seg sm" id="themes"><button id="themeBtn" class="icon" type="button" aria-label="Switch to light mode" title="Switch to light mode"></button></div>
+    <button type="button" class="hsum" id="hsum" aria-controls="menu" aria-expanded="false"></button>
+    <button type="button" class="menu-btn" id="menuBtn" aria-controls="menu" aria-expanded="false" aria-label="Menu" title="Menu"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="menu" id="menu" hidden>
+      <div class="msec"><h3>Odds format</h3><div class="seg sm" id="fmts" aria-label="Odds format"><button data-f="prob" title="Probability %">Prob %</button><button data-f="am" title="American odds">American</button><button data-f="dec" title="Decimal odds">Decimal</button></div></div>
+      <div class="msec"><h3>Market style</h3><div class="seg sm" id="modes" aria-label="Market style"><button data-m="book">Sportsbook</button><button data-m="yn">Yes / No</button></div></div>
+      <div class="msec"><h3>League Guides</h3>
+        <details class="guide" id="guideDrop"><summary>Choose a league</summary>
+          <nav class="glist" aria-label="League guides">
+          <a href="guides/cbb.html"><b>CBB</b><span>Men's College Basketball</span></a>
+          <a href="guides/cfb.html"><b>CFB</b><span>College Football</span></a>
+          <a href="guides/nfl.html"><b>NFL</b><span>National Football League</span></a>
+          <a href="guides/nba.html"><b>NBA</b><span>National Basketball Association</span></a>
+          <a href="guides/nhl.html"><b>NHL</b><span>National Hockey League</span></a>
+          </nav>
+        </details>
+        <a class="mguide" href="guides/betting.html"><b>Sports Betting Guide</b><span>Odds, the vig, bet types, EV and staking</span></a>
+        <a class="mguide mg-yt" href="guides/videos.html"><svg class="mg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#ff3b30" stroke-width="2"/><path d="M10 8.2v7.6l6-3.8z" fill="#ff3b30"/></svg><b>YouTube Videos</b></a>
+      </div>
+      <div class="mlinks"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="lab.html">Open the Lab →</a><a class="mlink" href="bracket.html">CFP Bracket →</a><a class="mlink" href="picks.html">Live Picks →</a></div>
+    </div>
+  </div>
+</header>
+
+<main class="bk md">
+  <section class="bk-card" aria-labelledby="mdT">
+    <div class="bk-head">
+      <div><h1 id="mdT"><svg viewBox="0 0 20 20" width="26" height="26" aria-hidden="true"><path d="M2.5 16.5 7 11l3.5 3 7-8.5M13 5.5h4.5V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Model: Paper Picks</h1>
+      <p class="cap">The frozen v6.2 model, paper-tracked: every NFL total and college football spread it likes, logged at the first line the recorder sees, then followed to the closing line and the final score. Paper only, no real money.</p></div>
+      <div class="bk-tools">
+        <div class="pf-seg" id="mdMk" role="group" aria-label="Market"><button type="button" data-k="all">All</button><button type="button" data-k="nfl-totals">NFL totals</button><button type="button" data-k="cfb-spreads">College spreads</button></div>
+        <div class="pf-seg" id="mdSt" role="group" aria-label="Which picks"><button type="button" data-s="all">All picks</button><button type="button" data-s="open">Upcoming</button><button type="button" data-s="done">Settled</button></div>
+      </div>
+    </div>
+    <p class="ld-sum" id="mdSum" aria-live="polite">Loading the paper log…</p>
+    <div class="md-kpis" id="mdKpis"></div>
+    <div class="md-scroll"><div id="mdOut"></div></div>
+    <p class="cap bk-note"><b>CLV</b> (closing line value) is how many points the line moved toward the pick between when it was logged and kickoff: an Over logged at 44.5 that closes at 46 is +1.5. Beating the close is the test that matters, because a season of wins and losses is mostly luck; the record and ROI (at −110) are shown but count for little until there are hundreds of picks. Before kickoff, CLV is the move so far. The verdict needs the 97.5% interval of mean CLV to sit above zero. The daily paper pass (<code>tools/paper-daily.js</code>, 9 AM) writes <code>model/reports/paper-v62.json</code>; the page shows the copy last committed.</p>
+  </section>
+</main>
+<footer class="hm-foot">Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
+<script src="js/shared/netcache.js"></script><script src="js/shared/tz.js"></script>
+<script src="js/data/teamdata.js"></script>
+<script src="js/data/teams.js"></script>
+<script src="js/core/loader.js"></script>
+<script src="js/core/players.js"></script>
+<script src="js/core/bets.js"></script>
+<script src="js/core/paper.js"></script>
+<script src="js/shared/profile-button.js"></script>
+<script src="js/shared/game-picker.js"></script>
+<script src="js/pages/model.js"></script>
+<script>GP.init({onPick:(g,sp)=>GL.sendToLab(sp,g)})</script>
+<script src="js/shared/menu.js"></script>
+<script src="js/shared/motion.js"></script>
+</body>
+</html>

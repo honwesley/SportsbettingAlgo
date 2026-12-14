@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // v6.2 paper tracking, one daily pass: refresh this season's NFL and college data, rebuild the tables and features,
-// then log paper bets for upcoming games and settle finished ones. Paper only: nothing here places a bet.
+// then log paper bets for upcoming games, settle finished ones and write the site's copy (model/reports/paper-v62.json). Paper only: nothing here places a bet.
 //   node tools/paper-daily.js          run it now (tools/install-paper.sh schedules it every morning at 9 AM)
 // It's Node, not a shell script, on purpose: macOS lets the scheduled job read ~/Documents through node (as the
 // nightly digest does), while /bin/bash gets "Operation not permitted". Costs about 5 of the free 1,000
@@ -15,3 +15,4 @@ step('NFL',['model/ingest/nflverse.js','--from',String(season)],['model/build/nf
 step('College',['model/ingest/cfbd.js','--from',String(season),'--refresh','--only','games,lines,advanced,ppa'],['model/build/cfb.js'],['model/features/cfb.js']);
 run('tools/paper-v62.js');
 run('tools/paper-v62.js','--report');
+run('tools/paper-v62.js','--summary'); // model/reports/paper-v62.json for the site's Model page (commit it to publish)

@@ -107,3 +107,34 @@ console.log('All bet tracker tests passed');
  const back=BT.fromPublic(BT.toPublic(L.find(b=>b.id==='pp')));assert.strictEqual(back.rule.m,'prop');assert.strictEqual(back.rule.pname,'Jalen Brunson');assert.strictEqual(back.rule.L,25.5);
  const bl=BT.fromPublic(BT.toPublic(L.find(b=>b.id==='pl')));assert.strictEqual(bl.rule.legs[1].rule.m,'prop');assert.strictEqual(bl.rule.legs[1].rule.stat,'pra');
  console.log('Player stat tests passed')}
+// the closing line (ESPN odds record's close block): did a pregame bet beat it?
+{const J={items:[{provider:{name:'Draft Kings - Live Odds'},spread:-9},{provider:{name:'Draft Kings'},
+  close:{total:{alternateDisplayValue:'45.5'},over:{alternateDisplayValue:'-108'},under:{alternateDisplayValue:'-112'}},
+  homeTeamOdds:{close:{pointSpread:{alternateDisplayValue:'+4.5'},spread:{alternateDisplayValue:'-108'},moneyLine:{alternateDisplayValue:'+190'}}},
+  awayTeamOdds:{close:{pointSpread:{alternateDisplayValue:'-4.5'},spread:{alternateDisplayValue:'-112'},moneyLine:{alternateDisplayValue:'-230'}}}}]};
+ const c=BT.closeFrom(J);assert.deepStrictEqual([c.src,c.spH,c.tot,c.mlH,c.mlA],['DraftKings',4.5,45.5,190,-230],'skips the live book, reads the close');
+ assert.strictEqual(BT.closeFrom({items:[{provider:{name:'Draft Kings'}}]}),null);
+ // home +3.5 when it closed +4.5: a point worse than the close
+ let b={pre:true,cost:.5,rule:{m:'sp',p:'h',L:3.5}};b.cl=BT.closeFor(b.rule,c);assert.strictEqual(b.cl.L,4.5);let v=BT.clv(b);assert.strictEqual(v.pts,-1);assert.strictEqual(v.beat,false);
+ // away −3.5 when it closed −4.5: a point better
+ b={pre:true,cost:.5,rule:{m:'sp',p:'a',L:-3.5}};b.cl=BT.closeFor(b.rule,c);v=BT.clv(b);assert.strictEqual(v.pts,1);assert.strictEqual(v.beat,true);
+ // under 46.5 that closed 45.5: +1; over 44.5: +1
+ b={pre:true,cost:.5,rule:{m:'tot',p:'u',L:46.5}};b.cl=BT.closeFor(b.rule,c);assert.strictEqual(BT.clv(b).pts,1);
+ b={pre:true,cost:.5,rule:{m:'tot',p:'o',L:44.5}};b.cl=BT.closeFor(b.rule,c);assert.strictEqual(BT.clv(b).pts,1);
+ // same line: graded on price, the no-vig close against what was paid
+ b={pre:true,cost:.48,rule:{m:'tot',p:'o',L:45.5}};b.cl=BT.closeFor(b.rule,c);v=BT.clv(b);assert.strictEqual(v.pts,0);near(v.pp,b.cl.f-.48);assert.strictEqual(v.beat,true);
+ // moneyline: home +190 closes at a no-vig 33.1%; paying 30% beat it, paying 36% didn't
+ b={pre:true,cost:.30,rule:{m:'ml',p:'h'}};b.cl=BT.closeFor(b.rule,c);near(b.cl.f,(100/290)/((100/290)+(230/330)),1e-12);assert.strictEqual(BT.clv(b).beat,true);
+ b.cost=.36;assert.strictEqual(BT.clv(b).beat,false);
+ // only started pregame ml/spread/total bets want a close
+ const now=Date.parse('2026-12-14T00:00:00Z'),base={pre:true,gid:'1',sp:'nfl',gt:'2026-12-13T18:00Z',rule:{m:'sp',p:'h',L:-3}};
+ assert.strictEqual(BT.wantsClose(base,now),true);assert.strictEqual(BT.wantsClose(Object.assign({},base,{pre:false}),now),false);
+ assert.strictEqual(BT.wantsClose(Object.assign({},base,{gt:'2026-12-15T18:00Z'}),now),false);assert.strictEqual(BT.wantsClose(Object.assign({},base,{sp:'mma'}),now),false);
+ assert.strictEqual(BT.wantsClose(Object.assign({},base,{cl:{L:-3}}),now),false);
+ // kept in the bet file, and counted in the totals
+ const x={id:'cl1',at:'2026-12-13T12:00:00Z',sp:'nfl',gid:'1',gt:'2026-12-13T18:00Z',away:'A',home:'B',label:'B −3',rule:{m:'sp',p:'h',L:-3,ex:'push'},listed:.5,cost:.5,stake:10,pre:true,cl:{L:-4,p:.52,f:.5,at:'2026-12-13T18:05:00Z',src:'DraftKings'}};
+ const pub=BT.toPublic(x);assert.deepStrictEqual(pub.closing_line,{line:-4,price:.52,no_vig:.5,at:'2026-12-13T18:05:00Z',source:'DraftKings'});
+ const back=BT.fromPublic(pub);assert.deepStrictEqual(back.cl,x.cl);
+ const y=Object.assign({},x,{id:'cl2',rule:{m:'sp',p:'h',L:-5,ex:'push'}});const S2=BT.summary([x,y]);assert.strictEqual(S2.clN,2);near(S2.beatClose,.5);near(S2.avgClvPts,0);
+ const T2=BT.stats([x,y]);near(T2.beat_close_rate,.5);assert.strictEqual(T2.beat_close_n,2);
+ console.log('Closing line tests passed')}

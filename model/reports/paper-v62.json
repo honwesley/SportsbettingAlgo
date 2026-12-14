@@ -1,0 +1,70 @@
+{
+ "format": "sports-algo-paper",
+ "version": 1,
+ "model": "v6.2",
+ "updated_at": "2026-12-14T04:44:15.203Z",
+ "prereg_sha": "40c1fc7145c9ada2712520df491adeda0a26c0238ac010bb713c5026b2348d6c",
+ "note": "Paper only: no real bets are placed or recommended.",
+ "markets": [
+  {
+   "id": "nfl-totals",
+   "logged": 0,
+   "settled": 0,
+   "wins": 0,
+   "losses": 0,
+   "pushes": 0,
+   "roi": null,
+   "clv": {
+    "mean": null,
+    "lo": null,
+    "hi": null,
+    "n": 0
+   },
+   "verdict": "not confirmed",
+   "open_move": null
+  },
+  {
+   "id": "cfb-spreads",
+   "logged": 1,
+   "settled": 0,
+   "wins": 0,
+   "losses": 0,
+   "pushes": 0,
+   "roi": null,
+   "clv": {
+    "mean": null,
+    "lo": null,
+    "hi": null,
+    "n": 0
+   },
+   "verdict": "not confirmed",
+   "open_move": 0
+  }
+ ],
+ "picks": [
+  {
+   "sp": "cfb",
+   "gid": "401874413",
+   "market": "spread",
+   "side": "spH",
+   "logged_at": "2026-12-14T04:10:42.820Z",
+   "kickoff": "2026-12-23T22:30Z",
+   "away": "UTSA",
+   "home": "Air Force",
+   "line": -8.5,
+   "model_p": 0.588,
+   "latest": -8.5,
+   "first_seen": -8.5,
+   "started": false,
+   "clv": 0,
+   "result": null,
+   "final": null,
+   "history": [
+    [
+     "2026-12-14T04:06:43.497Z",
+     -8.5
+    ]
+   ]
+  }
+ ]
+}

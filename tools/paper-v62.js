@@ -6,6 +6,8 @@
 //   node model/ingest/cfbd.js --from 2026 --refresh --only games,lines,advanced,ppa && node model/build/cfb.js && node model/features/cfb.js
 //   node tools/paper-v62.js
 //   node tools/paper-v62.js --report
+//   node tools/paper-v62.js --summary    writes model/reports/paper-v62.json, the copy the site's Model page reads
+//                                         (Logs/ and PregameOdds/ are gitignored, so the site can't read them itself)
 'use strict';
 
 const fs = require('fs');
@@ -26,6 +28,7 @@ function option(name, fallback) {
 
 const PREGAME_DIR = path.resolve(option('pregame-lines-dir', path.join(ROOT, 'PregameOdds')));
 const LOG_FILE = path.resolve(option('file', path.join(ROOT, 'Logs', 'paper-v62.jsonl')));
+const SUMMARY_FILE = path.resolve(option('summary-file', path.join(ROOT, 'model', 'reports', 'paper-v62.json')));
 
 function readLog(file = LOG_FILE) {
   try { return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(JSON.parse); }
@@ -161,8 +164,71 @@ function printPaperReport(logFile = LOG_FILE, pregameDir = PREGAME_DIR, dir = C.
   return reports;
 }
 
+// ---------- the site's copy: model/reports/paper-v62.json (committed; read by model.html) ----------
+function round(value, places = 3) { return Number.isFinite(value) ? +value.toFixed(places) : null; }
+function marketLine(market, row) { return V5.num(market === 'total' ? row.tot : row.sp_h); }
+
+// One paper pick with its line history: the line it was logged at, every change the recorder saw before kickoff,
+// the closing line (the last one before kickoff) and the points it moved our way (CLV; "so far" until kickoff).
+function pickDetail(bet, game, lineRows, now = Date.now()) {
+  const rows = lineRows.filter(row => row.sp === bet.sp && String(row.gid) === String(bet.gid));
+  const info = rows[rows.length - 1] || {};
+  const kickoff = (game && game.kickoff_utc) || info.kickoff || null, start = Date.parse(kickoff);
+  const before = Number.isFinite(start) ? rows.filter(row => Date.parse(row.t) < start) : rows;
+  const history = [];
+  for (const row of before) {
+    const value = marketLine(bet.market, row);
+    if (Number.isFinite(value) && (!history.length || history[history.length - 1][1] !== value)) history.push([row.t, value]);
+  }
+  const line = V5.num(bet.line), latest = history.length ? history[history.length - 1][1] : NaN;
+  const done = !!(game && game.completed);
+  return {
+    sp: bet.sp, gid: String(bet.gid), market: bet.market, side: bet.side, logged_at: bet.t,
+    kickoff, away: info.away || (game && game.away_team) || null, home: info.home || (game && game.home_team) || null,
+    line, model_p: round(bet.model_p), latest: round(latest, 2), first_seen: history.length ? history[0][1] : null,
+    started: Number.isFinite(start) && start <= now, clv: round(Confirm.clvPoints(bet.market, bet.side, line, latest), 2),
+    result: done ? settlePaperBet(bet, game) : null,
+    final: done ? { away: V5.num(game.away_score), home: V5.num(game.home_score) } : null,
+    history: history.slice(-40)
+  };
+}
+
+function marketSummary(report, picks) {
+  const moves = picks.filter(pick => !pick.result && Number.isFinite(pick.clv)).map(pick => pick.clv);
+  return {
+    id: report.id, logged: picks.length, settled: report.bets, wins: report.wins, losses: report.losses, pushes: report.pushes,
+    roi: round(report.roi, 4), clv: { mean: round(report.clv.mean), lo: round(report.clv.lo), hi: round(report.clv.hi), n: report.clv.n || 0 },
+    verdict: report.verdict, open_move: moves.length ? round(moves.reduce((a, b) => a + b, 0) / moves.length) : null
+  };
+}
+
+function buildSummary(bets, lineRows, games, now = Date.now()) {
+  const MARKETS = [['nfl-totals', 'nfl', 'total', games.nfl], ['cfb-spreads', 'cfb', 'spread', games.cfb]];
+  const markets = [], picks = [];
+  for (const [id, sp, market, map] of MARKETS) {
+    const mine = bets.filter(bet => bet.sp === sp && bet.market === market);
+    const detail = mine.map(bet => pickDetail(bet, map.get(String(bet.gid)), lineRows, now));
+    markets.push(marketSummary(reportMarket(id, mine, map, lineRows), detail));
+    picks.push(...detail);
+  }
+  picks.sort((a, b) => String(b.kickoff || b.logged_at).localeCompare(String(a.kickoff || a.logged_at)));
+  return {
+    format: 'sports-algo-paper', version: 1, model: 'v6.2', updated_at: new Date(now).toISOString(),
+    prereg_sha: Confirm.preregHash(), note: 'Paper only: no real bets are placed or recommended.', markets, picks
+  };
+}
+
+function writeSummary(file = SUMMARY_FILE, logFile = LOG_FILE, pregameDir = PREGAME_DIR, dir = C.DATA) {
+  const lines = Pregame.readRows(pregameDir), summary = buildSummary(readLog(logFile), lines, gameMaps(dir, lines));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(summary, null, 1) + '\n');
+  console.log('Wrote ' + summary.picks.length + ' paper pick' + (summary.picks.length === 1 ? '' : 's') + ' for the site to ' + path.relative(ROOT, file) + '.');
+  return summary;
+}
+
 async function main() {
   if (process.argv.includes('--report')) { printPaperReport(); return; }
+  if (process.argv.includes('--summary')) { writeSummary(); return; }
   console.log('PAPER ONLY: this writes observations and never places or recommends a real bet.');
   console.log('PREREG SHA-256: ' + Confirm.preregHash());
   const latest = Pregame.latestLines(PREGAME_DIR), candidates = [];
@@ -181,7 +247,7 @@ async function main() {
 module.exports = {
   readLog, betKey, appendUnique, featureObject, normalizedTeam, cfbLineForGame, cfbGameForLine,
   paperCandidates, settlePaperBet,
-  gameMaps, reportMarket, printPaperReport, PREGAME_DIR, LOG_FILE
+  gameMaps, reportMarket, printPaperReport, pickDetail, buildSummary, writeSummary, PREGAME_DIR, LOG_FILE, SUMMARY_FILE
 };
 
 if (require.main === module) main().catch(error => { console.error(error.stack || error.message); process.exitCode = 1; });

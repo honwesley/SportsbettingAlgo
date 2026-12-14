@@ -334,6 +334,17 @@
             }
           }
         },
+        "closing_line": {
+          "description": "The sportsbook's closing line for a pregame moneyline, spread or total bet (DraftKings via ESPN's odds record): line from the bet's side (null for a moneyline), price with the vig and the no-vig price as probabilities. Filled in once the game starts.",
+          "type": "object",
+          "properties": {
+            "line": { "type": ["number", "null"] },
+            "price": { "oneOf": [{ "$ref": "#/$defs/prob" }, { "type": "null" }] },
+            "no_vig": { "oneOf": [{ "$ref": "#/$defs/prob" }, { "type": "null" }] },
+            "at": { "type": ["string", "null"] },
+            "source": { "type": ["string", "null"] }
+          }
+        },
         "result": {
           "type": [
             "object",

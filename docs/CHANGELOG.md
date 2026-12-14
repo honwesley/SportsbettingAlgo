@@ -12,6 +12,8 @@ What's planned for v5 and later is in [ROADMAP.md](ROADMAP.md).
 ## v4: data for the model, playoff brackets and rankings
 
 ### Next (not tagged yet)
+- **Model page** (`model.html`, in the menu): the paper-tracked v6.2 picks, NFL totals and college football spreads, each with the line it was logged at, the line now or at the close, a chart of every move, its closing line value and its result, plus each market's record, ROI and mean CLV with the verdict. The daily paper pass now also writes `model/reports/paper-v62.json` (`node tools/paper-v62.js --summary`), the copy the site reads; commit it to publish.
+- **Bet tracker: beat the close.** Pregame moneyline, spread and total bets pick up the sportsbook's closing line (DraftKings via ESPN) once the game starts, and each bet shows whether it beat it and by how much. *Beat the close* in the Bets tab and on the profile adds it up. Saved in the bet file as `closing_line` (docs/BETS_FORMAT.md).
 - **Model backtests on 15 seasons** (NFL 2011–2025, college football FBS from 2013), scored against the closing lines:
   - **v5, the current model:** exactly as accurate as the betting market (Brier 0.211 vs 0.210 NFL, 0.178 vs 0.178 college), because it's built on the line. The site's picks made +11.7% (NFL) and +7.6% (college) at closing prices, but both ranges include zero, so that's not proven. The high-hit-rate (win-first) picks broke even in the NFL and lost about 5% in college.
   - **v6, Elo team ratings without the line:** less accurate than the market, with no information the line didn't already have. Its picks lost 5–7.5%.

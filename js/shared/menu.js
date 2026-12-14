@@ -15,7 +15,7 @@ const I={gear:ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0
  find:ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',16)};
 const LG=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['mlb','MLB'],['cfb','CFB'],['cbb','CBB'],['f1','F1']].filter(([k])=>k==='f1'||typeof GL==='undefined'||!GL.STF||GL.STF[k]);
 const GUIDES=[['cbb','CBB'],['cfb','CFB'],['nfl','NFL'],['nba','NBA'],['nhl','NHL']];
-const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live'],['picks.html','Live Picks','Every live line the model likes']];
+const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live'],['picks.html','Live Picks','Every live line the model likes'],['model.html','Model','Paper picks and closing line value']];
 const cur=p=>p===page?' aria-current="page"':'';
 const prof=$('mprof'),theme=$('themeBtn'),fmts=$('fmts'),modes=$('modes'),hsum=$('hsum'),model=$('modelDrop'),themes=$('themes');
 menu.classList.add('mm');

@@ -83,6 +83,7 @@ Loading a file combines it with what's already there and never replaces it. For 
 | `timing` | `pregame` if it was logged before the start of a game the lab was following, otherwise `live`. |
 | `source` | `recommended` (the Recommended Bet) or `rate_a_line`. |
 | `market_after` | Kalshi's price for the same side after the bet. For a bet logged before the start (`last_before_start`), it's the last price before the game began. For a live bet (`5_min_after`), it's the price 5 minutes later. Higher than `price` means the market moved your way. Null if Kalshi prices weren't on. |
+| `closing_line` | For a pregame moneyline, spread or total bet: the sportsbook's closing line (DraftKings, from ESPN's odds record for the game), filled in once the game starts. `line` is from the bet's side (null for a moneyline), `price` is that side's price with the vig and `no_vig` without it, both as probabilities; `at` is when it was read and `source` the book. The bet beat the close if its line is better (a spread or total), or on the same line if `no_vig` is above `price_with_fee`. Missing until there is one. |
 | `result` | Null while the bet is open. `outcome` is `win`, `loss`, `push` or `void`. `final` is the final score. `settled_by` is `auto` (from ESPN's final score) or `manual`. `profit` is in dollars, negative for a loss. |
 | `notes` | Free text. |
 
@@ -109,6 +110,7 @@ The summary is written for convenience and worked out again on every save. It is
 | `at_risk` | Stake on open bets. |
 | `avg_edge` | The average `model.edge` when logged. |
 | `beat_market_rate`, `avg_market_move` | The share of bets where `market_after.price` came in above `price`, and the average difference. |
+| `beat_close_rate`, `beat_close_n`, `avg_clv_points`, `avg_clv_price` | The share of the `beat_close_n` pregame bets with a `closing_line` that beat it, the average points better than the close (spreads and totals), and the average no-vig close minus the price paid (same-line bets and moneylines). |
 
 ## `deleted`
 
