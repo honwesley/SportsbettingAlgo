@@ -155,7 +155,7 @@ function forwardRows(key, m, log, lines, opts) {
 function decide(n, N, est, p, alpha, now, cap) {
   if (!finite(N)) return 'NO SAMPLE SIZE (stage 1 not run)';
   if (n >= N) return est > 0 && p < alpha ? 'PASS' : 'FAIL';
-  if (now >= Date.parse(cap)) return n < N / 2 ? 'UNDERPOWERED (below N/2: no pass possible)' : (est > 0 && p < alpha ? 'PASS (UNDERPOWERED, at cap)' : 'FAIL (UNDERPOWERED, at cap)');
+  if (cap && now >= Date.parse(cap)) return n < N / 2 ? 'UNDERPOWERED (below N/2: no pass possible)' : (est > 0 && p < alpha ? 'PASS (UNDERPOWERED, at cap)' : 'FAIL (UNDERPOWERED, at cap)');
   if (n >= N / 2 && !(est > 0)) return 'FAIL (futility at N/2)';
   return 'COLLECTING';
 }

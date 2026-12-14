@@ -1,6 +1,6 @@
 {
-  "spec_sha256": "58d88337d7510e4b89f3b41c72fcc664b1d2b9b4932e6f7832f26f47525712f9",
-  "run_at": "2026-12-14T20:03:46.457Z",
+  "spec_sha256": "44031ad7135521ac35fd23552ec1a7502289070d46aa97fd4ff108a0134cd6a9",
+  "run_at": "2026-12-14T20:39:08.004Z",
   "markets": {
     "nfl_total": {
       "verdict": "VOID",

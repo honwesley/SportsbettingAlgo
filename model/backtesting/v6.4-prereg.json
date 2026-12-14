@@ -71,14 +71,15 @@
     "sample_size_rule": "N = ((1.96 + 0.8416) * sigma / (0.5 * beta_hist * sd_c))^2, rounded up to 25: beta_hist = historical move slope, sigma = residual SD of the move around that fit, sd_c = SD of the correction, all from history_open_seasons. Half the historical effect, because first findings shrink.",
     "interim": "one look at N/2: futility only. Slope <= 0 at N/2 stops that market (FAIL). No early PASS.",
     "final": "at N eligible rows: PASS if slope > 0 and one-sided week-block bootstrap p < Holm-adjusted 0.05 across the markets still running. Otherwise FAIL.",
-    "calendar_cap": "2028-02-15: if N is not reached, run the final test on what exists and label it UNDERPOWERED (no PASS possible below N/2).",
+    "calendar_cap": null,
     "secondary_reported_never_decisive": [
       "bet CLV at the fixed thresholds (first line vs close)",
       "closing-line slope (result minus close on correction)",
       "ROI at -110 or the recorded price",
       "CFB only: conference games, week 5+ (subset found while exploring; labelled exploratory)"
     ],
-    "start_line": "the last recorded line at or before the time the row was logged (the number you could have taken when the model spoke), not the earliest line: an older line would let the model's newer features see news the line didn't have (the stage 1 NFL problem)."
+    "start_line": "the last recorded line at or before the time the row was logged (the number you could have taken when the model spoke), not the earliest line: an older line would let the model's newer features see news the line didn't have (the stage 1 NFL problem).",
+    "no_end_date": "Wesley, Dec 14: live tests run indefinitely. Each market runs until it reaches N (final test) or fails the futility look at N/2. No calendar cap."
   },
   "integrity": [
     "No feature, threshold, lambda, half-life or market change under the v6.4 label. Any change is v6.5 and needs fresh forward data.",
@@ -95,6 +96,14 @@
         "stage 2 start line = line at log time; 24 h lead measured from log time"
       ],
       "unchanged": "every stage 1 rule, the models, thresholds, alpha, N formula, interim and cap"
+    },
+    {
+      "at": "2026-12-14T20:40:00Z",
+      "before_any_stage2_data": true,
+      "changes": [
+        "calendar cap removed (was 2028-02-15): stage 2 runs until N or futility at N/2"
+      ],
+      "unchanged": "everything else"
     }
   ]
 }
