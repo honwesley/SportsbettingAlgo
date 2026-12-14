@@ -365,3 +365,9 @@ html:has(body.ph){overscroll-behavior-y:none;background:var(--bg)}
 .ph .pgm-mini .pgm-lines tbody th{font-weight:600;color:var(--ink)}
 .ph .pgm-card .pk-r{min-height:44px}
 .ph-team .pg-grp h2{justify-content:flex-start}
+/* Log box: line, odds and stake, all editable (Dec 14) */
+.ph .pgm-log{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:var(--sp-2)}
+.ph .pgm-log label{flex:1 1 0;min-width:0;display:grid;gap:3px;font:600 11px/1 var(--font-text);color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.ph .pgm-log input{width:100%;box-sizing:border-box;height:38px;text-align:center}
+.ph .pgm-log-go{flex:1 1 100%;display:grid;grid-template-columns:1fr auto;gap:var(--sp-2)}
+.ph .pgm-log-go .btn{justify-content:center;min-height:40px}

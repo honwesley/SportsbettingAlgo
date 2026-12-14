@@ -1,7 +1,8 @@
 // Sports Algo phone site: one game (m/game.html?sp=nba&id=401...&d=2026-12-13). A preview of the lab, not the lab:
 //  · the scoreboard (logos, short names, score, status); a team opens its phone team page
 //  · once the game is live, the model: each side's chance to win and its top 3 picks (same model and settings as
-//    the lab and Live Picks; one look, so check the price before you bet). Log opens a stake box (Kelly stake or yours).
+//    the lab and Live Picks; one look, so check the price before you bet). Log opens a box with the line, odds and stake,
+//    filled in from the model (Kelly stake) and all changeable.
 //  · the lines in a small grid: spread, total, moneyline (DraftKings live once it starts, else pregame)
 //  · your bets on this game
 // Refreshes every 20 seconds while the game is live and the page is visible.
@@ -71,22 +72,43 @@ function modelCard(g){if(g.st!=='in')return '';
  return `<section class="pg-grp pgm-card pgm-mini"><h2>Model<small>${P.length?`${(o.picks||[]).length} pick${(o.picks||[]).length>1?'s':''}`:'pass'}</small></h2>${bar}
   ${P.length?`<ul>${P.map(lineRow).join('')}</ul>`:`<p class="pg-none">No line beats the model by ${(S.thresh*100).toFixed(1)} pts right now.</p>`}</section>`}
 
+// the Log box: the line (spreads and totals), your price and the stake, all filled in from the model and all
+// changeable, since the book's number may have moved by the time you bet
+const yn=()=>readS().mode==='yn';
+const lineOf=(z,I)=>z.key==='spH'?GL.num(I.spLine):z.key==='spA'?-GL.num(I.spLine):z.key==='ov'||z.key==='un'?GL.num(I.totLine):NaN;
+const priceTxt=p=>!(p>0&&p<1)?'':yn()?String(Math.round(p*100)):p>=.5?String(Math.round(-100*p/(1-p))):'+'+Math.round(100*(1-p)/p);
+const priceP=v=>{const x=String(v||'').trim().replace('−','-');if(yn()){const c=parseFloat(x);return c>0&&c<100?c/100:NaN}return GL.amP(x)};
+const tv=(k,f,d)=>esc(X.typed&&X.typed[k+':'+f]!=null?X.typed[k+':'+f]:d);
+function logBox(z){const k=z.key,L=lineOf(z,X.out.I),hasL=isFinite(L);
+ return `<span class="pgm-log">${hasL?`<label><span>Line</span><input data-f="line" type="text" autocomplete="off" value="${tv(k,'line',z.key==='ov'||z.key==='un'?String(L):(L>0?'+':'')+L)}"></label>`:''}
+  <label><span>${yn()?'Price ¢':'Odds'}</span><input data-f="odds" type="text" autocomplete="off" value="${tv(k,'odds',priceTxt(isFinite(z.listed)?z.listed:z.cost))}"></label>
+  <label><span>Stake $</span><input data-f="stake" type="number" inputmode="decimal" min="0" step="1" value="${tv(k,'stake',z.stake>0?z.stake.toFixed(0):'')}" placeholder="Stake"></label>
+  <span class="pgm-log-go"><button type="button" class="btn sm tkt-go" data-log="${esc(k)}">Log bet</button><button type="button" class="btn sm" data-open="">Cancel</button></span></span>`}
 // one pick: label, price and edge; Log opens a stake box (the model's Kelly stake, or your own)
 const LOGGED=new Map();
 function lineRow(z){const k=z.key,done=LOGGED.get(k),open=X.open===k;
  return `<li class="pgm-line${open?' is-open':''}" data-key="${esc(k)}"><span class="pk-l"><b>${esc(z.label)}</b><small>${esc(pr(z.listed))} · <span class="${z.edge>0?'pos':'neg'}">${pts(z.edge)}</span></small></span>
   ${done?`<em class="pos">${money(done)} ✓</em>`:open?'':`<button type="button" class="btn sm" data-open="${esc(k)}">Log</button>`}
-  ${open&&!done?`<span class="pgm-log"><label><span>$</span><input type="number" inputmode="decimal" min="0" step="1" value="${esc(X.typed&&X.typed[k]!=null?X.typed[k]:z.stake>0?z.stake.toFixed(0):'')}" placeholder="Stake"></label><button type="button" class="btn sm tkt-go" data-log="${esc(k)}">Log bet</button><button type="button" class="btn sm" data-open="">Cancel</button></span>`:''}</li>`}
-function logBet(k,stake){const o=X.out,g=X.g;if(!o||!g||typeof BT==='undefined')return false;const z=(o.lines||[]).find(x=>x.key===k);if(!z||!isFinite(z.cost)||!(stake>0))return false;
+  ${open&&!done?logBox(z):''}</li>`}
+function logBet(k,stake,cost,line){const o=X.out,g=X.g;if(!o||!g||typeof BT==='undefined')return false;const z=(o.lines||[]).find(x=>x.key===k);if(!z||!(stake>0))return false;
+ if(!(cost>0&&cost<1))return false;
+ // the price you typed is the listed price; any fee the model adds on top (cost − listed) stays
+ const fee=isFinite(z.cost)&&isFinite(z.listed)?z.cost-z.listed:0,listed=cost;cost=Math.min(.999,cost+fee);
  const I=o.I,S=readS(),now=Date.now(),rule=BT.ruleFromSide(z.key,z.yes,I.spLine,I.totLine,S.mode==='yn');if(!rule)return false;
+ // a line you changed: the bet keeps your number; the model's chance was for its own line, so no edge is claimed
+ const L0=lineOf(z,I),moved=isFinite(line)&&isFinite(L0)&&line!==L0;
+ let label=z.label;if(moved){rule.L=line;const f=x=>String(Math.abs(x)),re=new RegExp('[+−-]?'+f(L0).replace('.','\\.')+'(?![\\d.])');label=label.replace(re,z.key==='ov'||z.key==='un'?f(line):line>0?'+'+line:line<0?'−'+f(line):'PK')}
+ const edge=moved?null:isFinite(z.mp)?z.mp-cost:z.edge;
  const r=X.r||{},state=`${GL.name(g.a,SP)} ${r.as??g.a.score??0}, ${GL.name(g.h,SP)} ${r.hs??g.h.score??0} · ${r.detail?GL.status({sd:r.detail}):status(g)}`;
  const L=BT.load();
- L.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,6),at:new Date(now).toISOString(),sp:SP,gid:String(g.id),gt:g.t,away:GL.name(g.a,SP),home:GL.name(g.h,SP),label:z.label,rule,
-  listed:z.listed,cost:z.cost,mp:z.mp,fair:isFinite(z.fair)?z.fair:null,edge:z.edge,power:z.power,stake:Math.round(stake*100)/100,mdl:true,state,pre:false,mode:S.mode||'book',ct:S.mode==='yn'?(z.yes?'yes':'no'):null,src:'phone',mod:new Date(now).toISOString()});
+ L.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,6),at:new Date(now).toISOString(),sp:SP,gid:String(g.id),gt:g.t,away:GL.name(g.a,SP),home:GL.name(g.h,SP),label,rule,
+  listed,cost,mp:moved?null:z.mp,fair:isFinite(z.fair)?z.fair:null,edge,power:z.power,stake:Math.round(stake*100)/100,mdl:true,state,pre:false,mode:S.mode||'book',ct:S.mode==='yn'?(z.yes?'yes':'no'):null,src:'phone',mod:new Date(now).toISOString()});
  BT.save(L);window.dispatchEvent(new CustomEvent('sa-bets',{detail:{}}));LOGGED.set(k,stake);return true}
-$('gm').addEventListener('click',e=>{const op=e.target.closest('button[data-open]');if(op){X.open=op.dataset.open||null;X.pending=false;document.activeElement&&document.activeElement.blur();render();if(X.open){const i=$('gm').querySelector('.pgm-log input');if(i)i.focus()}return}
- const b=e.target.closest('button[data-log]');if(!b)return;const li=b.closest('li'),v=parseFloat(li.querySelector('input').value);
- if(!(v>0)){li.querySelector('input').focus();return}if(logBet(b.dataset.log,v)){X.open=null;b.blur();render();PH.buzz&&PH.buzz();PH.toast&&PH.toast(`Bet logged: $${Math.round(v)}`)}});
+$('gm').addEventListener('click',e=>{const op=e.target.closest('button[data-open]');if(op){X.open=op.dataset.open||null;X.typed={};X.pending=false;document.activeElement&&document.activeElement.blur();render();if(X.open){const i=$('gm').querySelector('.pgm-log input[data-f="stake"]');if(i)i.focus()}return}
+ const b=e.target.closest('button[data-log]');if(!b)return;const li=b.closest('li'),inp=f=>li.querySelector(`input[data-f="${f}"]`),v=parseFloat(inp('stake').value),c=priceP(inp('odds').value),ln=inp('line')?parseFloat(String(inp('line').value).replace('−','-')):NaN;
+ if(!(c>0&&c<1)){inp('odds').focus();PH.toast&&PH.toast(yn()?'Enter a price from 1 to 99¢':'Enter odds like −110 or +150');return}
+ if(inp('line')&&!isFinite(ln)){inp('line').focus();return}
+ if(!(v>0)){inp('stake').focus();return}if(logBet(b.dataset.log,v,c,ln)){X.open=null;b.blur();render();PH.buzz&&PH.buzz();PH.toast&&PH.toast(`Bet logged: $${Math.round(v)}`)}});
 function betsCard(){if(typeof BT==='undefined')return '';const L=BT.load().filter(b=>b.sp===SP&&String(b.gid)===ID);if(!L.length)return '';
  return `<section class="pg-grp pgm-card pgm-mini" data-sec="Your bets"><h2>Your bets<small>${L.length}</small></h2><ul>${L.map(b=>{const r=b.res,p=+b.pnl||0;
   return `<li class="pk-r"><span class="pk-l"><b>${esc(b.label||'Bet')}</b><small>${money(+b.stake||0)} at ${esc(pr(b.cost))}</small></span>${r?`<span class="pb-res pb-${esc(r)}">${r==='win'?'W':r==='loss'?'L':r==='push'?'P':'—'}</span><span class="nw-fig ${p>0?'pos':p<0?'neg':''}">${p>0?'+':''}${money(p)}</span>`:'<span class="nw-fig"><small>Open</small></span>'}</li>`}).join('')}</ul></section>`}
@@ -101,7 +123,7 @@ function render(){const g=X.g,box=$('gm');
  box.innerHTML=board(g)+modelCard(g)+linesCard(g)+betsCard()+
   `${X.err?`<p class="pg-none">${esc(X.err)}</p>`:''}`;
 }
-$('gm').addEventListener('input',e=>{const li=e.target.closest('.pgm-line');if(li){X.typed=X.typed||{};X.typed[li.dataset.key]=e.target.value}});
+$('gm').addEventListener('input',e=>{const li=e.target.closest('.pgm-line');if(li&&e.target.dataset.f){X.typed=X.typed||{};X.typed[li.dataset.key+':'+e.target.dataset.f]=e.target.value}});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(X.pending)render()},400));
 $('gmFol').addEventListener('click',()=>{if(X.g){GL.toggleFollow(SP+':'+X.g.id,X.g);render()}});
 window.addEventListener('sa-bets',render);
