@@ -191,7 +191,7 @@ The ideal site feels like **one calm, fast instrument panel**. It answers "what 
 
 ### v6: Learn (ratings and a better model)
 *Fit the model to what v5 measured, and keep only what the backtest says helps.*
-> **Status (Dec 14, 2026):** Elo ratings plus a fitted model that ignores the line did worse than the market, with no signal (`model/backtesting/results/v6-elo-model.md`). v6.1 kept the market line as the base and learned a correction from efficiency (EPA), rest, QB changes, injuries and talent. It matched the market overall, with two leads: NFL totals and college spreads. Next is v6.2: a pre-registered confirmation of those two at opening lines (CLV), plus live paper tracking through a pregame-lines log.
+> **Status (Dec 14, 2026):** Elo ratings plus a fitted model that ignores the line did worse than the market, with no signal (`model/backtesting/results/v6-elo-model.md`). v6.1 kept the market line as the base and learned a correction from efficiency (EPA), rest, QB changes, injuries and talent. It matched the market overall, with two leads: NFL totals and college spreads. v6.2, a pre-registered test at opening lines, confirmed NFL totals (barely: mean CLV +0.8 points, 53 bets) and left college spreads not proven. Live paper tracking of both runs from Dec 14. A full season of positive CLV in the paper log is the bar before any real-money use.
 - **Fitted spreads (SDs)** per sport, period and margin; pace and scoring rate by period for totals.
 - **Market prior done right**: de-vig closing lines into strength and pace, and blend the live line by its measured reliability (in place of the hand-set momentum weight).
 - **Team ratings** (Elo or Glicko with uncertainty) for every league, updated nightly by the recorder.

@@ -6,7 +6,7 @@ Everything for the betting model that isn't the website. The site's live model s
   - `v5-current-model.js`: the site's current model against 15 seasons of closing lines. It matches the market exactly (it's built on the line), and its edge is not proven.
   - `v6-elo-model.js`: Elo ratings plus a fitted margin model that doesn't see the line. It's worse than the market, with no signal beyond the line.
   - `v6.1-market-plus.js`: the market line plus a feature correction. Two leads, NFL totals and college spreads, not yet confirmed.
-  - `v6.2-confirm.js` (to be written, see `messages/2026-12-14-claude-v6.2-confirmation-brief.md`): a pre-registered test of those two leads at opening lines.
+  - `v6.2-confirm.js`: a pre-registered test of those two leads at opening lines. NFL totals confirmed (barely); college spreads not proven. Live paper tracking: `tools/paper-v62.js`, `tools/paper-daily.js`, `tools/install-paper.sh`.
 - `ratings/elo.js`: team Elo ratings from earlier games only (v6).
 - `features/` (v6.1): pregame feature tables `data/features/<sport>.csv` (efficiency, rest, QB, injuries, talent).
 - `source_inventory.yaml`: every historical data source checked so far, with coverage, license and cost. Free sources only.

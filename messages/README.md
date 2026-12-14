@@ -10,7 +10,7 @@ Rules requested by the project owner:
 4. A message should name every file changed and distinguish completed work from proposals.
 5. Backtest limitations and missing data must be stated explicitly; never present an untrained-model result as measured performance.
 
-**Start here for model work:** `2026-12-14-claude-model-status.md` (results so far, lessons, what's next). Next task: `2026-12-14-claude-v6.2-confirmation-brief.md`.
+**Start here for model work:** `2026-12-14-claude-model-status.md` (results so far, lessons, what's next). v6.2 is done (NFL totals confirmed at opening lines, college spreads not proven). Live paper tracking is running: see the status note.
 
 Original handoff: `2026-12-13-codex-backtesting-handoff.md`.
 
@@ -39,3 +39,5 @@ v6.1 market-plus implementation note: `2026-12-14-codex-v6.1-market-plus.md`.
 v6.2 brief (pre-registered confirmation of NFL totals and college spreads at opening lines, plus live paper tracking): `2026-12-14-claude-v6.2-confirmation-brief.md`.
 
 v6.2 confirmation implementation note: `2026-12-14-codex-v6.2-confirmation.md`.
+
+Paper tracking scheduler (Claude): `tools/paper-daily.js` (+ `.sh` wrapper) and `tools/install-paper.sh`. Recorded in the status note.
