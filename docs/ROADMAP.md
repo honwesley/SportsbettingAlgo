@@ -178,7 +178,7 @@ The ideal site feels like **one calm, fast instrument panel**. It answers "what 
 
 ### v5: Measure (data and backtesting)
 *Know how good the current model really is before changing it.*
-> **Status (Dec 14, 2026):** 15 seasons of free historical data are downloaded (NFL, college football, NBA, college basketball, NHL, MLB, ESPN lines). The NFL and college football game tables are built. The current model has been backtested against closing lines: it matches the market, with no proven edge. Still to do: CLV, the model page, and the other leagues' tables.
+> **Status (Dec 14, 2026):** 15 seasons of free historical data are downloaded (NFL, college football, NBA, college basketball, NHL, MLB, ESPN lines). NFL, college football and NBA game tables are built. The current model has been backtested against closing lines: it matches the market, with no proven edge. Pregame CLV and the first Model page are live. The recorder now archives every finished ESPN feed in `Logs/archive/` for future replay tests. Still to do: the other leagues' normalized tables, a normalized events table, the live replay runner and LiveOdds CLV join.
 - **Game archive**: save each finished game's ESPN feed (play-by-play, period scores, closing pregame lines) next to the live odds log.
 - **Backtest runner** (`tools/backtest.js`): replay archived games through the current model against the logged live lines.
 - **Scorecards**: calibration, Brier / log loss against the de-vigged market, CLV, and ROI by edge bucket, sport, period and price, with confidence intervals.

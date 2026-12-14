@@ -16,7 +16,9 @@
 // data for testing and fitting the model; picks and texts don't use it. A row is only written when something changed.
 // Live odds: every live game's in-game spread, total and moneyline (and the score) each time one moves, in
 // LiveOdds/YYYY-MM-DD.jsonl; earlier days are compressed to .jsonl.gz. See tools/live-odds.js for the fields.
-// Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)   --no-alerts   --no-snapshots   --no-live-odds   --live-odds-dir path   --no-pregame-lines   --pregame-lines-dir path   --no-sync
+// Finished games: one gzipped ESPN summary (play-by-play, period scores and closing lines) per game in
+// Logs/archive/<league>/<date>/<id>.json.gz, for future live replay backtests.
+// Options: --file path/to/sports-algo-paper.json   --every 30 (seconds)   --once (one pass, then quit)   --no-alerts   --no-snapshots   --no-live-odds   --live-odds-dir path   --no-pregame-lines   --pregame-lines-dir path   --no-game-archive   --archive-dir path   --no-sync
 // Bet sync: once node tools/sync-bets.js --setup has been run, each pass also copies bets logged on the phone (through
 // the secret sync gist) into Logs/sports-algo-bets.json and the profile folder, at most once a minute.
 // Needs Node 18 or newer. Ctrl+C stops it.
@@ -30,6 +32,7 @@ const AL=require('./alerts.js'),ALERTS=path.join(path.dirname(FILE),'alerts.json
 // live odds log (tools/live-odds.js): every live game's in-game spread, total and moneyline, one compressed file a day in LiveOdds/
 const LIVEODDS=!process.argv.includes('--no-live-odds'),LO=require('./live-odds.js').make(path.resolve(arg('live-odds-dir',path.join(ROOT,'LiveOdds'))));
 const PREGAME=!process.argv.includes('--no-pregame-lines'),PGS=require('./pregame-lines.js').SPORTS,PG=require('./pregame-lines.js').make(path.resolve(arg('pregame-lines-dir',path.join(path.dirname(FILE),'..','PregameOdds'))));
+const ARCHIVE=!process.argv.includes('--no-game-archive'),GA=require('./game-archive.js').make(path.resolve(arg('archive-dir',path.join(path.dirname(FILE),'archive'))));
 
 // ---------- the site's code, loaded the way the browser loads it (one shared set of globals) ----------
 function boot(){if(global.__saBooted)return;
@@ -123,6 +126,13 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
   if(SNAPS&&g.st==='post'&&!/postpon|cancel/i.test(String(g.sd||'')))snapFinal(day,sp,g);
   if(LIVEODDS&&g.st==='post'&&!/postpon|cancel/i.test(String(g.sd||'')))try{LO.final(sp,g)}catch(e){}
   if(g.st==='in')live.push([sp,g]);else if(g.st==='pre')soon=Math.min(soon,Date.parse(g.t))}
+ // Save each completed ESPN feed once. Existing files are checked before a network call, so subsequent
+ // recorder passes are free. Six workers keep large college slates from blocking one request at a time.
+ let archived=0,archiveFails=0;
+ if(ARCHIVE){const finals=[];for(const sp of ORDER)for(const g of games[sp]||[])if(g.st==='post'&&!/postpon|cancel/i.test(String(g.sd||''))&&!GA.exists(sp,GA.day(g.t),g.id))finals.push([sp,g]);
+  let ai=0;const archiveWork=async()=>{while(ai<finals.length){const[sp,g]=finals[ai++],r=await GA.game(sp,g,GL.SUMMARY(sp)+encodeURIComponent(g.id));
+    if(r.status==='saved')archived++;else if(r.status==='failed'){archiveFails++;log(`game archive (${sp} ${g.id}): ${r.error}`)}}};
+  await Promise.all(Array.from({length:Math.min(6,finals.length)},archiveWork));if(archived)log(`game archive: ${archived} finished game${archived===1?'':'s'} saved`)}
  // older open picks (games that ended while the recorder was off)
  if(Date.now()-lastSweep>10*60e3){lastSweep=Date.now();const n=await PB.sweep();if(n)log(`settled ${n} older pick${n>1?'s':''}`)}
  // every live game: the feed and the live lines, then the model
@@ -152,7 +162,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  if(alerts&&alerts.text_to){try{const t=await AL.board(alerts,[...BOARD.values()].flat(),Date.now(),ENDED);if(t&&t.ok===true)ENDED.clear();
   if(t&&!t.wait)log(t.ok===true?`text sent: ${t.n} line${t.n===1?'':'s'} available (${t.added} new, ${t.gone} gone)`:`text failed: ${t.ok}`)}catch(e){log('text failed: '+e.message)}}
  const T=PB.day(PB.today());
- return{live:live.length,priced,added,fails,soon,today:T,alerted,snaps:SNAPS?SNAP.n:null,lo:LIVEODDS?LO.n:null,pg:PREGAME?PG.n:null}}
+ return{live:live.length,priced,added,fails,soon,today:T,alerted,snaps:SNAPS?SNAP.n:null,lo:LIVEODDS?LO.n:null,pg:PREGAME?PG.n:null,archived,archiveFails}}
 
 // ---------- the loop ----------
 async function main(){boot();const PB=G('PB');
@@ -165,7 +175,7 @@ async function main(){boot();const PB=G('PB');
 Text to ${alerts.text_to||'(no number set: --text-to 5551234567)'}: ${r.text===null?'off':r.text===true?'sent (check your phone)':'failed: '+r.text+(/not allowed|-1743/i.test(String(r.text))?' (allow Terminal to control Messages: System Settings → Privacy & Security → Automation)':'')}
 Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
  const how=alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
- console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\nSnapshots: '+(SNAPS?SNAPDIR+' (every live game, for model work)':'off')+'\nLive odds: '+(LIVEODDS?LO.file('YYYY-MM-DD').replace(/YYYY-MM-DD\.jsonl$/,'')+' (live spread, total and moneyline; earlier days compressed to .jsonl.gz)':'off')+'\n');
+ console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\nSnapshots: '+(SNAPS?SNAPDIR+' (every live game, for model work)':'off')+'\nLive odds: '+(LIVEODDS?LO.file('YYYY-MM-DD').replace(/YYYY-MM-DD\.jsonl$/,'')+' (live spread, total and moneyline; earlier days compressed to .jsonl.gz)':'off')+'\nGame archive: '+(ARCHIVE?GA.root+' (one gzipped ESPN feed per final)':'off')+'\n');
  if(PREGAME)console.log('Pregame lines: recording '+PGS.map(s=>s.toUpperCase()).join(', ')+' line changes in PregameOdds/\n');
  let lastLine='',lastAt=0;
  for(;;){
@@ -188,4 +198,4 @@ async function syncBets(){if(NOSYNC)return;try{if(!SB)SB=require('./sync-bets.js
 // anything unexpected is logged, and the loop keeps going (record-picks.command restarts it if it ever quits)
 process.on('unhandledRejection',e=>log('error: '+(e&&e.message||e)));
 if(require.main===module)main();
-module.exports={boot,cycle,main,aheadLines,readFile,writeFile,settingsOf,FILE,SNAPDIR};
+module.exports={boot,cycle,main,aheadLines,readFile,writeFile,settingsOf,FILE,SNAPDIR,GA};

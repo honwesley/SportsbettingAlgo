@@ -1,6 +1,6 @@
 # Current state of Sports Algo
 
-_Last updated: 2026-12-14 (Pacific), after the Dec 14 afternoon work. Update this file whenever something structural changes._
+_Last updated: 2026-12-14 (Pacific), after the finished-game archive work. Update this file whenever something structural changes._
 
 ## What it is
 A betting website for college basketball (CBB), college football (CFB), NFL, NBA, NHL, MLB and MMA, plus Formula 1 (schedule and results only). It follows live games from ESPN, runs its own live model on them, compares that with DraftKings (via ESPN) and Kalshi prices, suggests bets, and tracks the bets Wesley logs. Alongside the site there is a model-research pipeline (historical data, backtests, paper tracking) in `model/`.
@@ -37,7 +37,7 @@ Separate pages, not a responsive version of the desktop: `m/index.html` (tabs No
 - Bets record their closing line (`closing_line`) and show whether they beat the close.
 
 ## Tools that run on the Mac (`tools/`, Node)
-- `record-picks.js` (start with `tools/record-picks.command` or `caffeinate -i node tools/record-picks.js`): paper-pick recorder, alerts (Mac notification, ntfy push, iMessage), snapshots, live odds log (`LiveOdds/`, via `live-odds.js`), pregame lines (`PregameOdds/`, via `pregame-lines.js`) including NFL and CFB lines up to 8 days ahead every 30 min (needs a restart to pick up changes).
+- `record-picks.js` (start with `tools/record-picks.command` or `caffeinate -i node tools/record-picks.js`): paper-pick recorder, alerts (Mac notification, ntfy push, iMessage), snapshots, live odds log (`LiveOdds/`, via `live-odds.js`), pregame lines (`PregameOdds/`, via `pregame-lines.js`) including NFL and CFB lines up to 8 days ahead every 30 min, and one compressed finished-game feed per game in `Logs/archive/` (via `game-archive.js`; restart the recorder to pick up changes).
 - `paper-daily.js` (scheduled 9 AM by `install-paper.sh`, log `Logs/paper.log`): refreshes NFL/CFB data and runs every paper tracker: `paper-v62.js` (NFL totals + CFB spreads, writes `model/reports/paper-v62.json` for the Model page; commit it to publish), `paper-nfl.js` (v6.3 shadow), `paper-league.js --league cfb|nhl`, `paper-nba.js`, and `model/backtesting/v6.4-prereg.js --live`. If its log says "Operation not permitted", give node Full Disk Access.
 - `daily-digest.js` + `install-digest.sh`: 11:59 PM text of tomorrow's games.
 - `alerts.js`, `bet-stats.js`, `apply-guards.js`.
@@ -52,10 +52,10 @@ Separate pages, not a responsive version of the desktop: `m/index.html` (tabs No
 ## Model status in one paragraph (Dec 14)
 Nothing has a proven betting edge (no ROI is proven). The closing line is very hard to beat. **College football spreads are the only lead confirmed on unseen data** (v6.4 stage 1: line-move slope 0.385, Holm p 0.001). **NFL totals' v6.4 stage 1 is void**, because ESPN's stored 2026 NFL "opening" lines are season-long lookahead lines; don't use 2026 ESPN core NFL openers as openers. NFL totals go to live stage 2 with no claim. NBA, NHL, CBB, MMA and MLB show no proven edge (an NBA totals opening-line lead and an NHL totals line-move lead are only leads; MLB totals data failed). Everything is paper-tracked only; no real bets from the model. Wesley wants the focus on predicting wins.
 
-## In progress (Dec 14 afternoon, other work streams; files may be uncommitted)
-- **Bet sync between phone and Mac** through a secret GitHub Gist: `js/shared/sync.js`, `tools/sync-bets.js`, `css/20-sync.css`, `test/sync.test.js` (new, not yet committed at the time of writing).
-- **NBA model rerun** with 2023-24 and 2024-25 lines: `model/backtesting/nba-v1-holdout.js` and edits to `tools/paper-nba.js`. Needs Wesley to run `node model/ingest/espn-core-odds.js --sport nba --from 2023` in his Terminal.
-- **Phone site polish** (glass tab bar, Log bet box) and a **live win-probability model** stream.
+## Active work after Dec 14
+- **Finished-game archive** is implemented in `tools/game-archive.js` and the recorder, with focused and integration tests. It begins collecting replay data after the recorder is restarted; it cannot recreate games the recorder did not see unless a historical downloader is run.
+- **Bet sync between phone and Mac**, the **NBA opening-line holdout**, and the latest **phone polish** are implemented and committed in `925f6e0`; their old “uncommitted” handoff notes are closed.
+- The v5 critical path still needs the remaining league coverage/clean tables, a normalized events table, and the live replay runner that consumes `Logs/archive/` plus `LiveOdds/`.
 - **v6.4 stage 2** runs live by itself (recorder + daily pass) until each market reaches its N or fails at N/2.
 
 ## Plan to the release

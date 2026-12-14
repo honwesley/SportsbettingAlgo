@@ -54,6 +54,11 @@ const AL=require('../tools/alerts.js');
  state='post';score=[71,66];s=await R.cycle();f=JSON.parse(fs.readFileSync(file,'utf8'));
  assert.ok(f.bets.length&&f.bets.every(b=>b.result&&b.result.final.away===71&&b.result.final.home===66));
  assert.strictEqual(s.live,0);
+ // finished-game archive: one compressed ESPN feed, with the final scoreboard row and summary/PBP
+ {const af=path.join(dir,'Logs','archive','cbb',day,'3.json.gz');assert.ok(fs.existsSync(af));
+  const a=JSON.parse(require('zlib').gunzipSync(fs.readFileSync(af)));assert.deepStrictEqual([a.format,a.sport,a.game_id,a.game_date],['sports-algo-game-archive','cbb','3',day]);
+  assert.strictEqual(a.scoreboard.st,'post');assert.ok(Array.isArray(a.summary.plays));assert.strictEqual(s.archived,1);
+  assert.strictEqual((await R.cycle()).archived,0,'an existing archive is not fetched or written again')}
  // snapshots: a row per update while the game was live (only when something changed), then one final row
  {const sd=path.join(dir,'Logs','snapshots'),fl=fs.readdirSync(sd);assert.strictEqual(fl.length,1);assert.ok(/^\d{4}-\d{2}-\d{2}\.jsonl$/.test(fl[0]));
   const rows=fs.readFileSync(path.join(sd,fl[0]),'utf8').trim().split('\n').map(JSON.parse),live=rows.filter(x=>!x.type),fin=rows.filter(x=>x.type==='final');
