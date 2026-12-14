@@ -68,12 +68,13 @@ function hkBase(I,cfg,tRem,L,curM,curT){
 // Live win % calibration (D-021, Wesley approved 2026-12-14). Replays showed the live NBA win % is overconfident in every
 // period (says ~98%, home wins ~91%). Fix: p' = sigmoid(b * logit p), one slope per period (Q1..Q4, OT), fitted on
 // 2025-26 games only and tested on 2026-27 (Brier 0.170 -> 0.161; ESPN 0.157). Moneyline win % only: spreads and totals
-// are unchanged until the root cause is found. Turn off with I.cal=false (lab/Live Picks setting "cal").
+// are unchanged until the root cause is found. Pregame (period 0) is not touched: it stays on the market line, as the
+// fit used live updates only. Turn off with I.cal=false.
 // Source: model/backtesting/nba-live-calibration.js -> results/nba-live-calibration.json.
 const WIN_CAL={NBA:[.627,.588,.574,.530,.482]};
 const calW=(r,w)=>{const b=r&&r.cal;if(!b||!(w>0&&w<1))return w;return 1/(1+Math.exp(-b*Math.log(w/(1-w))))};
 function model(I,cfg){const r=baseModel(I,cfg),k=cfg&&WIN_CAL[cfg.name];
- if(k&&r&&I.cal!==false){const per=Math.min(5,Math.max(1,+I.period||1));r.cal=k[per-1]}
+ if(k&&r&&I.cal!==false&&+I.period>=1){const per=Math.min(5,+I.period);r.cal=k[per-1]}  // pregame (period 0) stays on the market line
  return r}
 function baseModel(I,cfg){if(cfg.poss==='mma')return mmaModel(I,cfg);if(cfg.poss==='mlb')return mlbModel(I,cfg);
  const L=cfg.per*cfg.len,ck=Math.max(0,I.clock);let tRem,el;

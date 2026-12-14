@@ -44,7 +44,7 @@ async function lfPoll(){if(!LF.on||!LF.id)return;if(document.hidden){lfLater(500
  LF.busy=false;if(!LF.on)return;
  if(!r){if(LF.fails>=3){LF.on=false;LF.st='off';LF.info="Can't reach ESPN's game feed. The published preview can't go online; open the site from your folder or GitHub Pages."}else LF.st='err';lfUI();lfLater(20000);return}
  LF.last=Date.now();LF.st=r.final?'final':r.state==='pre'?'pre':'live';
- if(r.teams){const G=LF.game||(LF.game={t:LF.t,a:{},h:{}});for(const k of['a','h'])Object.assign(G[k],{id:r.teams[k].id||G[k].id||'',abbr:r.teams[k].abbr||G[k].abbr,loc:r.teams[k].loc||G[k].loc,name:r.teams[k].name||G[k].name,rec:r.teams[k].rec||G[k].rec||''});if(!blk.got)blkFind()}
+ if(r.teams){const G=LF.game||(LF.game={t:LF.t,a:{},h:{}});for(const k of['a','h'])Object.assign(G[k],{id:r.teams[k].id||G[k].id||'',abbr:r.teams[k].abbr||G[k].abbr,loc:r.teams[k].loc||G[k].loc,name:r.teams[k].name||G[k].name,rec:r.teams[k].rec||G[k].rec||''});if(!blk.got)blkFind();if(r.state==='pre'&&typeof prLoad==='function')prLoad()}
  if(r.state!=='pre')lfApply(r);
  if(r.teams&&!KS.tried&&KS.on&&!r.final)kxStart(r);
  if(r.final){LF.on=false;clearTimeout(KS.timer);LF.held.clear();LF.fin={as:r.as,hs:r.hs,x:r.x||null};lfApply(r);btSettleGame(LF.sp,LF.id,r.as,r.hs,LF.raw,r.x);LF.settled=BETS.filter(b=>b.gid===LF.id&&b.sp===LF.sp&&b.res).length;

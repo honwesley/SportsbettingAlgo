@@ -18,7 +18,7 @@ function btAdd(x,rule,label,ct,src,tk){const I=R.I,N=R.N,now=Date.now(),gid=rule
  const dup=BETS.some(b=>b.label===label&&b.gid===gid&&Math.abs(b.listed-x.listed)<1e-9&&now-Date.parse(b.at)<120e3);
  if(!dup){const stake=Math.round(Math.max(0,(I.bank||0)*(x.kelly||0)*(I.kelly||0))*100)/100;
   BETS.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,6),at:new Date(now).toISOString(),sp:st.sport,gid,gt:gid?LF.t:null,away:N.a,home:N.h,label,rule,
-   listed:x.listed,cost:x.cost,mp:x.mp,fair:isFinite(x.fair)?x.fair:null,edge:x.edge,power:isFinite(x.power)?x.power:x.score,stake:tk?tk.stake:stake,qty:tk?tk.qty:undefined,mdl:tk&&tk.mdl===false?false:true,state:btState(),pre:!!gid&&LF.st==='pre',mode:st.mode,ct:ct||null,src:src||'rec',mod:new Date(now).toISOString()});
+   listed:x.listed,cost:x.cost,mp:x.mp,fair:isFinite(x.fair)?x.fair:null,edge:x.edge,power:isFinite(x.power)?x.power:x.score,stake:tk?tk.stake:stake,qty:tk?tk.qty:undefined,mdl:tk&&tk.mdl===false?false:true,state:btState(),pre:!!gid&&(LF.st==='pre'||(LF.st==='wait'&&Date.parse(LF.t)>now)),mode:st.mode,ct:ct||null,src:src||'rec',mod:new Date(now).toISOString()});
   BT.save(BETS);bfQueue();if(KS.raw&&gid)btMarket(KS.raw)}
  BTV.flash={label,t:now,dup};btRender();update();setTimeout(()=>{if(BTV.flash&&BTV.flash.t===now){BTV.flash=null;update()}},5100)}
 $('slip').addEventListener('click',e=>{if(!e.target.closest('#logBet'))return;const b=R.cur,I=R.I;if(!b)return;

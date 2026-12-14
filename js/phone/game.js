@@ -37,7 +37,7 @@ async function load(fresh){if(X.busy)return;X.busy=true;
  finally{X.busy=false}render()}
 
 // each side's chance to win from the model's final-margin map (home margin > 0 = home wins, a tie splits)
-function winH(m){try{const pm=m.D&&m.D.pm;if(!pm)return NaN;let w=0;for(const[k,v]of pm)if(k>0)w+=v;return w+(pm.get(0)||0)/2}catch(e){return NaN}}
+function winH(m){try{const pm=m.D&&m.D.pm;if(!pm)return NaN;let w=0;for(const[k,v]of pm)if(k>0)w+=v;return calW(m,w+(pm.get(0)||0)/2)}catch(e){return NaN}}  // calW: NBA calibration, D-021
 
 // a side of the scoreboard; a team opens its own page (m/team.html)
 function side(t){const u=teamUrl(SP,t.id),in_=`${logo(t,SP)}<b>${esc(short(t,SP))}</b><em>${esc(t.rec||'')}</em>`;

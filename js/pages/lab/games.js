@@ -101,8 +101,9 @@ const PSCOLS={
 function psRender(){const body=$('psBody');if(!body)return;const here=LF.id&&LF.sp===st.sport,N=names();
  $('psTeam').innerHTML=here?['a','h'].map(k=>`<button type="button" data-side="${k}" aria-pressed="${PSV.side===k}">${esc(k==='a'?N.a:N.h)}</button>`).join(''):'';
  if(!here){$('psSrc').textContent='';body.innerHTML='<p class="cap">No game loaded.</p>';return}
- const J=LF.raw,P=J?PS.parse(J):[];$('psSrc').textContent=P.length?['ESPN box score',LF.st==='final'?'final':LF.last?'updated '+lfAgo():''].filter(Boolean).join(' · '):'';
- if(!P.length){body.innerHTML=`<p class="cap">${LF.st==='pre'||LF.st==='wait'?'The game hasn’t started yet.':'No box score yet.'}</p>`;return}
+ const J=LF.raw,P=J?PS.parse(J):[];$('psSrc').textContent=P.length?['ESPN box score',LF.st==='final'?'final':LF.last?'updated '+lfAgo():''].filter(Boolean).join(' · '):prList().length?'ESPN rosters · before the game':'';
+ if(!P.length&&prList().length){body.innerHTML=prTable(prList().filter(p=>p.side===PSV.side));return}
+ if(!P.length){prLoad();body.innerHTML=PR.busy&&PR.key===prKey()?'<p class="cap">Loading both rosters…</p>':`<p class="cap">${LF.st==='pre'||LF.st==='wait'?'The game hasn’t started yet.':'No box score yet.'}</p>`;return}
  const N0=names(),f=PS.fam(st.sport),mine=P.filter(p=>p.side===PSV.side||(!p.side&&PSV.side==='a')),live=LF.st==='live';
  const sit=(J&&(J.situation||(J.header&&J.header.competitions&&J.header.competitions[0]&&J.header.competitions[0].situation)))||{};
  const sid=x=>x&&String((x.athlete&&x.athlete.id)||x.playerId||x.id||'');
@@ -170,16 +171,36 @@ $('psBody').addEventListener('click',e=>{const b=e.target.closest('.ps-bet');if(
 
 // ---------- Other tab: player stats and anything else, and parlays ----------
 const OT={kind:'prop'};
+// ---------- Pregame rosters: until ESPN's box score has players, the player list comes from both teams' ESPN rosters ----------
+// (ordered by ESPN's depth chart, else season numbers: js/core/athlete.js). Only for games less than PR_DAYS away. ESPN uses the same
+// athlete ids in rosters and box scores, so a bet made from the roster settles from the box score like any other player bet.
+const PR={key:'',list:[],busy:false,at:0},PR_DAYS=7;
+const prKey=()=>LF.id&&LF.sp===st.sport?st.sport+':'+LF.id:'';
+const prList=()=>PR.key&&PR.key===prKey()?PR.list:[];
+function prWant(){if(!prKey()||typeof ATH==='undefined'||!ATH.ok(st.sport)||LF.st==='final')return false;
+ const t=Date.parse(LF.t||(LF.game&&LF.game.t)||'');return isFinite(t)&&t-Date.now()<PR_DAYS*864e5}
+async function prLoad(){const key=prKey(),G=LF.game||{},ia=G.a&&G.a.id,ih=G.h&&G.h.id;if(!prWant()||!ia||!ih||(LF.raw&&PS.parse(LF.raw).length))return;
+ if(PR.key===key&&(PR.busy||PR.list.length||Date.now()-PR.at<60e3))return;
+ const sp=st.sport;Object.assign(PR,{key,list:[],busy:true,at:Date.now()});
+ const team=async(id,side)=>{const L=await ATH.roster(sp,id),[dc,lead]=await Promise.all([ATH.depth(sp,id,L.season,L),ATH.leaders(sp,id,L.season)]);
+  return PS.rosterPlayers(sp,ATH.rank(sp,L,dc,lead),side)};
+ let list=[];try{const[a,h]=await Promise.all([team(ia,'a'),team(ih,'h')]);list=a.concat(h)}catch(e){}
+ if(PR.key!==key)return;PR.busy=false;PR.list=list;try{psRender();otPlayers()}catch(e){}}
+function prTable(R){if(!R.length)return '<p class="cap">ESPN has no roster for this team.</p>';
+ return `<p class="cap">The game hasn’t started yet. Players from ESPN’s roster, starters first; log a player bet now and it settles from the box score.</p><div class="ps-t"><table><thead><tr><th scope="col" class="ps-pc">Player</th><th><span class="vh">Bet</span></th></tr></thead><tbody>${R.map(p=>
+  `<tr class="ps-rr${p.out?' dnp':''}"><th scope="row"><b>${esc(p.name)}</b><small>${[p.jersey?'#'+p.jersey:'',p.pos,p.depthTxt,p.inj].filter(Boolean).map(esc).join(' · ')}</small></th><td><button type="button" class="ps-bet" data-pid="${esc(p.id)}" title="Bet on ${esc(p.name)}">+ Bet</button></td></tr>`).join('')}</tbody></table></div>`}
+// the players you can pick in the Other tab: the box score once it has players, else the pregame rosters
+function otList(){if(!prKey())return[];const P=LF.raw?PS.parse(LF.raw):[];if(P.length)return P.filter(p=>!p.dnp).sort((a,b)=>a.name.localeCompare(b.name));prLoad();return prList()}
 function otKind(){document.querySelectorAll('#oKind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===OT.kind));$('oProp').hidden=OT.kind!=='prop';$('oText').hidden=OT.kind!=='text';$('oErr').textContent=''}
-function otPlayers(){const here=LF.id&&LF.sp===st.sport,P=here&&LF.raw?PS.parse(LF.raw):[],N=names(),cur=$('oPlayer').value;
+function otPlayers(){const here=LF.id&&LF.sp===st.sport,P=otList(),N=names(),cur=$('oPlayer').value,ros=!!P.length&&!!P[0].roster;
  $('oPlayer').hidden=!P.length;$('oPName').hidden=!!P.length;
- if(P.length){const g=k=>P.filter(p=>p.side===k&&!p.dnp).sort((a,b)=>a.name.localeCompare(b.name));$('oPlayer').innerHTML=[['a',N.a],['h',N.h]].map(([k,n])=>`<optgroup label="${esc(n)}">${g(k).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.pos?` (${esc(p.pos)})`:''}</option>`).join('')}</optgroup>`).join('');if(cur&&P.some(p=>p.id===cur))$('oPlayer').value=cur}
+ if(P.length){const g=k=>P.filter(p=>p.side===k);$('oPlayer').innerHTML=[['a',N.a],['h',N.h]].map(([k,n])=>`<optgroup label="${esc(n)}">${g(k).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.pos?` (${esc(p.pos)})`:''}${p.inj?` · ${esc(p.inj)}`:''}</option>`).join('')}</optgroup>`).join('');if(cur&&P.some(p=>p.id===cur))$('oPlayer').value=cur}
  const sv=$('oStat').value;$('oStat').innerHTML=PS.props(st.sport).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');if(sv&&PS.props(st.sport).some(p=>p[0]===sv))$('oStat').value=sv;
  otYN();
- $('oGame').textContent=here?`Game: ${N.a} @ ${N.h}${P.length?'':' · type the name: the player list comes from the box score once the game starts'}`:'No game loaded: load one from the header so the bet can settle itself. Otherwise you mark it won or lost.'}
+ $('oGame').textContent=here?`Game: ${N.a} @ ${N.h}${ros?' · players from ESPN’s rosters until the game starts':P.length?'':PR.busy&&PR.key===prKey()?' · loading both rosters…':prWant()?' · type the name: ESPN’s rosters didn’t load':` · type the name: the player list appears when the game is less than ${PR_DAYS} days away`}`:'No game loaded: load one from the header so the bet can settle itself. Otherwise you mark it won or lost.'}
 function otBet(){const here=LF.id&&LF.sp===st.sport,N=names();$('oErr').textContent='';
  if(OT.kind==='text'){const d=$('oDesc').value.trim();if(!d){$('oErr').textContent='Say what the bet is first.';return null}return{rule:{m:'other'},label:d}}
- const P=here&&LF.raw?PS.parse(LF.raw):[],p=P.find(x=>x.id===$('oPlayer').value),name=p?p.name:$('oPName').value.trim(),stat=$('oStat').value,L=num($('oLine').value);
+ const P=here?otList():[],p=P.find(x=>x.id===$('oPlayer').value),name=p?p.name:$('oPName').value.trim(),stat=$('oStat').value,L=num($('oLine').value);
  if(!name){$('oErr').textContent='Pick or type the player.';return null}
  if(!PS.yesNo(stat)&&!isFinite(L)){$('oErr').textContent='Enter the line, like 25.5.';return null}
  const rule={m:'prop',pid:p?p.id:null,pname:name,stat,L:PS.yesNo(stat)?0.5:L,p:$('oOU').value};return{rule,label:PS.label(st.sport,rule)}}
