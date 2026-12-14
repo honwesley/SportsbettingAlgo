@@ -1,0 +1,61 @@
+/* 13-motion.css — motion (js/shared/motion.js): page transitions, entrances, press feedback, reduced motion
+   Part of the site stylesheet, loaded in order by css/styles.css. Order matters: later files win ties. */
+/* ===================== motion (js/shared/motion.js) ===================== */
+/* going to another page: the page slides up and fades in, the old one fades down; the header stays put */
+@view-transition{navigation:auto}
+.top,header.top{view-transition-name:sa-top}
+::view-transition-group(sa-top){animation:none}
+::view-transition-old(root){animation:saPageOut .2s ease-in both}
+::view-transition-new(root){animation:saPageIn .38s var(--ease-out) both}
+@keyframes saPageOut{to{opacity:0;transform:translateY(-6px) scale(.995)}}
+@keyframes saPageIn{from{opacity:0;transform:translateY(14px)}}
+/* browsers without view transitions: fade the page in, and out when you click away */
+.sa-enter body>main,.sa-enter body>section,.sa-enter body>.hm-foot{opacity:0;transform:translateY(12px);transition:opacity .38s var(--ease-out),transform .38s var(--ease-out)}
+.sa-enter.sa-entered body>main,.sa-enter.sa-entered body>section,.sa-enter.sa-entered body>.hm-foot{opacity:1;transform:none}
+.sa-leave body>main,.sa-leave body>section,.sa-leave body>.hm-foot{opacity:0!important;transform:translateY(-6px)!important;transition:opacity .16s ease-in,transform .16s ease-in!important}
+/* cards and sections ease in the first time they show up (a short stagger) */
+@keyframes saIn{from{opacity:0;transform:translateY(10px) scale(.99)}}
+.sa-in{animation:saIn .3s var(--ease-out) both;animation-delay:var(--sa-d,0ms)}
+/* panels, popups and dropdowns that open */
+@keyframes saPop{from{opacity:0;transform:translateY(-6px) scale(.985)}}
+.sa-pop{animation:saPop .24s var(--ease-out) both}
+details.sa-open>:not(summary){animation:saPop .26s var(--ease-out) both}
+details>summary::-webkit-details-marker{display:none}
+/* the menu: drops down from the button */
+.menu{transform-origin:top right;transition:opacity .2s ease,transform .26s var(--ease-out)!important}
+.menu:not(.open){opacity:0;transform:translateY(-8px) scale(.98)}
+.mm-sec,.mm-me,.mm-pages{transition:opacity .3s ease,transform .36s var(--ease-out)}
+.menu:not(.open) .mm-sec,.menu:not(.open) .mm-pages{opacity:0;transform:translateY(6px)}
+.menu.open .mm-col>*:nth-child(2){transition-delay:.03s}.menu.open .mm-col>*:nth-child(3){transition-delay:.06s}.menu.open .mm-col>*:nth-child(4){transition-delay:.09s}.menu.open .mm-pages{transition-delay:.1s}
+.menu-btn svg{transition:transform .3s var(--ease)}
+.menu-btn[aria-expanded=true] svg{transform:rotate(90deg)}
+/* numbers that changed: a short glow */
+@keyframes saGlow{0%{text-shadow:0 0 0 transparent;color:inherit}25%{text-shadow:0 0 14px color-mix(in srgb,var(--mark) 70%,transparent);color:var(--markText,var(--mark))}100%{text-shadow:0 0 0 transparent}}
+.sa-glow{animation:saGlow .9s ease-out}
+/* press feedback */
+.sa-ripw{overflow:hidden;isolation:isolate}
+.sa-rip{position:absolute;border-radius:var(--r-round);pointer-events:none;background:currentColor;opacity:.18;transform:scale(0);animation:saRip .55s var(--ease-out) forwards;z-index:-1}
+@keyframes saRip{to{transform:scale(1);opacity:0}}
+:where(.btn,.seg button,.sd-lg button,.mm-chips a,.menu-btn,.tog,#ldLeagues button,.sd-side button,.tm-sea button,.lp-lg button,.gm,.tm-g,.mm-card){transition:transform .16s var(--ease),background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .2s ease}
+:where(.btn,.seg button,.sd-lg button,.mm-chips a,.menu-btn,#ldLeagues button,.sd-side button,.tm-sea button,.lp-lg button,.mm-card):active{transform:scale(.97)}
+.gm:active{transform:translateY(0) scale(.99)}
+/* toggles slide */
+.tog i,.tog i::after{transition:all .22s var(--ease)}
+/* the header: a soft shadow once the page scrolls */
+.top{transition:box-shadow .25s ease,background-color .25s ease}
+.top.scrolled{box-shadow:0 8px 24px rgba(0,0,0,.28)}
+/* game cards: a gentle lift */
+.gm{transition:border-color .18s ease,transform .22s var(--ease),box-shadow .22s ease,background-color .18s ease}
+.gm:hover{transform:translateY(-2px)}
+/* light/dark: the crossfade (view transition) */
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+/* polish: focus rings, selection, scrollbars */
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px;border-radius:var(--r-sm)}
+::selection{background:color-mix(in srgb,var(--mark) 45%,transparent);color:var(--ink)}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 45%,transparent) transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mute) 40%,transparent);border-radius:var(--r-md);border:3px solid transparent;background-clip:padding-box}
+html.sa-m:not(.sa-calm){scroll-behavior:smooth}
+/* less motion: none of the above moves */
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.sa-in,.sa-pop,.sa-glow,details.sa-open>*{animation:none!important}}
+.tabs [role=tab]{transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.tp{animation:none}

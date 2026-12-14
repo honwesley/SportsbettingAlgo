@@ -1,0 +1,177 @@
+/* 06-lab-bets.css — lab header, bet ticket, welcome card, bets by day, lab tabs, Player Stats, Other tab, parlays
+   Part of the site stylesheet, loaded in order by css/styles.css. Order matters: later files win ties. */
+/* lab header: Home, the record under each team, and the Bet button beside the score */
+.hhome{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--gray-700);border-radius:var(--r-pill);background:var(--gray-800);color:var(--gray-100);font:600 14px var(--font-text);text-decoration:none;white-space:nowrap;flex:none}
+.hhome:hover{border-color:#5a616d;background:#252a32}
+.hhome:focus-visible,.blk-btn:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.sb-team .sb-nm{display:inline-grid;gap:3px;max-width:none;overflow:visible}
+.sb-team .sb-nm>span,.sb-team .sb-nm>a{overflow:hidden;text-overflow:ellipsis}
+.sb-link{color:inherit;text-decoration:none;cursor:pointer}.sb-link:hover{text-decoration:underline;text-underline-offset:3px}
+.sb-rec{font:600 11.5px/1 var(--font-text);color:var(--gray-400);font-variant-numeric:tabular-nums;margin:0}
+.sb-team:last-child .sb-nm,.sb-team:has(+.sb-dd) .sb-nm{text-align:right}
+.blk{position:relative;flex:none}
+.blk-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid color-mix(in srgb,var(--mark) 55%,var(--gray-700));border-radius:var(--r-pill);background:var(--gray-800);color:var(--yellow);font:700 14px var(--font-text);cursor:pointer;white-space:nowrap}
+.blk-btn:hover,.blk-btn[aria-expanded=true]{background:#2a2510}
+.blk-pop{position:absolute;left:0;top:calc(100% + 8px);z-index:41;width:250px;padding:8px;border:1px solid var(--gray-750);border-radius:var(--r-xl);background:#14171c;color:var(--gray-100);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.blk-pop::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.blk-h{font:600 11px var(--font-text);letter-spacing:.06em;text-transform:uppercase;color:var(--gray-400);padding:2px 6px 6px}
+.blk-list{display:grid;gap:4px}
+.blk-r{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;min-height:42px;padding:6px 10px;border-radius:var(--r-md);background:#1b1f25;color:var(--gray-100);text-decoration:none;font:600 14.5px var(--font-text)}
+a.blk-r:hover{background:#252a32}
+a.blk-r:focus-visible{outline:3px solid var(--mark);outline-offset:1px}
+.blk-i{width:20px;height:20px;border-radius:5px;object-fit:contain;justify-self:center}
+.blk-l{display:grid;place-items:center;background:var(--gray-700);font:700 12px var(--font-text);color:var(--gray-100)}
+.blk-u{font:600 12.5px var(--font-text);color:var(--yellow)}
+.blk-r.off{color:#6b7280;cursor:not-allowed}
+.blk-r.off .blk-i{filter:grayscale(1);opacity:.45}
+.blk-r.off .blk-u{color:#6b7280;font-size:16px}
+@media(max-width:700px){.hhome span,.blk-btn span{display:none}.hhome,.blk-btn{padding:0 9px}.blk-pop{position:fixed;left:8px;right:8px;top:58px;width:auto}}
+/* the bet ticket: price, stake and contracts */
+.tkt{width:min(440px,calc(100vw - 24px));padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.tkt::backdrop{background:rgba(8,10,14,.55)}
+.tkt form{display:grid;gap:10px;padding:18px 18px 16px}
+.tkt-k{font:600 11px var(--font-text);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.tkt h3{font:700 24px/1.1 var(--font-num);margin-top:-4px}
+.tkt-g{font-size:13px;color:var(--mute);margin-top:-6px}
+.tkt-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tkt-f label{display:grid;gap:4px;font:600 13px var(--font-text);margin:0;position:relative}
+.tkt-f label span{font:500 11px var(--font-text);color:var(--mute)}
+.tkt-f input{width:100%;min-height:40px;font:600 16px var(--font-text);font-variant-numeric:tabular-nums}
+.tkt-f label.auto input{background:var(--panel);border-style:dashed}
+.tkt-f label.auto::after{content:"auto";position:absolute;right:8px;bottom:12px;font:600 10px var(--font-text);color:var(--mute);letter-spacing:.04em;pointer-events:none}
+.tkt-h{margin-top:-2px}
+.tkt-o{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-radius:var(--r-md);background:var(--panel);min-height:58px;align-items:center}
+.tkt-o>span{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+.tkt-o b{font:700 20px/1.1 var(--font-num);font-variant-numeric:tabular-nums}
+.tkt-o b.pos{color:var(--good)}.tkt-o b.neg{color:var(--bad)}
+.tkt-o small{font-size:11.5px}
+.tkt-o .cap{grid-column:1/-1}
+.tkt-a{display:flex;justify-content:flex-end;gap:8px}
+.tkt-go{background:var(--mark);border-color:var(--mark);color:var(--gray-950)}
+.tkt-go:hover{background:#ffe34d}
+@media(max-width:420px){.tkt-f{grid-template-columns:1fr}.tkt-f label.auto::after{bottom:12px}}
+/* tracker: price, stake and contracts on an open bet */
+.bt-q{display:flex;flex-wrap:wrap;gap:5px 8px;margin-right:4px}
+.bt-a .bt-q input{width:64px}
+.bf-save{display:inline-flex;align-items:center;gap:6px;background:var(--mark);border-color:var(--mark);color:var(--gray-950)}
+.bf-save:hover{background:#ffe34d}
+.bf-save.done{background:var(--good);border-color:var(--good);color:var(--white)}
+/* make room for the team names in the lab header: drop the league/format summary (it's in the Menu), then labels */
+@media(max-width:1560px){.top .hsum{display:none}}
+@media(max-width:1380px){.hhome span,.blk-btn span{display:none}.hhome,.blk-btn{padding:0 9px}}
+@media(max-width:1200px){.lfchip span{display:none}.lfchip{padding:0 9px}.hg-btn span{display:none}.hg-btn{padding:0 9px}}
+.top .sb{margin-right:0}
+@media(max-width:1000px){.top .mp-t{display:none}.top .hprof{padding:0 3px}}
+/* phones: the scoreboard gets its own row, the buttons sit under it */
+@media(max-width:600px){
+ .top{flex-wrap:wrap;row-gap:6px;column-gap:6px}
+ .top .sb{order:-1;flex:1 1 100%;justify-content:center}
+ .top .hnav{gap:6px}
+}
+.sd-c th:nth-child(2),.sd-c td:nth-child(2){text-align:left}
+@media(max-width:760px){.ld-side .sl-x,.ld-side button[data-s=all]{grid-column:span 3}.ld-side .sl-a.sm{font-size:16px;white-space:nowrap}}
+/* the welcome card: load your profile */
+.sa-ask form{gap:12px}
+.sa-ask-p{font-size:14.5px;line-height:1.5;color:var(--ink)}
+.sa-ask-a{display:flex;flex-wrap:wrap;gap:8px}
+.sa-ask-a .btn{min-height:40px}
+.sa-ask-m{font-size:13px;color:var(--good);min-height:1em}.sa-ask-m.bad{color:var(--bad)}
+.bf-on{display:inline-block;width:8px;height:8px;border-radius:var(--r-round);background:var(--good);margin-right:7px;vertical-align:1px}
+/* bet tracker: one day at a time */
+.bt-day{display:grid;grid-template-columns:34px minmax(0,1fr) 34px auto;gap:6px;margin:12px 0 6px}
+.bt-day button{min-height:34px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--ink);font:600 13px var(--font-text);cursor:pointer;padding:0 10px}
+.bt-day button:disabled{opacity:.35;cursor:default}
+.bt-day button[hidden]{display:none}
+.bt-day input{min-height:34px;font:600 14px var(--font-text)}
+.bt-dayh{font-size:12.5px;color:var(--mute);margin:2px 0 4px;line-height:1.5}
+.bt-dayh b{color:var(--ink);font-size:14px}
+.bt-dayh a{color:var(--markText)}
+.bt-oth button{border:0;background:none;padding:0;color:var(--markText);font:inherit;text-decoration:underline;cursor:pointer}
+/* profile: bets by day */
+#byDay .ld-head{margin-bottom:6px}
+#byDay .ld-head h2{font-size:26px}
+.dy-sum{font-size:14px;color:var(--mute);margin:4px 0 8px}.dy-sum b{color:var(--ink)}
+.dy-sum .pos{color:var(--good)}.dy-sum .neg{color:var(--bad)}
+.dy-list{display:grid;gap:6px}
+.dy-r{display:grid;grid-template-columns:70px minmax(0,1.4fr) minmax(0,1.6fr) auto;gap:6px 14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg)}
+.dy-t{font:600 13px var(--font-text);color:var(--mute);font-variant-numeric:tabular-nums}
+.dy-m{min-width:0}.dy-m b{display:block;font-size:14.5px}.dy-m small{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dy-k{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12.5px;color:var(--mute)}.dy-k b{color:var(--ink);font-weight:600}.dy-k .pos{color:var(--good)}.dy-k .neg{color:var(--bad)}
+.dy-res{text-align:right;display:grid;gap:2px;justify-items:end}.dy-res small{font-size:11.5px;color:var(--mute)}
+@media(max-width:760px){.dy-r{grid-template-columns:56px minmax(0,1fr) auto}.dy-k{grid-column:2/-1;grid-row:2}}
+.pf-cal .cd[data-k]{cursor:pointer}
+.pf-cal .cd[data-k]:hover{box-shadow:inset 0 0 0 1px var(--mute)}
+.pf-cal .cd.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.pf-cal .cd.today.sel{box-shadow:inset 0 0 0 2px var(--yellow),0 0 0 2px var(--ink)}
+.pf-cal .cd:focus-visible{outline:3px solid var(--mark);outline-offset:1px}
+/* Bets by Day beside the calendar: a scrolling list that matches its height */
+.pf-two #byDay{display:flex;flex-direction:column;min-width:0}
+.pf-two #byDay .ld-head{align-items:flex-start}
+.pf-two #byDay .dy-list{max-height:430px;overflow-y:auto;overscroll-behavior:contain}
+.pf-two #byDay .dy-r{grid-template-columns:56px minmax(0,1fr) auto}
+.pf-two #byDay .dy-k{grid-column:2/-1;grid-row:2}
+/* model pick vs own pick */
+.tkt-mp{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);margin:0;cursor:pointer}
+.tkt-mp input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--yellow)}
+.tkt-mp b{display:block;font:600 14px var(--font-text)}
+.tkt-mp small{display:block;font-size:12px;color:var(--mute);line-height:1.45;margin-top:2px}
+.pk{display:inline-flex;align-items:center;height:20px;padding:0 8px;margin-left:8px;border-radius:var(--r-pill);border:1px dashed var(--mute);background:transparent;color:var(--mute);font:600 10.5px var(--font-text);letter-spacing:.02em;cursor:pointer;vertical-align:2px;white-space:nowrap}
+.pk.on{border:1px solid color-mix(in srgb,var(--mark) 60%,transparent);color:var(--markText)}
+.pk:hover{border-color:var(--ink);color:var(--ink)}
+.bt-h .pk{margin-left:auto;margin-right:6px}
+/* the day picker shows today: yellow outline */
+input[type=date].is-today{border-color:var(--yellow)!important;box-shadow:0 0 0 1px var(--yellow)}
+:root[data-mode=light] input[type=date].is-today{border-color:#d4a800!important;box-shadow:0 0 0 1px #d4a800}
+/* lab tabs: five now */
+.tabs{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.7fr) minmax(0,.62fr)}
+.tabs button{font-size:13.5px}
+/* Player Stats, where Quick Entry used to be */
+.psband{padding:6px var(--gut) 14px}
+.ps-card{border:1px solid var(--line);border-radius:var(--r-xl);background:var(--panel);padding:12px 14px}
+.ps-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:8px}
+.ps-h h3{font:700 22px/1 var(--font-num);margin:0}
+.ps-h .cap{margin-left:auto}
+.ps-tabs{display:flex;gap:4px}
+.ps-tabs button{height:30px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--mute);font:600 13px var(--font-text);cursor:pointer}
+.ps-tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ps-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;overflow-x:auto}
+.ps-t{min-width:0;overflow-x:auto}
+.ps-cap{font:600 11px var(--font-text);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:0 0 4px}
+/* football: the game's first touchdown, above the tables and on the scorer's row */
+.ps-ftdl{margin:0 0 10px}.ps-ftdl b{color:var(--ink)}
+.ps-ftd{color:var(--mark);font-weight:600}
+.ps-t table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.ps-t th,.ps-t td{padding:5px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);text-align:right;white-space:nowrap}
+.ps-t thead th{font:600 11px var(--font-text);color:var(--mute);text-align:right}
+.ps-t thead th:first-child,.ps-t tbody th{text-align:left}
+.ps-t tbody th b{font-weight:600;display:block}.ps-t tbody th small{font-size:11px;color:var(--mute);font-weight:400}
+.ps-t tr.dnp{opacity:.5}
+.ps-bet{height:24px;padding:0 8px;border-radius:7px;border:1px solid color-mix(in srgb,var(--mark) 55%,var(--line));background:transparent;color:var(--markText);font:600 11.5px var(--font-text);cursor:pointer}
+.ps-bet:hover{background:color-mix(in srgb,var(--mark) 14%,transparent)}
+/* Quick Entry at the very bottom */
+.qband-end{padding-top:18px;border-top:1px solid var(--line);margin-top:8px}
+.q-foot{padding:14px 0 4px;color:var(--mute);font-size:12.5px}
+/* Other tab */
+.ot-card .seg{margin:8px 0 10px}
+.ot-card .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#oText{display:block;margin-top:4px}#oText input{width:100%}
+.ot-err{color:var(--bad);min-height:1em;margin:4px 0}
+.pl-add{align-items:end}
+.pl-btn .btn{width:100%;min-height:40px}
+.pl-legs{list-style:none;padding:0;margin:4px 0 10px;display:grid;gap:6px;counter-reset:leg}
+.pl-legs li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);counter-increment:leg}
+.pl-legs li::before{content:counter(leg);font:700 13px var(--font-text);color:var(--mute);text-align:center}
+.pl-legs li b{display:block;font-size:13.5px}.pl-legs li small{display:block;font-size:11.5px;color:var(--mute)}
+.pl-legs li button{width:26px;height:26px;border-radius:var(--r-round);border:0;background:transparent;color:var(--mute);font-size:17px;cursor:pointer}
+.pl-legs li button:hover{background:var(--line);color:var(--ink)}
+.pl-legs li.pl-none{display:block;color:var(--mute);font-size:13px;text-align:center}.pl-legs li.pl-none::before{content:none}
+/* a parlay in the tracker */
+.bt-legs{list-style:none;padding:0;margin:6px 0 2px;display:grid;gap:3px}
+.bt-legs li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:12.5px;padding:4px 8px;border-radius:7px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.bt-legs li small{display:block;font-size:11px;color:var(--mute)}
+.bt-legs li em{font-style:normal;font-weight:600;color:var(--mute);font-size:11.5px}
+.bt-legs li.win em{color:var(--good)}.bt-legs li.loss em{color:var(--bad)}
+.bt-lg{display:flex;gap:3px}
+.bt-lg button{width:24px;height:22px;border-radius:var(--r-sm);border:1px solid var(--line);background:transparent;color:var(--mute);font:600 11px var(--font-text);cursor:pointer}
+.bt-lg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[hidden]{display:none!important}

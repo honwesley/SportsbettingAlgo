@@ -1,0 +1,36 @@
+/* 00-tokens.css — design tokens for every page (v7 "See", step 1)
+   Every color, font and radius the site uses again and again lives here as a CSS custom property.
+   Three layers:
+   1. palette   raw values (--gray-*, --yellow, --green ...). Name = what it looks like.
+   2. semantic  what a value is for (--bg, --ink, --mute, --line, --panel, --board, --home, --away, --mark ...).
+                These switch between light and dark with light-dark(); new code should use these first.
+   3. scales    spacing (--sp-*), type sizes (--fs-*), radii (--r-*), fonts (--font-*), motion (--ease*).
+   The spacing and type scales are for new v7 work; older rules still use their own px values on purpose
+   (rewriting them onto a scale would move things by a pixel or two). */
+
+/* 1. palette */
+:root{
+--white:#fff;
+--gray-50:#f3f4f6;--gray-100:#eceef2;--gray-150:#e7e9ee;--gray-200:#c9ced6;--gray-400:#9aa3af;
+--gray-700:#3a404a;--gray-750:#2c323b;--gray-800:#1d2128;--gray-850:#181c22;--gray-950:#111318;
+--yellow:#ffd60a;--yellow-deep:#8a6400;--gold:#e8b92e;
+--green:#2fbf71;--red-soft:#ff6b60;--red:#e5484d}
+
+/* 3. scales */
+:root{
+--font-text:Inter,sans-serif;--font-num:"Barlow Condensed",sans-serif;
+--r-xs:4px;--r-sm:6px;--r:8px;--r-md:10px;--r-lg:12px;--r-xl:14px;--r-pill:99px;--r-round:50%;
+--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--sp-7:48px;
+--fs-xs:11px;--fs-sm:13px;--fs-md:15px;--fs-lg:18px;--fs-xl:22px;--fs-2xl:28px;--fs-3xl:40px}
+
+/* 2. semantic (moved here unchanged from the old styles.css, in their old order) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--ink:light-dark(#111318,#eceef2);--mute:light-dark(#5b6270,#9aa3af);--line:light-dark(#e2e5ea,#272c34);--panel:light-dark(#f4f6f8,#171b21);--board:light-dark(#111318,#181c22);--home:light-dark(#1f4fd8,#7898ff);--away:light-dark(#d93a20,#ff7d63);--mark:#ffd60a;--good:light-dark(#0b7a43,#4fd18b);--bad:light-dark(#c0241b,#ff6b60);--gut:max(1.6vw,16px);--markText:light-dark(#8a6400,#ffd60a);--cPre:light-dark(#6b7280,#c3c9d2);--cMkt:light-dark(#0284c7,#38bdf8);--cNom:light-dark(#111318,#f3f4f6)}
+/* Always dark: light-dark() values resolve to their dark side */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+/* Light mode from the header switch */
+:root[data-mode=light],:root[data-mode=light][data-theme=light],:root[data-mode=light][data-theme=dark]{color-scheme:light}
+:root{--ph-live:var(--bad);--ph-break:light-dark(#b07800,#e8b92e);--ph-ot:light-dark(#7c3aed,#b48cff);--ph-final:light-dark(#2f6fde,#6f9bff);--ph-delay:var(--mute)}
+:root{--gotd:light-dark(#c2410c,#ff9f0a);--ev:light-dark(#0e7490,#2dd4bf)}
+:root{--rng:light-dark(#7c3aed,#b48cff)}
+:root{--ease:cubic-bezier(.2,.8,.2,1);--ease-out:cubic-bezier(.16,1,.3,1)}
+:root{--sheen:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.035));--sheen2:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.02))}

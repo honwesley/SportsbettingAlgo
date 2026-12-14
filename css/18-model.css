@@ -1,0 +1,16 @@
+/* 18-model.css — Model page (model.html)
+   Part of the site stylesheet, loaded in order by css/styles.css. Order matters: later files win ties. */
+/* Model page (model.html): v6.2 paper picks, record and CLV */
+.md-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:10px;margin:6px 0 14px}
+.md-k .md-v{margin-top:4px;color:var(--ink);font-weight:600}.md-k .md-v.pos{color:var(--good)}
+.md-dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}
+.md-dl dt{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.md-dl dd{margin:2px 0 0;font:600 18px/1.2 var(--font-num)}
+.md-scroll{overflow-x:auto}
+.md-t td small,.md-t th small{display:block;font-size:11.5px;color:var(--mute);font-weight:400}
+.md-t td.nw small{display:inline}.md-t td.nw b+small{display:block}
+.md-g{all:unset;cursor:pointer;font-weight:600}.md-g:hover{text-decoration:underline}
+.md-sp{display:inline-block;vertical-align:middle}.md-sp path{fill:none;stroke:var(--mute);stroke-width:1.6;stroke-linejoin:round}.md-sp circle{fill:var(--mute)}
+.md-sp.pos path{stroke:var(--good)}.md-sp.pos circle{fill:var(--good)}.md-sp.neg path{stroke:var(--bad)}.md-sp.neg circle{fill:var(--bad)}
+.md-r{font-weight:700}
+.md-t thead th{padding:8px 9px}.md-t thead th.num{text-align:right}.md-t td.pl{text-align:right}
+.bt-sum>div:last-child:nth-child(odd){grid-column:span 2}

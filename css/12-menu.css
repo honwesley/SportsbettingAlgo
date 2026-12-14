@@ -1,0 +1,95 @@
+/* 12-menu.css — the header menu (js/shared/menu.js), baseball live cards and lab diamond
+   Part of the site stylesheet, loaded in order by css/styles.css. Order matters: later files win ties. */
+/* ===================== the header menu (js/shared/menu.js): profile and settings, then where to go ===================== */
+.menu.mm{width:min(760px,calc(100vw - 16px));padding:16px;border-radius:18px;background:#121519;border-color:#2a3038;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.mm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+.mm-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mm-sec{padding:12px 14px 14px;border-radius:var(--r-xl);background:var(--gray-850);border:1px solid #262c34}
+.mm-sec h3{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--font-text);letter-spacing:.08em;text-transform:uppercase;color:var(--gray-400);margin:0 0 12px}
+.mm-sec h3 svg{color:var(--mark)}
+/* profile card */
+.mm-me{display:contents}
+.menu .mm-prof{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;height:auto;padding:14px;border-radius:var(--r-xl);border:1px solid #2f3640;background:linear-gradient(120deg,color-mix(in srgb,var(--mark) 14%,var(--gray-850)),var(--gray-850) 70%);color:var(--gray-100);text-decoration:none;transition:border-color .15s,transform .15s}
+.menu .mm-prof:hover{border-color:var(--mark);transform:translateY(-1px)}
+.menu .mm-prof .mp-av{width:46px;height:46px;font-size:17px}
+.menu .mm-prof .mp-t{display:flex!important;flex-direction:column;gap:2px;min-width:0}
+.menu .mm-prof .mp-t b{font:700 20px/1.1 var(--font-num);overflow:hidden;text-overflow:ellipsis}
+.menu .mm-prof .mp-pl{font:700 14px var(--font-text)}
+.menu .mm-prof::after{content:"View profile ›";font:600 12.5px var(--font-text);color:var(--gray-400);white-space:nowrap}
+.menu .mm-prof.empty::after{content:"Load your bet file ›"}
+/* settings rows */
+.mm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #232930}
+.mm-row:first-of-type{border-top:0;padding-top:0}
+.mm-l{font:600 13.5px var(--font-text);color:var(--gray-200)}
+.mm .seg.sm button{min-height:32px}
+.mm-theme{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;border-radius:var(--r-pill);border:1px solid #333a44;background:#1f242b;color:var(--gray-100);cursor:pointer;transition:border-color .15s}
+.mm-theme:hover{border-color:var(--mark)}
+.mm-theme #themeBtn{width:30px;height:30px;min-height:0;padding:0;border-radius:var(--r-pill);display:grid;place-items:center;background:#2a3039;border:0;color:var(--mark)}
+.mm-theme b{font:600 13.5px var(--font-text)}
+.mm-set .mm-model{margin-top:10px}
+.mm-set .mm-model>summary{font-size:15px}
+/* schedules search */
+.mm-find{position:relative;display:flex;align-items:center}
+.mm-find svg{position:absolute;left:12px;color:var(--gray-400);pointer-events:none}
+.mm-find input{width:100%;height:40px;padding:0 12px 0 36px;border-radius:11px;border:1px solid #333a44;background:#111418;color:var(--gray-100);font:500 14.5px var(--font-text);outline:0;transition:border-color .15s,box-shadow .15s}
+.mm-find input:focus{border-color:var(--mark);box-shadow:0 0 0 3px color-mix(in srgb,var(--mark) 22%,transparent)}
+.mm-res{margin-top:8px;display:flex;flex-direction:column;gap:2px;animation:sdPop .14s ease-out}
+.mm-res a{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;color:var(--gray-100);text-decoration:none;font-size:14px}
+.mm-res a b{font:700 10.5px/1 var(--font-text);letter-spacing:.05em;color:var(--gray-400);border:1px solid #333a44;border-radius:5px;padding:3px 0;text-align:center}
+.mm-res a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.mm-res a small{color:var(--gray-400);font-size:12px}
+.mm-res a:hover,.mm-res a.on{background:#232930}
+.mm-res p{padding:8px 10px;color:var(--gray-400);font-size:13.5px}
+/* chips and cards */
+.mm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.mm-chips a{min-width:52px;text-align:center;padding:8px 12px;border-radius:var(--r-pill);border:1px solid #333a44;background:#1f242b;color:var(--gray-100);font:700 14px var(--font-text);text-decoration:none;transition:background .15s,border-color .15s,color .15s,transform .15s}
+.mm-chips a:hover,.mm-chips a:focus-visible{background:var(--mark);border-color:var(--mark);color:var(--gray-950);transform:translateY(-1px)}
+.mm-card{position:relative;display:flex;flex-direction:column;gap:2px;padding:11px 36px 11px 13px;border-radius:var(--r-lg);border:1px solid #2f3640;background:#1f242b;color:var(--gray-100);text-decoration:none;transition:border-color .15s,background .15s,transform .15s}
+.mm-card b{display:flex;align-items:center;gap:7px;font:700 17px/1.1 var(--font-num)}
+.mm-card span{font-size:12.5px;color:var(--gray-400)}
+.mm-card svg{position:absolute;right:12px;top:50%;margin-top:-9px;color:var(--gray-400);transition:transform .15s,color .15s}
+.mm-card:hover,.mm-card:focus-visible{border-color:var(--mark);background:#252b33;transform:translateY(-1px)}
+.mm-card:hover svg{transform:translateX(3px);color:var(--mark)}
+.mm-card[aria-current=page]{border-color:var(--mark)}
+.mm-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mm-two .mm-card{padding-right:13px}
+.mm-play{width:16px;height:16px;border-radius:var(--r-round);border:2px solid #ff3b30;position:relative;flex:none}
+.mm-play::after{content:"";position:absolute;left:4px;top:2.5px;border-left:6px solid #ff3b30;border-top:4px solid transparent;border-bottom:4px solid transparent}
+/* pages */
+.mm-pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid #262c34}
+.mm-pages a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:var(--r-lg);border:1px solid transparent;color:var(--gray-100);text-decoration:none;transition:background .15s,border-color .15s}
+.mm-pages a b{font:700 17px/1.1 var(--font-num)}
+.mm-pages a span{font-size:12px;color:var(--gray-400);line-height:1.3}
+.mm-pages a:hover{background:#1f242b;border-color:#2f3640}
+.mm-pages a[aria-current=page]{background:#1f242b;border-color:var(--mark);box-shadow:inset 3px 0 0 var(--mark)}
+/* the menu button: your initials beside the icon */
+.menu-btn:has(.mb-av){padding:0 11px 0 5px;gap:8px}
+.menu-btn .mb-av{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:var(--r-round);background:var(--mark);color:var(--gray-950);font:800 11px/1 var(--font-text)}
+.menu-btn .mb-av:not(.ini){background:#2a3039;color:var(--gray-200)}
+.menu-btn .mb-av svg{width:15px;height:15px}
+.menu-btn:hover .mb-av:not(.ini),.menu-btn[aria-expanded=true] .mb-av:not(.ini){background:#d7dbe1}
+@media(max-width:760px){.mm-grid{grid-template-columns:minmax(0,1fr)}.mm-pages{grid-template-columns:1fr 1fr}.menu.mm{padding:12px}}
+.mm-set .mm-ml{margin:10px 0 0;padding-top:10px;border-top:1px solid #232930}
+.mm-set .mm-ml+.mm-model{margin-top:8px}
+/* baseball: runners and outs on a live card */
+.bb-sit{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:-3px}
+.bb-sit rect{fill:none;stroke:currentColor;stroke-width:1.3;opacity:.7}
+.bb-sit rect.on{fill:var(--mark);stroke:var(--mark);opacity:1}
+.bb-outs{display:inline-flex;gap:2px}
+.bb-outs b{width:5px;height:5px;border-radius:var(--r-round);border:1.2px solid currentColor;opacity:.6}
+.bb-outs b.on{background:currentColor;opacity:1}
+/* lab: baseball (the inning, half, outs and a diamond of runners instead of a clock) */
+body:not(.is-mlb) .mlbonly{display:none!important}
+body.is-mlb .nomlb{display:none!important}
+.bb-bases{display:flex;flex-direction:column;gap:4px}
+.bb-l{font-size:13px;color:var(--mute)}
+.bb-dia{position:relative;width:104px;height:74px}
+.bb-dia button{position:absolute;width:30px;height:30px;transform:rotate(45deg);border-radius:5px;border:2px solid var(--line);background:var(--bg);color:transparent;font-size:0;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.bb-dia button:hover{border-color:var(--mark)}
+.bb-dia button[aria-pressed=true]{background:var(--mark);border-color:var(--mark)}
+.bb-dia button:disabled{opacity:.4;cursor:default}
+.bb-dia .b2{left:37px;top:2px}.bb-dia .b3{left:4px;top:34px}.bb-dia .b1{left:70px;top:34px}
+.bb-home{position:absolute;left:44px;top:60px;width:14px;height:12px;background:var(--mute);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);opacity:.6}
+.sb-bb{display:inline-flex;align-items:center;gap:6px;margin-left:8px}
+.sb-bb .bb-sit{margin:0;color:var(--ink)}
+

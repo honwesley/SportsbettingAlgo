@@ -1,0 +1,42 @@
+/* 01-base.css — reset, type, the header bar and segmented buttons
+   Part of the site stylesheet, loaded in order by css/styles.css. Order matters: later files win ties. */
+/* VOICE work tool for a live bettor: dense, exact, readable mid-game
+   IDEA a scoreboard feeding a sportsbook board and a printed bet slip
+   PICTURE the final-score map: every possible final score as a heat cell, cut by the spread and total lines
+   COLOUR white ground, scoreboard ink band, home blue, away vermilion, highlighter yellow for the pick
+   TYPE Barlow Condensed for scores and figures + Inter for text
+   LAYOUT laptop: one screen = dashboard left, inputs right (own scroll), detail below; phone: slip, figures, inputs, detail */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--hh,62px) + 12px)}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;margin:0}
+h1{font-size:32px;line-height:1.05;font-weight:700;margin-right:auto}
+h2{font-size:28px;line-height:1.1;font-weight:600;margin-bottom:4px}
+h3{font-size:19px;line-height:1.15;font-weight:600}
+p{margin:0}
+.ink{color:var(--ink)}
+
+.top{position:sticky;top:0;z-index:30;background:var(--board);color:var(--gray-50);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px var(--gut)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sb{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+.sb-team{display:flex;align-items:center;gap:8px;font:600 18px/1 var(--font-text);color:var(--gray-150);white-space:nowrap;min-width:0}
+.sb-team span{overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.sb-team i{width:6px;height:30px;border-radius:3px;flex:none}
+.sb-pts{font:700 40px/1 var(--font-num);color:#8b93a1;min-width:1.3ch;text-align:center;font-variant-numeric:tabular-nums}
+.sb-pts.ahead{color:var(--white)}
+.sb-mid{display:grid;justify-items:center;gap:2px;padding:4px 12px;border-radius:var(--r);background:#22272f;min-width:84px}
+.sb-mid b{font:600 13px/1 var(--font-text);color:var(--gray-200);white-space:nowrap}
+.sb-mid span{font:700 20px/1 var(--font-num);color:var(--yellow);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sb-dd{display:grid;gap:3px;padding:4px 12px;border-radius:var(--r);border:1px solid var(--gray-700);white-space:nowrap;margin-left:4px}
+.sb-dd b{font:700 20px/1 var(--font-num);color:var(--white)}
+.sb-dd small{font:500 12px/1 var(--font-text);color:#b8bec8}
+.sb-team i.sb-ball{width:9px;height:9px;border-radius:var(--r-round);background:var(--yellow);flex:none;box-shadow:0 0 0 3px rgba(255,214,10,.2)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 19px/1 var(--font-num);min-height:40px;min-width:58px;padding:0 12px;border-radius:var(--r);border:1px solid var(--gray-700);background:var(--gray-800);color:var(--gray-150);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gray-50);color:var(--gray-950);border-color:var(--gray-50)}
+.seg.sm button{font:500 14px/1 var(--font-text);min-width:0}
+.more-link{color:var(--gray-200);font-size:14px;text-decoration:none;white-space:nowrap}
+.more-link:hover{color:var(--white);text-decoration:underline}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+

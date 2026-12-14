@@ -78,7 +78,7 @@ npx serve .
 
 ```
 index.html  lab.html  team.html  profile.html  picks.html  bracket.html  f1.html  model.html  the pages (kept at the top so their web addresses don't change)
-css/styles.css                        every style, light and dark
+css/                                  styles in ordered parts: styles.css loads them, 00-tokens.css holds the design tokens
 js/pages/                             one script per page
 js/core/                              the logic, shared by the pages and the tests
 js/data/                              team colors and a saved slate
@@ -102,7 +102,9 @@ Logs/ LiveOdds/ data/ _archive/       on this Mac only, never uploaded: your pro
 | `bracket.html` | The College Football Playoff bracket |
 | `model.html` | The model page: v6.2 paper picks (NFL totals, college spreads) with record and closing line value |
 | `f1.html` | The Formula 1 season: championship by round, calendar, each driver's season (`js/pages/f1.js`) |
-| `css/styles.css` | All styles, light and dark themes |
+| `css/styles.css` | Loads every style part in order (`@import`s); pages link only this file |
+| `css/00-tokens.css` | Design tokens: palette, light/dark colors, fonts, radii, spacing and type scales. Use these in new CSS |
+| `css/01-base.css` … `css/18-model.css` | The styles, in cascade order (later files win ties); each file's first line says what it covers |
 | `js/pages/home.js` | Home page script: header menu, the all-league game list, live scores and lines, My Teams and Comp |
 | `js/pages/lab/` | The lab, in parts that share one scope and load in order: `core.js` (state, quick entry, save and load), `render.js` (runs the model, slip, stats, ladder, Rate a Line, charts), `charts.js` (chart hover and ranges, MMA panels), `controls.js` (tabs, menu, colors), `feed.js` (live feed, bet links, live prices), `bets.js` (bet tracker and bet file), `games.js` (Load a Game, start-up, player stats, parlays) |
 | `js/pages/profile.js` | The Profile page script |

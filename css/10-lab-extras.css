@@ -1,0 +1,180 @@
+/* 10-lab-extras.css — lab charts (hover, range), Rate a Line totals, P&L calendar, MMA, chapters, sticky section headers
+   Part of the site stylesheet, loaded in order by css/styles.css. Order matters: later files win ties. */
+/* lab: hover the margin or total chart */
+#mChart,#tChart{cursor:crosshair;touch-action:pan-y}
+.hv-l{stroke:var(--mark);stroke-width:2;pointer-events:none}
+.hv-tip{position:absolute;z-index:3;display:grid;gap:3px;padding:8px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.35);font:600 12.5px var(--font-text);color:var(--ink);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.hv-tip b{font:700 14px var(--font-text);color:var(--mark)}
+.hv-tip i{font-style:normal;color:var(--mute);font-weight:500}
+.hv-tip[hidden]{display:none}
+/* range picked by dragging across the margin or total chart */
+.hv-r{fill:var(--rng);fill-opacity:.14;pointer-events:none}
+.hv-re{stroke:var(--rng);stroke-width:2;pointer-events:none}
+#mChart rect[data-v],#tChart rect[data-v]{transition:opacity .12s}
+#mChart rect.hv-out,#tChart rect.hv-out{opacity:.18}
+.hv-tip.rg{border-color:color-mix(in srgb,var(--rng) 55%,var(--line))}
+.hv-tip.rg b{color:var(--rng);white-space:normal;max-width:230px}
+.hv-tip .hv-yes{color:var(--good)}
+.hv-tip .hv-no{color:var(--mute)}
+.hv-tip small{font:500 11px var(--font-text);color:var(--mute);margin-top:2px}
+#mChart,#tChart{user-select:none;-webkit-user-select:none}
+/* bets: the game opens in the lab */
+.bt-go{all:unset;cursor:pointer;color:var(--ink);font-weight:600;border-bottom:1px dashed color-mix(in srgb,var(--ink) 40%,transparent);transition:color .15s,border-color .15s}
+.bt-go:hover{color:var(--mark);border-bottom-color:var(--mark)}
+.bt-go:focus-visible{outline:2px solid var(--mark);outline-offset:2px;border-radius:3px}
+.bt-go i{font-style:normal;color:var(--mute)}
+.bt-go.sm{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px;width:max-content}
+.bt-go.busy{color:var(--mute);border-bottom-color:transparent;cursor:progress}
+
+/* Rate a Line, totals: over / inside / under chances */
+.rchips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.rchips.two{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.rc{border:1px solid var(--line);border-radius:var(--r-md);padding:8px 10px;display:grid;gap:2px;background:var(--panel)}
+.rc small{font:500 12px var(--font-text);color:var(--mute)}
+.rc strong{font:700 17px var(--font-text);font-variant-numeric:tabular-nums;color:var(--ink)}
+.rc strong i{font:500 12px var(--font-text);font-style:normal;color:var(--mute)}
+.rc.on{border-color:var(--ink)}
+.rc.mid{border-color:color-mix(in srgb,var(--rng) 60%,var(--line));background:color-mix(in srgb,var(--rng) 10%,var(--panel))}
+.rc.mid small,.rc.mid strong{color:var(--rng)}
+.rbar{display:flex;height:8px;border-radius:var(--r-xs);overflow:hidden;margin-top:8px;background:var(--line);gap:2px}
+.rbar i{background:color-mix(in srgb,var(--mute) 45%,transparent)}.rbar b{background:var(--rng)}
+@media (max-width:520px){.rchips{grid-template-columns:1fr}}
+
+/* P&L Calendar: week boxes and the week summary */
+.pf-cal .wk{--wc:var(--mute);aspect-ratio:auto;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--wc) 55%,var(--line));background:color-mix(in srgb,var(--wc) 14%,var(--panel));color:var(--ink);padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;min-width:0;font:inherit;cursor:pointer;transition:background .12s,border-color .12s}
+.pf-cal .wk span{align-self:flex-start;font:600 10px var(--font-text);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.pf-cal .wk b{font:600 clamp(11px,1.3vw,15px)/1 var(--font-num);color:var(--wc);white-space:nowrap}
+.pf-cal .wk:hover,.pf-cal .wk.open{background:color-mix(in srgb,var(--wc) 26%,var(--panel));border-color:var(--wc)}
+.pf-cal .wk:focus-visible{outline:3px solid var(--mark);outline-offset:1px}
+.pf-cal .wk.none{cursor:default;border-style:dashed;border-color:var(--line);background:transparent}.pf-cal .wk.none b{color:var(--line)}
+.wk-pop{position:absolute;z-index:6;width:min(280px,calc(100% - 60px));padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);box-shadow:0 14px 36px rgba(0,0,0,.4);animation:cpIn .14s ease-out}
+.wk-pop[hidden]{display:none}
+.wk-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.wk-h b{font:600 13px var(--font-text);color:var(--mute)}
+.wk-x{border:0;background:none;color:var(--mute);font-size:20px;line-height:1;cursor:pointer;padding:0 2px}.wk-x:hover{color:var(--ink)}
+.wk-big{font:700 30px/1.1 var(--font-num);margin:4px 0 8px;color:var(--ink)}.wk-big.pos{color:var(--good)}.wk-big.neg{color:var(--bad)}
+.wk-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+.wk-d{display:grid;gap:3px;justify-items:center}.wk-d small{font-size:10px;color:var(--mute)}
+.wk-bar{width:100%;height:34px;border-radius:var(--r-xs);background:color-mix(in srgb,var(--line) 60%,transparent);display:flex;align-items:flex-end;overflow:hidden}
+.wk-bar i{display:block;width:100%;border-radius:3px 3px 0 0}.wk-bar i.up{background:var(--win)}.wk-bar i.dn{background:var(--loss)}
+.wk-kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:13px}
+.wk-kv dt{color:var(--mute)}.wk-kv dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.wk-kv dd i{font-style:normal;color:var(--mute);font-weight:500}
+.wk-kv .pos{color:var(--good)}.wk-kv .neg{color:var(--bad)}
+@media(prefers-reduced-motion:reduce){.wk-pop{animation:none}}
+
+/* P&L Calendar: won–lost beside the date; Bets by Day: percent gain */
+.pf-cal .cd-h{display:flex;justify-content:space-between;align-items:baseline;gap:3px;min-width:0}
+.pf-cal .cd-h em{font:600 10.5px var(--font-text);font-style:normal;color:var(--ink);opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.pf-cal .cd-h em{font-size:9px}}
+.dy-pct{font-weight:600}.dy-pct.pos{color:var(--good)}.dy-pct.neg{color:var(--bad)}
+
+/* MMA in the lab: fight-only pieces show, team-sport pieces hide */
+body:not(.is-mma) .mmaonly{display:none!important}
+body.is-mma .nomma{display:none!important}
+body.is-mma .dash{grid-template-areas:"l map" "e e"}
+.mmwin{grid-area:map;display:flex;flex-direction:column;min-height:0}.mmend{grid-area:e;display:flex;flex-direction:column;min-height:0}
+.mmwin .fig,.mmend .fig{position:relative;flex:1;min-height:150px}
+.mmwin svg,.mmend svg{width:100%;height:100%;display:block}
+.mw-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:6px}.mw-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.mmwin text,.mmend text{fill:var(--mute);font:500 11px var(--font-text)}.mmwin text.v,.mmend text.v{fill:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.mma-note{margin:0;align-self:end}
+.gm.mma .chip.mma-c i{border-radius:2px}
+@media(max-width:1200px){body.is-mma .dash{grid-template-areas:"l l" "map map" "e e"}}
+@media(max-width:900px){body.is-mma .dash{grid-template-areas:"l" "map" "e"}}
+body.is-mma .possrow{grid-template-columns:minmax(0,1fr)}
+.gm-l .gm-betn{margin-left:0;display:inline-flex;align-items:center;height:18px;line-height:1;padding:0 8px}
+
+/* lab: the Line tab's switch (Rate a Line / Other bets), and Model and Staking inside the Menu */
+.line-sw{display:flex;gap:4px;margin:0 0 8px}.line-sw[hidden]{display:none}.line-sw button{flex:1}
+.mstake summary{font:600 15px var(--font-text)}
+.mstake-b{padding:4px 12px 12px;display:grid;gap:10px}
+.mstake-b label{color:#b6bdc8}
+.mstake-b input,.mstake-b select{background:#0f1216;color:var(--gray-100);border-color:var(--gray-750)}
+.mstake-b .cap{color:var(--gray-400)}
+.mstake-b details summary{color:var(--gray-100)}
+.mstake-b .btn{background:var(--gray-800);color:var(--gray-150);border-color:var(--gray-700)}
+
+/* lab: User Controls stay on screen from the top of the page to the bottom (desktop); the rest of the page leaves room */
+.uc-t{margin:0 0 8px;font:700 20px var(--font-num);letter-spacing:.01em}
+@media(min-width:901px){
+ body.lab-page .inputs{position:fixed;top:calc(var(--hh,62px) + 8px);right:var(--gut);bottom:8px;width:340px;max-height:none;z-index:4}
+ body.lab-page main~*:not(script):not(.menu):not(dialog){margin-right:calc(340px + var(--gut));margin-left:0;max-width:none}
+}
+
+/* Bet popover rows: site and a note under it, arrow on the right */
+.blk-pop{width:290px}
+.blk-r{grid-template-columns:24px minmax(0,1fr) 18px;min-height:48px;padding:7px 10px}
+.blk-t{display:grid;gap:1px;min-width:0}
+.blk-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk-s{font:500 12px var(--font-text);color:var(--gray-400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk-s.guess{color:var(--yellow)}
+.blk-a{font:700 15px var(--font-text);color:var(--yellow);justify-self:end}
+.blk-r.off .blk-a,.blk-r.off .blk-s{color:#6b7280}
+
+/* lab header: fixed at the top (the page starts below it) */
+body.lab-page .top{position:fixed;top:0;left:0;right:0}
+body.lab-page{padding-top:var(--hh,62px)}
+/* chapters under the scoreboard */
+.sbw{position:relative;min-width:0}
+.sb{cursor:default}
+.chap{position:absolute;left:0;top:calc(100% + 8px);z-index:42;width:300px;padding:8px;border:1px solid var(--gray-750);border-radius:var(--r-xl);background:#14171c;color:var(--gray-100);box-shadow:0 18px 50px rgba(0,0,0,.5);display:grid;gap:2px}
+.chap[hidden]{display:none}
+.chap::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.chap-h{font:600 11px var(--font-text);letter-spacing:.06em;text-transform:uppercase;color:var(--gray-400);padding:2px 8px 6px}
+.chap a{display:grid;gap:1px;padding:7px 10px;border-radius:9px;color:var(--gray-100);text-decoration:none}
+.chap a[hidden]{display:none}
+.chap a b{font:600 14px var(--font-text)}.chap a span{font:500 12px var(--font-text);color:var(--gray-400)}
+.chap a:hover,.chap a:focus-visible{background:#252a32;outline:none}
+@media(max-width:700px){.chap{position:fixed;left:8px;right:8px;top:58px;width:auto}}
+/* Player Stats minimized */
+.ps-min{margin-left:auto}
+.psband.min .ps-card{padding-bottom:10px}
+
+/* User Controls: the title, tabs and Line switch stay put while the panel scrolls */
+.uc-head{position:sticky;top:0;z-index:3;background:var(--bg);padding-bottom:8px;margin-bottom:2px;box-shadow:0 8px 10px -8px rgba(0,0,0,.45)}
+.uc-head .tabs{margin-bottom:0}.uc-head .line-sw{margin:8px 0 0}
+@media(max-width:900px){.uc-head{position:static;box-shadow:none}}
+.uc-head .tabs{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* chapters as blocks, like the site's panels: two columns, numbered */
+.chap{width:min(470px,calc(100vw - 16px));padding:10px}
+.chap-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chap a{position:relative;display:grid;gap:2px;align-content:start;min-height:66px;padding:10px 12px 10px 38px;border:1px solid var(--gray-750);border-radius:var(--r-lg);background:#1b1f25;transition:background .12s,border-color .12s}
+.chap a b{font:600 17px/1.1 var(--font-num);letter-spacing:.01em}
+.chap a span{font:500 11.5px/1.3 var(--font-text)}
+.chap-n{position:absolute;left:11px;top:11px;width:19px;height:19px;border-radius:var(--r-sm);display:grid;place-items:center;font:700 11px var(--font-text);font-style:normal;background:#2a2f37;color:#c3c9d2}
+.chap a:hover,.chap a:focus-visible{background:#232831;border-color:var(--yellow)}
+.chap a:hover .chap-n,.chap a:focus-visible .chap-n{background:var(--yellow);color:var(--gray-950)}
+.chap a[data-k=work]{grid-column:1/-1;border-color:color-mix(in srgb,var(--yellow) 45%,var(--gray-750))}
+@media(max-width:700px){.chap-g{grid-template-columns:minmax(0,1fr)}.chap a[data-k=work]{grid-column:auto}}
+
+/* ---------- sticky section headers: each stays under the top bar while you scroll through its section ---------- */
+/* lab */
+body.lab-page .band .sec>h2,body.lab-page #pgSec .pg-h{position:sticky;top:var(--hh,62px);z-index:3;background:var(--bg);padding:8px 0 6px;margin-top:0}
+body.lab-page .ps-h{position:sticky;top:var(--hh,62px);z-index:3;background:var(--panel);padding:6px 0 4px;margin-top:-6px}
+/* home: league headers under the Load a Game bar; League Standings */
+.ld-grp h3{position:sticky;top:calc(var(--hh,62px) + var(--lb,0px));z-index:4;background:var(--panel);padding:8px 2px 6px;margin-top:0}
+.sd-h{position:sticky;top:var(--hh,62px);z-index:4;background:var(--bg);padding:8px 0}
+/* Live Picks: each league */
+.lp-lg h2{position:sticky;top:var(--hh,62px);z-index:4;background:var(--panel);padding:8px 2px 6px;margin-top:0}
+/* profile: each card's title row */
+.pf-ch{position:sticky;top:var(--hh,62px);z-index:4;background:var(--bg);padding:6px 0;margin-top:-6px}
+@media(max-width:760px){.ld-grp h3{top:var(--hh,62px)}}
+
+/* league headers on the home page: name, count and Game of the Day stay on one line (the chips scroll sideways if they don't fit) */
+.ld-grp h3{flex-wrap:nowrap;min-width:0}
+.ld-grp h3 .lgt,.ld-grp h3 small{flex:none;white-space:nowrap}
+.ld-grp h3 .gotd-h{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;white-space:nowrap}
+.ld-grp h3 .gotd-h::-webkit-scrollbar{display:none}
+.ld-grp h3 .gotd-chip{flex:none}
+
+/* the Menu button is just the icon */
+.menu-btn{padding:0;width:38px;justify-content:center}
+/* home: the league list sticks right under the header, fits the window (scrolls on its own if it's taller),
+   so it never leaves an empty column beside the games; league titles span the whole games column */
+@media(min-width:761px){
+.ld-side{top:var(--hh,50px);max-height:calc(100vh - var(--hh,50px));overflow-y:auto;overscroll-behavior:contain;padding:8px 2px 12px;margin-top:-8px;scrollbar-width:thin}
+.ld-grp h3{margin-left:0;margin-right:0;padding-left:4px;padding-right:4px}
+}
+/* home: a thin yellow line between the league menu and the games */
+@media(min-width:761px){.ld-side{border-right:2px solid color-mix(in srgb,var(--mark) 35%,transparent);margin-right:-10px;padding-right:10px}}
+
