@@ -12,11 +12,12 @@
 // Run:   node tools/replay.js                      every archived game
 //        node tools/replay.js --sport nba --from 2026-12-14 --to 2026-12-20
 //        node tools/replay.js --game Logs/archive/nba/2026-12-13/401910103.json.gz
-// Options: --archive DIR, --odds DIR, --out DIR, --max-age S (900), --delay S (0), --horizon S (300), --thresh P (0.03)
+// Options: --archive DIR, --odds DIR, --out DIR, --max-age S (900), --delay S (0), --horizon S (300), --thresh P (0.03),
+//          --mom N (the lab's Momentum setting, default 40; --mom 0 is the momentum-off baseline)
 //
 // No-leakage rules (each one is tested in test/replay.test.js):
-//  · An update is a moment of ESPN wall-clock time. The model sees only plays whose wallclock is at or before it,
-//    rebuilt into an in-progress summary (no final status, no box score, no ESPN "situation").
+//  · An update is a moment of ESPN wall-clock time. The model sees only plays (in ESPN's game order) whose wallclock
+//    is at or before it, rebuilt into an in-progress summary (no final status, no box score, no ESPN "situation").
 //  · A quote is used only if its recorder timestamp is at or before the update time and it is no older than
 //    --max-age seconds (the recorder only writes when a score or price moves, so a quiet quote can be minutes old).
 //  · Pregame lines come from the first live-odds row's "pre" block, else ESPN pickcenter, else the scoreboard row:
@@ -191,6 +192,8 @@ function replayGame(rec, odds, cfg = {}) {
   if (!fmt || !SPORTS[sp]) { info.skipped = 'sport not replayable: ' + sp; return { info, rows: [] } }
   const key = sp + ':' + rec.game_id, quotes = (odds.quotes && odds.quotes.get(key)) || [];
   const S = SCAN.settings(null), names = { h: 'Home', a: 'Away' };
+  if (cfg.mom != null && isFinite(+cfg.mom)) S.mom = +cfg.mom / 100;  // --mom: the lab's Momentum box (default 40)
+  info.mom = Math.round(S.mom * 100);
   const { list, plays, noClock, outOfOrder, scoreDrops } = states(rec.summary);
   info.noClock = noClock; info.outOfOrder = outOfOrder; info.quotes = quotes.length;
   if (scoreDrops) info.warnings.push(`score went down ${scoreDrops} time(s) in the play-by-play (ESPN correction or misordered play)`);
@@ -321,6 +324,7 @@ function markdown(sc) {
 // ---------- run ----------
 function run(o = {}) {
   const cfg = { maxAge: +o.maxAge || DEF.maxAge, delay: o.delay != null ? +o.delay : DEF.delay, horizon: +o.horizon || DEF.horizon, thresh: o.thresh != null ? +o.thresh : DEF.thresh };
+  if (o.mom != null) cfg.mom = +o.mom;
   const files = o.files || listArchive(o.archive, o);
   const recs = files.map(f => { try { return { f, rec: loadArchive(f) } } catch (e) { return { f, err: e.message } } });
   const days = []; for (const x of recs) if (x.rec && DAY.test(x.rec.game_date)) days.push(addDays(x.rec.game_date, -1), x.rec.game_date, addDays(x.rec.game_date, 1));
@@ -336,7 +340,7 @@ function run(o = {}) {
 }
 function main() {
   const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d };
-  const o = { archive: path.resolve(arg('archive', path.join(ROOT, 'Logs', 'archive'))), odds: path.resolve(arg('odds', path.join(ROOT, 'LiveOdds'))), sport: arg('sport'), from: arg('from'), to: arg('to'), maxAge: arg('max-age'), delay: arg('delay'), horizon: arg('horizon'), thresh: arg('thresh') };
+  const o = { archive: path.resolve(arg('archive', path.join(ROOT, 'Logs', 'archive'))), odds: path.resolve(arg('odds', path.join(ROOT, 'LiveOdds'))), sport: arg('sport'), from: arg('from'), to: arg('to'), maxAge: arg('max-age'), delay: arg('delay'), horizon: arg('horizon'), thresh: arg('thresh'), mom: arg('mom') };
   if (arg('game')) o.files = [path.resolve(arg('game'))];
   const out = path.resolve(arg('out', path.join(ROOT, 'Logs', 'replay')));
   const { rows, scorecard: sc } = run(o);
