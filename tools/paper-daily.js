@@ -24,6 +24,8 @@ const nhlSeason=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1; // NHL season
 step('NHL schedule',['model/ingest/nhl.js','--from',String(nhlSeason),'--only','schedule']);
 step('CFB v6.3 refit',['model/features/cfb-v63.js'],['model/backtesting/league-v6.3.js','--league','cfb','--refit-only']);
 for(const lg of['cfb','nhl']){run('tools/paper-league.js','--league',lg);run('tools/paper-league.js','--league',lg,'--report')}
+// v6.4 pre-registered test (model/backtesting/v6.4-prereg.json): scores NFL totals and CFB spreads from the rows above.
+run('model/backtesting/v6.4-prereg.js','--live');
 // NBA v1 (model/backtesting/nba-v1.js): refresh this season's ESPN summaries, rebuild, log upcoming games at the first line seen.
 const nbaSeason=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1; // NBA season = the year it starts
 step('NBA',['model/ingest/espn-odds.js','--sport','nba','--from',String(nbaSeason)],['model/build/nba.js'],['model/features/nba.js']);

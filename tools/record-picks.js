@@ -71,6 +71,18 @@ function snapshot(day,sp,g,r,od,o,N,S){const I=o.I,m=o.m,k=sp+':'+g.id;
 function snapFinal(day,sp,g){const k=sp+':'+g.id;if(!SNAP.seen.has(k)||SNAP.fin.has(k)||g.a.score==null||g.h.score==null)return;
  if(snapAdd(day,{type:'final',t:new Date().toISOString(),sp,gid:String(g.id),gt:g.t||null,away:g.a.loc||g.a.name,home:g.h.loc||g.h.name,as:+g.a.score,hs:+g.h.score,x:g.mma&&g.mma.x||null}))SNAP.fin.add(k)}
 
+// ---------- week-ahead lines for v6.4 (NFL totals, college football spreads) ----------
+// The day's scoreboard only shows today's games, so NFL lines were first saved on game day: hours old, not openers.
+// Every 30 minutes this also reads the next 8 days of NFL and college football and saves any new pregame line, so paper
+// tracking sees lines days ahead (model/backtesting/v6.4-prereg.json, stage 2). Same file and format as today's lines.
+const AHEAD={nfl:'football/nfl/scoreboard?',cfb:'football/college-football/scoreboard?groups=80&limit=300&'},AHEAD_DAYS=8,AHEAD_EVERY=30*60e3;let aheadAt=0;
+async function aheadLines(GL,pg=PG,force=false){if(!force&&Date.now()-aheadAt<AHEAD_EVERY)return 0;aheadAt=Date.now();let n=0;
+ const ymd=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,''),range=ymd(Date.now())+'-'+ymd(Date.now()+AHEAD_DAYS*864e5);
+ for(const [sp,url] of Object.entries(AHEAD)){try{const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+url+'dates='+range);if(!r.ok)throw new Error('HTTP '+r.status);
+   for(const g of GL.parse(await r.json()))if(g.st==='pre'&&pg.game(sp,g,{a:GL.name(g.a,sp),h:GL.name(g.h,sp)}))n++}
+  catch(e){log('week-ahead lines ('+sp+'): '+e.message)}}
+ if(n)log(`week-ahead lines: ${n} new NFL/college line${n===1?'':'s'} saved`);return n}
+
 // ---------- one pass ----------
 const ORDER=['nfl','nba','nhl','mlb','cfb','cbb','mma'];
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
@@ -97,6 +109,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  if(PREGAME){const p=PG.start(day);if(p)log(`pregame lines: compressed ${p} earlier day${p>1?'s':''} into .jsonl.gz`)}
  await Promise.all(ORDER.map(async sp=>{try{const r=await GL.fetchDay(sp,day,undefined,true);games[sp]=r.games}catch(e){games[sp]=[];fails++}}));
  if(PREGAME)for(const sp of PGS)for(const g of games[sp]||[])if(g.st==='pre')try{PG.game(sp,g,{a:GL.name(g.a,sp),h:GL.name(g.h,sp)})}catch(e){log('pregame lines error: '+e.message)}
+ if(PREGAME)await aheadLines(GL);
  // finished games settle their picks
  const open=new Set(PB.load().filter(b=>!b.res).map(b=>b.sp+':'+b.gid));
  for(const sp of ORDER)for(const g of games[sp]){
@@ -165,4 +178,4 @@ Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the inte
 // anything unexpected is logged, and the loop keeps going (record-picks.command restarts it if it ever quits)
 process.on('unhandledRejection',e=>log('error: '+(e&&e.message||e)));
 if(require.main===module)main();
-module.exports={boot,cycle,main,readFile,writeFile,settingsOf,FILE,SNAPDIR};
+module.exports={boot,cycle,main,aheadLines,readFile,writeFile,settingsOf,FILE,SNAPDIR};
