@@ -70,7 +70,7 @@ function trainOne(options, seed) {
   const epochs = options.maxEpochs == null ? config.max_epochs : options.maxEpochs;
   if (!epochs) return model;
   const names = ['W1', 'b1', 'W2', 'b2'], moments = {}, velocities = {};
-  for (const name of names) { moments[name] = clone(model[name]).map ? zeroLike(model[name]) : 0; velocities[name] = zeroLike(model[name]); }
+  for (const name of names) { moments[name] = zeroLike(model[name]); velocities[name] = zeroLike(model[name]); }
   const patienceMatch = String(config.early_stopping || '').match(/patience\s+(\d+)/i), patience = options.patience == null ? (config.patience == null ? (patienceMatch ? Number(patienceMatch[1]) : config.max_epochs) : config.patience) : options.patience;
   const rng = mulberry32(seed), lr = config.learning_rate, batchSize = config.batch_size, decay = options.weightDecay == null ? 0 : options.weightDecay;
   let step = 0, best = clone(model), bestLoss = Infinity, stale = 0;
@@ -106,7 +106,7 @@ function trainOne(options, seed) {
 }
 
 function zeroLike(value) { return Array.isArray(value) ? value.map(zeroLike) : 0; }
-function addDecay(grad, value, decay) { for (let i = 0; i < grad.length; i++) Array.isArray(grad[i]) ? addDecay(grad[i], value[i], decay) : grad[i] += 2 * decay * value[i]; }
+function addDecay(grad, value, decay) { for (let i = 0; i < grad.length; i++) { if (Array.isArray(grad[i])) addDecay(grad[i], value[i], decay); else grad[i] += 2 * decay * value[i]; } }
 function adamUpdate(value, grad, m, v, step, lr) {
   if (Array.isArray(value[0])) { for (let i = 0; i < value.length; i++) adamUpdate(value[i], grad[i], m[i], v[i], step, lr); return; }
   const b1 = 0.9, b2 = 0.999;

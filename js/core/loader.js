@@ -21,7 +21,7 @@ const amTxt=v=>{const p=amP(v);if(!isFinite(p))return '';const n=Number(String(v
 // a team's overall record ("10-2", "23-4-3") from a scoreboard or summary competitor
 const recOf=x=>{const L=(x&&(x.records||x.record))||[];const r=(Array.isArray(L)?L:[]).find(r=>r.type==='total'||r.name==='overall'||r.name==='All Splits')||L[0];return r?String(r.summary||r.displayValue||''):''};
 function parse(j){return(j.events||[]).map(e=>{const c=(e.competitions&&e.competitions[0])||{};
- const side=w=>{const x=(c.competitors||[]).find(t=>t.homeAway===w)||{},t=x.team||{},rk=x.curatedRank&&x.curatedRank.current;return{id:t.id!=null?String(t.id):'',loc:t.location||'',name:t.name||t.shortDisplayName||'',abbr:t.abbreviation||'',c:t.color||'',alt:t.alternateColor||'',rank:rk&&rk<26?rk:null,score:x.score!=null&&x.score!==''?Number(x.score):null,win:!!x.winner,rec:recOf(x)}};
+ const side=w=>{const x=(c.competitors||[]).find(t=>t.homeAway===w)||{},t=x.team||{},rk=x.curatedRank&&x.curatedRank.current;return{id:t.id!=null?String(t.id):'',loc:t.location||'',name:t.name||t.shortDisplayName||'',abbr:t.abbreviation||'',c:t.color||'',alt:t.alternateColor||'',rank:rk&&rk<26?rk:null,score:x.score!=null&&x.score!==''?Number(x.score):null,win:!!x.winner,rec:recOf(x),logo:t.logo||''}};
  const o=(c.odds||[])[0]||null;let L=null;
  if(o){const pick=(p,k,f)=>{const s=p&&p[k];if(!s)return null;const v=(s.close&&s.close[f])??(s.open&&s.open[f]);return v==null?null:String(v)};
   const ml=o.moneyline,ps=o.pointSpread,to=o.total,ho=o.homeTeamOdds||{},ao=o.awayTeamOdds||{},str=v=>v==null?null:String(v);
@@ -158,10 +158,11 @@ function mmaLinks(g){const k=mmaKxCached(g);if(!k)return{robinhood:null,polymark
  return{robinhood:{url:`https://robinhood.com/us/en/prediction-markets/mma/events/${slug}-${String(p.month).toLowerCase()}-${p.day}-${p.year}/`,sure:true},polymarket:null,
   kalshi:{url:`https://kalshi.com/markets/${k.ser.toLowerCase()}/${slug||'fight'}/${k.ev.toLowerCase()}`,sure:true}}}
 const cache=new Map();
-// one league and day; falls back to the saved slate for its day; throws when nothing is available
+// one league and day; falls back to the saved slate for its day; throws when nothing is available.
+// College football's scoreboard answers with the whole week (bowl season: games days away), so it keeps only that day's games (Pacific) and any live one.
 async function fetchDay(sp,date,signal,fresh){const key=sp+date;if(!fresh&&cache.has(key))return cache.get(key);
  let games,src;
- try{if(sp==='mma')games=await fetchMMA(date,signal);else{const r=await fetch(ESPN+PATH[sp]+'dates='+date.replace(/-/g,''),{signal});if(!r.ok)throw new Error('HTTP '+r.status);games=parse(await r.json())}src='live'}
+ try{if(sp==='mma')games=await fetchMMA(date,signal);else{const r=await fetch(ESPN+PATH[sp]+'dates='+date.replace(/-/g,''),{signal});if(!r.ok)throw new Error('HTTP '+r.status);games=parse(await r.json());if(sp==='cfb')games=games.filter(g=>g.st==='in'||!g.t||(typeof ptKey==='function'?ptKey(g.t):ymd(new Date(g.t)))===date)}src='live'}
  catch(e){if(signal&&signal.aborted)throw e;
   if(typeof SLATE!=='undefined'&&SLATE.date===date&&SLATE[sp]){games=SLATE[sp];src='saved'}else throw e}
  const rk={in:0,pre:1,post:2};games=[...games].sort((x,y)=>(rk[x.st]??1)-(rk[y.st]??1)||String(x.t).localeCompare(String(y.t))||(y.mma?y.mma.slot:0)-(x.mma?x.mma.slot:0));

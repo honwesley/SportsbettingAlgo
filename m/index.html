@@ -27,6 +27,12 @@
   <button type="button" class="ph-ic" id="phTheme" aria-label="Switch to light mode"></button>
 </header>
 
+<div class="ph-sec" id="phSec">
+  <button type="button" class="ph-sec-btn" id="secBtn" aria-haspopup="true" aria-expanded="false" aria-controls="secMenu"><small>Jump to</small><b id="secLab">Sections</b><svg class="ph-chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="ph-sec-menu" id="secMenu" role="menu" aria-label="Sections" hidden></div>
+</div>
+<div class="ph-scrim" id="secScrim" hidden></div>
+
 <main class="ph-main">
   <section class="ph-view" id="vNow" aria-label="Now">
     <div class="now" id="now" data-base="../" data-schedule="#games" aria-label="Now: live edges, your open bets and today's games" aria-busy="true"></div>
@@ -38,7 +44,6 @@
       <button type="button" class="pg-dlab" id="gDay" title="Back to today"></button>
       <button type="button" class="ph-ic" id="gNext" aria-label="Next day"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <nav class="pg-lgs" id="gLgs" aria-label="League"></nav>
     <div id="gOut" aria-live="polite"></div>
   </section>
 </main>

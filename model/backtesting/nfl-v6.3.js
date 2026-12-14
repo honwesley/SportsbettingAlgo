@@ -59,13 +59,13 @@ function joinRows(games, nflRows, extraRows) {
   return games.filter(game => game.season >= OUTLINE_RULES.trainStart && nfl.has(game.game_id) && extra.has(game.game_id)).map(game => ({ game, nfl: nfl.get(game.game_id), extra: extra.get(game.game_id), season: game.season, week: game.week, kickoff_utc: game.kickoff_utc, game_id: game.game_id }));
 }
 
-function sourceNumber(text, fallback) { const match = String(text || '').match(/(?:minus|\-|\+\/\-|\+\/-|above)\s*(\d+(?:\.\d+)?)/i); return match ? Number(match[1]) : fallback; }
+function sourceNumber(text, fallback = NaN) { const match = String(text || '').match(/(?:minus|\-|\+\/\-|\+\/-|above)\s*(\d+(?:\.\d+)?)/i); return match ? Number(match[1]) : fallback; }
 
 function namedFeatures(row, market, baseline, mode, means, prior) {
   const n = row.nfl, x = row.extra, open = mode === 'open', values = {};
   const spec = prior[market], lineSpec = spec.find(item => item.name === 'line_level'), restSpec = spec.find(item => item.name === 'rest_diff');
-  const lineCenter = market === 'total' ? sourceNumber(lineSpec.source, 44) : 0;
-  const restCap = sourceNumber(restSpec && restSpec.source, 7);
+  const lineCenter = market === 'total' ? sourceNumber(lineSpec.source) : 0;
+  const restCap = restSpec ? sourceNumber(restSpec.source) : Infinity;
   values.intercept = 1;
   values.line_level = market === 'total' ? baseline - lineCenter : baseline;
   values.qb_change_count = open ? 0 : n.qb_home_change + n.qb_away_change;
@@ -96,7 +96,7 @@ function target(row, market, line) { return market === 'total' ? row.game.total_
 function fittingTarget(row, market, line, prior) { const cap = prior.fixed_rules.target_winsorize_for_fitting; return clamp(target(row, market, line), -cap, cap); }
 function closeLine(row, market) { return market === 'total' ? row.game.total_line : row.game.spread_home; }
 function openLine(row, market, openers) { const item = openers.get(row.game_id); return item ? item[market] : NaN; }
-function neutralLine(prior, market) { return market === 'total' ? sourceNumber(prior.total.find(item => item.name === 'line_level').source, 44) : 0; }
+function neutralLine(prior, market) { return market === 'total' ? sourceNumber(prior.total.find(item => item.name === 'line_level').source) : 0; }
 
 function trainingMeans(rows, season) {
   const names = ['ctx_wind15', 'ctx_cold32', 'inj_ol_sum', 'inj_skill_sum', 'inj_def_sum', 'inj_ol_diff', 'inj_skill_diff', 'inj_front_diff', 'inj_secondary_diff'], result = {};
@@ -394,7 +394,7 @@ function reportText(report) {
 }
 
 function csvCell(value) { const text = value == null ? '' : String(value); return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text; }
-function betsCsv(bets) { const columns = ['game_id', 'season', 'week', 'mode', 'model', 'market', 'side', 'line', 'close_line', 'correction', 'odds', 'result', 'clv']; return columns.join(',') + '\n' + bets.map(row => columns.map(name => csvCell(row[name])).join(',')).join('\n') + '\n'; }
+function betsCsv(bets) { const columns = ['prior_sha256', 'game_id', 'season', 'week', 'mode', 'model', 'market', 'side', 'line', 'close_line', 'correction', 'odds', 'result', 'clv']; return columns.join(',') + '\n' + bets.map(row => columns.map(name => csvCell(row[name])).join(',')).join('\n') + '\n'; }
 
 function writeOutputs(report, bets) {
   fs.mkdirSync(RESULT_DIR, { recursive: true });
@@ -425,7 +425,7 @@ async function main() {
   const settings = { halfLife: ridgeTuning.chosen.halfLife, lambda: ridgeTuning.chosen.lambda, weightDecay: mlpTuning.chosen.weightDecay }, walked = walkForward(rows, data.nfl, data.openers, data.previousQb, settings, prior, data.games);
   const tests = headlineTests(walked.predictions, prior), verdict = verdicts(walked.predictions, tests, prior), latest = latestFit(rows, settings, prior), weights = writeWeights(latest, settings, priorInfo, verdict);
   const report = { model: prior.model, generated_at: new Date().toISOString(), prior_sha256: priorInfo.sha256, outline_rules: OUTLINE_RULES, isolation, settings, tuning: { ridge: ridgeTuning, mlp: mlpTuning }, coverage: openerCoverage(rows, data.openers), tests, verdicts: verdict, exploration: exploration(walked.predictions, prior), ablations: ablations(rows, settings, prior), permutations: permutationRank(walked.predictions, args.permutations), latest_weights: weights.ridge, weights_by_season: weightsBySeason(walked.fits), fence_streak: weights.fence_streak };
-  const bets = ['ridge', 'mlp', 'v62'].flatMap(model => ['total', 'spread'].flatMap(market => betsFromPredictions(walked.predictions, model, market, prior)));
+  const bets = ['ridge', 'mlp', 'v62'].flatMap(model => ['total', 'spread'].flatMap(market => betsFromPredictions(walked.predictions, model, market, prior))).map(row => ({ prior_sha256: priorInfo.sha256, ...row }));
   console.log(reportText(report)); writeOutputs(report, bets);
 }
 

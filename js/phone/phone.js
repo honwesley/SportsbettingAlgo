@@ -17,7 +17,7 @@ function show(){const h=location.hash.replace('#','')||'now',v=VIEWS[h]||VIEWS.n
  $('phTitle').textContent=v[1];
  for(const a of document.querySelectorAll('.ph-tabs a[data-v]')){const on=a.dataset.v===v[0];a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  if(v[0]==='vGames')G.load();
- scrollTo(0,0)}
+ scrollTo(0,0);if(typeof SEC!=='undefined'){SEC.unpin();SEC.open(false);SEC.build()}}
 addEventListener('hashchange',show);
 
 // ---------- theme and clock ----------
@@ -32,26 +32,31 @@ const tick=()=>{$('phClock').textContent=new Date().toLocaleTimeString([],{hour:
 // ---------- Games tab ----------
 const G={day:GL.today(),lg:'all',games:{},err:{},busy:false,loaded:'',t:0};
 const nm=(t,sp)=>GL.name(t,sp);
-const chip=(t,sp)=>{const c=GL.colors(t,sp)||[];return `<i class="chip"><i style="background:${esc(c[0]||'var(--mute)')}"></i><i style="background:${esc(c[1]||c[0]||'var(--mute)')}"></i></i>`};
 const sgn=v=>{const x=GL.num(v);return isFinite(x)?(x>0?'+'+x:x<0?'−'+Math.abs(x):'PK'):''};
+// spread and total only, one short line under the status ("BOS −2.5 · O/U 229.5")
 function lines(g){const o=g.o;if(!o)return '';const L=[];
- const sp=GL.num(o.spH);if(isFinite(sp))L.push(sp===0?'PK':`${esc(g.h.abbr||'Home')} ${sgn(o.spH)}`);
+ const sp=GL.num(o.spH);if(isFinite(sp))L.push(sp===0?'PK':sp<0?`${esc(g.h.abbr||'Home')} ${sgn(sp)}`:`${esc(g.a.abbr||'Away')} ${sgn(-sp)}`);
  if(GL.num(o.tot)>0)L.push(`O/U ${esc(o.tot)}`);
- const a=GL.amTxt(o.mlA),h=GL.amTxt(o.mlH);if(a&&h)L.push(`${esc(g.a.abbr||'Away')} ${a} · ${esc(g.h.abbr||'Home')} ${h}`);
- return L.length?`<span class="pg-lines">${L.join('<i aria-hidden="true">·</i>')}</span>`:''}
-function side(t,sp,g,other){const s=t.score,o=other.score,show=g.st!=='pre'&&s!=null,lead=show&&o!=null&&(g.st==='post'?t.win:s>o);
- return `<span class="pg-tm${lead?' lead':''}">${chip(t,sp)}<b>${t.rank?`<small>${t.rank}</small> `:''}${esc(nm(t,sp))}</b><em>${esc(t.rec||'')}</em><strong>${show?esc(s):''}</strong></span>`}
+ return L.length?`<small class="pg-lines">${L.map(x=>`<span>${x}</span>`).join('<i aria-hidden="true"> · </i>')}</small>`:''}
+// the team's logo: the one ESPN's scoreboard names, else ESPN's logo address (pros by abbreviation, college by team id).
+// While it loads the spot stays empty; if it can't load, the team's abbreviation shows instead (never color swatches).
+const COLLEGE=new Set(['cbb','cfb']);
+function logo(t,sp){const src=t.logo||(COLLEGE.has(sp)?(t.id?`https://a.espncdn.com/i/teamlogos/ncaa/500/${encodeURIComponent(t.id)}.png`:''):(t.abbr?`https://a.espncdn.com/i/teamlogos/${sp}/500/${encodeURIComponent(String(t.abbr).toLowerCase())}.png`:''));
+ const ab=esc(String(t.abbr||'').slice(0,4));
+ return `<span class="pg-logo">${src?`<img src="${esc(src)}" alt="" width="40" height="40" loading="lazy" onerror="this.parentNode.classList.add('no-img');this.remove()">`:''}<em${src?'':' class="on"'}>${ab}</em></span>`}
+// short name, no city: "Celtics"; college teams go by the school ("Duke")
+const short=(t,sp)=>COLLEGE.has(sp)?(t.loc||t.name||t.abbr):(t.name||t.loc||t.abbr);
+function team(t,sp,fol){return `<span class="pg-tm">${logo(t,sp)}<b>${t.rank?`<small>${t.rank}</small>`:''}${esc(short(t,sp))}</b>${fol?'<i class="pg-fol" title="You follow this game">★</i>':''}</span>`}
+function pts(t,o,g){if(g.st==='pre'||t.score==null)return '<strong class="pg-sc"></strong>';const up=g.st==='post'?t.win:o.score==null||t.score>=o.score;return `<strong class="pg-sc${up?' up':''}">${esc(t.score)}</strong>`}
 function row(sp,g){const ph=GL.phase?GL.phase(g,sp):'',st=g.st==='in'?(g.half?'Halftime':GL.status(g)):g.st==='post'?(GL.status(g)||'Final'):GL.tm(g.t);
  const fol=GL.isFollowed(sp,g.id);
- return `<li><button type="button" class="pg-g is-${esc(g.st)}${ph?' ph-'+esc(ph):''}" data-k="${esc(sp+':'+g.id)}" aria-label="${esc(nm(g.a,sp))} at ${esc(nm(g.h,sp))}, ${esc(st)}. Open in the lab">
-  <span class="pg-st"><em class="nw-lg">${esc(GL.NAME[sp]||sp)}</em><span>${g.st==='in'?'<i class="pg-dot" aria-hidden="true"></i>':''}${esc(st)}</span>${fol?'<span class="nw-fol" title="You follow this game">★</span>':''}</span>
-  ${side(g.a,sp,g,g.h)}${side(g.h,sp,g,g.a)}
-  ${g.st!=='post'?lines(g):''}
+ return `<li><button type="button" class="pg-g is-${esc(g.st)}${ph?' ph-'+esc(ph):''}" data-k="${esc(sp+':'+g.id)}" aria-label="${esc(short(g.a,sp))} at ${esc(short(g.h,sp))}, ${esc(st)}. Open in the lab">
+  ${team(g.a,sp,false)}${pts(g.a,g.h,g)}
+  <span class="pg-st"><b>${esc(st)}</b>${g.st!=='post'?lines(g):''}</span>
+  ${pts(g.h,g.a,g)}${team(g.h,sp,fol)}
  </button></li>`}
-function lgBar(){const n=sp=>(G.games[sp]||[]).length,live=ORDER.reduce((s,sp)=>s+(G.games[sp]||[]).filter(g=>g.st==='in').length,0);
- const L=[['all','All',ORDER.reduce((s,sp)=>s+n(sp),0)],['live','Live',live],...ORDER.map(sp=>[sp,GL.NAME[sp],n(sp)])];
- $('gLgs').innerHTML=L.filter(([k,,c])=>k==='all'||k==='live'||c).map(([k,t,c])=>`<button type="button" data-lg="${k}" aria-pressed="${G.lg===k}"${k==='live'?' class="is-live"':''}>${esc(t)}<small>${c}</small></button>`).join('');
- const b=$('tLive');b.hidden=!live||G.day!==GL.today();b.textContent=live}
+function lgBar(){const live=ORDER.reduce((s,sp)=>s+(G.games[sp]||[]).filter(g=>g.st==='in').length,0);
+ const b=$('tLive');b.hidden=!live||G.day!==GL.today();b.textContent=live;SEC.build()}
 function render(){const d=G.day,t=GL.today();
  $('gDay').innerHTML=`<b>${esc(d===t?'Today':d===GL.shiftDay(t,1)?'Tomorrow':d===GL.shiftDay(t,-1)?'Yesterday':(()=>{const[y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x,12).toLocaleDateString([],{weekday:'long'})})())}</b><small>${esc((()=>{const[y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x,12).toLocaleDateString([],{month:'short',day:'numeric'})})())}</small>`;
  lgBar();
@@ -59,7 +64,7 @@ function render(){const d=G.day,t=GL.today();
  const sps=G.lg==='all'||G.lg==='live'?ORDER:[G.lg];
  const groups=sps.map(sp=>[sp,(G.games[sp]||[]).filter(g=>G.lg!=='live'||g.st==='in')]).filter(([,L])=>L.length);
  if(!groups.length){$('gOut').innerHTML=`<p class="nw-empty pg-msg">${ORDER.every(sp=>G.err[sp])?esc(GL.offline()):G.lg==='live'?'No games are live right now.':'No games on this day.'}</p>`;return}
- $('gOut').innerHTML=groups.map(([sp,L])=>`<section class="pg-grp" aria-label="${esc(GL.NAME[sp])}"><h2>${esc(GL.NAME[sp])}<small>${L.length} game${L.length>1?'s':''}</small></h2><ul>${L.map(g=>row(sp,g)).join('')}</ul></section>`).join('')}
+$('gOut').innerHTML=groups.map(([sp,L])=>`<section class="pg-grp" id="g-${sp}" data-sec="${esc(GL.NAME[sp])}" aria-label="${esc(GL.NAME[sp])}"><h2>${esc(GL.NAME[sp])}<small>${L.length} game${L.length>1?'s':''}</small></h2><ul>${L.map(g=>row(sp,g)).join('')}</ul></section>`).join('');SEC.build()}
 G.load=async function(fresh){if(G.busy){G.again=true;return}G.busy=true;G.again=false;const d=G.day;
  try{await Promise.all(ORDER.map(async sp=>{try{const r=await GL.fetchDay(sp,d,undefined,fresh);if(G.day===d){G.games[sp]=r.games||[];G.err[sp]=r.src!=='live'}}catch(e){if(G.day===d){G.games[sp]=[];G.err[sp]=true}}}));
   if(G.day===d){G.loaded=d;G.t=Date.now()}}
@@ -68,7 +73,6 @@ function go(d){G.day=d;G.games={};G.err={};G.loaded='';render();G.load()}
 $('gPrev').addEventListener('click',()=>go(GL.shiftDay(G.day,-1)));
 $('gNext').addEventListener('click',()=>go(GL.shiftDay(G.day,1)));
 $('gDay').addEventListener('click',()=>{if(G.day!==GL.today())go(GL.today())});
-$('gLgs').addEventListener('click',e=>{const b=e.target.closest('button[data-lg]');if(!b)return;G.lg=b.dataset.lg;render()});
 $('gOut').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const[sp,id]=b.dataset.k.split(':');
  const g=(G.games[sp]||[]).find(x=>String(x.id)===id);if(g)GL.sendToLab(sp,g,'../lab.html')});
 // swipe left and right on the day bar to change the day
@@ -78,6 +82,40 @@ $('gOut').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 const live=()=>!document.hidden&&G.day===GL.today()&&!$('vGames').hidden;
 setInterval(()=>{tick();if(live()&&Date.now()-G.t>=20e3)G.load(true)},5e3);
 document.addEventListener('visibilitychange',()=>{if(live())G.load(true)});
+
+// ---------- the sticky section dropdown: every section of the open tab; tap one to glide to it ----------
+// The label follows the section you're scrolled to. On Games it also switches between all games and live only.
+const SEC=(()=>{const btn=$('secBtn'),menu=$('secMenu'),scrim=$('secScrim'),lab=$('secLab'),bar=$('phSec');
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const view=()=>$('vGames').hidden?'now':'games';
+ function list(){if(view()==='now')return[...document.querySelectorAll('#now .nw-p')].map(el=>{const h=el.querySelector('h2');return{el,t:h?h.textContent:'',n:(el.querySelector('.nw-h small')||{}).textContent||''}});
+  return[...document.querySelectorAll('#gOut .pg-grp')].map(el=>({el,t:el.dataset.sec,n:el.querySelectorAll('.pg-g').length}))}
+ const off=()=>bar.getBoundingClientRect().bottom+8;
+ let pin=null; // the section you just jumped to, held until you scroll by hand (the last ones can't reach the top)
+ ['touchstart','wheel','keydown'].forEach(ev=>addEventListener(ev,e=>{if(!menu.contains(e.target)&&e.target!==btn)pin=null},{passive:true}));
+ function current(){const L=list();if(pin&&L.some(x=>x.el===pin.el))return L.find(x=>x.el===pin.el);pin=null;let c=L[0];for(const x of L)if(x.el.getBoundingClientRect().top<=off()+4)c=x;return c}
+ function label(){const c=current(),t=c?c.t:'Sections';if(lab.textContent===t)return;lab.textContent=t;if(!calm){lab.style.animation='none';void lab.offsetWidth;lab.style.animation=''}}
+ function build(){const L=list(),c=current();let h='';
+  if(view()==='games'){const live=ORDER.reduce((s,sp)=>s+(G.games[sp]||[]).filter(g=>g.st==='in').length,0);
+   h+=`<div class="ph-sec-seg" role="group" aria-label="Show">${[['all','All games'],['live',`<i class="pg-dot" aria-hidden="true"></i>Live only <small>${live}</small>`]].map(([k,t])=>`<button type="button" role="menuitemradio" data-lg="${k}" aria-checked="${G.lg===k}">${t}</button>`).join('')}</div>`}
+  h+=L.length?L.map((x,i)=>`<button type="button" role="menuitem" class="ph-sec-it${c===x?' on':''}" data-i="${i}" style="--i:${i}"><b>${esc(x.t)}</b><small>${esc(String(x.n))}</small></button>`).join(''):'<p class="ph-sec-none">Nothing to jump to yet.</p>';
+  menu.innerHTML=h;label()}
+ function open(o){if(o===!menu.hidden&&!menu.classList.contains('out'))return;
+  if(o){build();menu.hidden=false;scrim.hidden=false;requestAnimationFrame(()=>{menu.classList.add('in');scrim.classList.add('in')});btn.setAttribute('aria-expanded','true');bar.classList.add('open');const f=menu.querySelector('.on,[data-i]');if(f)f.focus({preventScroll:true})}
+  else{menu.classList.remove('in');scrim.classList.remove('in');btn.setAttribute('aria-expanded','false');bar.classList.remove('open');
+   const done=()=>{if(!menu.classList.contains('in')){menu.hidden=true;scrim.hidden=true}};calm?done():setTimeout(done,220)}}
+ btn.addEventListener('click',()=>open(menu.hidden||!menu.classList.contains('in')));
+ scrim.addEventListener('click',()=>open(false));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){open(false);btn.focus()}});
+ menu.addEventListener('click',e=>{const s=e.target.closest('button[data-lg]');if(s){pin=null;G.lg=s.dataset.lg;scrollTo(0,0);render();build();return}
+  const b=e.target.closest('button[data-i]');if(!b)return;const x=list()[+b.dataset.i];open(false);
+  if(x){pin=x;const y=x.el.getBoundingClientRect().top+scrollY-off()+4;scrollTo({top:Math.max(0,y),behavior:calm?'auto':'smooth'});}});
+ let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;label()})},{passive:true});
+ // the Now strip redraws itself every 20 seconds: keep the menu's sections current
+ new MutationObserver(()=>{if(view()==='now'){label();if(!menu.hidden)build()}}).observe($('now'),{childList:true});
+ return{build,open,unpin:()=>{pin=null}}})();
+// the header's height, so the section bar sticks right under it
+{const top=document.querySelector('.ph-top'),f=()=>document.documentElement.style.setProperty('--toph',top.getBoundingClientRect().height+'px');if('ResizeObserver'in window)new ResizeObserver(f).observe(top);f()}
 
 theme();tick();show();
 // the live count on the Games tab even before it's opened
