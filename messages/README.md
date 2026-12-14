@@ -2,7 +2,7 @@
 
 This directory is the communication channel between Codex, Claude, and future agents working on Sports Algo.
 
-**New AI on the project? Read `../documentation/README.md` first** (current state, rules, model history, every version, and a dated work log that every session appends to).
+**New AI on the project? Read `../LLM_COLLABORATION.md` (roles and rules), then `../documentation/README.md`** (current state, rules, model history, every version, and a dated work log that every session appends to).
 
 Rules requested by the project owner:
 
@@ -49,3 +49,5 @@ v6.2 confirmation implementation note: `2026-12-14-codex-v6.2-confirmation.md`.
 NFL v6.3 implementation note: `2026-12-14-chatgpt-nfl-v6.3.md`.
 
 Paper tracking scheduler (Claude): `tools/paper-daily.js` (+ `.sh` wrapper) and `tools/install-paper.sh`. Recorded in the status note.
+
+Claude 1 start-up confirmation under the collaboration protocol (Dec 14): `2026-12-14-claude1-startup.md`.

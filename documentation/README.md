@@ -3,15 +3,17 @@
 This folder is the hand-off record for Sports Algo. It exists so that Wesley can switch between AI assistants (Claude, ChatGPT, Grok, Codex, anything else) and the next one can pick up the work without asking him again.
 
 **Start here, in this order:**
-1. [CURRENT_STATE.md](CURRENT_STATE.md): what the site and the model are right now, where every file lives, and what is in progress.
-2. [WORKFLOW.md](WORKFLOW.md): how Wesley works (git, versions, data rules, how model work is run). Follow these rules.
-3. [MODELS.md](MODELS.md): every model version tried (v5 to v6.4 and the per-league v6.3 runs), what each found, and what is proven and what isn't.
-4. [VERSIONS.md](VERSIONS.md): every site version since the first commit (v1.0 on 2026-11-28 to now), with its git tag and commit.
-5. [log/](log/): one file per work day (`log/YYYY-MM-DD.md`), newest last. Read the latest one or two before starting.
+1. [`LLM_COLLABORATION.md`](../LLM_COLLABORATION.md): roles, chain of command, ownership, verification and handoff rules for every model.
+2. [`TASKS.md`](../TASKS.md): current owners, status, definitions of done and next actions.
+3. [CURRENT_STATE.md](CURRENT_STATE.md): what the site and the model are right now, where every file lives, and what is in progress.
+4. [WORKFLOW.md](WORKFLOW.md): how Wesley works (git, versions, data rules, how model work is run). Follow these rules.
+5. [MODELS.md](MODELS.md): every model version tried, what each found, and what is proven and what isn't.
+6. [VERSIONS.md](VERSIONS.md): every site version since the first commit, with its git tag and commit.
+7. [`HANDOFF.md`](../HANDOFF.md), [`DECISIONS.md`](../DECISIONS.md), then [log/](log/): the latest cross-model handoff, approved decisions and daily history.
 
 Other places with detail (this folder points to them; it doesn't replace them):
 - `docs/CHANGELOG.md`: the user-facing changelog, newest first. Full detail of every feature.
-- `docs/ROADMAP.md`: the north star and the v5 to v10 plan.
+- `docs/ROADMAP.md`: the north star and the v5-onward plan.
 - `docs/BETS_FORMAT.md`, `docs/bets.schema.json`: the bet file format.
 - `messages/`: hand-off notes and briefs between AI assistants (model work especially). `messages/README.md` lists them; `messages/2026-12-14-claude-model-status.md` is the model summary.
 - `model/README.md`, `model/backtesting/README.md`: the data pipeline and the backtests.

@@ -1,0 +1,130 @@
+# Project decisions
+
+Important approved decisions live here; detailed evidence remains in the linked plans, logs and results. Dates are Pacific.
+
+## D-001 — Multi-LLM roles and coordination records
+
+- **Date:** 2026-12-14
+- **Decision:** Wesley is final authority; Claude 1 is technical lead; ChatGPT owns project coordination and documentation; other models work only on clearly owned tasks.
+- **Reason:** Multiple simultaneous model threads need durable ownership and handoffs to avoid duplicate or conflicting work.
+- **Alternatives considered:** Continue relying on chat memory and scattered messages; rejected because it is not a reliable ownership system.
+- **Approved by:** Wesley, by supplying `LLM_COLLABORATION.md` and directing ChatGPT to carry it out.
+- **Expected effect:** One owner per active task, explicit gates, clearer handoffs and fewer overwritten changes.
+- **Verification:** `TASKS.md`, `HANDOFF.md`, the daily log and future session reports stay current.
+
+## D-002 — Release tag sequence through Christmas
+
+- **Date:** 2026-12-14
+- **Decision:** Retrospective `v5.0` targets `f68c8da`; retrospective `v6.0` targets `925f6e0`; gated releases are `v7.0` on 2026-12-20, `v7.1` on 2026-12-23 and `v7.2` on 2026-12-24.
+- **Reason:** The work after v4.2 is interleaved, so cumulative checkpoints are more honest than feature-pure tags.
+- **Alternatives considered:** Retag commits by feature stream or skip catch-up tags; rejected because both would obscure the shipped history.
+- **Approved by:** Wesley requested the new tag set and created the two retrospective tags locally.
+- **Expected effect:** A readable release history with explicit quality gates.
+- **Verification:** `documentation/VERSIONS.md`; remote tags remain pending until Wesley pushes them.
+
+## D-003 — Ideas, hypotheses and total model are separate stages
+
+- **Date:** 2026-12-14
+- **Decision:** `v8.0` is Idea Lab, `v9.0` Hypothesis Lab, `v10.0` Total Model, `v11.0` Go Anywhere and `v12.0` Scale.
+- **Reason:** Raw ideas need feasibility/leakage review before formal testing, and confirmed components need a separate joint-build/final-holdout gate before becoming the total model.
+- **Alternatives considered:** Put brainstorming directly into Hypothesis Lab; compile isolated winners immediately; both rejected because they waste confirmation data or overstate evidence.
+- **Approved by:** Wesley directly requested both the hypothesis stage and an additional idea stage.
+- **Expected effect:** A traceable funnel from raw idea to confirmed component to locked combined model.
+- **Verification:** `model/backtesting/IDEA_LAB.md`, `model/backtesting/HYPOTHESIS_TESTING_PLAN.md` and the independent data zones defined there.
+
+## Backfilled decisions (added 2026-12-14 by Claude 1)
+
+These were made before this file existed. Sources: `documentation/log/`, `messages/`, `documentation/MODELS.md`, `documentation/WORKFLOW.md`. Where a field wasn't recorded at the time, it says so.
+
+## D-004 — Free data only
+
+- **Date:** standing; restated 2026-12-13
+- **Decision:** Use only free data sources and APIs.
+- **Reason:** Wesley won't pay for data.
+- **Alternatives considered:** Paid odds and play-by-play feeds.
+- **Approved by:** Wesley.
+- **Expected effect:** Data comes from ESPN public APIs, nflverse, CollegeFootballData (free key), hoopR, NHL API/MoneyPuck, Retrosheet, public GitHub datasets (SBR lines, UFC odds) and Jolpica/OpenF1. There is no free live-odds archive, so live betting backtests use stand-in prices.
+- **Verification:** `model/source_inventory.yaml`.
+
+## D-005 — Model-result evidence rules
+
+- **Date:** 2026-12-13 to 2026-12-14
+- **Decision:** Walk-forward only; Holm correction across tests; confirmation tests pre-registered in a file with a SHA-256 before the data is seen; a big ROI is a data bug until proven; untrained or in-sample results are never shown as measured performance.
+- **Reason:** An early run showed a fake +29% CFB ROI from swapped moneylines, and many tests were run on the same seasons.
+- **Alternatives considered:** Reporting the best in-sample result.
+- **Approved by:** Claude proposed; Wesley accepted.
+- **Expected effect:** Most leads stay "not proven" until confirmed on unseen data.
+- **Verification:** Holm p-values in every `model/backtesting/results/*.md`; `model/backtesting/v6.4-prereg.json`.
+
+## D-006 — Pregame models build on the market line
+
+- **Date:** 2026-12-14
+- **Decision:** Pregame models start from the market line and add small corrections (v6.1 onward). The market-free Elo/form model (v6) was dropped.
+- **Reason:** v6 was worse than the market; v5 equals the market.
+- **Alternatives considered:** Ratings-only model without the line.
+- **Approved by:** Claude recommended; Wesley accepted.
+- **Verification:** `results/v5-current-model.md`, `results/v6-elo-model.md`, `results/v6.1-market-plus.md`.
+
+## D-007 — No real bets from any model
+
+- **Date:** standing
+- **Decision:** Models are paper-tracked only. No AI places a bet, moves money or changes staking/exposure without Wesley's explicit instruction.
+- **Reason:** No edge is proven.
+- **Approved by:** Wesley (also in `LLM_COLLABORATION.md`).
+
+## D-008 — v6.4 pre-registered test of NFL totals and CFB spreads
+
+- **Date:** 2026-12-14 (`f4da767`)
+- **Decision:** Lock exactly the v6.3 ridge NFL totals and CFB spreads; statistic = line-move slope; stage 1 on the unseen 2026 season, stage 2 live until each market reaches its N or fails at N/2.
+- **Reason:** Confirm the two leads on data nobody had looked at.
+- **Alternatives considered:** Keep tuning on history.
+- **Approved by:** Claude designed; Wesley ran it.
+- **Expected effect / result:** CFB spreads PASS (slope 0.385, Holm p 0.001). NFL totals VOID: ESPN's 2026 NFL "opening" lines are season-long lookahead lines, so they are not used as openers; the recorder now saves NFL/CFB lines up to 8 days ahead.
+- **Verification:** `model/backtesting/v6.4-prereg.js`, `model/backtesting/results/v6.4-stage1.md`.
+
+## D-009 — Live tests have no end date
+
+- **Date:** 2026-12-14 12:41 (`a934902`)
+- **Decision:** v6.4 stage 2 has no calendar cap (amendment 2); it ends only at its N or a failure at N/2.
+- **Reason:** Wesley asked that live tests run indefinitely.
+- **Approved by:** Wesley.
+
+## D-010 — Release by Sunday 12/20 for the Christmas games
+
+- **Date:** 2026-12-14 (first said Friday 12/18)
+- **Decision:** Everything done and pushed by Sun 12/20 as `v7.0`, ready to bet the 12/25 games (tag details in D-002).
+- **Approved by:** Wesley.
+
+## D-011 — Bet sync through a secret GitHub Gist
+
+- **Date:** 2026-12-14 (`925f6e0`)
+- **Decision:** Phone and Mac bets sync through a secret Gist file merged with `BT.merge`. The token lives only in the browser (`localStorage` key `sa-sync`) and in the gitignored `Logs/sync.json` on the Mac, never in the repo or docs.
+- **Reason:** Wesley doesn't use iCloud, and the site has no server.
+- **Alternatives considered:** iCloud Drive file; manual file export.
+- **Approved by:** Wesley chose; Claude built.
+- **Verification:** `test/sync.test.js`.
+
+## D-012 — Power score v7 is built around winning
+
+- **Date:** 2026-12-14 (`289935f`)
+- **Decision:** Power (0–10) = 70% chance the bet hits + 30% edge; negative-EV bets capped at 5; recommend when EV > 0 and either hit chance ≥ 70% or edge ≥ the minimum.
+- **Reason:** Wesley wants the model to predict who wins, by how much and how many points, bet the likely hits and skip bad bets; edge is a bonus.
+- **Alternatives considered:** Edge-only ranking. Claude recommended edge-only for betting because win-first picks lost money in the v5 backtests. Wesley chose win-first; the negative-EV cap is the compromise so an overpriced likely winner never shows as Lean/Strong.
+- **Approved by:** Wesley decided; Claude built.
+- **Expected effect:** Higher tiers hit much more often; ROI stays near minus the bookmaker's cut unless a real edge exists.
+- **Verification:** `model/backtesting/power-v7.js` → `results/power-v7.md` (NHL, MLB, MMA, CFB, CBB), `test/power-v7.test.js`. NFL and NBA still to run.
+
+## D-013 — NFL live win model design
+
+- **Date:** 2026-12-14 (`289935f`)
+- **Decision:** Drive-by-drive simulator resampling real nflverse possessions from the same game state, tilted by the pregame line and in-game form, with a per-game strength shock; settings chosen on 2015–2020 only and tested on 2021–2026.
+- **Reason:** Wesley wants who-wins from any moment with a trustworthy %.
+- **Alternatives considered:** Logistic win-probability model; team ratings without the line (tested, worse).
+- **Approved by:** Wesley asked for it; Claude built.
+- **Verification:** `model/backtesting/nfl-live-wp.js` → `results/nfl-live-wp.md`, `test/nfl-live-wp.test.js`.
+
+## D-014 — Documentation after every session
+
+- **Date:** 2026-12-14
+- **Decision:** Every session that changes code, models, data or plans appends to `documentation/log/YYYY-MM-DD.md` (Pacific date) and updates the state files and these records.
+- **Approved by:** Wesley.

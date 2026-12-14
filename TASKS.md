@@ -1,0 +1,51 @@
+# Active tasks and ownership
+
+_Last updated: 2026-12-14 (Pacific). ChatGPT maintains this coordination ledger. Technical truth remains in the code, tests and linked result files._
+
+## In progress
+
+| Task | Owner | Objective | Status | Definition of done | Next step |
+|---|---|---|---|---|---|
+| Power score v7: NFL and NBA backtest (release plan #82) | Claude 1 | Same calibration/tier report as `results/power-v7.md` for NFL (v6.3 ridge) and NBA (v1 ridge) | Not started; due 12/15 | NFL and NBA sections in `results/power-v7.md`, walk-forward only, tests pass, `documentation/MODELS.md` updated | Add NFL and NBA prediction loaders to `model/backtesting/power-v7.js` |
+| NFL live win % in lab and phone, feeding the power score (#83) | Claude 1 | Show the drive simulator's win % on NFL games in `lab.html` and `m/game.html` and pass it to `power()` with live prices | Not started; due 12/16. Core model accepted by Claude 1 (see verdict below) | Lab/phone win % matches `tools/live-wp-nfl.js` for the same game state; tests pass | Measure the size of the possession table the simulator needs in the browser (nflverse data is Mac-only) and pick precomputed table vs. port |
+| v7.0 release gate | Claude 1 | Close the replay slice, automated test, desktop/phone QA, accessibility and performance gates | In progress | Every gate in `documentation/VERSIONS.md` is either passed or explicitly deferred with a reason; `v7.0` is not tagged early | Complete the live replay/CLV slice, then prepare test run 1 for 2026-12-19 |
+| Test run 1 and product QA | Wesley | Verify the real desktop/phone experience before v7.0 | Not started | Test run recorded; blocking issues fixed or explicitly deferred | Run the 2026-12-19 checklist after Claude 1 declares a release candidate |
+| Release-plan and documentation coordination | ChatGPT | Keep tasks, dates, owners, calendar and records consistent | In progress | `TASKS.md`, roadmap, version plan, current state, daily log and Apple Calendar agree | Reconcile this ledger after the active Claude technical thread finishes |
+
+## Planned / waiting
+
+| Task | Owner | Objective | Status | Definition of done | Next step |
+|---|---|---|---|---|---|
+| Live replay and CLV harness | Claude 2 (a separate Claude thread), assigned by Claude 1 on 2026-12-14 | Replay archived game states against timestamped `LiveOdds/` quotes (v7.0 gate) | Not started; due 12/18. Needs the recorder restarted so `Logs/archive/` fills (empty on 12/14; `LiveOdds/` has 12/13 and 12/14) | Contract: input = `Logs/archive/<league>/<date>/<id>.json.gz` + `LiveOdds/YYYY-MM-DD.jsonl(.gz)`; output = one row per update (game, time, state, model probability, quote, quote time) plus a scorecard (Brier, calibration, CLV); a quote is used only if its timestamp is at or before the state time; at least one finished game replays end to end in a test | Wesley restarts the recorder; Claude 2 reads `tools/game-archive.js` and `tools/live-odds.js` formats and confirms the contract before coding |
+| MLB totals lines fix (#84) | Claude 2, after the replay harness | Fix the misaligned SBR MLB totals join so MLB totals can be tested | Not started; due 12/17 (may slip after 12/20; not a v7.0 gate) | Hand-checked sample of 20 games matches; MLB rows rerun | Hand-check rows in `model/features/sbr-v63.js` output |
+| Phone profile charts | Claude 1 | Last missing phone feature: running P&L chart on the Bets tab, kept small | Not started; before test run 1 (12/19) | Chart works at phone width; offline cache still works | Add to `js/phone/views.js` |
+| Default max price (70%) under win-first | Wesley | Decide whether the 70% cap (blocks favorites above −233) stays | Waiting on decision | Decision recorded in `DECISIONS.md` | Claude 1 recommends deciding after the NFL/NBA power backtest |
+| v6.4 stage 2 and NBA totals paper tests | Automatic daily (`tools/paper-daily.js`); review Claude 1 | Live confirmation of CFB spreads/NFL totals; paper tracking of the NBA totals opening-line lead | In progress; no end date (D-009) | Each market reaches its pre-registered N or fails at N/2 | Weekly review; nobody retunes these models while they run |
+| v7.1 hardening release | Claude 1 | Ship only verified release fixes after test runs 2 and 3 | Planned for 2026-12-23 | Tests pass, documentation is current, tag gate passes | Begin only after v7.0 and test-run evidence |
+| v7.2 Christmas lock | Wesley | Record the Christmas slate, limits, recorder health and go/no-go decision | Planned for 2026-12-24 | Every gate in `documentation/VERSIONS.md` is recorded | Review v7.1 and make the go/no-go call |
+| v8.0 Idea Lab | ChatGPT with Wesley | Triage raw model ideas before confirmation data is spent | Planned kickoff 2026-12-27 | Ideas have stable IDs and Promote/Park/Merge/Reject/Needs-data dispositions | Create `model/backtesting/ideas/registry.json` from Wesley's first batch |
+| v9.0 Hypothesis Lab | Claude 1 | Confirm promoted ideas under frozen, multiplicity-aware tests | Waiting on v8 | Every hypothesis has a registered spec, untouched confirmation set and verdict | Start only with ideas marked Promote |
+| v10.0 Total Model | Claude 1 | Assemble confirmed components and test one locked model on a separate holdout | Waiting on v9 | Locked model passes its final-holdout gate before live paper tracking | Freeze the eligible component list after hypothesis verdicts |
+
+## Recently completed
+
+| Task | Owner | Result |
+|---|---|---|
+| Idea → hypothesis → total-model planning | ChatGPT | Added `model/backtesting/IDEA_LAB.md`, `HYPOTHESIS_TESTING_PLAN.md`, roadmap/version updates and Apple Calendar milestones; repository changes shipped in `289935f` |
+| Power score v7 and NFL live win model, core | Claude 1 | Committed in `289935f`; accepted by Claude 1 (verdict below) |
+| Collaboration protocol onboarding | ChatGPT | Added the supplied collaboration documents in `289935f`; established task, decision and handoff records in the following documentation batch |
+
+## Record map
+
+- Timeline and release gates: `docs/ROADMAP.md`, `documentation/VERSIONS.md`
+- Current implementation state: `documentation/CURRENT_STATE.md`
+- Model results (the existing `RESULTS.md` equivalent): `documentation/MODELS.md` and `model/backtesting/results/`
+- Daily work history: `documentation/log/YYYY-MM-DD.md`
+- Detailed technical handoffs and briefs: `messages/`
+- Latest cross-model handoff: `HANDOFF.md`
+- Important approved decisions: `DECISIONS.md`
+
+## Claude 1 acceptance verdicts
+
+- **2026-12-14, power score v7 (`289935f`): accepted for v7.0.** Evidence: `model/backtesting/results/power-v7.md` (walk-forward, closing prices, 5 leagues): probabilities are calibrated, and higher tiers hit far more often than the old edge tiers. 44/44 test files pass. Limitations: NFL and NBA not yet backtested; ROI is about minus the bookmaker's cut except MMA Lean (+13% on 141 bets, not proven); pregame spreads and totals score low because they are near coin flips at the close; MLB totals rows are known-bad data; the 70% max price works against win-first (Wesley to decide).
+- **2026-12-14, NFL live win model (`289935f`): accepted as a who-wins model, not as an edge model.** Evidence: `model/backtesting/results/nfl-live-wp.md` (settings chosen on 2015–2020, tested on 2021–2026, 1,631 games): calibrated (95–99% calls win about 95%, slightly overconfident at the very top); start of Q4 picks the winner 82% of the time. Limitations: NFL only; needs the Mac-only nflverse possession table; not yet in the lab or phone; stand-in betting return about −3% (no free live-odds archive).
