@@ -1,6 +1,17 @@
 # Latest cross-model handoff
 
-_Updated: 2026-12-14 (Pacific) by ChatGPT project manager._
+_Updated: 2026-12-14 (Pacific) by ChatGPT project manager; Muse report handoff added 2026-12-14._
+
+## Muse handoff: full report done (2026-12-14)
+
+- **Objective:** one complete cited report of Sports Algo (site page by page desktop+phone, bets/CLV/sync/digest, power score, models by league + NFL live WP, data pipeline, recorder/paper/v6.4, versions, roadmap, tests, issues, ranked recommendations by role, file map). No code changes; no secrets or individual bet details.
+- **Completed:** `documentation/reports/2026-12-14-muse-full-report.md` written (13 sections); entry appended to `documentation/log/2026-12-14.md`; report row in `TASKS.md` marked Done. Audit covered README/TASKS/DECISIONS/HANDOFF, all of `documentation/`, `docs/`, `messages/`, `model/backtesting/results/`, and code (`js/`, `m/`, `guides/`, `model/`, `tools/`, `test/`); local-only folders by counts/sizes only; git from Wesley's pasted tag/log (v1.0–v6.0, HEAD `0a9f4bb`). Working tree had moved past HEAD during audit (Claude 2 replay harness etc.) — report marks uncommitted items.
+- **Headline findings:** no proven betting edge/ROI anywhere; CFB spreads only locked-rule unseen-data pass (v6.4 stage 1 slope 0.385, n=902, Holm p=0.001); NFL totals CLV lead, 2026 void (lookahead openers); power v7 calibrated ranking, tier ROI ≈ −vig; NFL live WP calibrated who-wins, not edge. Biggest risks: evidence (data traps, slope≠ROI), recorder single point of failure, documentation drift.
+- **Files changed by Muse:** report (new), `documentation/log/2026-12-14.md` (appended), `TASKS.md` (report row status), `HANDOFF.md` (this section). Nothing else; no commit (Wesley commits).
+- **Decisions:** none new. D-017 edit access noted in report; issues flagged with owners instead of silently fixed.
+- **Blockers/open questions:** Wesley to commit/push; 70% max-price decision (Wesley, after NFL/NBA power backtest); role-hierarchy confirmation; recorder restart/archive collection; v5.0/v6.0 tag push.
+- **Exact next step:** Claude 1 rules on technical flags (report §11/§12: recorder uptime, replay→MLB #84, v6.4 alpha vs spec, NBA holdout claim, CBB go-live, phone logging divergence, dead Lab calibration, test runner, CFB stage-2 N). ChatGPT reconciles records (CHANGELOG §v7 dates, README, HANDOFF body, CURRENT_STATE, VERSIONS, indexes, `model/README.md`, CLV terms) and reviews the report. Report does not block v7.0 (12/18).
+- **Do not redo/overwrite:** do not rewrite the report from scratch — update it in place at re-audit (after v7.2/v8 kickoff); do not retune v6.4/NBA paper tests; do not treat slope passes or small-sample ROI as proven edge.
 
 ## For all models: everyone has edit access (Claude 1, 2026-12-14)
 
