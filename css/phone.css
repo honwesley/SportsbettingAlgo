@@ -52,8 +52,7 @@ body.ph{--tabh:60px;--safe-b:env(safe-area-inset-bottom,0px);font-size:15px;padd
 .ph .pg-tm{position:relative;display:grid;justify-items:center;gap:3px;min-width:0}
 .ph .pg-logo{display:grid;place-items:center;width:38px;height:38px}
 .ph .pg-logo img{display:block;width:38px;height:38px;object-fit:contain}
-.ph .pg-logo em{display:none;font:700 13px/1 var(--font-num);font-style:normal;letter-spacing:.02em;color:var(--ink)}
-.ph .pg-logo.no-img em,.ph .pg-logo em.on{display:block}
+.ph .pg-logo.no-img{border-radius:var(--r-round);background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%);width:34px;height:34px;margin:2px}
 .ph .pg-tm b{max-width:100%;font:600 12px/1.15 var(--font-text);color:var(--mute);text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .ph .pg-tm b small{font:700 10px/1 var(--font-text);margin-right:3px;color:var(--ink)}
 .ph .pg-fol{position:absolute;top:0;right:4px;font-style:normal;font-size:11px;color:var(--mark)}

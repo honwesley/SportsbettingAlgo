@@ -39,11 +39,11 @@ function lines(g){const o=g.o;if(!o)return '';const L=[];
  if(GL.num(o.tot)>0)L.push(`O/U ${esc(o.tot)}`);
  return L.length?`<small class="pg-lines">${L.map(x=>`<span>${x}</span>`).join('<i aria-hidden="true"> · </i>')}</small>`:''}
 // the team's logo: the one ESPN's scoreboard names, else ESPN's logo address (pros by abbreviation, college by team id).
-// While it loads the spot stays empty; if it can't load, the team's abbreviation shows instead (never color swatches).
+// While it loads the spot stays empty; only if it can't load does a circle in the team's two colors show instead.
 const COLLEGE=new Set(['cbb','cfb']);
 function logo(t,sp){const src=t.logo||(COLLEGE.has(sp)?(t.id?`https://a.espncdn.com/i/teamlogos/ncaa/500/${encodeURIComponent(t.id)}.png`:''):(t.abbr?`https://a.espncdn.com/i/teamlogos/${sp}/500/${encodeURIComponent(String(t.abbr).toLowerCase())}.png`:''));
- const ab=esc(String(t.abbr||'').slice(0,4));
- return `<span class="pg-logo">${src?`<img src="${esc(src)}" alt="" width="40" height="40" loading="lazy" onerror="this.parentNode.classList.add('no-img');this.remove()">`:''}<em${src?'':' class="on"'}>${ab}</em></span>`}
+ const c=GL.colors(t,sp)||[];
+ return `<span class="pg-logo${src?'':' no-img'}" style="--c1:${esc(c[0]||'var(--mute)')};--c2:${esc(c[1]||c[0]||'var(--mute)')}">${src?`<img src="${esc(src)}" alt="" width="40" height="40" loading="lazy" onerror="this.parentNode.classList.add('no-img');this.remove()">`:''}</span>`}
 // short name, no city: "Celtics"; college teams go by the school ("Duke")
 const short=(t,sp)=>COLLEGE.has(sp)?(t.loc||t.name||t.abbr):(t.name||t.loc||t.abbr);
 function team(t,sp,fol){return `<span class="pg-tm">${logo(t,sp)}<b>${t.rank?`<small>${t.rank}</small>`:''}${esc(short(t,sp))}</b>${fol?'<i class="pg-fol" title="You follow this game">★</i>':''}</span>`}
