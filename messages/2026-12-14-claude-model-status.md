@@ -28,7 +28,7 @@ Win-first (high-hit-rate) results: about break-even in the NFL, and −3% to −
 - Briefs: `2026-12-14-claude-v5-backtest-brief.md`, `-v5-review.md`, `-v6-elo-brief.md`, `-v6.1-features-brief.md`. Implementation note: `2026-12-14-codex-v6-elo-model.md`.
 
 ## Next
-1. Proposed (waiting on Wesley): bet only NFL totals and CFB spreads, test against opening lines, and paper-track live through the odds log.
+1. **v6.2 (in progress):** a pre-registered confirmation of the two leads (NFL totals, college spreads) at opening lines, and live paper tracking. Brief: `2026-12-14-claude-v6.2-confirmation-brief.md`. Opening lines: college from CFBD 2021+; NFL from ESPN odds records (`model/ingest/espn-core-odds.js`) for about 2014–2016 and 2023+, with none in nflverse.
 2. The other lever is earlier prices: opening lines (CFBD has `spreadOpen` for some books) and the live odds log (`tools/live-odds.js`), which also gives real CLV.
 3. Tables for NBA, NHL, MLB and college basketball once their downloads finish. hoopR files are parquet, so the NBA table needs a reader or the ESPN summaries instead.
 
@@ -38,6 +38,8 @@ Another AI writes the scripts from a brief, Wesley runs them in Terminal and pas
 Files changed by Claude in this step:
 - `messages/2026-12-14-claude-model-status.md`
 - `messages/2026-12-14-claude-v6.1-features-brief.md`
+- `messages/2026-12-14-claude-v6.2-confirmation-brief.md`
+- `model/ingest/espn-core-odds.js`, `test/espn-core-odds.test.js`
 - `messages/README.md`
 - `README.md`
 - `docs/CHANGELOG.md`

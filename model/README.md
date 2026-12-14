@@ -5,9 +5,10 @@ Everything for the betting model that isn't the website. The site's live model s
 - `backtesting/`: the model plans and specs, the 15-game-per-league baseline (`run-15-game-baseline.js`), and the backtests on the clean game tables with their results in `backtesting/results/`:
   - `v5-current-model.js`: the site's current model against 15 seasons of closing lines. It matches the market exactly (it's built on the line), and its edge is not proven.
   - `v6-elo-model.js`: Elo ratings plus a fitted margin model that doesn't see the line. It's worse than the market, with no signal beyond the line.
-  - `v6.1-market-plus.js` (to be written, see `messages/2026-12-14-claude-v6.1-features-brief.md`): the market line plus a feature correction.
+  - `v6.1-market-plus.js`: the market line plus a feature correction. Two leads, NFL totals and college spreads, not yet confirmed.
+  - `v6.2-confirm.js` (to be written, see `messages/2026-12-14-claude-v6.2-confirmation-brief.md`): a pre-registered test of those two leads at opening lines.
 - `ratings/elo.js`: team Elo ratings from earlier games only (v6).
-- `features/` (v6.1, to be written): pregame feature tables `data/features/<sport>.csv` (efficiency, rest, QB, injuries, talent).
+- `features/` (v6.1): pregame feature tables `data/features/<sport>.csv` (efficiency, rest, QB, injuries, talent).
 - `source_inventory.yaml`: every historical data source checked so far, with coverage, license and cost. Free sources only.
 - `ingest/`: downloaders. Each file goes to `data/raw/<source>/<sport>/<season>/` and is recorded in `data/manifests/<source>.jsonl` (URL, time, bytes, sha256). `data/` stays on this Mac and isn't uploaded.
   - `fetch.js`: the shared downloader. It's resumable, skips files it already has, retries with backoff, and never overwrites a raw file (old copies go to `versions/`).
@@ -19,6 +20,7 @@ Everything for the betting model that isn't the website. The site's live model s
   - `espn-odds.js`: ESPN game summaries for the pregame lines in them (spread, total, moneyline), any league. Lines start about 2016 (NHL about 2020). Thousands of requests a season.
   - `cfbd.js`: college football from CollegeFootballData with the free key. Per season: games, betting lines, advanced game stats, EPA by game, drives, pregame win probabilities, SP+/Elo/SRS/FPI (end-of-season, so they leak if used on that same season), recruiting, talent, FBS teams; then play-by-play week by week. 2011 to now is about 500 calls; it checks the free 1,000-a-month limit first and leaves the rest for next month.
   - `keys.js`: free API keys (CollegeFootballData so far). Keys live in `~/.sports-algo/<name>.key`, outside this project, so they never reach GitHub. `node model/ingest/keys.js check cfbd` tests one.
+  - `espn-core-odds.js`: ESPN's per-game odds records, kept for OPENING lines (NFL about 2014–2016 and 2023 on; nflverse has none). `--sport nfl|cfb`.
   - `cli.js`: shared `--from --to --only --sport --dry --pause` handling.
 - `build/`: turns raw downloads into one clean game table per league, `data/clean/<sport>/games.csv`, following `contracts/games.md` (every column is PREGAME or RESULT).
   - `common.js`: the column list, result columns, validation, CSV, coverage report.

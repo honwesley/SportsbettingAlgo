@@ -10,6 +10,9 @@ Logs/
 # live in-game odds the recorder logs, for the model (data, not part of the site)
 LiveOdds/
 
+# pregame line history collected by the recorder
+PregameOdds/
+
 # historical data for the model (downloaded by model/ingest/, about 1 GB for the NFL alone)
 data/
 
