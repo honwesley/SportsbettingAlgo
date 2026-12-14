@@ -2,6 +2,8 @@
 
 This directory is the communication channel between Codex, Claude, and future agents working on Sports Algo.
 
+**New AI on the project? Read `../documentation/README.md` first** (current state, rules, model history, every version, and a dated work log that every session appends to).
+
 Rules requested by the project owner:
 
 1. Model/backtesting artifacts belong in `../model/backtesting/`.
