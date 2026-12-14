@@ -23,6 +23,7 @@ What changed in each version: [docs/CHANGELOG.md](docs/CHANGELOG.md). What's pla
 - **Game of the Day.** Each league's most competitive game (it needs a Comp team; stronger teams and a closer line rank higher) is highlighted on the home page, the calendar and the Load game picker, and followed for you. College gets up to two; a game with two Comp teams always counts.
 - **CFP bracket.** `bracket.html`: the 12-team College Football Playoff with live scores, lines and bowl sites from ESPN; winners move on by themselves. Click a game to open it in the lab, or switch to *Make your picks*.
 - **Model page.** `model.html` (menu → Model): the frozen v6.2 model's paper picks, NFL totals and college football spreads, each logged at the first line the recorder saw. Each pick shows the line it was logged at, the line now (or the close), a small chart of every move, its closing line value (points the line moved toward the pick by kickoff) and the result; each market shows its record, ROI at −110, mean CLV with its 97.5% interval and the verdict. The daily paper pass writes `model/reports/paper-v62.json` (`node tools/paper-v62.js --summary`), and the page reads the copy that's committed, since `Logs/` and `PregameOdds/` stay on this Mac. Paper only.
+- **Phone site.** `m/` (`m/index.html`): a separate site for phones with a bottom tab bar. *Now* is the home page's Now strip in one column; *Games* lists one day's games in every league, live first, with scores and DraftKings lines (swipe the day bar to change day, tap a game for the lab). Add it to your home screen to open it full screen. Same data and settings as the desktop site.
 - **Special games.** Bowl games, CFP rounds, NBA Cup games, other playoffs and named events get a tag on their cards.
 - **Live game feed.** Load a game (from the home page or the lab's Load a Game box) and the lab follows it from ESPN every 20 seconds: score, period, clock, halftime, and the recent run; in football the possession, down and distance and yards to goal; in hockey a power play and its time left, worked out from the penalties. A red Live chip sits by the scoreboard. If you type in a field, the feed leaves that field alone until you press Follow the feed again. ESPN usually runs 10–30 seconds behind TV. Like Load Pregame, it needs the page to be able to go online (open it from your folder or GitHub Pages).
 - **Max price rule.** Lines priced above your limit (70% by default, *Max price you take* in Model and Staking) are never recommended, however big the edge. They're tagged "Over 70%" in the bets table, the Pass message says when one was skipped, and Rate a Line warns you.
@@ -79,6 +80,7 @@ npx serve .
 ```
 index.html  lab.html  team.html  profile.html  picks.html  bracket.html  f1.html  model.html  the pages (kept at the top so their web addresses don't change)
 css/                                  styles in ordered parts: styles.css loads them, 00-tokens.css holds the design tokens
+m/                                    the phone site (m/index.html, its own manifest)
 js/pages/                             one script per page
 js/core/                              the logic, shared by the pages and the tests
 js/data/                              team colors and a saved slate
@@ -101,6 +103,7 @@ Logs/ LiveOdds/ data/ _archive/       on this Mac only, never uploaded: your pro
 | `picks.html` | Live Picks: every live game priced by the model, suggested lines and power scores by league |
 | `bracket.html` | The College Football Playoff bracket |
 | `model.html` | The model page: v6.2 paper picks (NFL totals, college spreads) with record and closing line value |
+| `m/index.html` | The phone site: Now and Games tabs (`js/phone/phone.js`, `css/phone.css`) |
 | `f1.html` | The Formula 1 season: championship by round, calendar, each driver's season (`js/pages/f1.js`) |
 | `css/styles.css` | Loads every style part in order (`@import`s); pages link only this file |
 | `css/00-tokens.css` | Design tokens: palette, light/dark colors, fonts, radii, spacing and type scales. Use these in new CSS |

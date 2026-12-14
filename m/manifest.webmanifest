@@ -1,0 +1,14 @@
+{
+  "name": "Sports Algo",
+  "short_name": "Sports Algo",
+  "description": "Live betting model: best live edges, your open bets and today's games.",
+  "start_url": "./#now",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1216",
+  "theme_color": "#111318",
+  "icons": [
+    {"src": "../img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "../img/icon-180.png", "sizes": "180x180", "type": "image/png"}
+  ]
+}

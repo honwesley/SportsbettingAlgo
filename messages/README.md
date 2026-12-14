@@ -12,6 +12,8 @@ Rules requested by the project owner:
 
 **Start here for model work:** `2026-12-14-claude-model-status.md` (results so far, lessons, what's next). v6.2 is done (NFL totals confirmed at opening lines, college spreads not proven). Live paper tracking is running: see the status note.
 
+**NFL model v6.3 (Dec 14):** `2026-12-14-claude-nfl-model-outline.md` (what the model is, starting weights, fences, test plan; numbers in `../model/backtesting/nfl-v6.3-prior.json`) and `2026-12-14-claude-nfl-chatgpt-prompt.md` (prompt and files for ChatGPT to write the scripts). NFL comes before NBA for now.
+
 **NBA model (Dec 14):** `2026-12-14-claude-nba-model-plan.md`: what the model is, starting feature weights, test plan. Step 1 of 3.
 
 Original handoff: `2026-12-13-codex-backtesting-handoff.md`.
@@ -41,5 +43,7 @@ v6.1 market-plus implementation note: `2026-12-14-codex-v6.1-market-plus.md`.
 v6.2 brief (pre-registered confirmation of NFL totals and college spreads at opening lines, plus live paper tracking): `2026-12-14-claude-v6.2-confirmation-brief.md`.
 
 v6.2 confirmation implementation note: `2026-12-14-codex-v6.2-confirmation.md`.
+
+NFL v6.3 implementation note: `2026-12-14-chatgpt-nfl-v6.3.md`.
 
 Paper tracking scheduler (Claude): `tools/paper-daily.js` (+ `.sh` wrapper) and `tools/install-paper.sh`. Recorded in the status note.

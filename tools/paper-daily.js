@@ -16,3 +16,6 @@ step('College',['model/ingest/cfbd.js','--from',String(season),'--refresh','--on
 run('tools/paper-v62.js');
 run('tools/paper-v62.js','--report');
 run('tools/paper-v62.js','--summary'); // model/reports/paper-v62.json for the site's Model page (commit it to publish)
+run('model/features/nfl-extra.js');
+run('tools/paper-nfl.js');
+run('tools/paper-nfl.js','--report');
