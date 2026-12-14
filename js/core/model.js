@@ -65,7 +65,17 @@ function hkBase(I,cfg,tRem,L,curM,curT){
    else{dr=hkBackM(curM,curT,Tr,m=>m,ml.fa);src='live moneyline'}
    d=dr/reg*L}}
  return{mu0:d,src,T0:T,tsrc}}
-function model(I,cfg){if(cfg.poss==='mma')return mmaModel(I,cfg);if(cfg.poss==='mlb')return mlbModel(I,cfg);
+// Live win % calibration (D-021, Wesley approved 2026-12-14). Replays showed the live NBA win % is overconfident in every
+// period (says ~98%, home wins ~91%). Fix: p' = sigmoid(b * logit p), one slope per period (Q1..Q4, OT), fitted on
+// 2025-26 games only and tested on 2026-27 (Brier 0.170 -> 0.161; ESPN 0.157). Moneyline win % only: spreads and totals
+// are unchanged until the root cause is found. Turn off with I.cal=false (lab/Live Picks setting "cal").
+// Source: model/backtesting/nba-live-calibration.js -> results/nba-live-calibration.json.
+const WIN_CAL={NBA:[.627,.588,.574,.530,.482]};
+const calW=(r,w)=>{const b=r&&r.cal;if(!b||!(w>0&&w<1))return w;return 1/(1+Math.exp(-b*Math.log(w/(1-w))))};
+function model(I,cfg){const r=baseModel(I,cfg),k=cfg&&WIN_CAL[cfg.name];
+ if(k&&r&&I.cal!==false){const per=Math.min(5,Math.max(1,+I.period||1));r.cal=k[per-1]}
+ return r}
+function baseModel(I,cfg){if(cfg.poss==='mma')return mmaModel(I,cfg);if(cfg.poss==='mlb')return mlbModel(I,cfg);
  const L=cfg.per*cfg.len,ck=Math.max(0,I.clock);let tRem,el;
  if(I.period<=0){tRem=L;el=0}
  else if(I.period<=cfg.per){const c=Math.min(ck,cfg.len);tRem=(cfg.per-I.period)*cfg.len+c;el=L-tRem}
@@ -379,7 +389,7 @@ const verdict=x=>!isFinite(x)?'':x>=8?'Strong':x>=6?'Lean':x>4?'Fair':x>2?'Weak'
 // o = {yn: Yes/No contracts, mlTeam/spTeam: 'h'|'a' team the contract asks about}
 // In Yes/No mode there are no pushes: a tie on the number settles NO.
 function price(I,r,names,o={}){
- const yn=!!o.yn,fee=isFinite(o.fee)?o.fee:0,{pm,pt}=r.D,p0=pm.get(0)||0,wH=sumIf(pm,m=>m>0)+p0/2,sides=[];
+ const yn=!!o.yn,fee=isFinite(o.fee)?o.fee:0,{pm,pt}=r.D,p0=pm.get(0)||0,wH=calW(r,sumIf(pm,m=>m>0)+p0/2),sides=[];
  const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
  const add=(key,grp,label,listed,fair,w,push,yes)=>{const l=Math.max(0,1-w-push),mp=w+l>0?w/(w+l):0;
   const x={key,grp,label,listed,fair,w,push,mp,yes};
@@ -415,7 +425,7 @@ function price(I,r,names,o={}){
 // Power score: see power() above (mostly the chance the bet hits, plus edge as a bonus; bad bets capped at 5).
 function rate(r,S,yn,fee=0){
  const{pm,pt}=r.D,p0=pm.get(0)||0;let w,pu=0;
- if(S.mkt==='ml'){const wH=sumIf(pm,m=>m>0)+p0/2;w=S.pick==='a'?1-wH:wH}
+ if(S.mkt==='ml'){const wH=calW(r,sumIf(pm,m=>m>0)+p0/2);w=S.pick==='a'?1-wH:wH}
  else if(S.mkt==='sp'){if(!isFinite(S.line))return null;const d=S.pick==='a'?-1:1;w=sumIf(pm,m=>d*m+S.line>0);pu=sumIf(pm,m=>d*m+S.line===0)}
  // range: the total lands strictly between lo and hi (a total on either number is outside; no pushes)
  else if(S.mkt==='rng'){if(!(S.lo<S.hi))return null;w=sumIf(pt,t=>t>S.lo&&t<S.hi)}
@@ -443,4 +453,4 @@ function recommend(P,I){
  return{best:good[0]||null,others:good.slice(1),near,capped,cap,count:ok.length};
 }
 
-if(typeof module!=='undefined')module.exports={mmaProps,MMA_KO,mlbModel,mlbTable,mlbPlay,mlbTrans,MLB,mmaModel,mmaW,pbin,MMA_W,hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,hitScore,edgeScore,verdict,rate,HIT_W,BAD_CAP};
+if(typeof module!=='undefined')module.exports={mmaProps,MMA_KO,mlbModel,mlbTable,mlbPlay,mlbTrans,MLB,mmaModel,mmaW,pbin,MMA_W,hkMaps,hkOT,SPORTS,cdf,inv,num,toProb,toAm,fromProb,ep,epDD,parseDD,pair,parseClock,sumIf,model,dist,fairLine,price,recommend,power,hitScore,edgeScore,verdict,rate,HIT_W,BAD_CAP,WIN_CAL,calW,baseModel};

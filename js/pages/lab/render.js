@@ -83,7 +83,7 @@ function whyNot(team,v){const fb=R.cfg.poss==='fb';
  if(v===3)return'Only the team with the ball can kick a field goal';
  if(v===2)return'A safety only goes to the defense';
  return'Not possible'}
-const winH=r=>{const p0=r.D.pm.get(0)||0;return sumIf(r.D.pm,m=>m>0)+p0/2};
+const winH=r=>{const p0=r.D.pm.get(0)||0;return calW(r,sumIf(r.D.pm,m=>m>0)+p0/2)};  // calW: NBA win % calibration (model.js, D-021)
 function stats(){const{N,r,P,I}=R,be=r.D.best;
  $('stats').innerHTML=`<div class="stat"><small>${esc(N.h)} win</small><strong>${pct(P.wH)}</strong><div class="wp"><i style="width:${(P.wH*100).toFixed(1)}%"></i></div></div>
  <div class="stat"><small>Fair spread, ${esc(N.h)}</small><strong>${P.fairS===0?'PK':sgn(P.fairS)}</strong></div>

@@ -13,7 +13,9 @@
 // Steps (each call stays under the device's 3-minute limit):
 //   node model/backtesting/nba-live-calibration.js rows --season 2025 --every 3 --part 0 --parts 3   (then parts 1, 2)
 //   node model/backtesting/nba-live-calibration.js rows --season 2026 --every 1 --part 0 --parts 2   (then part 1)
-//   node model/backtesting/nba-live-calibration.js fit --fit 2025 --test 2026
+//   node model/backtesting/nba-live-calibration.js fit --fit 2025 --test 2026 [--no-intercept]
+// Chosen version (Claude 1, D-020): --no-intercept. A fitted home intercept (a = 0.16) came from last season's 57.5%
+// home win rate and didn't carry over (50.8% this season so far); the pregame line already prices home court.
 // Rows go to Logs/replay-cal/ (gitignored). Results: model/backtesting/results/nba-live-calibration.{md,json}.
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
@@ -51,7 +53,8 @@ function load(season) {
   const rows = []; for (const f of fs_) rows.push(...JSON.parse(fs.readFileSync(path.join(OUT, f))).rows);
   return rows;
 }
-function feats(r) { const L = logit(r[3]), q = qOf(r[1]), x = [1, 0, 0, 0, 0, 0]; x[q] = L; return x }
+let NO_A = false;                                                   // --no-intercept: a fixed at 0 (home edge already in the line)
+function feats(r) { const L = logit(r[3]), q = qOf(r[1]), x = [NO_A ? 0 : 1, 0, 0, 0, 0, 0]; x[q] = L; return x }
 function fitIRLS(rows) {
   let w = [0, 1, 1, 1, 1, 1];
   for (let it = 0; it < 25; it++) {
@@ -60,7 +63,7 @@ function fitIRLS(rows) {
       const x = feats(r), p = sig(x.reduce((s, v, j) => s + v * w[j], 0)), e = r[4] - p, v = p * (1 - p);
       for (let j = 0; j < 6; j++) { g[j] += e * x[j]; for (let k = 0; k < 6; k++) H[j][k] += v * x[j] * x[k] }
     }
-    for (let j = 0; j < 6; j++) H[j][j] += 1e-6;
+    for (let j = 0; j < 6; j++) H[j][j] += 1e-6 + (NO_A && j === 0 ? 1 : 0);
     const d = solve(H, g); w = w.map((v, j) => v + d[j]);
     if (Math.max(...d.map(Math.abs)) < 1e-8) break;
   }
@@ -83,13 +86,14 @@ function bins(rows, pf) {
   return B.map((b, k) => ({ bin: `${k * 10}-${k * 10 + 10}%`, n: b[0], mean_p: b[0] ? b[1] / b[0] : null, hit: b[0] ? b[2] / b[0] : null }));
 }
 function fit() {
+  NO_A = process.argv.includes('--no-intercept');
   const F = arg('fit'), T = arg('test'), fr = load(F), tr = load(T);
   const w = fitIRLS(fr);
   const raw = r => r[3], cal = r => apply(w, r), espn = r => r[5];
   const both = tr.filter(r => r[5] != null), games = s => new Set(s.map(r => r[0])).size;
   const res = {
     made: new Date().toISOString(), fit_season_folder: F, test_season_folder: T,
-    params: { a: w[0], b_Q1: w[1], b_Q2: w[2], b_Q3: w[3], b_Q4: w[4], b_OT: w[5] },
+    intercept: NO_A ? 'fixed at 0' : 'fitted', params: { a: w[0], b_Q1: w[1], b_Q2: w[2], b_Q3: w[3], b_Q4: w[4], b_OT: w[5] },
     fit: { games: games(fr), updates: fr.length, raw: score(fr, raw), calibrated: score(fr, cal) },
     test: { games: games(tr), updates: tr.length, raw: score(tr, raw), calibrated: score(tr, cal),
       espn_same_updates: { raw: score(both, raw), calibrated: score(both, cal), espn: score(both, espn) },
@@ -99,7 +103,7 @@ function fit() {
   const f3 = x => x == null ? '' : x.toFixed(3), P = res.params, t = res.test, e = t.espn_same_updates;
   const L = ['# NBA live win %: calibration fit (Claude 1, 2026-12-14)', '',
     `Script: \`model/backtesting/nba-live-calibration.js\`. Fit on season folder ${F} (every 3rd game), tested on ${T} (all regular/post-season games so far), which the fit never saw. Site live model at default settings (momentum 40), no live odds. Rows from the same game are correlated: ${t.games} independent test games, not ${t.updates}.`, '',
-    `Recalibration p' = sigmoid(a + b_q * logit(p)): a = ${f3(P.a)}, b by period Q1 ${f3(P.b_Q1)}, Q2 ${f3(P.b_Q2)}, Q3 ${f3(P.b_Q3)}, Q4 ${f3(P.b_Q4)}, OT ${f3(P.b_OT)} (b < 1 = pull toward 50%).`, '',
+    `Recalibration p' = sigmoid(a + b_q * logit(p)): a = ${f3(P.a)} (${res.intercept}), b by period Q1 ${f3(P.b_Q1)}, Q2 ${f3(P.b_Q2)}, Q3 ${f3(P.b_Q3)}, Q4 ${f3(P.b_Q4)}, OT ${f3(P.b_OT)} (b < 1 = pull toward 50%).`, '',
     '| Set | Games | Updates | Brier raw | Brier calibrated | Log loss raw | Log loss calibrated |', '|---|---|---|---|---|---|---|',
     `| Fit (${F}) | ${res.fit.games} | ${res.fit.updates} | ${f3(res.fit.raw.brier)} | ${f3(res.fit.calibrated.brier)} | ${f3(res.fit.raw.logloss)} | ${f3(res.fit.calibrated.logloss)} |`,
     `| **Test (${T})** | ${t.games} | ${t.updates} | ${f3(t.raw.brier)} | **${f3(t.calibrated.brier)}** | ${f3(t.raw.logloss)} | **${f3(t.calibrated.logloss)}** |`, '',

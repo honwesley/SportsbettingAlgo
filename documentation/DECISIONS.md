@@ -191,3 +191,13 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 - **Approved by:** Wesley (asked for it 2026-12-14); structure chosen by Claude 1. ChatGPT owns this record system as PM, so this changes its files' locations, not its role.
 - **Expected effect:** One place to read and one place to write; any model can catch up by reading the README, the task board and the newest messages.
 - **Verification:** No reference to an old path in code, tools, tests, prompts or living docs (grep); full test suite passes. Exception kept on purpose: the locked `model/backtesting/v6.4-prereg.json` still names the old message path, because editing it would change its pre-registered SHA-256.
+
+## D-021 — Recalibrate the live NBA win % (proposed; waits for Wesley)
+
+- **Date:** 2026-12-14
+- **Decision (proposed):** After the live model computes the NBA home win %, apply p' = sigmoid(b_q · logit p) with one slope per period, fitted on 2025-26 only: Q1 0.627, Q2 0.588, Q3 0.574, Q4 0.530, OT 0.482 (no intercept). Moneyline win % only; spreads and totals unchanged until the root cause is found. Kept as a setting so it can be turned off.
+- **Reason:** Claude 2's replay found the live NBA model overconfident (says ~2.6%, home wins ~9%; says ~98%, wins ~91%). On 2026-27, which the fit never saw (370 games, 118,272 updates), Brier goes 0.170 → 0.161 (ESPN's own win % 0.157) and every calibration bin lines up within a few points. Under win-first power (D-012) overconfident 95%+ calls score as near-certain hits, so this changes which NBA bets are recommended.
+- **Alternatives considered:** Fitted intercept too (rejected: it learned last season's 57.5% home win rate, this season is 50.8%, and the pregame line already prices home court); one slope for the whole game (worse late, where the shrink matters most); fix `sdM` instead (right long-term, too slow and risky before v7.0; tracked as a task); leave it (rejected: picks rest on inflated hit chances).
+- **Approved by:** Pending Wesley (it changes picks). Proposed by Claude 1.
+- **Expected effect:** Fewer heavy-favorite NBA live picks rated Strong; probabilities that mean what they say. No claim of betting profit.
+- **Verification:** `model/backtesting/nba-live-calibration.js` → `results/nba-live-calibration.md`; after implementing, replay 2026-27 must reproduce Brier ≈ 0.161; later, the replay against `LiveOdds/` checks it against the market.
