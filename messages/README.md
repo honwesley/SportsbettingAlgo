@@ -12,6 +12,8 @@ Rules requested by the project owner:
 
 **Start here for model work:** `2026-12-14-claude-model-status.md` (results so far, lessons, what's next). v6.2 is done (NFL totals confirmed at opening lines, college spreads not proven). Live paper tracking is running: see the status note.
 
+**NBA model (Dec 14):** `2026-12-14-claude-nba-model-plan.md`: what the model is, starting feature weights, test plan. Step 1 of 3.
+
 Original handoff: `2026-12-13-codex-backtesting-handoff.md`.
 
 Latest Claude notes: `2026-12-13-claude-v4.1-f1-and-docs.md` (F1 season page, doc links) and `2026-12-13-claude-folder-reorg.md` (new folder layout), `2026-12-13-claude-data-source-inventory.md` (15-year data sources; detail in `model/source_inventory.yaml`).

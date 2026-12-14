@@ -33,6 +33,9 @@ Win-first (high-hit-rate) results: about break-even in the NFL, and −3% to −
 2. The other lever is earlier prices: opening lines (CFBD has `spreadOpen` for some books) and the live odds log (`tools/live-odds.js`), which also gives real CLV.
 3. Tables for NBA, NHL, MLB and college basketball once their downloads finish. hoopR files are parquet, so the NBA table needs a reader or the ESPN summaries instead.
 
+## NBA (started Dec 14)
+Step 1 done: `2026-12-14-claude-nba-model-plan.md` (market-plus correction for spreads and totals; ridge vs a small plain-JS neural net; walk-forward 2019-20 to 2025-26, 2026-27 holdout; bet only at >=1.5 pts spread, >=2.0 pts total). Waiting on the NBA lines download (`node model/ingest/espn-odds.js --sport nba`), which was not in the folder on Dec 14. Next: build `data/clean/nba/games.csv` from ESPN summaries, then the backtest.
+
 ## How Wesley works
 Another AI writes the scripts from a brief, Wesley runs them in Terminal and pastes the output back, and Claude reviews it. Wesley commits himself (`git add .`). Free data sources only.
 
