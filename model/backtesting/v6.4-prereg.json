@@ -1,0 +1,100 @@
+{
+  "version": "v6.4",
+  "locked_at": "2026-12-14T20:30:00Z",
+  "document": "messages/2026-12-14-claude-v6.4-preregistration.md",
+  "purpose": "Confirm or kill the two leads that survived v6.3 robustness: NFL totals and college football spreads. No new model: the exact v6.3 ridge models with frozen settings.",
+  "markets": {
+    "nfl_total": {
+      "engine": "model/backtesting/nfl-v6.3.js",
+      "prior_file": "model/backtesting/nfl-v6.3-prior.json",
+      "prior_sha256": "c45dfbc360cdff5b66cbdb9e329d60b949a5f63e89791f9c98b0bcecdebe5367",
+      "model": "ridge",
+      "settings": {
+        "half_life": 8,
+        "lambda": 3000
+      },
+      "bet_threshold_pts": 1.8,
+      "history_open_seasons": [
+        2016,
+        2023,
+        2024,
+        2025
+      ],
+      "stage1_season": 2026,
+      "paper_log": "Logs/paper-nfl.jsonl",
+      "paper_model": "v6.3-ridge",
+      "paper_market": "total",
+      "sign": "move = close total - first total; positive correction = over",
+      "stage1_void": "2026 ESPN/DraftKings 'open' totals are season-long lookahead lines (posted before the season), so from week 3 the model's in-season features know things the opener didn't. Found right after the stage 1 run: 2026 weeks 3-18 total moves have SD 3.7-4.0 pts vs 1.5-2.4 in every earlier season, and 48-52% of spreads moved 3+ pts vs 9-18%. The NFL stage 1 PASS is void (not counted as a pass); NFL goes to stage 2 with no claim."
+    },
+    "cfb_spread": {
+      "engine": "model/backtesting/league-v6.3.js",
+      "prior_file": "model/backtesting/league-v6.3-prior.json",
+      "prior_sha256": "f3f90399f596a689f5a5f49dca00a0d2b4da6f00f14466b8bdb33594bdd314e9",
+      "model": "ridge",
+      "settings": {
+        "lambda": 10000
+      },
+      "bet_threshold_pts": 2.0,
+      "history_open_seasons": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "stage1_season": 2026,
+      "paper_log": "Logs/paper-cfb-v63.jsonl",
+      "paper_model": "ridge",
+      "paper_market": "spread",
+      "sign": "move = first home spread - close home spread; positive correction = home"
+    }
+  },
+  "primary_statistic": "OLS slope of the line move (first line to last line before kickoff, signed toward the model) on the model's correction computed at the first line. Every game counts, bet or not.",
+  "stage1": {
+    "name": "2026 holdout line-move test (data on disk, never looked at for this statistic)",
+    "test": "one-sided week-block bootstrap, H0 slope <= 0",
+    "bootstrap_reps": 2000,
+    "seed": 20261214,
+    "alpha_familywise": 0.05,
+    "multiplicity": "Holm across the 2 markets",
+    "outcomes": {
+      "pass": "slope > 0 and Holm-adjusted p < 0.05: lead confirmed on unseen data; goes on to stage 2",
+      "not_confirmed": "point estimate > 0 but not significant: stays in stage 2 paper tracking, no claim",
+      "fail": "point estimate <= 0: market dropped from v6.4 (paper rows still logged as shadow)"
+    }
+  },
+  "stage2": {
+    "name": "forward paper test from the lock time",
+    "eligible_row": "logged before kickoff, row time after locked_at, row logged at least 24 hours before kickoff, a recorded line at or before the row's log time exists, a last line before kickoff exists, prior SHA matches",
+    "min_lead_hours": 24,
+    "sample_size_rule": "N = ((1.96 + 0.8416) * sigma / (0.5 * beta_hist * sd_c))^2, rounded up to 25: beta_hist = historical move slope, sigma = residual SD of the move around that fit, sd_c = SD of the correction, all from history_open_seasons. Half the historical effect, because first findings shrink.",
+    "interim": "one look at N/2: futility only. Slope <= 0 at N/2 stops that market (FAIL). No early PASS.",
+    "final": "at N eligible rows: PASS if slope > 0 and one-sided week-block bootstrap p < Holm-adjusted 0.05 across the markets still running. Otherwise FAIL.",
+    "calendar_cap": "2028-02-15: if N is not reached, run the final test on what exists and label it UNDERPOWERED (no PASS possible below N/2).",
+    "secondary_reported_never_decisive": [
+      "bet CLV at the fixed thresholds (first line vs close)",
+      "closing-line slope (result minus close on correction)",
+      "ROI at -110 or the recorded price",
+      "CFB only: conference games, week 5+ (subset found while exploring; labelled exploratory)"
+    ],
+    "start_line": "the last recorded line at or before the time the row was logged (the number you could have taken when the model spoke), not the earliest line: an older line would let the model's newer features see news the line didn't have (the stage 1 NFL problem)."
+  },
+  "integrity": [
+    "No feature, threshold, lambda, half-life or market change under the v6.4 label. Any change is v6.5 and needs fresh forward data.",
+    "Weekly refits only with the frozen settings (--refit-only).",
+    "Paper logs are append-only; rows written after kickoff are ignored.",
+    "Every report prints this file's SHA-256; a different SHA means the result does not count."
+  ],
+  "amendments": [
+    {
+      "at": "2026-12-14T20:20:00Z",
+      "before_any_stage2_data": true,
+      "changes": [
+        "stage 1 NFL marked void (stage1_void), reason inside",
+        "stage 2 start line = line at log time; 24 h lead measured from log time"
+      ],
+      "unchanged": "every stage 1 rule, the models, thresholds, alpha, N formula, interim and cap"
+    }
+  ]
+}
