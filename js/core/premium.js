@@ -7,6 +7,7 @@
 // does not work (it gets hashed again). Even so, a determined visitor
 // can bypass client-side checks in devtools. Real premium needs a
 // server that checks the code and only then serves premium content.
+// Auto-unlock: a bet file carrying premiumCodeHash matching premium-users.json unlocks on load.
 // Generate codes with: node tools/premium-code.js "Name"
 //
 // Format (premium-users.json at repo root):
@@ -38,7 +39,10 @@
     } catch (e) { return null; }
   }
   function lockPremium() {
+    // Note: if the bet file / cached profile carries a matching premium
+    // hash, the next load auto-unlocks again (that is the point).
     try { localStorage.removeItem(KEY); } catch (e) {}
+    refreshBadge();
   }
   function sha256Hex(text) {
     if (!(root.crypto && root.crypto.subtle && root.TextEncoder)) {
@@ -87,6 +91,67 @@
       .catch(function (e) {
         return { ok: false, error: e.message || 'Unlock failed.' };
       });
+  }
+
+  // Auto-unlock from the bet file: sports-algo-bets.json carries
+  // premiumCodeHash + premiumName (hash only, never the plain code).
+  // If that hash matches a codeHash in premium-users.json, unlock.
+  function betsPremium(data) {
+    if (!data || typeof data !== 'object') return null;
+    var hash = data.premiumCodeHash || (data.owner && data.owner.premiumCodeHash);
+    var name = data.premiumName || (data.owner && data.owner.premiumName) ||
+               (data.owner && data.owner.name) || null;
+    hash = String(hash || '').trim().toLowerCase();
+    return /^[0-9a-f]{64}$/.test(hash) ? { hash: hash, name: name } : null;
+  }
+  function autoUnlockFromBets(data, usersUrl) {
+    var bp = betsPremium(data);
+    if (!bp) return Promise.resolve({ ok: false, error: 'No premium hash in bet data.' });
+    if (isPremium()) { refreshBadge(); return Promise.resolve({ ok: true, name: premiumUser(), already: true }); }
+    return fetch(usersUrl || USERS_URL, { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('Could not load premium users (' + r.status + ').');
+        return r.json();
+      })
+      .then(function (j) {
+        var user = ((j && j.users) || []).filter(function (u) {
+          return u && u.codeHash && String(u.codeHash).toLowerCase() === bp.hash;
+        })[0];
+        if (!user) return { ok: false, error: 'Bet-file premium hash not recognized.' };
+        var name = user.name || bp.name || 'premium';
+        try {
+          localStorage.setItem(KEY, JSON.stringify({
+            unlocked: true, name: name, at: Date.now(), via: 'bets-file'
+          }));
+        } catch (e) {}
+        refreshBadge();
+        return { ok: true, name: name, via: 'bets-file' };
+      })
+      .catch(function (e) { return { ok: false, error: e.message || 'Auto-unlock failed.' }; });
+  }
+  // Cached copy: profile/bets data already in this browser may carry the
+  // hash (sa-profile after a bet-file load; scan other cached objects too).
+  function autoUnlockFromCache(usersUrl) {
+    if (isPremium()) { refreshBadge(); return Promise.resolve({ ok: isPremium(), name: premiumUser() }); }
+    var found = null;
+    try {
+      var keys = [];
+      if (typeof localStorage !== 'undefined') {
+        for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      }
+      // Known keys first, then any other cached JSON object.
+      keys.sort(function (a, b) {
+        var rank = function (k) { return k === 'sa-profile' ? 0 : k === 'sa-bets' ? 1 : 2; };
+        return rank(a) - rank(b);
+      });
+      for (var j = 0; j < keys.length && !found; j++) {
+        if (!keys[j] || keys[j] === KEY) continue;
+        try { found = betsPremium(JSON.parse(localStorage.getItem(keys[j]) || 'null')); } catch (e) {}
+      }
+    } catch (e) {}
+    return found
+      ? autoUnlockFromBets({ premiumCodeHash: found.hash, premiumName: found.name }, usersUrl)
+      : Promise.resolve({ ok: false, error: 'No cached premium hash.' });
   }
   // Gate an element: if not premium, replace its content with an
   // unlock prompt; on success, reload so gated content renders.
@@ -171,6 +236,11 @@
     b.addEventListener('click', function () { togglePanel(b); });
     return b;
   }
+  function refreshBadge() {
+    if (typeof document === 'undefined' || !document.body) return;
+    document.querySelectorAll('.sa-premium-badge').forEach(function (b) { b.remove(); });
+    mountBadge();
+  }
   function mountBadge() {
     if (typeof document === 'undefined' || !document.body) return;
     injectPremiumStyle();
@@ -226,15 +296,17 @@
     document.body.appendChild(panel);
   }
   if (typeof document !== 'undefined') {
+    var boot = function () { mountBadge(); autoUnlockFromCache(); };
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', mountBadge);
-    } else mountBadge();
+      document.addEventListener('DOMContentLoaded', boot);
+    } else boot();
   }
 
   var api = {
     isPremium: isPremium, premiumUser: premiumUser,
     unlockPremium: unlockPremium, lockPremium: lockPremium,
-    requirePremium: requirePremium, mountUnlock: mountUnlock, mountBadge: mountBadge,
+    requirePremium: requirePremium, mountUnlock: mountUnlock, mountBadge: mountBadge, refreshBadge: refreshBadge,
+    autoUnlockFromBets: autoUnlockFromBets, autoUnlockFromCache: autoUnlockFromCache,
     sha256Hex: sha256Hex
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

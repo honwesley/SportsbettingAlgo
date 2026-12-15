@@ -48,7 +48,7 @@ const F={dir:null,h:null,st:'local'};
 const FS=BT.canFolder;
 const kv=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}})();
-function take(o){if(PAPER){PB.take(o);ALL=PB.shown(PB.load());return}const M=BT.merge(ALL,DEL,o.bets,o.deleted);ALL=M.bets;DEL=M.deleted;BT.save(ALL);BT.saveDel(DEL);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name})}
+function take(o){if(PAPER){PB.take(o);ALL=PB.shown(PB.load());return}const M=BT.merge(ALL,DEL,o.bets,o.deleted);ALL=M.bets;DEL=M.deleted;BT.save(ALL);BT.saveDel(DEL);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});if(o.premiumCodeHash){BT.setProfile({premiumCodeHash:o.premiumCodeHash,premiumName:o.premiumName||(o.owner&&o.owner.name)||''});if(window.Premium)Premium.autoUnlockFromBets(o)}}
 async function fileSync(){try{const t=await(await F.h.getFile()).text();if(t.trim())take(BT.fromFile(t));
   const w=await F.h.createWritable();await w.write(JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n');await w.close();F.st='file'}catch(e){F.st=e&&e.name==='NotAllowedError'?'reconnect':'local'}
  srcUI();render()}
@@ -73,7 +73,7 @@ function paperSrc(){const n=ALL.length,F=PB.F,f=`<b>${esc(F.h&&F.h.name||PB.FILE
   (!PB.canFile?`${esc(BT.FRAMED?'This preview can\'t save files.':BT.browserName+' can\'t save into a file by itself.')} <b>Download file</b> saves a copy.`
   :F.st==='ok'?`<span class="pf-dot on"></span>Saving automatically to ${f}.`:F.st==='ask'?`<span class="pf-dot"></span>Press <b>Save to file</b> to update ${f}.`:F.st==='err'?`<span class="pf-dot bad"></span>Couldn't save: ${esc(F.err)}`:`<span class="pf-dot"></span>Not in a file yet: <b>Save to file</b> and pick your Logs folder.`);
  $('pfCon').hidden=!PB.canFile||F.st==='ok';$('pfCon').textContent='Save to file';$('pfLoad').hidden=false;$('pfDl').hidden=false}
-window.addEventListener('sa-bets',e=>{if(PAPER)return;ALL=BT.load();DEL=BT.loadDel();profileUI();srcUI();render();if(e.detail&&(e.detail.dir||e.detail.file))fileInit()});
+window.addEventListener('sa-bets',e=>{if(window.Premium)Premium.autoUnlockFromCache();if(PAPER)return;ALL=BT.load();DEL=BT.loadDel();profileUI();srcUI();render();if(e.detail&&(e.detail.dir||e.detail.file))fileInit()});
 
 // ---------- name, starting bankroll, filters ----------
 const V={r:'all',l:'all',by:'league',sort:{k:'pnl',d:-1},hx:'all',pk:null,q:'',page:0,hs:{k:'at',d:-1},mo:null};

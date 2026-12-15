@@ -36,7 +36,7 @@ const PF=(()=>{const seen=new WeakMap(); // folder → {file name: the text last
  async function kind(dir){for(const[n,k]of[[BT.FOLDER.account,'folder'],[BT.FILE,'file']]){try{await dir.getFileHandle(n);return k}catch(e){}}return null}
  async function text(dir){const S=seen.get(dir)||{};seen.set(dir,S);const F={};
   for(const n of Object.values(BT.FOLDER))F[n]=await rd(dir,n,S);
-  const o=BT.fromFolder(F);if(o)return JSON.stringify(o);
+  const o=BT.fromFolder(F);if(o){if(!o.premiumCodeHash){try{const bf=JSON.parse(await(await(await dir.getFileHandle(BT.FILE)).getFile()).text());Object.assign(o,BT.premOf(bf))}catch(e){}}return JSON.stringify(o)}
   try{return await(await(await dir.getFileHandle(BT.FILE)).getFile()).text()}catch(e){return ''}}
  // nothing is written for someone who isn't logged in this visit (their teams and settings are put away)
  async function write(dir,t){if(!loggedIn()||!t.trim())return;const S=seen.get(dir)||{};seen.set(dir,S);const F=BT.toFolder(JSON.parse(t));
@@ -52,10 +52,11 @@ const PF=(()=>{const seen=new WeakMap(); // folder → {file name: the text last
  return{handle,text,write,kind,logsOf,home}})();
 const fileOf=r=>r.kind==='file'?r.h:PF.handle(r.h);
 const fileLabel=r=>r.kind==='file'?r.h.name:`your ${r.h.name} folder`;
-function take(o,detail){const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});
+const premTake=o=>{if(o&&o.premiumCodeHash){BT.setProfile({premiumCodeHash:o.premiumCodeHash,premiumName:o.premiumName||(o.owner&&o.owner.name)||''});if(window.Premium)Premium.autoUnlockFromBets(o)}};
+function take(o,detail){premTake(o);const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});
  fill();window.dispatchEvent(new CustomEvent('sa-bets',{detail:detail||{}}));return o.bets.length}
 // read the file into this browser and write the combined record back
-async function syncFile(fh){const t=await(await fh.getFile()).text();const o=t.trim()?BT.fromFile(t):null;if(o){const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});
+async function syncFile(fh){const t=await(await fh.getFile()).text();const o=t.trim()?BT.fromFile(t):null;if(o){premTake(o);const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});
   // keep the file's password (a login from before passwords, or set in another browser)
   if(o.owner&&o.owner.pass&&sameUser(BT.profile(),o.owner)&&(!BT.profile().pass||BT.profile().pass.sha256!==o.owner.pass.sha256))BT.setProfile({pass:o.owner.pass})}
  try{const w=await fh.createWritable();await w.write(JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n');await w.close();return{n:o?o.bets.length:0,saved:true}}catch(e){return{n:o?o.bets.length:0,saved:false}}}
@@ -94,7 +95,7 @@ function login(o,h,pass){const me=BT.profile(),who=o.owner&&o.owner.name?{name:o
  else{BT.save(o.bets);BT.saveDel(o.deleted);try{localStorage.removeItem(BT.PKEY)}catch(e){}}
  // your teams and settings: from the file, else (an older file) what this browser put away for you at the log-in card
  BT.applyPrefs(o.user||BT.stashFor(who),!same);BT.dropStash();
- const P=BT.setProfile({name:who.name||me.name,id:who.id||(same&&me.id)||newId(),pass:pass||(o.owner&&o.owner.pass)||null,...(o.owner&&o.owner.bank?{bank:o.owner.bank}:{})});
+ const P=BT.setProfile({name:who.name||me.name,id:who.id||(same&&me.id)||newId(),pass:pass||(o.owner&&o.owner.pass)||null,...(o.owner&&o.owner.bank?{bank:o.owner.bank}:{}),premiumCodeHash:o.premiumCodeHash||(same?me.premiumCodeHash:null)||null,premiumName:o.premiumName||(same?me.premiumName:'')||''});if(o.premiumCodeHash&&window.Premium)Premium.autoUnlockFromBets(o);else if(!same)try{localStorage.removeItem('sa-premium')}catch(e){}
  try{sessionStorage.setItem(SKEY,P.id);sessionStorage.setItem('sa-asked','1');localStorage.setItem(LKEY,JSON.stringify({name:P.name,file:h&&h.name||BT.FILE}))}catch(e){}
  return{n:o.bets.length,switched:!same,name:P.name}}
 const fileText=()=>JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n';
@@ -129,7 +130,7 @@ async function create(name,pw,pw2,dir){name=String(name||'').trim().slice(0,40);
  return{name,saved:!!h}}
 // log out: save into the file if this browser can, then forget this person's bets, name, teams and file here
 async function logout(){try{const r=await remembered();if(r&&await r.h.queryPermission({mode:'readwrite'})==='granted')await writeTo(await fileOf(r))}catch(e){}
- BT.save([]);BT.saveDel([]);BT.applyPrefs(null,true);BT.dropStash();try{localStorage.removeItem(BT.PKEY);localStorage.removeItem(LKEY);sessionStorage.removeItem(SKEY);sessionStorage.removeItem('sa-asked')}catch(e){}
+ BT.save([]);BT.saveDel([]);BT.applyPrefs(null,true);BT.dropStash();try{localStorage.removeItem(BT.PKEY);localStorage.removeItem('sa-premium');localStorage.removeItem(LKEY);sessionStorage.removeItem(SKEY);sessionStorage.removeItem('sa-asked')}catch(e){}
  await kvDel('betFile').catch(()=>{});await kvDel('logDir').catch(()=>{});location.reload()}
 // the log-in card: 1) pick your passkey file (the user name), 2) type its password (or set one).
 // forced: the start of a visit (it can't be dismissed); otherwise from the profile button

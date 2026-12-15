@@ -162,6 +162,9 @@ function stats(list){const S=summary(list),done=list.filter(b=>b.res&&b.res!=='v
   expected_profit:ss>0?exp:NaN,max_drawdown:dd,at_risk:S.risk,avg_edge:S.avgEdge,beat_market_rate:S.beat,avg_market_move:S.avgMove,beat_close_rate:S.beatClose,beat_close_n:S.clN,avg_clv_points:S.avgClvPts,avg_clv_price:S.avgClvPp}}
 // the password: a random salt and the SHA-256 of salt:password, kept in the owner block (not the password itself)
 const passOk=p=>!!(p&&p.salt&&p.sha256);
+// premium auto-unlock hash carried by the bet file (hash only, never a plain code)
+const premHash=h=>/^[0-9a-f]{64}$/i.test(String(h||'').trim())?String(h).trim().toLowerCase():null;
+const premOf=o=>{const h=o&&premHash(o.premiumCodeHash||(o.owner&&o.owner.premiumCodeHash));return h?{premiumCodeHash:h,premiumName:String(o.premiumName||(o.owner&&o.owner.premiumName)||(o.owner&&o.owner.name)||'').slice(0,60)||undefined}:{}};
 // everything else that's yours (My Teams, follows, settings and theme, views), kept in the file under "user"
 const USER_KEYS=['lll','sa-myteams','sa-follow','sa-follow-auto','sa-cal','sa-eq-by','sa-picks-view','sa-cfp-picks'];
 function userPrefs(){if(typeof localStorage==='undefined')return null;const u={};
@@ -170,12 +173,12 @@ function userPrefs(){if(typeof localStorage==='undefined')return null;const u={}
 function applyPrefs(u,clear){if(typeof localStorage==='undefined')return;
  if(clear)for(const k of USER_KEYS)if(k!=='lll')try{localStorage.removeItem(k)}catch(e){}
  if(u&&typeof u==='object')for(const k of USER_KEYS)if(k in u)try{localStorage.setItem(k,typeof u[k]==='string'?u[k]:JSON.stringify(u[k]))}catch(e){}}
-function toFile(list,deleted=[],owner=profile()){const st=stats(list),clean=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?(isFinite(v)?r4(v):null):v]));
- return{format:FORMAT,version:VERSION,spec:'documentation/BETS_FORMAT.md in github.com/honwesley/SportsbettingAlgo',generator:'Sports Algo',updated_at:new Date().toISOString(),owner:owner&&owner.name?Object.assign({name:String(owner.name).slice(0,60)},owner.id?{id:String(owner.id).slice(0,80)}:{},passOk(owner.pass)?{pass:{salt:String(owner.pass.salt),sha256:String(owner.pass.sha256)}}:{},owner.bank>0?{bank:+owner.bank}:{}):null,user:userPrefs()||undefined,currency:'USD',
+function toFile(list,deleted=[],owner=profile()){const st=stats(list),prem=premOf(owner),clean=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?(isFinite(v)?r4(v):null):v]));
+ return{format:FORMAT,version:VERSION,spec:'documentation/BETS_FORMAT.md in github.com/honwesley/SportsbettingAlgo',generator:'Sports Algo',updated_at:new Date().toISOString(),owner:owner&&owner.name?Object.assign({name:String(owner.name).slice(0,60)},owner.id?{id:String(owner.id).slice(0,80)}:{},passOk(owner.pass)?{pass:{salt:String(owner.pass.salt),sha256:String(owner.pass.sha256)}}:{},owner.bank>0?{bank:+owner.bank}:{}):null,user:userPrefs()||undefined,...prem,currency:'USD',
   prices:'implied probability from 0 to 1 (a 46¢ contract is 0.46)',summary:clean(st),bets:list.map(toPublic),deleted:deleted.slice(-500)}}
 function fromFile(o){if(typeof o==='string')o=JSON.parse(o);if(!o||o.format!==FORMAT||!Array.isArray(o.bets))throw new Error('Not a Sports Algo bet file');
  if(+o.version>VERSION)throw new Error('This bet file is from a newer version of Sports Algo');
- return{bets:o.bets.map(fromPublic).filter(Boolean),deleted:Array.isArray(o.deleted)?o.deleted.filter(d=>d&&d.id):[],owner:o.owner&&o.owner.name?Object.assign({name:String(o.owner.name)},o.owner.id?{id:String(o.owner.id)}:{},passOk(o.owner.pass)?{pass:{salt:String(o.owner.pass.salt),sha256:String(o.owner.pass.sha256)}}:{},+o.owner.bank>0?{bank:+o.owner.bank}:{}):null,user:o.user&&typeof o.user==='object'?o.user:null}}
+ return{bets:o.bets.map(fromPublic).filter(Boolean),deleted:Array.isArray(o.deleted)?o.deleted.filter(d=>d&&d.id):[],owner:o.owner&&o.owner.name?Object.assign({name:String(o.owner.name)},o.owner.id?{id:String(o.owner.id)}:{},passOk(o.owner.pass)?{pass:{salt:String(o.owner.pass.salt),sha256:String(o.owner.pass.sha256)}}:{},+o.owner.bank>0?{bank:+o.owner.bank}:{}):null,user:o.user&&typeof o.user==='object'?o.user:null,...premOf(o)}}
 // ---------- the profile folder (Logs): the same record, in separate files ----------
 // Each person's profile is a folder (Documents/SportbettingAlgo/Logs). The bet file's parts each get a file, so
 // they're easy to find and read: who you are, your password, your bankroll, open bets, settled bets, removed bets,
@@ -187,7 +190,7 @@ const has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)&&o[k]!==undefined;
 // a bet file (toFile's object) → {file name: content}. Parts it doesn't carry (no password, no settings) are left
 // out, so their files stay as they are.
 function toFolder(o){const ow=o.owner||null,u=o.user||null,B=o.bets||[],head={format:FORMAT,version:VERSION,spec:o.spec};const F={};
- if(ow&&ow.id){F[FOLDER.account]={kind:'sports-algo-account',name:ow.name||'',id:ow.id,note:'Your Sports Algo profile. The files in this folder are your account: keep them together.'};
+ if(ow&&ow.id){F[FOLDER.account]={kind:'sports-algo-account',name:ow.name||'',id:ow.id,...premOf(o),note:'Your Sports Algo profile. The files in this folder are your account: keep them together.'};
   F[FOLDER.bankroll]={bank:ow.bank>0?+ow.bank:null,currency:'USD'};
   if(ow.pass&&ow.pass.salt)F[FOLDER.password]={salt:ow.pass.salt,sha256:ow.pass.sha256,note:'SHA-256 of salt:password. Delete this file to set a new password at the next log-in.'}}
  F[FOLDER.open]={...head,bets:B.filter(b=>!b.result)};F[FOLDER.settled]={...head,bets:B.filter(b=>b.result)};F[FOLDER.removed]={deleted:o.deleted||[]};
@@ -207,7 +210,7 @@ function fromFolder(F){const g=n=>F[n],a=g(FOLDER.account);if(!a||!a.id)return n
  const vw=g(FOLDER.views);if(vw)for(const k of['sa-cal','sa-eq-by','sa-picks-view'])if(vw[k]!=null)u[k]=vw[k];
  if(g(FOLDER.cfp)!=null)u['sa-cfp-picks']=g(FOLDER.cfp);
  return{format:FORMAT,version:VERSION,owner:Object.assign({name:a.name||'',id:a.id},pw&&pw.salt?{pass:{salt:pw.salt,sha256:pw.sha256}}:{},bk&&bk.bank>0?{bank:+bk.bank}:{}),
-  bets:[...((g(FOLDER.open)||{}).bets||[]),...((g(FOLDER.settled)||{}).bets||[])],deleted:(g(FOLDER.removed)||{}).deleted||[],user:Object.keys(u).length?u:null}}
+  bets:[...((g(FOLDER.open)||{}).bets||[]),...((g(FOLDER.settled)||{}).bets||[])],deleted:(g(FOLDER.removed)||{}).deleted||[],user:Object.keys(u).length?u:null,...premOf(a)}}
 // combine two copies (this browser and the file): newest edit of each bet wins, removed bets stay removed
 function merge(a,da,b,db){const del=new Map();for(const d of[...(da||[]),...(db||[])]){const t=del.get(d.id);if(!t||String(d.deleted_at)>String(t))del.set(d.id,d.deleted_at)}
  const by=new Map();for(const x of[...a,...b]){const y=by.get(x.id);if(!y||String(x.mod||x.at)>String(y.mod||y.at))by.set(x.id,x)}
@@ -303,5 +306,5 @@ function clearPrefs(){if(typeof localStorage==='undefined')return;let th=null;tr
 const stashFor=who=>{try{const s=JSON.parse(localStorage.getItem(STASH)||'null');if(!s||!who)return null;return(s.id&&who.id?s.id===who.id:String(s.name).trim().toLowerCase()===String(who.name||'').trim().toLowerCase())?s.u:null}catch(e){return null}};
 const dropStash=()=>{try{localStorage.removeItem(STASH)}catch(e){}};
 if(typeof window!=='undefined'&&typeof sessionStorage!=='undefined'&&!FRAMED){try{if(!sessionStorage.getItem('sa-login'))clearPrefs()}catch(e){}}
-return{FOLDER,toFolder,fromFolder,clearPrefs,stashFor,dropStash,USER_KEYS,userPrefs,applyPrefs,passOk,OWNER,dayOf,isParlay,setLeg,parlayCheck,isModel,SITE,FRAMED,canFolder,browserName,qtyOf,settleGame,finalFrom,sweep,closeFrom,closeFor,clv,wantsClose,closeSweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,parseCsv,fromCsv,BANDS}})();
+return{FOLDER,toFolder,fromFolder,premOf,clearPrefs,stashFor,dropStash,USER_KEYS,userPrefs,applyPrefs,passOk,OWNER,dayOf,isParlay,setLeg,parlayCheck,isModel,SITE,FRAMED,canFolder,browserName,qtyOf,settleGame,finalFrom,sweep,closeFrom,closeFor,clv,wantsClose,closeSweep,openCount,PKEY,profile,setProfile,loadDel,saveDel,FILE,FORMAT,VERSION,toPublic,fromPublic,stats,toFile,fromFile,merge,rr,KEY,load,save,ruleFromSide,ruleFromRate,outcome,pnl,settle,reopen,summary,calibration,csv,parseCsv,fromCsv,BANDS}})();
 if(typeof module!=='undefined')module.exports={BT};
