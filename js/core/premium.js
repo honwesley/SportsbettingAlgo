@@ -34,7 +34,7 @@
   function isBuildingSite() {
     try {
       if (typeof document !== 'undefined' && document.body && document.body.classList.contains('sa-building')) return true;
-      return /(^|\/)test-models?(-|\.html)/.test(String((typeof location !== 'undefined' && location.pathname) || '')) || /\/robinhood-fees\//.test(String((typeof location !== 'undefined' && location.pathname) || ''));
+      return /(^|\/)test-models?(-|\.html)/.test(String((typeof location !== 'undefined' && location.pathname) || '')) || /\/robinhood-fees\//.test(String((typeof location !== 'undefined' && location.pathname) || '')) || /(^|\/)strategies\.html$/.test(String((typeof location !== 'undefined' && location.pathname) || ''));
     } catch (e) { return false; }
   }
   function stored() {
@@ -487,6 +487,7 @@
     'betting.html':['gold','Sports Betting Guide'], 'videos.html':['gold','YouTube Videos'],
     'picks.html':['gold','Live Picks'], 'model.html':['gold','Model'],
     'test-models.html':['mod','Test Models (mod only)'], 'test-model-bet-outside.html':['mod','The Straddle (mod only)'],
+    'strategies.html':['mod','Strategies (mod only)'],
     'game.html':['silver','Live game model'] };
   function applyPageGate() {
     if (typeof document === 'undefined' || !document.body) return;

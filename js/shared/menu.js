@@ -15,7 +15,7 @@ const I={gear:ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0
  find:ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',16)};
 const LG=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['mlb','MLB'],['cfb','CFB'],['cbb','CBB'],['f1','F1']].filter(([k])=>k==='f1'||typeof GL==='undefined'||!GL.STF||GL.STF[k]);
 const GUIDES=[['cbb','CBB'],['cfb','CFB'],['nfl','NFL'],['nba','NBA'],['nhl','NHL']];
-const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live',null,'silver'],['picks.html','Live Picks','Every live line the model likes',null,'gold'],['model.html','Model','Paper picks and closing line value',null,'gold'],['test-models.html','Test Model','Wesley forward tests, incl. The Straddle','gold','mod']];
+const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live',null,'silver'],['picks.html','Live Picks','Every live line the model likes',null,'gold'],['model.html','Model','Paper picks and closing line value',null,'gold'],['test-models.html','Test Model','Wesley forward tests, incl. The Straddle','gold','mod'],['strategies.html','Strategies','Mod-only strategy docs','gold','mod']];
 // a phone that chose the full site gets a way back to the phone site
 try{if(localStorage.getItem('sa-full')==='1')PAGES.push(['m/','Phone site','Back to the layout made for your phone'])}catch(e){}
 const cur=p=>(p===page||(p==='test-models.html'&&page.startsWith('test-model')))?' aria-current="page"':'';

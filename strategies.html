@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategies · Sports Algo Building Site</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.st{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+.st h1{font-family:'Barlow Condensed',sans-serif;font-size:42px;margin:8px 0 4px}
+.st .sub{opacity:.75;margin:0 0 22px}
+.st-card{display:block;border:1px solid rgba(20,184,166,.4);border-radius:14px;padding:18px;margin:12px 0;color:inherit;text-decoration:none;background:rgba(20,184,166,.05);cursor:pointer;text-align:left;width:100%}
+.st-card:hover{border-color:#14b8a6}
+.st-card b{font-size:22px}.st-card span{display:block;opacity:.75;margin-top:4px}
+.st-tag{float:right;color:#14b8a6;font-weight:700;font-size:12px;letter-spacing:.08em}
+.st-doc{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 22px 18px;margin:18px 0;line-height:1.55}
+.st-doc h1{font-size:32px}.st-doc h2{font-size:20px;margin:18px 0 6px}.st-doc li{margin:4px 0}
+.st-doc code{background:rgba(255,255,255,.1);padding:1px 5px;border-radius:5px}
+</style></head>
+<body class="home sa-building">
+<header class="top" id="top">
+  <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
+  <div class="hnav"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="test-models.html">Test Model</a><a class="mlink" href="strategies.html"><b>Strategies</b></a></div>
+</header>
+<main class="st">
+<h1>Strategies</h1>
+<p class="sub">Mod only. Docs from <code>strategies/</code>. Paper only until a strategy proves edge on fresh forward data.</p>
+<div id="stList"></div>
+<div id="stDoc"></div>
+</main>
+<script>
+const STRATEGIES=[
+ {id:'strength-of-teams',name:'Strength of Teams',file:'strategies/strength-of-teams.md',tag:'H-NBA-1174/1175',
+  desc:'Misprice only with a top team: top vs top Under (-1.83 vs closing), bottom home vs top Over (+2.58), top vs bottom Over lean (+2.05). Everything else fair. Draft, paper only.'},
+ {id:'unidirectional-total',name:'Unidirectional Total',file:'strategies/unidirectional-total.md',tag:'H-NBA-115',
+  desc:'Low-frequency, win-first: H-NBA-115 correction shifts the total one direction, single leg only when |correction| >= 2. Straddle / In-Range alone create no edge.'},
+ {id:'readme',name:'Strategies Index & Rules',file:'strategies/README.md',tag:'RULES',
+  desc:'Paper only, low frequency, 90/10 win-first, max price 80%, quarter-Kelly, Gold fees, hypothesis-first (D-024).'},
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inline=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g,'$1');
+function md(t){let h='',ul=false;for(const line of t.split(/\r?\n/)){
+ const li=line.match(/^\s*-\s+(.*)/);
+ if(li){if(!ul){h+='<ul>';ul=true}h+='<li>'+inline(li[1])+'</li>';continue}
+ if(ul){h+='</ul>';ul=false}
+ if(/^#\s/.test(line))h+='<h1>'+inline(line.slice(2))+'</h1>';
+ else if(/^##\s/.test(line))h+='<h2>'+inline(line.slice(3))+'</h2>';
+ else if(line.trim())h+='<p>'+inline(line)+'</p>';}
+ if(ul)h+='</ul>';return h}
+async function openDoc(s){const d=document.getElementById('stDoc');d.innerHTML='<div class="st-doc"><p>Loading '+esc(s.name)+'…</p></div>';
+ try{const r=await fetch(s.file);if(!r.ok)throw new Error(r.status);d.innerHTML='<div class="st-doc">'+md(await r.text())+'</div>'}
+ catch(e){d.innerHTML='<div class="st-doc"><p>Could not load <code>'+esc(s.file)+'</code> here. Open it in the repo: <code>'+esc(s.file)+'</code></p></div>'}
+ d.scrollIntoView({behavior:'smooth',block:'start'})}
+document.getElementById('stList').innerHTML=STRATEGIES.map((s,i)=>
+ `<button type="button" class="st-card" data-tier="mod" data-tier-label="${s.name} (mod only)" data-i="${i}"><span class="st-tag">${s.tag}</span><b>${s.name}</b><span>${s.desc}</span><span><code>${s.file}</code></span></button>`).join('');
+document.querySelectorAll('.st-card').forEach(b=>b.addEventListener('click',()=>openDoc(STRATEGIES[+b.dataset.i])));
+openDoc(STRATEGIES[0]);
+</script>
+<script src="js/core/premium.js"></script>
+</body></html>
