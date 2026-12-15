@@ -3,15 +3,140 @@
   "created": "2026-12-14",
   "rule": "D-024: hypothesis first, backtest verifies or rebukes; only Confirmed enter the model",
   "hypotheses": [
-    {"id":"H-NBA-001","title":"Prior-weight totals correction beats the opening total","claim":"The unfitted prior-weight correction predicts opening-to-closing total movement (CLV > 0) on unseen games","mechanism":"Pace/efficiency priors capture scoring environment the opener underweights","direction":"CLV > 0","market":"total, pregame open","endpoint":"mean CLV (pts)","min_effect":0.3,"status":"registered","discovery":"CLV +0.74, n=225; claimed holdout +1.35, n=20 (file missing)"},
-    {"id":"H-NBA-002","title":"Rest advantage moves the spread","claim":"A team with 2+ more rest days than its opponent outperforms the closing spread","mechanism":"Fatigue/recovery not fully priced","direction":"ATS cover > 50% for rested team","market":"spread, pregame","endpoint":"ATS % / margin vs spread","min_effect":"52.5% ATS","status":"draft"},
-    {"id":"H-NBA-003","title":"Back-to-back teams score less","claim":"Teams on the second night of a back-to-back score below their team total / game total goes under more often","mechanism":"Fatigue lowers pace and shooting","direction":"under rate > 50%","market":"total, pregame","endpoint":"under % / total vs line","min_effect":"52.5%","status":"draft"},
-    {"id":"H-NBA-004","title":"Pace interaction beats pace sum","claim":"Game pace is better predicted by the interaction of both teams' paces than by their average","mechanism":"Fast teams pull slow teams up asymmetrically","direction":"lower total prediction error","market":"total, pregame","endpoint":"MAE vs closing total baseline","min_effect":"0.5 pts MAE","status":"draft"},
-    {"id":"H-NBA-005","title":"Home advantage is team-specific","claim":"Per-team home-court adjustment beats a single league-wide home advantage out of sample","mechanism":"Crowd/altitude/travel differ by venue","direction":"lower log loss","market":"moneyline/spread, pregame","endpoint":"log loss vs market","min_effect":"0.002 log loss","status":"draft"},
-    {"id":"H-NBA-006","title":"Live model is overconfident early","claim":"Live win % in Q1/Q2 is overconfident (calibration slope < 1) even after D-021","mechanism":"sdM scaling / momentum overweight early","direction":"slope < 0.9 in first half","market":"live moneyline","endpoint":"calibration slope by period (replay)","min_effect":"slope outside 0.9-1.1","status":"draft"},
-    {"id":"H-NBA-007","title":"Star absence is underpriced at the open","claim":"When a high-usage player is ruled out, the line move from open to close understates the true impact","mechanism":"Openers set before injury news fully digested","direction":"CLV > 0 betting against the depleted team at open","market":"spread, pregame open","endpoint":"mean CLV","min_effect":0.3,"status":"draft"},
-    {"id":"H-NBA-008","title":"Three-point variance regresses","claim":"Teams shooting far above their 3P% over the last 5 games regress, and the market under-adjusts","mechanism":"Hot shooting is mostly noise","direction":"fade hot teams ATS","market":"spread, pregame","endpoint":"ATS % fading","min_effect":"52.5%","status":"draft"},
-    {"id":"H-NBA-009","title":"Blowout yesterday, flat today","claim":"Teams that won by 20+ last game underperform the spread next game","mechanism":"Letdown / minutes distribution","direction":"ATS < 50%","market":"spread, pregame","endpoint":"ATS %","min_effect":"47.5%","status":"draft"},
-    {"id":"H-NBA-010","title":"Totals open soft on high-pace matchups","claim":"Opening totals for top-quartile pace matchups move up to the close more than average","mechanism":"Openers anchor to league-average scoring","direction":"open-to-close move > 0","market":"total, pregame open","endpoint":"mean line move","min_effect":0.5,"status":"draft"}
+    {
+      "id": "H-NBA-001",
+      "title": "Prior-weight totals correction beats the opening total",
+      "claim": "The unfitted prior-weight correction predicts opening-to-closing total movement (CLV > 0) on unseen games",
+      "mechanism": "Pace/efficiency priors capture scoring environment the opener underweights",
+      "direction": "CLV > 0",
+      "market": "total, pregame open",
+      "endpoint": "mean CLV (pts)",
+      "min_effect": 0.3,
+      "status": "confirmed",
+      "discovery": "CLV +0.74, n=225; claimed holdout +1.35, n=20 (file missing)",
+      "result": {
+        "mean_clv_pts": 0.93,
+        "ci95": [
+          0.52,
+          1.33
+        ],
+        "bets": 261,
+        "games_with_opens": 3018,
+        "win_rate_open": 0.529,
+        "all_seasons_closing_win_rate": 0.492,
+        "all_seasons_bets": 2063,
+        "report": "model/backtesting/results/hypotheses/H-NBA-001.md",
+        "run": "2026-12-14"
+      },
+      "plain": "Our totals formula spots when the opening total is wrong; the line moves our way by tip-off."
+    },
+    {
+      "id": "H-NBA-002",
+      "title": "Rest advantage moves the spread",
+      "claim": "A team with 2+ more rest days than its opponent outperforms the closing spread",
+      "mechanism": "Fatigue/recovery not fully priced",
+      "direction": "ATS cover > 50% for rested team",
+      "market": "spread, pregame",
+      "endpoint": "ATS % / margin vs spread",
+      "min_effect": "52.5% ATS",
+      "status": "draft",
+      "plain": "A team that rested 2+ more days than its opponent covers the spread more often."
+    },
+    {
+      "id": "H-NBA-003",
+      "title": "Back-to-back teams score less",
+      "claim": "Teams on the second night of a back-to-back score below their team total / game total goes under more often",
+      "mechanism": "Fatigue lowers pace and shooting",
+      "direction": "under rate > 50%",
+      "market": "total, pregame",
+      "endpoint": "under % / total vs line",
+      "min_effect": "52.5%",
+      "status": "draft",
+      "plain": "Teams playing their second game in two nights score less; games go under."
+    },
+    {
+      "id": "H-NBA-004",
+      "title": "Pace interaction beats pace sum",
+      "claim": "Game pace is better predicted by the interaction of both teams' paces than by their average",
+      "mechanism": "Fast teams pull slow teams up asymmetrically",
+      "direction": "lower total prediction error",
+      "market": "total, pregame",
+      "endpoint": "MAE vs closing total baseline",
+      "min_effect": "0.5 pts MAE",
+      "status": "draft",
+      "plain": "How two teams' speeds combine predicts game pace better than just averaging them."
+    },
+    {
+      "id": "H-NBA-005",
+      "title": "Home advantage is team-specific",
+      "claim": "Per-team home-court adjustment beats a single league-wide home advantage out of sample",
+      "mechanism": "Crowd/altitude/travel differ by venue",
+      "direction": "lower log loss",
+      "market": "moneyline/spread, pregame",
+      "endpoint": "log loss vs market",
+      "min_effect": "0.002 log loss",
+      "status": "draft",
+      "plain": "Some arenas help the home team more than others; one league-wide home edge is too crude."
+    },
+    {
+      "id": "H-NBA-006",
+      "title": "Live model is overconfident early",
+      "claim": "Live win % in Q1/Q2 is overconfident (calibration slope < 1) even after D-021",
+      "mechanism": "sdM scaling / momentum overweight early",
+      "direction": "slope < 0.9 in first half",
+      "market": "live moneyline",
+      "endpoint": "calibration slope by period (replay)",
+      "min_effect": "slope outside 0.9-1.1",
+      "status": "draft",
+      "plain": "Our live win % is too confident early in games, even after the calibration patch."
+    },
+    {
+      "id": "H-NBA-007",
+      "title": "Star absence is underpriced at the open",
+      "claim": "When a high-usage player is ruled out, the line move from open to close understates the true impact",
+      "mechanism": "Openers set before injury news fully digested",
+      "direction": "CLV > 0 betting against the depleted team at open",
+      "market": "spread, pregame open",
+      "endpoint": "mean CLV",
+      "min_effect": 0.3,
+      "status": "draft",
+      "plain": "When a star is ruled out, the opening line does not move enough."
+    },
+    {
+      "id": "H-NBA-008",
+      "title": "Three-point variance regresses",
+      "claim": "Teams shooting far above their 3P% over the last 5 games regress, and the market under-adjusts",
+      "mechanism": "Hot shooting is mostly noise",
+      "direction": "fade hot teams ATS",
+      "market": "spread, pregame",
+      "endpoint": "ATS % fading",
+      "min_effect": "52.5%",
+      "status": "draft",
+      "plain": "Teams shooting unusually hot from three cool off; bet against them."
+    },
+    {
+      "id": "H-NBA-009",
+      "title": "Blowout yesterday, flat today",
+      "claim": "Teams that won by 20+ last game underperform the spread next game",
+      "mechanism": "Letdown / minutes distribution",
+      "direction": "ATS < 50%",
+      "market": "spread, pregame",
+      "endpoint": "ATS %",
+      "min_effect": "47.5%",
+      "status": "draft",
+      "plain": "Teams that just blew someone out come out flat next game."
+    },
+    {
+      "id": "H-NBA-010",
+      "title": "Totals open soft on high-pace matchups",
+      "claim": "Opening totals for top-quartile pace matchups move up to the close more than average",
+      "mechanism": "Openers anchor to league-average scoring",
+      "direction": "open-to-close move > 0",
+      "market": "total, pregame open",
+      "endpoint": "mean line move",
+      "min_effect": 0.5,
+      "status": "draft",
+      "plain": "Opening totals are set too low when both teams play fast."
+    }
   ]
 }

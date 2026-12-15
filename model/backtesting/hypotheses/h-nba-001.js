@@ -18,16 +18,19 @@ function load(){
     const to=C.num(o.total_open),tc=C.num(o.total_close);
     if(![to,tc].every(C.ok)||Math.abs(to-tc)>10||to<150)continue;
     opens.set(o.game_id,{total:to,totalClose:tc,book:o.book})}
-  const rows=[];
+  const rows=[],all=[];
   const feat=C.readCsv(path.join(C.DATA,'features/nba.csv'));
-  for(const r of feat){const g=games.get(r.game_id),open=opens.get(r.game_id);if(!g||!open)continue;
+  for(const r of feat){const g=games.get(r.game_id),open=opens.get(r.game_id);if(!g||!g.completed||!C.ok(g.total_line))continue;
+    const xa={};for(const k of Object.keys(PRIORS))xa[k]=C.num(r[k])||0;
+    all.push({season:g.season,points:g.total_points,close:g.total_line,corr:Object.keys(PRIORS).reduce((a,k)=>a+PRIORS[k]*xa[k],0)});
+    if(!open)continue;
     const x={};for(const k of Object.keys(PRIORS))x[k]=C.num(r[k])||0;
     // eff_total_gap was built against the closing total; rebuild it against the open (same as nba-v1.js)
     x.eff_total_gap=x.eff_total_gap+g.total_line-open.total;
     rows.push({season:g.season,open,points:g.total_points,corr:Object.keys(PRIORS).reduce((a,k)=>a+PRIORS[k]*x[k],0)})}
-  return rows}
+  return{rows,all}}
 function main(){
-  const rows=load(),bets=rows.filter(r=>Math.abs(r.corr)>=THRESH).map(r=>{
+  const{rows,all}=load(),bets=rows.filter(r=>Math.abs(r.corr)>=THRESH).map(r=>{
     const s=r.corr>0?1:-1;return{season:r.season,clv:s*(r.open.totalClose-r.open.total),
       win:s*(r.points-r.open.total)>0?1:s*(r.points-r.open.total)<0?0:0.5}});
   const clv=bets.map(b=>b.clv),n=clv.length,mu=mean(clv),se=n>1?sd(clv)/Math.sqrt(n):0;
@@ -40,6 +43,11 @@ function main(){
    `**Data:** ${rows.length} NBA games with a same-book opening+closing total (ESPN core odds, Betfair and >10-pt moves excluded); ${n} bets.`,
    `**Result:** mean CLV **${f2(mu)} pts** (95% CI ${f2(lo)} to ${f2(hi)}), CLV > 0 on ${n?(100*clv.filter(x=>x>0).length/n).toFixed(0):'-'}% of bets, win rate at the open ${n?(100*mean(bets.map(b=>b.win))).toFixed(1):'-'}%.`,
    '','By season:','',...Object.keys(bySeason).sort().map(s=>`- ${s}: n=${bySeason[s].length}, mean CLV ${f2(mean(bySeason[s]))}`),
+   '',`**All seasons vs the closing line:** ${all.length} games (${Math.min(...all.map(r=>r.season))}–${Math.max(...all.map(r=>r.season))}); bets at |correction| >= ${THRESH}: ${all.filter(r=>Math.abs(r.corr)>=THRESH).length}, win rate ${(100*mean(all.filter(r=>Math.abs(r.corr)>=THRESH).map(r=>{const s=r.corr>0?1:-1;return s*(r.points-r.close)>0?1:s*(r.points-r.close)<0?0:0.5}))).toFixed(1)}% (52.4% breaks even at -110). Opening-line CLV above is the primary endpoint because opens only exist from 2023-24; this closing-line check covers every season.`,'',
+   'Every season (closing line):','',
+   ...[...new Set(all.map(r=>r.season))].sort().map(s=>{const rs=all.filter(r=>r.season===s),bs=rs.filter(r=>Math.abs(r.corr)>=THRESH);
+     const w=bs.length?(100*mean(bs.map(r=>{const sg=r.corr>0?1:-1;return sg*(r.points-r.close)>0?1:sg*(r.points-r.close)<0?0:0.5}))).toFixed(1):'-';
+     return `- ${s}: ${rs.length} games, ${bs.length} bets, win rate ${w}%`}),
    '',`**Verdict: ${verdict}.** Bar was mean CLV >= ${MIN_EFFECT} with CI excluding 0 (Confirmed) or CI entirely <= 0 (Rejected).`,
    verdict==='Confirmed'?'Enters the NBA model as a component; paper-track live before any edge claim.':
    verdict==='Rejected'?'Does not enter the model. Stays in the registry; do not retest without a new hypothesis ID.':
