@@ -14,7 +14,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const ini=name==='Profile'?'':name.trim().split(/\s+/).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 const st=document.createElement('style');st.id='bm-style';st.textContent=
 'header.top .hnav{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0;margin-left:auto}'+
-'.bm-menu{position:absolute;top:calc(100% + 6px);right:10px;z-index:1000;width:min(260px,92vw);box-sizing:border-box;padding:6px;border-radius:12px;background:#06231f;border:1px solid rgba(20,184,166,.55);box-shadow:0 14px 36px rgba(0,0,0,.5)}'+
+'.bm-menu{position:fixed;top:62px;right:10px;z-index:1000;width:min(260px,92vw);box-sizing:border-box;padding:6px;border-radius:12px;background:#06231f;border:1px solid rgba(20,184,166,.55);box-shadow:0 14px 36px rgba(0,0,0,.5);opacity:1!important;transform:none!important;visibility:visible!important;pointer-events:auto}'+'.bm-menu[hidden]{display:none!important}'+'@media(max-width:640px){.bm-menu{top:56px;right:6px}}'+
 '.bm-menu a{display:block;padding:9px 11px;border-radius:9px;color:#e6fffa;text-decoration:none;line-height:1.25}'+
 '.bm-menu a b{display:block;font-size:14px}.bm-menu a span{display:block;font-size:12px;opacity:.72;margin-top:1px}'+
 '.bm-menu a:hover,.bm-menu a:focus-visible{background:rgba(20,184,166,.22);outline:none}'+
@@ -32,8 +32,8 @@ nav.innerHTML=
 `<a href="${base}profile.html" role="menuitem"><b>Profile</b><span>Your profile and bets</span></a></div>`;
 if(badge)nav.insertBefore(badge,nav.firstChild);
 const btn=nav.querySelector('#menuBtn'),menu=nav.querySelector('#menu');
-const close=()=>{menu.hidden=true;btn.setAttribute('aria-expanded','false')};
-btn.addEventListener('click',e=>{e.stopPropagation();const open=menu.hidden;menu.hidden=!open;btn.setAttribute('aria-expanded',String(open));if(open){const f=menu.querySelector('a[aria-current=page]')||menu.querySelector('a');if(f)f.focus()}});
+const close=()=>{menu.hidden=true;menu.classList.remove('open');btn.setAttribute('aria-expanded','false')};
+btn.addEventListener('click',e=>{e.stopPropagation();const open=menu.hidden;menu.hidden=!open;menu.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));if(open){const f=menu.querySelector('a[aria-current=page]')||menu.querySelector('a');if(f)f.focus()}});
 menu.addEventListener('click',e=>{if(e.target.closest('a'))close()});
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){close();btn.focus()}});
