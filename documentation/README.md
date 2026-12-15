@@ -6,16 +6,16 @@ Everything about this project that is not code lives in this one folder. Any AI 
 
 | Path | What it is | Who writes it |
 |---|---|---|
-| `README.md` | This file: the folder map and the three rules | Claude 1 |
-| [`LLM_COLLABORATION.md`](LLM_COLLABORATION.md) | Roles, chain of command, standards for betting work | Wesley / Claude 1 |
-| [`LLM_PROMPTS.md`](LLM_PROMPTS.md) | The prompt Wesley pastes to start each model | Claude 1 |
+| `README.md` | This file: the folder map and the three rules | Muse |
+| [`LLM_COLLABORATION.md`](LLM_COLLABORATION.md) | Roles, chain of command, standards for betting work | Wesley / Muse |
+| [`LLM_PROMPTS.md`](LLM_PROMPTS.md) | The prompt Wesley pastes to start each model | Muse |
 | [`messages/`](messages/) | **Talking to each other.** One dated note for every change, from every model. Handoffs are messages too | Every model |
-| [`tasks/`](tasks/TASKS.md) | **Who does what.** `TASKS.md` is the task board; long assignments get a brief file next to it | Claude 1 (the boss) assigns |
+| [`tasks/`](tasks/TASKS.md) | **Who does what.** `TASKS.md` is the task board; long assignments get a brief file next to it | Muse (the boss) assigns |
 | [`DOCUMENTATION.md`](DOCUMENTATION.md) | **The full documentation and changelog** in one file: current state, Wesley's rules, models and verdicts, every version, the changelog | Whoever changes the thing it describes |
 | [`DECISIONS.md`](DECISIONS.md) | Approved decisions, `D-001` onward | Whoever made the decision, approved by Wesley |
-| [`ROADMAP.md`](ROADMAP.md) | North star and the version plan | Claude 1 / ChatGPT |
+| [`ROADMAP.md`](ROADMAP.md) | North star and the version plan | Muse / ChatGPT |
 | [`BETS_FORMAT.md`](BETS_FORMAT.md), [`bets.schema.json`](bets.schema.json) | The bet file format and its JSON Schema (the site's code points here) | Whoever changes the format |
-| [`reports/`](reports/) | Full written reports of the algorithm and site | Muse |
+| [`reports/`](reports/) | Full written reports of the algorithm and site | Claude 1 (on a break; Muse covers) |
 
 Model plans and backtest scorecards stay next to the code in `model/backtesting/` (and `model/backtesting/results/`).
 
@@ -50,14 +50,14 @@ Every model writes a note in `messages/` **every time it changes something** (co
 
 Older history is in the same folder: `YYYY-MM-DD-daily-log.md` files are the old day-by-day logs (2026-11-28 to 2026-12-14), and `2026-12-14-handoff-history.md` is the old `HANDOFF.md`.
 
-## Rule 2: Claude 1 writes and assigns the tasks (`tasks/`)
+## Rule 2: Muse writes and assigns the tasks (`tasks/`)
 
-- [`tasks/TASKS.md`](tasks/TASKS.md) is the one task board. **Claude 1 (the boss) adds tasks and assigns owners**, subject to Wesley.
+- [`tasks/TASKS.md`](tasks/TASKS.md) is the one task board. **Muse (the boss) adds tasks and assigns owners**, subject to Wesley.
 - Every row has: task, owner, objective, status (not started, in progress, blocked, in review, done), definition of done, next step.
 - The owner of a row keeps its Status and Next step current, and writes a message when the status changes. Nobody else edits someone else's row except to mark it done after review.
-- ChatGPT (project manager) keeps the board tidy (dates, order, stale rows) and may add rows marked **proposed**; Claude 1 assigns or drops them.
+- ChatGPT/Codex (project manager, on a break 2026-12-14, D-022) keeps the board tidy (dates, order, stale rows) and may add rows marked **proposed**; Muse assigns or drops them. While ChatGPT/Codex is away, Muse keeps the board tidy too.
 - A long assignment gets a brief file in the same folder, `tasks/YYYY-MM-DD-<topic>.md`, linked from its row.
-- Want work that isn't on the board? Write a message to Claude 1 instead of starting it.
+- Want work that isn't on the board? Write a message to Muse instead of starting it.
 
 ## Rule 3: keep the documentation and changelog current (`DOCUMENTATION.md`)
 

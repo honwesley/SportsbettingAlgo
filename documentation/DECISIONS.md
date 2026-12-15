@@ -201,3 +201,20 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 - **Approved by:** Wesley ("Apply it now", 2026-12-14 15:35 Pacific). Proposed and implemented by Claude 1. Implementation detail: pregame (period 0) is not calibrated, so the pregame win % stays on the market line; the fit used live updates only.
 - **Expected effect:** Fewer heavy-favorite NBA live picks rated Strong; probabilities that mean what they say. No claim of betting profit.
 - **Verification:** `model/backtesting/nba-live-calibration.js` → `results/nba-live-calibration.md`; after implementing, replay 2026-27 must reproduce Brier ≈ 0.161; later, the replay against `LiveOdds/` checks it against the market.
+
+## D-022 — Muse is the boss; Claude 1 and ChatGPT/Codex take a break (supersedes D-001, D-016, D-019, D-020 in part)
+
+- **Date:** 2026-12-14 (16:03 Pacific)
+- **Decision:** Wesley: "muse, you're now the boss" and "codex and claude 1 will now take a little break." Muse takes Claude 1's old functionality: boss / lead architect, final technical decision-maker (subject to Wesley), writes and assigns tasks in `documentation/tasks/TASKS.md`, reviews important changes. Claude 1 takes Muse's old functionality — report author/auditor — but is **on a break and owns no active tasks** until Wesley brings it back. ChatGPT/Codex (project manager) is also **on a break and owns no active tasks**; Muse covers PM duties (task board, schedule, documentation accuracy) meanwhile. Claude 2 remains the implementation worker and keeps its queue; Gemini remains supplemental. Open tasks owned by Claude 1 or ChatGPT/Codex are reassigned to Muse on the task board; completed work keeps its original owner in the record.
+- **Reason:** Wesley's direct instruction.
+- **Alternatives considered:** Leaving Claude 1/ChatGPT tasks parked until they return (rejected: v7.2 deadline Sun 12/20 and Total Lab kickoff the same day need an owner now).
+- **Approved by:** Wesley.
+- **Expected effect:** One active boss (Muse), one active implementer (Claude 2); no task waits on a model that is away.
+- **Verification:** `LLM_COLLABORATION.md` roles/chain of command, `LLM_PROMPTS.md`, `documentation/README.md` rule 2 and `tasks/TASKS.md` owners updated 2026-12-14; message `documentation/messages/2026-12-14-muse-boss-role-change.md`.
+
+## D-023 — Completed calendar tasks move to "Completed Tasks", name unchanged (supersedes D-015 calendar rule)
+
+- **Date:** 2026-12-14
+- **Decision:** Sports Algo Apple Calendar tasks are single-day all-day events. When one is done, do not delete it and do not change its name; move it to the "Completed Tasks" calendar.
+- **Approved by:** Wesley ("if they're done, don't delete it. Change its calendar to 'Completed Tasks'. don't change the name").
+- **Verification:** 2026-12-14: 54 open tasks at 9/day Tue 12/15–Sun 12/20 in Self Learn/Research, 6 completed records in Completed Tasks, all single-day all-day.
