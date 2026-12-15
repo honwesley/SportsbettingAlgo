@@ -1,0 +1,154 @@
+{
+  "hypothesis": "H-NBA-NN-COMBINED",
+  "rows": 3018,
+  "seasons": [
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+  ],
+  "aspectsUsed": {
+    "efficiency": [
+      "eff_total_gap",
+      "ftr_diff"
+    ],
+    "market": [
+      "open_total",
+      "open_spread"
+    ],
+    "missing_players": [
+      "missing_sum",
+      "missing_diff"
+    ],
+    "motivation": [
+      "tank_sum",
+      "win_streak",
+      "lose_streak"
+    ],
+    "pace": [
+      "pace_dev",
+      "ou10_sum"
+    ],
+    "record_upset": [
+      "win_pct_diff",
+      "record_diff_bucket",
+      "upset_rate_hist"
+    ],
+    "rest_schedule": [
+      "b2b_count",
+      "rest_diff",
+      "road_trip_len"
+    ],
+    "shooting_luck": [
+      "luck3_sum"
+    ],
+    "venue": [
+      "altitude_b2b",
+      "home_court"
+    ]
+  },
+  "aspectsExcluded": [
+    "live_state"
+  ],
+  "folds": [
+    {
+      "testSeason": "2025",
+      "nTrain": 65,
+      "nVal": 1278,
+      "nTest": 1312
+    },
+    {
+      "testSeason": "2026",
+      "nTrain": 1343,
+      "nVal": 1312,
+      "nTest": 363
+    }
+  ],
+  "nn": {
+    "n": 1675,
+    "mse": 341.37064833042643,
+    "mae": 14.679612108186888,
+    "corr": 0.016858543406358985,
+    "directionalHitPct": 49.97014925373134,
+    "calls": 1675
+  },
+  "linear": {
+    "n": 1675,
+    "mse": 431.74422463132123,
+    "mae": 16.154650281318812,
+    "corr": -0.006360358486770614,
+    "directionalHitPct": 51.1044776119403,
+    "calls": 1675
+  },
+  "simpleAverage": {
+    "n": 1675,
+    "mse": 341.606291312822,
+    "mae": 14.678409182002524,
+    "corr": -0.017627398830084916,
+    "directionalHitPct": 48.59701492537314,
+    "calls": 1675
+  },
+  "thresholds": {
+    "nn": [
+      {
+        "threshold": 1.5,
+        "n": 0,
+        "pushes": 0,
+        "winPct": null,
+        "capturedPts": null,
+        "clvProxy": null,
+        "clvN": 0
+      },
+      {
+        "threshold": 2,
+        "n": 0,
+        "pushes": 0,
+        "winPct": null,
+        "capturedPts": null,
+        "clvProxy": null,
+        "clvN": 0
+      },
+      {
+        "threshold": 2.5,
+        "n": 0,
+        "pushes": 0,
+        "winPct": null,
+        "capturedPts": null,
+        "clvProxy": null,
+        "clvN": 0
+      }
+    ],
+    "linear": [
+      {
+        "threshold": 1.5,
+        "n": 1168,
+        "pushes": 0,
+        "winPct": 50.342465753424655,
+        "capturedPts": -0.5111301369863014,
+        "clvProxy": null,
+        "clvN": 0
+      },
+      {
+        "threshold": 2,
+        "n": 1046,
+        "pushes": 0,
+        "winPct": 51.52963671128107,
+        "capturedPts": -0.2055449330783939,
+        "clvProxy": null,
+        "clvN": 0
+      },
+      {
+        "threshold": 2.5,
+        "n": 965,
+        "pushes": 0,
+        "winPct": 52.12435233160622,
+        "capturedPts": -0.020207253886010364,
+        "clvProxy": null,
+        "clvN": 0
+      }
+    ]
+  },
+  "beatsLinear": false,
+  "verdict": 0,
+  "tier": "Rejected/Inconclusive"
+}

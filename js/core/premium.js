@@ -1,0 +1,224 @@
+// Premium passcode gate (Wesley 2026-12-15).
+//
+// SECURITY WARNING: This site is static (GitHub Pages). premium-users.json
+// is PUBLIC — anyone can fetch and read it. HASH ONLY: entries store
+// `codeHash` (SHA-256 hex of the 16-char code), never plain codes.
+// Plain `code` entries are ignored/rejected. Entering the hash itself
+// does not work (it gets hashed again). Even so, a determined visitor
+// can bypass client-side checks in devtools. Real premium needs a
+// server that checks the code and only then serves premium content.
+// Generate codes with: node tools/premium-code.js "Name"
+//
+// Format (premium-users.json at repo root):
+//   {"users":[{"name":"example","codeHash":"<sha256 hex>"}]}
+// Codes are exactly 16 characters, case-sensitive as entered
+// (input is trimmed only).
+(function (root) {
+  'use strict';
+  var KEY = 'sa-premium';
+  var USERS_URL = 'premium-users.json';
+  // Resolve relative to this script so mobile pages (m/) fetch repo-root JSON.
+  try {
+    var _src = typeof document !== 'undefined' && document.currentScript && document.currentScript.src;
+    if (_src && /js\/core\/premium\.js/.test(_src)) {
+      USERS_URL = _src.replace(/js\/core\/premium\.js.*$/, 'premium-users.json');
+    }
+  } catch (e) {}
+
+  function isPremium() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || 'null');
+      return !!(v && v.unlocked && v.name);
+    } catch (e) { return false; }
+  }
+  function premiumUser() {
+    try {
+      var v = JSON.parse(localStorage.getItem(KEY) || 'null');
+      return v && v.unlocked ? v.name : null;
+    } catch (e) { return null; }
+  }
+  function lockPremium() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  }
+  function sha256Hex(text) {
+    if (!(root.crypto && root.crypto.subtle && root.TextEncoder)) {
+      return Promise.reject(new Error('crypto.subtle unavailable'));
+    }
+    return root.crypto.subtle
+      .digest('SHA-256', new TextEncoder().encode(text))
+      .then(function (buf) {
+        return Array.from(new Uint8Array(buf))
+          .map(function (b) { return b.toString(16).padStart(2, '0'); })
+          .join('');
+      });
+  }
+  // Check a code against premium-users.json.
+  // Resolves {ok:true,name} or {ok:false,error}.
+  function unlockPremium(code, usersUrl) {
+    code = String(code == null ? '' : code).trim();
+    if (code.length !== 16) {
+      return Promise.resolve({ ok: false, error: 'Code must be 16 characters.' });
+    }
+    return fetch(usersUrl || USERS_URL, { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('Could not load premium users (' + r.status + ').');
+        return r.json();
+      })
+      .then(function (j) {
+        var users = (j && j.users) || [];
+        // Hash only: plain `code` entries are never accepted.
+        var hashed = users.filter(function (u) { return u && u.codeHash; });
+        if (!hashed.length) return null;
+        return sha256Hex(code).then(function (h) {
+          return hashed.filter(function (u) {
+            return String(u.codeHash).toLowerCase() === h;
+          })[0] || null;
+        }).catch(function () { return null; });
+      })
+      .then(function (user) {
+        if (!user) return { ok: false, error: 'Code not recognized.' };
+        try {
+          localStorage.setItem(KEY, JSON.stringify({
+            unlocked: true, name: user.name || 'premium', at: Date.now()
+          }));
+        } catch (e) {}
+        return { ok: true, name: user.name || 'premium' };
+      })
+      .catch(function (e) {
+        return { ok: false, error: e.message || 'Unlock failed.' };
+      });
+  }
+  // Gate an element: if not premium, replace its content with an
+  // unlock prompt; on success, reload so gated content renders.
+  // Usage: Premium.requirePremium(document.getElementById('premiumBox'))
+  function requirePremium(el) {
+    if (!el) return isPremium();
+    if (isPremium()) { el.hidden = false; return true; }
+    el.hidden = false;
+    el.innerHTML =
+      '<div class="premium-gate">' +
+      '<p><b>Premium</b> — enter your 16-character passcode.</p>' +
+      '<input type="text" maxlength="16" autocomplete="off" ' +
+      'placeholder="16-character code" data-premium-input style="width:16em"> ' +
+      '<button type="button" data-premium-unlock>Unlock</button> ' +
+      '<span data-premium-msg aria-live="polite"></span></div>';
+    var input = el.querySelector('[data-premium-input]');
+    var btn = el.querySelector('[data-premium-unlock]');
+    var msg = el.querySelector('[data-premium-msg]');
+    function go() {
+      msg.textContent = 'Checking…';
+      unlockPremium(input.value).then(function (r) {
+        if (r.ok) { msg.textContent = 'Unlocked. Reloading…'; location.reload(); }
+        else msg.textContent = r.error;
+      });
+    }
+    btn.addEventListener('click', go);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') go();
+    });
+    return false;
+  }
+  // Minimal standalone unlock widget (for pages with no gated section yet).
+  function mountUnlock(el) {
+    if (!el) return;
+    if (isPremium()) {
+      el.innerHTML = '<p class="cap">Premium unlocked as <b></b>. ' +
+        '<button type="button" data-premium-lock>Lock</button></p>';
+      el.querySelector('b').textContent = premiumUser();
+      el.querySelector('[data-premium-lock]').addEventListener('click', function () {
+        lockPremium(); location.reload();
+      });
+      return;
+    }
+    requirePremium(el);
+  }
+
+
+  // --- Premium status badge (auto-mounted in header/nav on every page) ---
+  function injectPremiumStyle() {
+    if (document.getElementById('sa-premium-style')) return;
+    var st = document.createElement('style');
+    st.id = 'sa-premium-style';
+    st.textContent =
+      '.sa-premium-badge{cursor:pointer;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;' +
+      'padding:6px 10px;border-radius:999px;border:1px solid rgba(255,214,10,.55);' +
+      'background:transparent;color:#c9a227;white-space:nowrap;flex:none}' +
+      '.sa-premium-badge.on{background:linear-gradient(135deg,#ffe45c,#ffb300);color:#111318;' +
+      'border-color:#ffd60a;box-shadow:0 0 10px rgba(255,214,10,.65)}' +
+      'body.sa-premium-on header.top,body.sa-premium-on .ph-top{' +
+      'border-bottom:2px solid #ffd60a;box-shadow:0 2px 14px rgba(255,214,10,.35)}' +
+      '.sa-premium-panel{position:fixed;top:56px;right:12px;z-index:9999;max-width:min(320px,92vw);' +
+      'background:#171a21;color:#f2f2f2;border:1px solid #ffd60a;border-radius:12px;padding:14px;' +
+      'box-shadow:0 8px 30px rgba(0,0,0,.5);font:14px system-ui,sans-serif}' +
+      '.sa-premium-panel input{width:100%;box-sizing:border-box;padding:8px;margin:8px 0;' +
+      'border-radius:8px;border:1px solid #555;background:#0f1116;color:#fff}' +
+      '.sa-premium-panel button{cursor:pointer;padding:7px 12px;border-radius:8px;border:0;' +
+      'background:linear-gradient(135deg,#ffe45c,#ffb300);color:#111318;font-weight:700}';
+    document.head.appendChild(st);
+  }
+  function mountBadge() {
+    if (typeof document === 'undefined' || document.querySelector('.sa-premium-badge')) return;
+    var host = document.querySelector('header.top .hnav') ||
+               document.querySelector('.ph-top') ||
+               document.querySelector('header nav, header, nav');
+    if (!host) return;
+    injectPremiumStyle();
+    var on = isPremium();
+    document.body.classList.toggle('sa-premium-on', on);
+    document.documentElement.dataset.premium = on ? 'on' : 'off';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sa-premium-badge' + (on ? ' on' : '');
+    b.textContent = on ? '\u2605 PREMIUM' : 'Premium';
+    b.title = on ? ('Premium unlocked as ' + premiumUser()) : 'Unlock premium';
+    b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', function () { togglePanel(b); });
+    if (host.classList.contains('hnav')) host.insertBefore(b, host.firstChild);
+    else host.appendChild(b);
+  }
+  function togglePanel(anchor) {
+    var old = document.querySelector('.sa-premium-panel');
+    if (old) { old.remove(); return; }
+    var panel = document.createElement('div');
+    panel.className = 'sa-premium-panel';
+    if (isPremium()) {
+      panel.innerHTML = '<b style="color:#ffd60a">\u2605 PREMIUM</b><p>Unlocked as <b></b></p>' +
+        '<button type="button" data-lock>Lock premium</button>';
+      panel.querySelector('p b').textContent = premiumUser();
+      panel.querySelector('[data-lock]').addEventListener('click', function () {
+        lockPremium(); location.reload();
+      });
+    } else {
+      panel.innerHTML = '<b style="color:#ffd60a">Premium</b>' +
+        '<p>Enter your 16-character passcode.</p>' +
+        '<input type="text" maxlength="16" autocomplete="off" placeholder="16-character code">' +
+        '<button type="button" data-unlock>Unlock</button> <span aria-live="polite"></span>';
+      var input = panel.querySelector('input'), msg = panel.querySelector('span');
+      function go() {
+        msg.textContent = 'Checking\u2026';
+        unlockPremium(input.value).then(function (r) {
+          if (r.ok) { msg.textContent = 'Unlocked. Reloading\u2026'; location.reload(); }
+          else msg.textContent = r.error;
+        });
+      }
+      panel.querySelector('[data-unlock]').addEventListener('click', go);
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+      setTimeout(function () { input.focus(); }, 0);
+    }
+    document.body.appendChild(panel);
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountBadge);
+    } else mountBadge();
+  }
+
+  var api = {
+    isPremium: isPremium, premiumUser: premiumUser,
+    unlockPremium: unlockPremium, lockPremium: lockPremium,
+    requirePremium: requirePremium, mountUnlock: mountUnlock, mountBadge: mountBadge,
+    sha256Hex: sha256Hex
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.Premium = api;
+})(typeof window !== 'undefined' ? window : globalThis);

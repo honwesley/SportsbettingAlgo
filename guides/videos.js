@@ -48,4 +48,13 @@ const VIDEOS=[
  {url:'https://www.youtube.com/watch?v=o4RrHWCQh08',title:"NBA's Top Gambler Has a Solution — and a Warning",by:'Pablo Torre Finds Out',len:'54:32',topic:'Pros talk shop',note:'Voulgaris again, on the NBA and betting.'},
  {url:'https://www.youtube.com/watch?v=wd8DHM_Vncw',title:'Pro Sports Bettor Ed Miller Reveals How To Make Money in 2025',by:'The Sharp App',len:'1:08:14',topic:'Pros talk shop',note:'Co-author of The Logic of Sports Betting.'},
  {url:'https://www.youtube.com/watch?v=Mx7Sy5eafPs',title:'Behind the Scenes with Million Dollar Sports Bettors',by:'VICE TV',len:'8:09',topic:'Pros talk shop',note:''},
+ // ---- advanced: model validation, CLV, Kelly, market pricing (added 2026-12-15) ----
+ {url:'https://www.youtube.com/watch?v=MuaFPSgtx08',title:'Closing Line Value Explained: Why CLV Beats Win Rate',topic:'Advanced: validation and market pricing',note:'CLV as early warning vs P&L, prediction-market closing-price problem.'},
+ {url:'https://www.youtube.com/watch?v=MyQQZrbC_rU',title:'Beating the Closing Line Doesn’t Mean What You Think',by:'Circles Off',topic:'Advanced: validation and market pricing',note:'76,742 bets: what CLV measures, market sharpness through week, fade vs follow moves.'},
+ {url:'https://www.youtube.com/watch?v=SEW00ancPcY',title:'The Steam Move Trap',by:'WagerBird Methodology',topic:'Advanced: validation and market pricing',note:'Alert latency: proof of sharp move is not a transactable price.'},
+ {url:'https://www.youtube.com/watch?v=M2ZN_PoFNXg',title:'When You Should Increase Your Bet',by:'Unabated',topic:'Advanced: validation and market pricing',note:'Fractional/quarter Kelly sizing in practice.'},
+ {url:'https://www.youtube.com/watch?v=cFVY_2-R1-4',title:'The Kelly Criterion Explained, With Proof',by:'Simple Explanations',topic:'Advanced: validation and market pricing',note:'Kelly derivation and why practitioners use fractional Kelly.'},
+ {url:'https://www.youtube.com/watch?v=VH93F5YjciQ',title:'Machine Learning Versus March Madness',topic:'Advanced: validation and market pricing',note:'Overfitting, generalization, validation/test splits, covariate shift in sports ML.'},
+ {url:'https://www.youtube.com/watch?v=tmOJdn0yo-g',title:'How to Validate AI Sports Prediction Models and Test Their Accuracy',topic:'Advanced: validation and market pricing',note:'Walk-forward, leakage, Brier/log loss, calibration vs market.'},
+ {url:'https://www.youtube.com/watch?v=54M872IjMKs',title:'Who Makes the Price on Prediction Markets? — Paul Krishnamurty',by:'Prediction Stories',len:'28:00',topic:'Advanced: validation and market pricing',note:'First price, spread, big-trade impact, is 62c really 62%?'},
 ];

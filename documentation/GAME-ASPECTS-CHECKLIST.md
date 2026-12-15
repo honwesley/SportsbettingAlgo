@@ -44,7 +44,7 @@ Status: ✅ confirmed ingredient · 🟡 watchlist/tested inconclusive · ⬜ no
 
 ## Betting execution
 - ✅ Paper only, log only when online/confirmed, no offline fills
-- ✅ Low-frequency win-first 80/20, quarter-Kelly cap, staking tiers
+- ✅ Low-frequency win-first 90/10 (D-028), quarter-Kelly cap, staking tiers
 - ⬜ Correlation totals+spread+ML same game (joint fit corr -0.059)
 - ⬜ Bankroll drawdown limits, max bets/day
 

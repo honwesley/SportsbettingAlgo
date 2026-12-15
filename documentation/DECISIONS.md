@@ -241,3 +241,11 @@ Wesley: "lowk do 80/20" — power score weights change from 70% hit probability 
 
 ## D-027 — Max price cap 80% (2026-12-14)
 Wesley first said 75%, then "actually make it 80" — max listed price cap is **80%**. Update defaults (scan settings) and docs accordingly.
+
+## D-028 — Edge at 10% consideration: 90/10 win-first (2026-12-15, supersedes D-026)
+
+- **Date:** 2026-12-15
+- **Decision:** Wesley: "actually place edge at 10% consideration" — scoring weights change from 80% hit probability / 20% edge (D-026) to **90% win / 10% edge**. Market-priced-in effects still count: they improve true win %, and winning is the goal; edge is a minor consideration / tiebreaker.
+- **Applied:** `js/core/live-reeval.js` re-evaluation score is now `0.9 * trueProb + 0.1 * edgePart`; `documentation/LIVE-REEVAL.md` and `documentation/GAME-ASPECTS-CHECKLIST.md` updated to 90/10.
+- **Not yet applied:** power score in `js/core/model.js` still uses `HIT_W = .7` (70/30, D-012; D-026's 80/20 was never applied there either) — comment updated to note the 90/10 target, code unchanged pending Wesley/parent direction. Negative-EV cap and 80% max price cap (D-027) unchanged; quarter-Kelly unchanged.
+- **Approved by:** Wesley.

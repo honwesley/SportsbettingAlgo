@@ -1,0 +1,6 @@
+{
+  "_comment": "Premium users, HASH ONLY. This file is public on GitHub Pages. Never put plain codes here. Generate entries with: node tools/premium-code.js \"Name\" and paste the printed JSON entry.",
+  "users": [
+    {"name": "Wesley", "codeHash": "93cd44e4f74a8134cfa1c0e7b621e21c62e0eee15b9b15bf6eb7b0af9ecf8520"}
+  ]
+}

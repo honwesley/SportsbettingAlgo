@@ -379,10 +379,10 @@ function fairLine(map,sign){let lo=Infinity,hi=-Infinity;for(const k of map.keys
 // Power score (v7, Dec 14 2026: built around winning). 0 to 10, mostly "how likely is this bet to hit", with the edge as a bonus:
 //   hit part  = the model's chance the bet wins (from its projected margin and points): 50% = 0, 70% = 5, 90% or more = 10
 //   edge part = the old score: 5 at a fair price, each point of edge = 0.5, 0 to 10
-//   power     = 70% hit part + 30% edge part. A bet the model says costs more than it's worth (negative EV) is a bad bet:
+//   power     = 90% hit part + 10% edge part (HIT_W below; Wesley 2026-12-15, D-028). A bet the model says costs more than it's worth (negative EV) is a bad bet:
 //   its power is capped at 5 (Fair) so it can never read as Lean or Strong, however likely it is to hit.
 // Backtest by tier: model/backtesting/power-v7.js (results/power-v7.md).
-const HIT_W=.7,BAD_CAP=5;
+const HIT_W=.9,BAD_CAP=5;
 const hitScore=mp=>isFinite(mp)?Math.max(0,Math.min(10,25*(mp-.5))):NaN;
 const edgeScore=(mp,price)=>isFinite(mp)&&price>0&&price<1?Math.max(0,Math.min(10,5+50*(mp-price))):NaN;
 const power=(mp,price,ev)=>{const e=edgeScore(mp,price);if(!isFinite(e))return NaN;const v=HIT_W*hitScore(mp)+(1-HIT_W)*e;return (isFinite(ev)?ev<0:mp<price)?Math.min(v,BAD_CAP):v};

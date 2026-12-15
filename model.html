@@ -62,7 +62,14 @@
     <p class="cap">Confirmed opening-line components: fitted totals formula (H-NBA-270, CLV +1.20 OOS) and spread formula (H-NBA-1153, CLV +2.05, cover 60.8% OOS). Paper only.</p></div></div>
     <div id="nbaOut">Loading NBA picks…</div>
   </section>
+  <section class="bk-card" aria-labelledby="premT">
+    <div class="bk-head"><div><h1 id="premT">Premium</h1>
+    <p class="cap">Enter a 16-character premium passcode to unlock premium features on this device.</p></div></div>
+    <div id="premiumBox">Loading premium…</div>
+  </section>
 </main>
+<script src="js/core/premium.js"></script>
+<script>Premium.mountUnlock(document.getElementById('premiumBox'));</script>
 <script src="js/core/live-reeval.js"></script><script src="js/core/upset-stats.js"></script>
 <script>
 fetch('nba-picks.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{

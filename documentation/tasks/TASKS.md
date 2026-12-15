@@ -72,3 +72,7 @@ Claude 1 is on a break (D-022); Muse is now the boss and reviews this queue. Eve
 
 - **2026-12-14, power score v7 (`289935f`): accepted for v7.0.** Evidence: `model/backtesting/results/power-v7.md` (walk-forward, closing prices, 5 leagues): probabilities are calibrated, and higher tiers hit far more often than the old edge tiers. 44/44 test files pass. Limitations: NFL and NBA not yet backtested; ROI is about minus the bookmaker's cut except MMA Lean (+13% on 141 bets, not proven); pregame spreads and totals score low because they are near coin flips at the close; MLB totals rows are known-bad data; the 70% max price works against win-first (Wesley to decide).
 - **2026-12-14, NFL live win model (`289935f`): accepted as a who-wins model, not as an edge model.** Evidence: `model/backtesting/results/nfl-live-wp.md` (settings chosen on 2015–2020, tested on 2021–2026, 1,631 games): calibrated (95–99% calls win about 95%, slightly overconfident at the very top); start of Q4 picks the winner 82% of the time. Limitations: NFL only; needs the Mac-only nflverse possession table; not yet in the lab or phone; stand-in betting return about −3% (no free live-odds archive).
+
+## Deferred: phone/UI (Wesley 2026-12-15)
+
+- Phone QA and wiring polish (live re-eval card, derived ML, upset watch on phone/desktop) are **deferred until the NBA model completely finishes**. Model first: make sure the NBA model works before phone/UI work. Do not prioritize phone QA over model fitting/validation.

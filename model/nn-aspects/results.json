@@ -1,0 +1,427 @@
+{
+  "hypothesis": "H-NBA-NN",
+  "rows": 3018,
+  "seasons": [
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+  ],
+  "aspects": {
+    "efficiency": {
+      "missingFeatures": [],
+      "features": [
+        "eff_total_gap",
+        "off_rtg_diff",
+        "def_rtg_diff",
+        "ftr_diff"
+      ],
+      "folds": [
+        {
+          "testSeason": "2025",
+          "nTrain": 65,
+          "nVal": 1278,
+          "nTest": 1312
+        },
+        {
+          "testSeason": "2026",
+          "nTrain": 1343,
+          "nVal": 1312,
+          "nTest": 363
+        }
+      ],
+      "nn": {
+        "n": 1675,
+        "mse": 342.9422419515142,
+        "mae": 14.692954940792902,
+        "corr": -0.02186233785945047,
+        "directionalHitPct": 49.3134328358209,
+        "calls": 1675
+      },
+      "linear": {
+        "n": 1675,
+        "mse": 345.3583284664853,
+        "mae": 14.69240433284153,
+        "corr": -0.0127465443824352,
+        "directionalHitPct": 50.74626865671642,
+        "calls": 1675
+      },
+      "beatsLinear": true,
+      "verdict": 0,
+      "tier": "Watchlist"
+    },
+    "live_state": {
+      "missingFeatures": [],
+      "features": [
+        "lead",
+        "frac_remaining",
+        "live_pace_dev",
+        "foul_diff"
+      ],
+      "folds": [
+        {
+          "testSeason": "2025",
+          "nTrain": 65,
+          "nVal": 1278,
+          "nTest": 1312
+        },
+        {
+          "testSeason": "2026",
+          "nTrain": 1343,
+          "nVal": 1312,
+          "nTest": 363
+        }
+      ],
+      "nn": {
+        "n": 1675,
+        "mse": 341.46107109863664,
+        "mae": 14.684271474641427,
+        "corr": -0.051195274388654864,
+        "directionalHitPct": 49.850746268656714,
+        "calls": 1675
+      },
+      "linear": {
+        "n": 1675,
+        "mse": 341.45116627896584,
+        "mae": 14.68717212950084,
+        "corr": 0.05119527438865529,
+        "directionalHitPct": 49.850746268656714,
+        "calls": 1675
+      },
+      "beatsLinear": false,
+      "verdict": 0,
+      "tier": "Rejected/Inconclusive"
+    },
+    "market": {
+      "missingFeatures": [],
+      "features": [
+        "open_total",
+        "open_spread",
+        "line_move_early"
+      ],
+      "folds": [
+        {
+          "testSeason": "2025",
+          "nTrain": 65,
+          "nVal": 1278,
+          "nTest": 1312
+        },
+        {
+          "testSeason": "2026",
+          "nTrain": 1343,
+          "nVal": 1312,
+          "nTest": 363
+        }
+      ],
+      "nn": {
+        "n": 1675,
+        "mse": 342.98799516210875,
+        "mae": 14.694078237624677,
+        "corr": -0.006026759330716007,
+        "directionalHitPct": 49.25373134328358,
+        "calls": 1675
+      },
+      "linear": {
+        "n": 1675,
+        "mse": 353.9600560784732,
+        "mae": 14.94773223837847,
+        "corr": -0.049174463674799516,
+        "directionalHitPct": 47.940298507462686,
+        "calls": 1675
+      },
+      "beatsLinear": true,
+      "verdict": 0,
+      "tier": "Watchlist"
+    },
+    "missing_players": {
+      "missingFeatures": [],
+      "features": [
+        "missing_sum",
+        "missing_diff",
+        "star_out"
+      ],
+      "folds": [
+        {
+          "testSeason": "2025",
+          "nTrain": 65,
+          "nVal": 1278,
+          "nTest": 1312
+        },
+        {
+          "testSeason": "2026",
+          "nTrain": 1343,
+          "nVal": 1312,
+          "nTest": 363
+        }
+      ],
+      "nn": {
+        "n": 1675,
+        "mse": 341.26106696475574,
+        "mae": 14.67569058060952,
+        "corr": 0.025870474362196545,
+        "directionalHitPct": 49.850746268656714,
+        "calls": 1675
+      },
+      "linear": {
+        "n": 1675,
+        "mse": 341.6240309078975,
+        "mae": 14.691941824617325,
+        "corr": 0.000992504238564398,
+        "directionalHitPct": 49.97014925373134,
+        "calls": 1675
+      },
+      "beatsLinear": true,
+      "verdict": 0,
+      "tier": "Watchlist"
+    },
+    "motivation": {
+      "missingFeatures": [],
+      "features": [
+        "tank_sum",
+        "win_streak",
+        "lose_streak",
+        "playoff_seed_dist"
+      ],
+      "folds": [
+        {
+          "testSeason": "2025",
+          "nTrain": 65,
+          "nVal": 1278,
+          "nTest": 1312
+        },
+        {
+          "testSeason": "2026",
+          "nTrain": 1343,
+          "nVal": 1312,
+          "nTest": 363
+        }
+      ],
+      "nn": {
+        "n": 1675,
+        "mse": 342.1961728505708,
+        "mae": 14.697976626911469,
+        "corr": -0.0044829787332473685,
+        "directionalHitPct": 49.61194029850746,
+        "calls": 1675
+      },
+      "linear": {
+        "n": 1675,
+        "mse": 350.8822561757043,
+        "mae": 14.90842211266775,
+        "corr": 0.030846032364928895,
+        "directionalHitPct": 48.59701492537314,
+        "calls": 1675
+      },
+      "beatsLinear": true,
+      "verdict": 0,
+      "tier": "Watchlist"
+    },
+    "pace": {
+      "missingFeatures": [],
+      "features": [
+        "pace_dev",
+        "pace_home",
+        "pace_away",
+        "ou10_sum"
+      ],
+      "folds": [
+        {
+          "testSeason": "2025",
+          "nTrain": 65,
+          "nVal": 1278,
+          "nTest": 1312
+        },
+        {
+          "testSeason": "2026",
+          "nTrain": 1343,
+          "nVal": 1312,
+          "nTest": 363
+        }
+      ],
+      "nn": {
+        "n": 1675,
+        "mse": 341.6614932340776,
+        "mae": 14.696099087109793,
+        "corr": -0.00582439428475816,
+        "directionalHitPct": 50.08955223880597,
+        "calls": 1675
+      },
+      "linear": {
+        "n": 1675,
+        "mse": 341.73523633126024,
+        "mae": 14.67116212837877,
+        "corr": 0.011714652353948193,
+        "directionalHitPct": 51.52238805970149,
+        "calls": 1675
+      },
+      "beatsLinear": true,
+      "verdict": 0,
+      "tier": "Watchlist"
+    },
+    "record_upset": {
+      "missingFeatures": [],
+      "features": [
+        "win_pct_diff",
+        "record_diff_bucket",
+        "upset_rate_hist"
+      ],
+      "folds": [
+        {
+          "testSeason": "2025",
+          "nTrain": 65,
+          "nVal": 1278,
+          "nTest": 1312
+        },
+        {
+          "testSeason": "2026",
+          "nTrain": 1343,
+          "nVal": 1312,
+          "nTest": 363
+        }
+      ],
+      "nn": {
+        "n": 1675,
+        "mse": 342.8173786363341,
+        "mae": 14.709302434348835,
+        "corr": -0.008013562348229688,
+        "directionalHitPct": 48,
+        "calls": 1675
+      },
+      "linear": {
+        "n": 1675,
+        "mse": 347.20637288075136,
+        "mae": 14.81608615098103,
+        "corr": -0.07140875640500498,
+        "directionalHitPct": 47.76119402985075,
+        "calls": 1675
+      },
+      "beatsLinear": true,
+      "verdict": 0,
+      "tier": "Watchlist"
+    },
+    "rest_schedule": {
+      "missingFeatures": [],
+      "features": [
+        "b2b_count",
+        "rest_diff",
+        "road_trip_len",
+        "travel_miles"
+      ],
+      "folds": [
+        {
+          "testSeason": "2025",
+          "nTrain": 65,
+          "nVal": 1278,
+          "nTest": 1312
+        },
+        {
+          "testSeason": "2026",
+          "nTrain": 1343,
+          "nVal": 1312,
+          "nTest": 363
+        }
+      ],
+      "nn": {
+        "n": 1675,
+        "mse": 340.4932342989723,
+        "mae": 14.65876374355546,
+        "corr": 0.0505528385278648,
+        "directionalHitPct": 50.38805970149254,
+        "calls": 1675
+      },
+      "linear": {
+        "n": 1675,
+        "mse": 391.881269629294,
+        "mae": 15.554943900755442,
+        "corr": -0.002959512192411945,
+        "directionalHitPct": 51.28358208955224,
+        "calls": 1675
+      },
+      "beatsLinear": true,
+      "verdict": 0,
+      "tier": "Watchlist"
+    },
+    "shooting_luck": {
+      "missingFeatures": [],
+      "features": [
+        "luck3_sum",
+        "fg_pct_dev",
+        "ft_pct_dev"
+      ],
+      "folds": [
+        {
+          "testSeason": "2025",
+          "nTrain": 65,
+          "nVal": 1278,
+          "nTest": 1312
+        },
+        {
+          "testSeason": "2026",
+          "nTrain": 1343,
+          "nVal": 1312,
+          "nTest": 363
+        }
+      ],
+      "nn": {
+        "n": 1675,
+        "mse": 341.39289087430836,
+        "mae": 14.684564078230762,
+        "corr": 0.009027874540597025,
+        "directionalHitPct": 49.850746268656714,
+        "calls": 1675
+      },
+      "linear": {
+        "n": 1675,
+        "mse": 342.326543286931,
+        "mae": 14.704046031409773,
+        "corr": 0.0025163642464059617,
+        "directionalHitPct": 50.149253731343286,
+        "calls": 1675
+      },
+      "beatsLinear": true,
+      "verdict": 0,
+      "tier": "Watchlist"
+    },
+    "venue": {
+      "missingFeatures": [],
+      "features": [
+        "altitude_b2b",
+        "home_court",
+        "arena_id_enc"
+      ],
+      "folds": [
+        {
+          "testSeason": "2025",
+          "nTrain": 65,
+          "nVal": 1278,
+          "nTest": 1312
+        },
+        {
+          "testSeason": "2026",
+          "nTrain": 1343,
+          "nVal": 1312,
+          "nTest": 363
+        }
+      ],
+      "nn": {
+        "n": 1675,
+        "mse": 341.60688444456497,
+        "mae": 14.688293368818103,
+        "corr": -0.044574064195161495,
+        "directionalHitPct": 49.73134328358209,
+        "calls": 1675
+      },
+      "linear": {
+        "n": 1675,
+        "mse": 341.4856088592018,
+        "mae": 14.690512927330758,
+        "corr": 0.016474528651625367,
+        "directionalHitPct": 49.850746268656714,
+        "calls": 1675
+      },
+      "beatsLinear": false,
+      "verdict": 0,
+      "tier": "Rejected/Inconclusive"
+    }
+  }
+}

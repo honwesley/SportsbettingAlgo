@@ -2,7 +2,7 @@
 // Paper bets log only when Wesley is online and confirms; no offline fills.
 // Live lines lag 1-2 min: stale odds created false edges. User inputs
 // current live price, model re-evaluates true% vs that price.
-// Low-frequency: win probability first (80/20), not tiny edge.
+// Low-frequency: win probability first (90/10, D-028), edge only 10% consideration.
 (function (root) {
   'use strict';
   // Spread (home, negative=favorite) -> home win prob. Logistic fit approx:
@@ -34,8 +34,8 @@
     var edge = o.trueProb - o.livePrice;
     var staleEdge = o.trueProb - (o.stalePrice != null ? o.stalePrice : o.livePrice);
     var lw = leadWeight(o.fracRemaining != null ? o.fracRemaining : 0.5);
-    // Win-first score 80/20 (D-026): hit prob dominates edge.
-    var score = 0.8 * o.trueProb + 0.2 * Math.max(0, Math.min(1, 0.5 + edge * 5));
+    // Win-first score 90/10 (D-028, supersedes D-026 80/20): hit prob dominates, edge 10%.
+    var score = 0.9 * o.trueProb + 0.1 * Math.max(0, Math.min(1, 0.5 + edge * 5));
     var drawbacks = [];
     if (edge < 0) drawbacks.push('Negative edge at live price: paying above true%.');
     if (staleEdge - edge > 0.05) drawbacks.push('Most stale edge was lag, gone at live price.');
