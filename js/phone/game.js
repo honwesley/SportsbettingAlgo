@@ -114,14 +114,15 @@ function betsCard(){if(typeof BT==='undefined')return '';const L=BT.load().filte
   const stats=!r&&X.g&&X.g.st==='in'&&typeof LS!=='undefined'?LS.chips(b,{sp:SP,g:X.g,r:X.r,lo:X.lo,out:X.out},X.g):[];
   return `<li class="pk-r"><span class="pk-l"><b>${esc(b.label||'Bet')}</b><small>${money(+b.stake||0)} at ${esc(pr(b.cost))}</small></span>${r?`<span class="pb-res pb-${esc(r)}">${r==='win'?'W':r==='loss'?'L':r==='push'?'P':'—'}</span><span class="nw-fig ${p>0?'pos':p<0?'neg':''}">${p>0?'+':''}${money(p)}</span>`:'<span class="nw-fig"><small>Open</small></span>'}${stats.length?`<span class="pb-live">${stats.map(s=>`<i>${esc(s)}</i>`).join('')}</span>`:''}</li>`}).join('')}</ul></section>`}
 
-// player stats from the ESPN box score, under your bets: each team's top players by the headline stat
+// player stats from the ESPN box score, under your bets: every player who has played, sorted by the headline stat
 function playerCard(g){const teams=X.box&&X.box.players;if(!Array.isArray(teams)||!teams.length||g.st==='pre')return '';
  const key={nba:'PTS',cbb:'PTS',nfl:'YDS',cfb:'YDS',nhl:'G',mlb:'H'}[SP]||'PTS';
  const side=(t,abbr)=>{const st=(t.statistics||[])[0];if(!st||!Array.isArray(st.athletes))return '';
   const names=st.names||st.labels||[],ki=names.indexOf(key);
-  const rows=st.athletes.filter(a=>a.athlete&&Array.isArray(a.stats)&&a.stats.length)
+  const mi=names.indexOf('MIN');
+  const rows=st.athletes.filter(a=>a.athlete&&Array.isArray(a.stats)&&a.stats.length&&(mi<0||parseFloat(a.stats[mi])>0))
    .map(a=>({n:a.athlete.shortName||a.athlete.displayName||'',s:a.stats,v:ki>=0?parseFloat(a.stats[ki])||0:0}))
-   .sort((x,y)=>y.v-x.v).slice(0,5);
+   .sort((x,y)=>y.v-x.v); // everyone who has played
   if(!rows.length)return '';
   const cols=names.slice(0,6);
   return `<h3 class="pgm-ps-t">${esc(abbr)}</h3><table class="pgm-lines pgm-ps"><thead><tr><th></th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
