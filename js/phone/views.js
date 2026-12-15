@@ -1,8 +1,8 @@
 // Sports Algo phone site (m/index.html): the Picks and Bets tabs, minimal versions of Live Picks and the profile.
 //  · Picks: every line the model likes right now, from the same live games the Now tab loads (js/pages/now.js,
 //    window.NOW), one section per game, strongest first. Lines still confirming show faded. Tap one for its game.
-//  · Bets: your record, profit, ROI and money at risk, then every open bet (live ones with the score and how they
-//    stand), then the last 20 settled. Bets come from this browser (log in with your passkey to load your file).
+//  · Bets: your record, profit, ROI and money at risk, then every open bet (live ones with the score, how they
+//    stand, and live stats chips under the bet from js/phone/livestats.js), then the last 20 settled. Bets come from this browser (log in with your passkey to load your file).
 {
 const{$,esc,readS,logo,short,status,gameUrl}=PH;
 const PC=typeof PCHIP!=='undefined'?PCHIP:null;
@@ -76,7 +76,8 @@ function bets(){if(!on('vBets'))return;if(typeof BT==='undefined')return;
  h+=`<section class="pg-grp pb-sec" data-sec="Open bets" data-n="${open.length}" data-none="None open"><h2>Open<small>${open.length}</small></h2>${open.length?`<ul>${rows.map(({b,f,st})=>{
   const when=f?(st==='in'?`${esc(score({sp:b.sp,g:f.g,r:f.x&&f.x.r}))} · ${esc(status(f.g))}`:st==='pre'?esc(GL.tm(f.g.t)):'Final, settling'):esc(day(b.gt||b.at));
   const tag=f?`a href="${esc(gameUrl(b.sp,f.g,GL.today()))}"`:'div';
-  return `<li><${tag} class="pb-r${st==='in'?' is-live':''}"><span class="pk-l"><b>${esc(b.label||'Bet')}</b><small>${b.sp?`<em class="nw-lg">${esc(GL.NAME[b.sp]||b.sp)}</em>`:''}${esc(game(b))} · ${when}</small></span><span class="nw-fig">${f&&st==='in'?standing(b,f.g,f.x):''}</span><span class="nw-fig"><small>${money(+b.stake||0)} to win</small>${tw(b)}</span></${tag.split(' ')[0]}></li>`}).join('')}</ul>`:'<p class="pg-none">No open bets.</p>'}</section>`;
+  const stats=f&&st==='in'&&typeof LS!=='undefined'?LS.chips(b,f.x,f.g):[];
+  return `<li><${tag} class="pb-r${st==='in'?' is-live':''}"><span class="pk-l"><b>${esc(b.label||'Bet')}</b><small>${b.sp?`<em class="nw-lg">${esc(GL.NAME[b.sp]||b.sp)}</em>`:''}${esc(game(b))} · ${when}</small></span><span class="nw-fig">${f&&st==='in'?standing(b,f.g,f.x):''}</span><span class="nw-fig"><small>${money(+b.stake||0)} to win</small>${tw(b)}</span>${stats.length?`<span class="pb-live">${stats.map(s=>`<i>${esc(s)}</i>`).join('')}</span>`:''}</${tag.split(' ')[0]}></li>`}).join('')}</ul>`:'<p class="pg-none">No open bets.</p>'}</section>`;
  const last=done.slice(0,20);
  h+=`<section class="pg-grp pb-sec" data-sec="Settled" data-n="${done.length}" data-none="None yet"><h2>Settled<small>${done.length}</small></h2>${last.length?`<ul>${last.map(b=>{const p=+b.pnl||0,r=b.res;
   return `<li><div class="pb-r"><span class="pk-l"><b>${esc(b.label||'Bet')}</b><small>${b.sp?`<em class="nw-lg">${esc(GL.NAME[b.sp]||b.sp)}</em>`:''}${esc(game(b))} · ${esc(day(b.gt||b.at))}</small></span><span class="pb-res pb-${esc(r)}">${r==='win'?'W':r==='loss'?'L':'P'}</span><span class="nw-fig ${p>0?'pos':p<0?'neg':''}">${p>0?'+':''}${money(p)}</span></div></li>`}).join('')}</ul>${done.length>20?`<p class="pg-none">Showing the last 20 of ${done.length}.</p>`:''}`:'<p class="pg-none">Nothing settled yet.</p>'}</section>`;
