@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Straddle · Test Model · Sports Algo</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.tm{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+.tm h1{font-family:'Barlow Condensed',sans-serif;font-size:44px;margin:8px 0 4px}
+.tm .sub{opacity:.75}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
+label{display:block;font-size:13px;opacity:.85}input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #555;background:transparent;color:inherit;font-size:17px;box-sizing:border-box}
+.out{border:1px solid rgba(255,214,10,.4);border-radius:14px;padding:18px;line-height:1.75}
+.verdict{font-size:30px;font-weight:800}.take{color:#2ecc71}.watch{color:#ffd60a}.pass{color:#ff5a52}
+button{padding:11px 16px;border-radius:10px;border:1px solid #ffd60a;background:transparent;color:inherit;cursor:pointer;margin:8px 8px 0 0}
+pre{white-space:pre-wrap;opacity:.85;font-size:12px}
+</style></head>
+<body class="home">
+<header class="top" id="top">
+  <a class="brand" href="index.html"><span>Sports Algo</span></a>
+  <div class="hnav"><a class="mlink" href="test-models.html">← Test Models</a><a class="mlink" href="index.html">Home</a></div>
+</header>
+<main class="tm">
+<h1>The Straddle</h1>
+<p class="sub">Bet <b>Over listed+X</b> and <b>Under listed−X</b>. You win if the final total lands <b>outside</b> the band. Fair outside prob: empirical closing totals, 2016+, n=13,221 (SD 18.05). Paper forward test only.</p>
+<div class="grid">
+ <label>Game (optional)<input id="game" placeholder="LAL @ BOS"></label>
+ <label>Listed total<input id="total" type="number" step="0.5" value="224"></label>
+ <label>X (points)<input id="x" type="number" step="0.5" value="10"></label>
+ <label>Price format<select id="mode"><option value="pct">Percent % (Robinhood)</option><option value="am">American</option></select></label>
+ <label id="lo">Over price %<input id="over" type="number" step="0.1" value="26"></label>
+ <label id="lu">Under price %<input id="under" type="number" step="0.1" value="26"></label>
+ <label>Total stake $<input id="stake" type="number" step="1" value="100"></label>
+ <label>Bankroll $ (Kelly)<input id="bank" type="number" step="1" value="1000"></label>
+</div>
+<div class="out" id="out"></div>
+<button id="log" type="button">Log forward-test entry</button>
+<button id="exp" type="button">Export log JSON</button>
+<button id="clr" type="button">Clear log</button>
+<h3>Forward-test log (this browser)</h3><pre id="logOut"></pre>
+</main>
+<script src="wesley-tests/bet-outside-totals/model.js"></script>
+<script>
+const $=id=>document.getElementById(id), KEY='sa-straddle-forward-log';
+const pct=p=>p==null?'—':(p*100).toFixed(1)+'%';
+function calc(){const mode=$('mode').value;
+ $('lo').firstChild.textContent=mode==='am'?'Over American ':'Over price % ';
+ $('lu').firstChild.textContent=mode==='am'?'Under American ':'Under price % ';
+ const r=Straddle.evaluate({listedTotal:+$('total').value,x:+$('x').value,overPrice:$('over').value,underPrice:$('under').value,priceMode:mode,stake:+$('stake').value});
+ const bank=+$('bank').value||0;
+ $('out').innerHTML=`<div class="verdict ${r.verdict.toLowerCase()}">${r.verdict}</div>
+ Over <b>${r.overLine}</b> + Under <b>${r.underLine}</b><br>
+ Outside prob <b>${pct(r.outsideProb)}</b> (within ${pct(r.withinProb)}) · fair combined <b>${r.fairCombinedPct.toFixed(1)}%</b><br>
+ Fair legs: Over ${r.fairOverPct.toFixed(1)}% · Under ${r.fairUnderPct.toFixed(1)}%<br>
+ ${r.combinedPrice?`Combined price <b>${pct(r.combinedPrice)}</b> · edge <b>${(r.edge*100).toFixed(1)} pts</b> · EV <b>${r.ev>=0?'+':''}$${r.ev.toFixed(2)}</b> on $${r.stake} (${(r.evPerDollar*100).toFixed(1)}%)<br>
+ Split: $${r.stakeOver.toFixed(2)} Over / $${r.stakeUnder.toFixed(2)} Under → +$${r.profitIfOutside.toFixed(2)} if outside, −$${r.stake.toFixed(2)} if inside<br>
+ Quarter-Kelly: <b>${(r.quarterKelly*100).toFixed(2)}% of bankroll</b>${bank?` = $${(bank*r.quarterKelly).toFixed(2)}`:''} · win-first score ${r.score.toFixed(3)}<br>`:''}
+ <small>${r.reasons.join(' ')}</small>`;
+ return r;}
+function showLog(){try{$('logOut').textContent=JSON.stringify(JSON.parse(localStorage.getItem(KEY)||'[]'),null,1)}catch(e){$('logOut').textContent='[]'}}
+['game','total','x','mode','over','under','stake','bank'].forEach(id=>$(id).addEventListener('input',calc));
+$('log').onclick=()=>{const r=calc();const log=JSON.parse(localStorage.getItem(KEY)||'[]');
+ log.push({at:new Date().toISOString(),model:'The Straddle',game:$('game').value,...r});
+ localStorage.setItem(KEY,JSON.stringify(log));showLog();};
+$('exp').onclick=()=>{const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)||'[]'],{type:'application/json'}));
+ a.download='the-straddle-forward-log.json';a.click();};
+$('clr').onclick=()=>{if(confirm('Clear Straddle forward log?')){localStorage.removeItem(KEY);showLog()}};
+calc();showLog();
+</script>
+<script src="js/core/premium.js"></script>
+</body></html>

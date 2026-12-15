@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Models · Sports Algo</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.tm{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+.tm h1{font-family:'Barlow Condensed',sans-serif;font-size:42px;margin:8px 0 4px}
+.tm .sub{opacity:.75;margin:0 0 22px}
+.tm-card{display:block;border:1px solid rgba(255,214,10,.35);border-radius:14px;padding:18px;margin:12px 0;color:inherit;text-decoration:none;background:rgba(255,214,10,.04)}
+.tm-card:hover{border-color:#ffd60a}
+.tm-card b{font-size:22px}.tm-card span{display:block;opacity:.75;margin-top:4px}
+.tm-tag{float:right;color:#ffd60a;font-weight:700;font-size:12px;letter-spacing:.08em}
+</style></head>
+<body class="home">
+<header class="top" id="top">
+  <a class="brand" href="index.html"><span>Sports Algo</span></a>
+  <div class="hnav"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="test-models.html"><b>Test Model</b></a></div>
+</header>
+<main class="tm">
+<h1>Test Models</h1>
+<p class="sub">Wesley's forward-test models from <code>wesley-tests/</code>. Paper only — plug in real prices, log the result, see if it should be profitable.</p>
+<div id="tmList"></div>
+</main>
+<script>
+// Extensible registry: add one entry per model under wesley-tests/.
+const TEST_MODELS=[
+ {id:'bet-outside-totals',name:'The Straddle',folder:'wesley-tests/bet-outside-totals',
+  page:'test-model-bet-outside.html',tag:'FORWARD TEST',
+  desc:'Bet Over (listed+X) AND Under (listed−X). Wins outside the ±X band. Fair prob from 13,221 closing totals.'},
+];
+document.getElementById('tmList').innerHTML=TEST_MODELS.map(m=>
+ `<a class="tm-card" href="${m.page}"><span class="tm-tag">${m.tag}</span><b>${m.name}</b><span>${m.desc}</span><span><code>${m.folder}/</code></span></a>`).join('');
+</script>
+<script src="js/core/premium.js"></script>
+</body></html>
