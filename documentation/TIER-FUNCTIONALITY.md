@@ -4,7 +4,25 @@ Inventory of user-facing functionality (desktop + mobile `m/`) for assigning
 access by tier: **Bronze** (default, everyone starts here) < **Silver** <
 **Gold** < **Platinum** < **Mod** (Wesley/admin).
 
-Suggested tier = proposal only; Wesley assigns final access.
+Wesley tier spec (2026-12-15):
+- **Bronze = any random user. Fully public information only** — games/scores,
+  standings, F1, settings. No brackets, team schedules, roster, schedule
+  page, or guides.
+- **Silver = Bronze +** league guides (CBB/CFB/NFL/NBA/NHL; NOT Sports
+  Betting Guide, NOT YouTube Videos — those are Gold), live Lab access
+  (NO recommended bets), bracket viewing, team schedules, roster list,
+  everything on the schedule/team page.
+- **Gold = Silver +** Live Picks (test live pick), Rate a Line, your own
+  picks, create your own brackets (Make your picks). NOT player props
+  rating (Platinum). Recommended bets, Sports Betting Guide and YouTube
+  Videos also Gold.
+- **Platinum = all access except model testing.** Main distinction: own
+  bets can be logged (profile/bet tracker/log buttons Platinum; lower
+  tiers cannot log). Player props rating Platinum.
+- **Mod = everything**, including Test Models / The Straddle (model
+  testing is Wesley/mod only).
+Page-level gates enforce this even on direct URL (premium.js PAGE_TIERS).
+Spreadsheet abandoned — Wesley dictates tiers in chat.
 
 > Gating note: this is a static GitHub Pages site. Tier checks in the browser
 > are a soft gate — anyone can bypass in devtools or read public JSON/data
@@ -17,14 +35,14 @@ Suggested tier = proposal only; Wesley assigns final access.
 |---|---|---|---|
 | Home / Load a Game — today's games all leagues, day picker, team search, live scores/lines | `index.html`, `m/index.html` | Bronze | Core landing; keep free |
 | League filter, All / Live / My Teams / Comp views, Game of the Day | Home, mobile Games/Now | Bronze (My Teams: Silver) | My Teams is personalization |
-| Standings by league (NFL/NBA/NHL/MLB/CFB/CBB/F1), playoff brackets, college rankings/polls, hover team cards | Home, menu, team pages | Bronze | Public ESPN data |
-| Team pages — record, splits, schedule, lines, roster/injuries, filters | `team.html`, `m/team.html` | Bronze (roster detail: Silver) | |
-| Schedules search (find a team's schedule) | Menu | Bronze | |
-| CFP Bracket + make-your-picks | `bracket.html` | Bronze (picks: Silver) | |
+| Standings by league (NFL/NBA/NHL/MLB/CFB/CBB/F1), college rankings/polls, hover team cards | Home, menu | Bronze | Public ESPN data; brackets are Silver |
+| Team pages / schedule page — record, splits, schedule, lines, roster list/injuries, filters | `team.html`, `m/team.html` | Silver | Bronze does not get team schedules/roster |
+| Schedules search (find a team's schedule) | Menu | Silver | |
+| CFP Bracket viewing | `bracket.html` | Silver | Create own bracket / Make your picks: Gold |
 | F1 season — calendar, championship slider, drivers/constructors, sessions/results | `f1.html`, home F1 tab | Bronze | Reference only, outside betting model |
-| Guides — league guides CBB/CFB/NFL/NBA/NHL | `guides/*.html` | Bronze | |
-| Sports Betting Guide (odds, vig, EV, staking) | `guides/betting.html` | Bronze | Funnel/education |
-| YouTube Videos page (+ add own videos) | `guides/videos.html` | Bronze (advanced section: Gold) | Advanced validation/market videos could gate |
+| Guides — league guides CBB/CFB/NFL/NBA/NHL | `guides/*.html` | Silver | |
+| Sports Betting Guide (odds, vig, EV, staking) | `guides/betting.html` | Gold | Not Silver |
+| YouTube Videos page (+ add own videos) | `guides/videos.html` | Gold | Not Silver |
 | Settings — odds format Prob%/American/Decimal, market style Sportsbook vs Yes/No, light/dark | Menu, mobile More | Bronze | Never gate basic prefs |
 | Mobile app / PWA — bottom tabs Now/Games/More, offline cache, install | `m/` | Bronze | |
 | Premium badge / tier color / unlock panel | Header, profile hero, mobile | Bronze | Shows current tier; unlock upgrades |
@@ -36,8 +54,9 @@ Suggested tier = proposal only; Wesley assigns final access.
 | The Lab — load/follow a live game (ESPN feed, score/clock/possession/run) | `lab.html`, `m/game.html` | Silver | Main product surface |
 | Manual game entry — score, clock, pregame + live ML/spread/total, quick-entry line | Lab | Silver | |
 | Final-score projection, win %, momentum, score map | Lab | Silver | |
-| Recommended bets (edge/EV ranked, power score 0–10) | Lab | Gold | The money output |
-| Rate a Line (power score for any price, YES/NO) | Lab | Gold | |
+| Recommended bets (edge/EV ranked, power score 0–10) | Lab `#slip` | Gold | Silver Lab access excludes this |
+| Rate a Line (power score for any price, YES/NO) | Lab `#rateCard` | Gold | |
+| Your own picks (log other bets) | Lab `#otCardP` | Gold | Player props rating inside it: Platinum, not Gold |
 | Bets table — every market priced vs model, edge, fee, Over-max-price tags | Lab | Gold | |
 | Model & Staking settings — min edge, max price (80%), fee, Kelly fraction, momentum | Menu/lab | Gold | Quarter-Kelly default |
 | Live Lines auto-fill (DraftKings via ESPN, 15s) + line-move / beat-the-close | Lab | Gold | |
@@ -59,16 +78,16 @@ Suggested tier = proposal only; Wesley assigns final access.
 | Model page — frozen paper picks (NFL totals, CFB spreads), CLV, NBA totals card | `model.html` | Gold | |
 | NBA pregame picks (`nba-picks.json`): opening-total correction, spread correction, tiers/staking | Model page, mobile | Platinum | Confirmed-hypothesis model |
 | Alerts (NBA-only currently; other leagues paused) | Recorder/alerts | Platinum | Push-style value |
-| Test Models hub | `test-models.html`, menu, mobile More | Platinum | Forward tests |
-| The Straddle — outside-band total model, EV/verdict, forward-test log + export | `test-model-bet-outside.html` | Platinum | Wesley's test model |
-| Future `wesley-tests/` models | Test Models hub | Platinum (Mod to add) | Registry extensible |
+| Test Models hub | `test-models.html`, menu, mobile More | Mod | Model testing Wesley only |
+| The Straddle — outside-band total model, EV/verdict, forward-test log + export | `test-model-bet-outside.html` | Mod | Wesley's test model |
+| Future `wesley-tests/` models | Test Models hub | Mod | Registry extensible |
 
 ## Profile, bets & account
 
 | Function | Where | Suggested tier | Gating notes |
 |---|---|---|---|
-| Profile page — P&L, win rate, ROI, drawdown, bankroll, running P&L chart | `profile.html` | Silver | Own data; gating own stats is friction — consider Bronze |
-| Bet tracker — log bet/line, settle, open bets, beat-the-close/market stats | Lab Bets tab, profile | Silver | |
+| Profile page — P&L, win rate, ROI, drawdown, bankroll, running P&L chart | `profile.html` | Platinum | Bet logging distinction |
+| Bet tracker — log bet/line, settle, open bets, beat-the-close/market stats | Lab Bets tab, profile | Platinum | Lower tiers cannot log bets |
 | Paper picks view on profile | Profile | Silver | |
 | Load profile folder / bet file (`sports-algo-bets.json`), autosave, passkey login/logout | Menu, profile | Silver | Local file; never server-gate |
 | Bet sync via gist (phone ↔ desktop) | Tools/profile | Gold | Convenience |
@@ -87,8 +106,8 @@ Suggested tier = proposal only; Wesley assigns final access.
 
 ## Suggested tier summary
 
-- **Bronze (default):** scores, schedules, standings, brackets, F1, team pages, guides, videos, settings, mobile app, where-to-bet links.
-- **Silver:** Lab basics + projections, player stats, profile/bet tracker, save/load, My Teams, bracket picks.
-- **Gold:** recommended bets, Rate a Line, Live Picks, Model page paper picks/CLV, staking settings, MMA fight boards, bet sync.
-- **Platinum:** NBA pregame model picks, live re-evaluation, derived ML/upset, halftime projection, alerts, Test Models incl. The Straddle.
-- **Mod:** code/tier admin, recorder, research/backtests, private data, docs.
+- **Bronze (default):** games/scores, standings, F1, settings, mobile app, where-to-bet links. No brackets/schedules/roster/guides.
+- **Silver:** Bronze + league guides, live Lab (no recommended bets), bracket viewing, team schedules/roster/schedule page, Lab projections, player stats, profile/bet tracker, save/load, My Teams.
+- **Gold:** Silver + Live Picks, Rate a Line, own picks, create own brackets, recommended bets, Sports Betting Guide, YouTube Videos, Model page paper picks/CLV, staking settings, MMA fight boards, bet sync. Not player props rating.
+- **Platinum:** all access except model testing; own bet logging/profile tracker, player props rating, NBA pregame model picks, live re-evaluation, derived ML/upset, halftime projection, alerts.
+- **Mod:** everything incl. Test Models/The Straddle, code/tier admin, recorder, research/backtests, private data, docs.

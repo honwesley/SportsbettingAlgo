@@ -360,6 +360,33 @@
     setTimeout(function(){ input.focus(); },0);
     return wrap;
   }
+
+  // Bronze = random user, public info only (games/standings). Silver = bronze +
+  // league guides, live Lab (no recommended bets), brackets, team schedules/
+  // roster/schedule page. Betting guide + YouTube videos are higher (gold).
+  // Platinum = all access except model testing; own bets can be logged
+  // (profile/bet tracker platinum). Mod = everything incl. Test Models.
+  var PAGE_TIERS = { 'lab.html':['silver','The Lab'], 'profile.html':['platinum','Profile & bet logging'],
+    'bracket.html':['silver','Bracket viewing'], 'team.html':['silver','Team schedule & roster'],
+    'cbb.html':['silver','League guides'], 'cfb.html':['silver','League guides'],
+    'nfl.html':['silver','League guides'], 'nba.html':['silver','League guides'],
+    'nhl.html':['silver','League guides'],
+    'betting.html':['gold','Sports Betting Guide'], 'videos.html':['gold','YouTube Videos'],
+    'picks.html':['gold','Live Picks'], 'model.html':['gold','Model'],
+    'test-models.html':['mod','Test Models (mod only)'], 'test-model-bet-outside.html':['mod','The Straddle (mod only)'],
+    'game.html':['silver','Live game model'] };
+  function applyPageGate() {
+    if (typeof document === 'undefined' || !document.body) return;
+    var page = (location.pathname.split('/').pop() || 'index.html');
+    var spec = PAGE_TIERS[page]; if (!spec) return;
+    var old = document.getElementById('sa-page-lock'); if (old) old.remove();
+    if (tierRank(premiumTier()) >= tierRank(spec[0])) return;
+    var d = document.createElement('div'); d.id = 'sa-page-lock';
+    d.setAttribute('style','position:fixed;inset:0;z-index:9998;background:rgba(5,5,10,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;cursor:pointer');
+    d.innerHTML = '<div style="text-align:center;color:#fff;font-family:system-ui"><div style="font-size:56px">\u{1F512}</div><h2>'+spec[1]+'</h2><p>Requires \u2605 '+TIER_LABEL[spec[0]]+' tier</p><p style="opacity:.8">Tap to enter your upgrade code</p></div>';
+    d.addEventListener('click', function(){ var fake=document.createElement('div'); fake.dataset.tier=spec[0]; fake.dataset.tierLabel=spec[1]; showLockedPopup(fake); });
+    document.body.appendChild(d);
+  }
   function applyGates(rootEl) {
     if (typeof document === 'undefined') return;
     var scope = rootEl && rootEl.querySelectorAll ? rootEl : document;
@@ -491,7 +518,7 @@
   }
   function togglePanel() { showTierPanel(); }
   if (typeof document !== 'undefined') {
-    var boot = function () { mountBadge(); applyGates(); watchGates(); autoUnlockFromCache(); };
+    var boot = function () { mountBadge(); applyGates(); applyPageGate(); watchGates(); autoUnlockFromCache(); };
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', boot);
     } else boot();

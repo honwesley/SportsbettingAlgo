@@ -15,7 +15,7 @@ const I={gear:ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0
  find:ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',16)};
 const LG=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['mlb','MLB'],['cfb','CFB'],['cbb','CBB'],['f1','F1']].filter(([k])=>k==='f1'||typeof GL==='undefined'||!GL.STF||GL.STF[k]);
 const GUIDES=[['cbb','CBB'],['cfb','CFB'],['nfl','NFL'],['nba','NBA'],['nhl','NHL']];
-const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live',null,'silver'],['picks.html','Live Picks','Every live line the model likes',null,'gold'],['model.html','Model','Paper picks and closing line value',null,'gold'],['test-models.html','Test Model','Wesley forward tests, incl. The Straddle','gold','platinum']];
+const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live',null,'silver'],['picks.html','Live Picks','Every live line the model likes',null,'gold'],['model.html','Model','Paper picks and closing line value',null,'gold'],['test-models.html','Test Model','Wesley forward tests, incl. The Straddle','gold','mod']];
 // a phone that chose the full site gets a way back to the phone site
 try{if(localStorage.getItem('sa-full')==='1')PAGES.push(['m/','Phone site','Back to the layout made for your phone'])}catch(e){}
 const cur=p=>(p===page||(p==='test-models.html'&&page.startsWith('test-model')))?' aria-current="page"':'';
@@ -35,14 +35,14 @@ menu.innerHTML=`<div class="mm-grid">
   <button type="button" class="mm-out" id="mmOut" hidden><span class="mm-out-i" aria-hidden="true">${ic('<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h10"/>',19)}</span><span><b>Log out</b><small id="mmOutTxt">Saves into your passkey, then locks the site</small></span></button>
  </div>
  <div class="mm-col mm-right">
-  <section class="mm-sec"><h3>${I.cal}Schedules</h3>
+  <section class="mm-sec" data-tier="silver" data-tier-label="Team schedules"><h3>${I.cal}Schedules</h3>
    <div class="mm-find">${I.find}<input type="search" id="mmFind" placeholder="Find a team's schedule" autocomplete="off" spellcheck="false" aria-label="Find a team's schedule"></div>
    <div class="mm-res" id="mmRes" hidden></div></section>
   <section class="mm-sec"><h3>${I.table}Standings</h3><div class="mm-chips">${LG.map(([k,n])=>`<a href="index.html#standings=${k}">${n}</a>`).join('')}</div></section>
-  <section class="mm-sec"><h3>${I.tree}Brackets</h3><a class="mm-card" href="bracket.html"${cur('bracket.html')}><b>CFP Bracket</b><span>College Football Playoff, with every game's lines</span>${I.go}</a><a class="mm-card" href="f1.html"${cur('f1.html')}><b>F1 Season</b><span>Calendar, championship by round, every driver's season</span>${I.go}</a></section>
+  <section class="mm-sec"><h3>${I.tree}Brackets</h3><a class="mm-card" href="bracket.html" data-tier="silver" data-tier-label="Bracket viewing"${cur('bracket.html')}><b>CFP Bracket</b><span>College Football Playoff, with every game's lines</span>${I.go}</a><a class="mm-card" href="f1.html"${cur('f1.html')}><b>F1 Season</b><span>Calendar, championship by round, every driver's season</span>${I.go}</a></section>
   <section class="mm-sec"><h3>${I.book}Guides</h3>
-   <div class="mm-chips">${GUIDES.map(([k,n])=>`<a href="guides/${k}.html" title="${n} guide">${n}</a>`).join('')}</div>
-   <div class="mm-two"><a class="mm-card" href="guides/betting.html"><b>Sports Betting Guide</b><span>Odds, the vig, EV and staking</span></a><a class="mm-card mm-yt" href="guides/videos.html"><b><i class="mm-play" aria-hidden="true"></i>YouTube Videos</b><span>Learn from the best</span></a></div></section>
+   <div class="mm-chips" data-tier="silver" data-tier-label="League guides">${GUIDES.map(([k,n])=>`<a href="guides/${k}.html" title="${n} guide">${n}</a>`).join('')}</div>
+   <div class="mm-two"><a class="mm-card" href="guides/betting.html" data-tier="gold" data-tier-label="Sports Betting Guide"><b>Sports Betting Guide</b><span>Odds, the vig, EV and staking</span></a><a class="mm-card mm-yt" href="guides/videos.html" data-tier="gold" data-tier-label="YouTube Videos"><b><i class="mm-play" aria-hidden="true"></i>YouTube Videos</b><span>Learn from the best</span></a></div></section>
  </div>
 </div>`;
 const slot=(k,el)=>{const s=menu.querySelector(`[data-slot="${k}"]`);if(!s)return;if(el)s.replaceWith(el);else s.remove()};

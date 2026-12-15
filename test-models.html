@@ -31,7 +31,7 @@ const TEST_MODELS=[
   desc:'Bet Over (listed+X) AND Under (listed−X). Wins outside the ±X band. Fair prob from 13,221 closing totals.'},
 ];
 document.getElementById('tmList').innerHTML=TEST_MODELS.map(m=>
- `<a class="tm-card" data-tier="platinum" data-tier-label="${m.name}" href="${m.page}"><span class="tm-tag">${m.tag}</span><b>${m.name}</b><span>${m.desc}</span><span><code>${m.folder}/</code></span></a>`).join('');
+ `<a class="tm-card" data-tier="mod" data-tier-label="${m.name} (mod only)" href="${m.page}"><span class="tm-tag">${m.tag}</span><b>${m.name}</b><span>${m.desc}</span><span><code>${m.folder}/</code></span></a>`).join('');
 </script>
 <script src="js/core/premium.js"></script>
 </body></html>
