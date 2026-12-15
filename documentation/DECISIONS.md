@@ -228,3 +228,10 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 - **Approved by:** Wesley.
 - **Expected effect:** Fewer, sharper backtests; every Total Model component has a verdict; rejected hypotheses stay in the registry instead of being rediscovered.
 - **Verification:** `model/backtesting/IDEA_LAB.md`, `HYPOTHESIS_TESTING_PLAN.md`, `documentation/ROADMAP.md` v8–v10, task board v8/v9/v10 rows and the version table updated 2026-12-14.
+
+## D-025 (PROPOSED, needs Wesley) — v6.4 stage-2 alpha: accept code's Bonferroni split, do not touch the running test
+
+- **Date:** 2026-12-14
+- **Proposal:** `v6.4-prereg.js` `live()` decides each market at `alpha_familywise / running` (Bonferroni split across markets still running; a stage-1 FAIL drops out), while the locked spec wording describes sequential Holm. Bonferroni is the more conservative of the two at the same familywise alpha, so a PASS under the code would also pass Holm; only a borderline FAIL could differ. Accept the code as the operative rule, note the wording gap here, and change neither the code nor `v6.4-prereg.json` while stage 2 collects.
+- **Reason:** Changing a running pre-registered test mid-collection to match wording would do more damage to credibility than a conservative alpha split.
+- **Approved by:** pending Wesley.

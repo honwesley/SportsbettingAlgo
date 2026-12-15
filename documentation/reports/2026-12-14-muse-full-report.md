@@ -536,3 +536,47 @@ Root: 8 pages (`index.html`, `lab.html` ~44 KB largest, `picks.html`, `model.htm
 - Local-only (gitignored): `data/` (raw 10 sources/46k+ files, manifests 8, clean 3 leagues, features 13 files, backtests 6 CSVs), `LiveOdds/` (2 day-files), `PregameOdds/` (2 day-files), `Logs/` (bets/paper/snapshots/archive/logs; credential files not opened), `Claude outputs/`, `_archive/`.
 
 *End of report. — Muse, 2026-12-14*
+
+## 14. Addendum — evening of 2026-12-14 (after the audit snapshot)
+
+Wesley directed several changes after this report was written. The audit findings above stand as the
+snapshot; this addendum records what changed the same evening.
+
+### 14.1 Roles: Muse is boss (D-022, D-023)
+Wesley made Muse boss/lead architect and put Claude 1 (now report author/auditor when it returns) and
+ChatGPT/Codex (project manager) on a break with no active tasks; Muse covers PM and report duties.
+Claude 2's implementation queue is unchanged. All role documentation was updated
+(`documentation/LLM_COLLABORATION.md`, `LLM_PROMPTS.md`, `README.md`, `DECISIONS.md`, `tasks/TASKS.md`).
+D-023 records Wesley's calendar rule: completed tasks move to the "Completed Tasks" calendar, never
+deleted or renamed. The Apple Calendar redistribution was applied and corrected to single-day all-day
+events: 9 open tasks/day Tue 2026-12-15 → Sun 2026-12-20, verified.
+
+### 14.2 Phone live stats under open bets
+Implemented `js/phone/livestats.js` (+ test) rendering live stat chips under each live open bet on the
+phone Bets tab — period/clock, run, model win %, live spread/total, sport-specific state, and the bet's
+model chance vs live price only when the live board still offers the bet's exact line. Reuses the
+existing 20-second live refresh; no extra requests. Service-worker cache bumped to `sa-m-4`. Unit test
+passes; Wesley's live-game phone check is still pending, as is his commit/push.
+
+### 14.3 Research pipeline reordered: hypotheses before backtesting (D-024)
+Wesley: "I want to have hypotheses and then backtest those hypotheses to see if I can verify or rebuke
+those hypotheses. because how do we know how to model the total model". The pipeline is now explicitly
+**Idea (v8.0) → Hypothesis (v9.0) → Backtest (verify or rebuke) → Total Model (v10.0) from confirmed
+hypotheses only**. A backtest without a registered falsifiable hypothesis is discovery, not evidence,
+and cannot feed the Total Model. Existing leads (CFB spreads, NFL totals, NBA totals, NHL totals) are
+discovery evidence and must be registered and pass confirmation before feeding v10.0. The Sunday
+2026-12-20 Total Lab kickoff is a hypothesis inventory, not a model design; Idea Lab kickoff remains
+2026-12-27. Updated: `model/backtesting/IDEA_LAB.md`, `HYPOTHESIS_TESTING_PLAN.md`,
+`documentation/ROADMAP.md`, `DOCUMENTATION.md`, `DECISIONS.md`, task board, version table (lab rows
+moved before the future backtesting rows) + PDF, and the release-plan spreadsheet (104 tasks, 40 done).
+
+### 14.4 v6 closeout
+Wesley: "finish v6". v6 research is finished: v6.0 tagged locally (`925f6e0`), leads identified, no
+proven edge, paper only (D-007). What remains is operational: (1) Wesley pushes tags `v5.0 v6.0`;
+(2) Wesley restarts the recorder so v6.4 stage-2 and paper collection actually run; (3) Wesley rules
+on proposed D-025 — accept `v6.4-prereg.js` `live()` deciding at `alpha_familywise / running`
+(Bonferroni split, more conservative than the spec's sequential-Holm wording) and change neither code
+nor spec JSON while stage 2 collects. Stage 2 finishes only at its pre-registered N; under D-024 no
+new v6 backtests are run hunting for a better answer — new claims enter as hypotheses.
+
+*Addendum — Muse (boss, D-022), 2026-12-14 evening*
