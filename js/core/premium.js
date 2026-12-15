@@ -273,6 +273,60 @@
     return false;
   }
 
+  function wirePopupClose(wrap, card, input, go) {
+    var prevFocus = document.activeElement;
+    function close(){ wrap.remove(); document.removeEventListener('keydown', onKey, true); if(prevFocus&&prevFocus.focus)prevFocus.focus(); }
+    function onKey(e){
+      if(e.key==='Escape'){ e.preventDefault(); close(); }
+      else if(e.key==='Enter' && go && document.activeElement===input){ go(); }
+      else if(e.key==='Tab'){
+        var f=card.querySelectorAll('button,input,[tabindex]'); if(!f.length)return;
+        var first=f[0], last=f[f.length-1];
+        if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+        else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+      }
+    }
+    wrap.addEventListener('click', function(e){ if(e.target===wrap) close(); });
+    card.querySelectorAll('[data-popup-close]').forEach(function(b){ b.addEventListener('click', close); });
+    var startY=null;
+    card.addEventListener('touchstart', function(e){ startY=e.touches[0].clientY; }, {passive:true});
+    card.addEventListener('touchend', function(e){ if(startY!==null && e.changedTouches[0].clientY-startY>80) close(); startY=null; }, {passive:true});
+    document.addEventListener('keydown', onKey, true);
+    return close;
+  }
+  function showTierPanel() {
+    injectPremiumStyle();
+    var old=document.querySelector('.sa-locked-popup'); if(old) old.remove();
+    var tier=premiumTier();
+    var wrap=document.createElement('div');
+    wrap.className='sa-locked-popup sa-tier-panel sa-gate-'+tier;
+    wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true'); wrap.setAttribute('aria-label','Tier status and upgrade');
+    wrap.innerHTML='<div class="sa-locked-card">'+
+      '<button type="button" class="sa-locked-close" data-popup-close aria-label="Close">&times;</button>'+
+      '<div class="sa-locked-ic" aria-hidden="true">&#9733;</div>'+
+      '<h2>Your tier</h2>'+
+      '<p><span class="sa-lock-tier">&#9733; '+TIER_LABEL[tier]+'</span></p>'+
+      '<p class="sa-locked-cur">'+(premiumUser()?'Unlocked as <b class="sa-tier-user"></b>. ':'Everyone starts at bronze. ')+'Enter the 16-character code the mod gave you to upgrade.</p>'+
+      '<input type="text" maxlength="16" autocomplete="off" placeholder="16-character tier code" aria-label="16-character tier code">'+
+      '<button type="button" class="sa-locked-unlock">Upgrade tier</button>'+
+      (tier!=='bronze'?'<button type="button" class="sa-popup-closebtn" data-reset>Reset to bronze</button>':'')+
+      '<button type="button" class="sa-popup-closebtn" data-popup-close>Close</button>'+
+      '<button type="button" class="sa-popup-closebtn" data-popup-close>Close</button>' + '<span aria-live="polite"></span></div>';
+    var ub=wrap.querySelector('.sa-tier-user'); if(ub) ub.textContent=premiumUser();
+    var card=wrap.querySelector('.sa-locked-card'), input=wrap.querySelector('input'), msg=wrap.querySelector('span[aria-live]');
+    function go(){ msg.textContent='Checking\u2026';
+      unlockPremium(input.value).then(function(r){
+        if(r.ok){ msg.textContent=TIER_LABEL[r.tier]+' unlocked. Reloading\u2026'; location.reload(); }
+        else msg.textContent=r.error;
+      }); }
+    wrap.querySelector('.sa-locked-unlock').addEventListener('click', go);
+    var rb=wrap.querySelector('[data-reset]'); if(rb) rb.addEventListener('click', function(){ lockPremium(); location.reload(); });
+    wirePopupClose(wrap, card, input, go);
+    document.body.appendChild(wrap);
+    setTimeout(function(){ input.focus(); },0);
+    return wrap;
+  }
+
   function showLockedPopup(el) {
     injectPremiumStyle();
     var old = document.querySelector('.sa-locked-popup'); if (old) old.remove();
@@ -283,29 +337,25 @@
     wrap.className = 'sa-locked-popup sa-gate-' + minTier;
     wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true');
     wrap.innerHTML = '<div class="sa-locked-card">' +
-      '<button type="button" class="sa-locked-close" aria-label="Close">\u00d7</button>' +
+       '<button type="button" class="sa-locked-close" data-popup-close aria-label="Close">\u00d7</button>' +
       '<div class="sa-locked-ic" aria-hidden="true">\uD83D\uDD12</div>' +
       '<h2>You can\u2019t access this yet</h2>' +
       '<p class="sa-locked-label"></p>' +
       '<p>Requires <span class="sa-lock-tier">\u2605 ' + TIER_LABEL[minTier] + '</span></p>' +
-      '<p class="sa-locked-cur">You are currently <b>\u2605 ' + TIER_LABEL[cur] + '</b></p>' +
+      '<p class="sa-locked-cur">You are currently <b>\u2605 ' + TIER_LABEL[cur] + '</b>. Enter the code the mod gave you:</p>' +
       '<input type="text" maxlength="16" autocomplete="off" placeholder="16-character tier code">' +
       '<button type="button" class="sa-locked-unlock">Unlock ' + TIER_LABEL[minTier] + '</button>' +
-      '<span aria-live="polite"></span></div>';
+      '<button type="button" class="sa-popup-closebtn" data-popup-close>Close</button>' + '<span aria-live="polite"></span></div>';
     wrap.querySelector('.sa-locked-label').textContent = label;
     var input = wrap.querySelector('input'), msg = wrap.querySelector('span[aria-live]');
-    function close(){ wrap.remove(); document.removeEventListener('keydown', onKey); }
-    function onKey(e){ if(e.key==='Escape') close(); if(e.key==='Enter') go(); }
     function go(){ msg.textContent='Checking\u2026';
       unlockPremium(input.value).then(function(r){
         if(r.ok && tierRank(r.tier) >= tierRank(minTier)){ msg.textContent=TIER_LABEL[r.tier]+' unlocked. Reloading\u2026'; location.reload(); }
         else if(r.ok){ msg.textContent='That code is '+TIER_LABEL[r.tier]+' \u2014 still below '+TIER_LABEL[minTier]+'.'; }
         else msg.textContent=r.error;
       }); }
-    wrap.querySelector('.sa-locked-close').addEventListener('click', close);
     wrap.querySelector('.sa-locked-unlock').addEventListener('click', go);
-    wrap.addEventListener('click', function(e){ if(e.target===wrap) close(); });
-    document.addEventListener('keydown', onKey);
+    wirePopupClose(wrap, wrap.querySelector('.sa-locked-card'), input, go);
     document.body.appendChild(wrap);
     setTimeout(function(){ input.focus(); },0);
     return wrap;
@@ -324,10 +374,10 @@
       muts.forEach(function (m) {
         m.addedNodes.forEach(function (n) {
           if (n.nodeType === 1 && !n.classList.contains('sa-lock-overlay') &&
-              (n.dataset && n.dataset.tier || n.querySelector && n.querySelector('[data-tier]'))) need = true;
+              (n.dataset && n.dataset.tier || n.querySelector && n.querySelector('[data-tier],#menu,.pf-hero'))) need = true;
         });
       });
-      if (need) applyGates();
+      if (need) { mountBadge(); applyGates(); }
     });
     gateObserver.observe(document.body, { childList: true, subtree: true });
   }
@@ -379,7 +429,7 @@
       '.sa-locked-card .sa-lock-tier{padding:5px 12px;border-radius:999px;background:var(--sa-gate-color);color:#111318;font-weight:800;letter-spacing:.08em}' +
       '.sa-locked-cur{opacity:.82}.sa-locked-card input{width:100%;box-sizing:border-box;padding:12px;margin:14px 0 10px;border-radius:12px;border:1px solid #555;background:#0b0e13;color:#fff;text-align:center;letter-spacing:.12em}' +
       '.sa-locked-unlock{width:100%;cursor:pointer;padding:12px;border:0;border-radius:12px;background:var(--sa-gate-color);color:#111318;font-weight:800}' +
-      '.sa-locked-close{position:absolute;top:10px;right:14px;cursor:pointer;border:0;background:transparent;color:#fff;font-size:28px}' +
+      '.sa-locked-close{position:absolute;top:8px;right:8px;width:48px;height:48px;cursor:pointer;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:32px;line-height:1}' + '.sa-locked-close:hover{background:rgba(255,255,255,.25)}' + '.sa-popup-closebtn{width:100%;cursor:pointer;padding:12px;margin-top:10px;border:1px solid #555;border-radius:12px;background:transparent;color:#f5f7fa;font-weight:700}' + '.sa-premium-menu-badge{display:block;margin:8px 0;width:100%;padding:10px;font-size:13px}' +
       '.sa-locked-card span[aria-live]{display:block;margin-top:10px;min-height:1em}' +
       '.sa-premium-panel{position:fixed;top:56px;right:12px;z-index:9999;max-width:min(320px,92vw);' +
       'background:#171a21;color:#f2f2f2;border:1px solid #cd7f32;border-radius:12px;padding:14px;' +
@@ -398,7 +448,7 @@
     b.textContent = '\u2605 ' + TIER_LABEL[tier];
     b.title = TIER_LABEL[tier] + (premiumUser() ? (' — ' + premiumUser()) : ' — click to upgrade');
     b.setAttribute('aria-label', b.title);
-    b.addEventListener('click', function () { togglePanel(b); });
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); showTierPanel(); });
     return b;
   }
   function refreshBadge() {
@@ -422,6 +472,14 @@
       if (host.classList.contains('hnav')) host.insertBefore(b, host.firstChild);
       else host.appendChild(b);
     }
+    // Menu: tier status where users look for it, clickable to upgrade.
+    var menuHost = document.querySelector('#menu .mm-left') || document.querySelector('#menu');
+    if (menuHost && !menuHost.querySelector('.sa-premium-menu-badge')) {
+      var mb2 = makeBadge(on, 'sa-premium-menu-badge');
+      var prof = menuHost.querySelector('#mmProf');
+      if (prof && prof.parentNode === menuHost) menuHost.insertBefore(mb2, prof.nextSibling);
+      else menuHost.insertBefore(mb2, menuHost.firstChild);
+    }
     // Profile hero: header badge scrolls off, so badge + gradient live here too.
     var hero = document.querySelector('.pf-hero .pf-who') || document.querySelector('.pf-hero');
     if (hero && !hero.querySelector('.sa-premium-hero-badge')) {
@@ -431,35 +489,7 @@
       else hero.appendChild(hb);
     }
   }
-  function togglePanel(anchor) {
-    var old = document.querySelector('.sa-premium-panel');
-    if (old) { old.remove(); return; }
-    var panel = document.createElement('div');
-    panel.className = 'sa-premium-panel';
-    var tier = premiumTier();
-    panel.innerHTML = '<b>\u2605 ' + TIER_LABEL[tier] + '</b>' +
-      (premiumUser() ? '<p>Unlocked as <b></b></p>' : '<p>Everyone starts at bronze.</p>') +
-      '<p>Enter a 16-character tier passcode to upgrade.</p>' +
-      '<input type="text" maxlength="16" autocomplete="off" placeholder="16-character code">' +
-      '<button type="button" data-unlock>Upgrade</button> ' +
-      (tier !== 'bronze' ? '<button type="button" data-lock>Reset to bronze</button> ' : '') +
-      '<span aria-live="polite"></span>';
-    if (premiumUser()) panel.querySelector('p b').textContent = premiumUser();
-    var input = panel.querySelector('input'), msg = panel.querySelector('span');
-    function go() {
-      msg.textContent = 'Checking\u2026';
-      unlockPremium(input.value).then(function (r) {
-        if (r.ok) { msg.textContent = TIER_LABEL[r.tier] + ' unlocked. Reloading\u2026'; location.reload(); }
-        else msg.textContent = r.error;
-      });
-    }
-    panel.querySelector('[data-unlock]').addEventListener('click', go);
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-    var lockBtn = panel.querySelector('[data-lock]');
-    if (lockBtn) lockBtn.addEventListener('click', function () { lockPremium(); location.reload(); });
-    setTimeout(function () { input.focus(); }, 0);
-    document.body.appendChild(panel);
-  }
+  function togglePanel() { showTierPanel(); }
   if (typeof document !== 'undefined') {
     var boot = function () { mountBadge(); applyGates(); watchGates(); autoUnlockFromCache(); };
     if (document.readyState === 'loading') {
@@ -470,7 +500,7 @@
   var api = {
     isPremium: isPremium, premiumUser: premiumUser, premiumTier: premiumTier, TIERS: TIERS.slice(),
     unlockPremium: unlockPremium, lockPremium: lockPremium,
-    requirePremium: requirePremium, mountUnlock: mountUnlock, gate: gate, applyGates: applyGates, showLockedPopup: showLockedPopup, mountBadge: mountBadge, refreshBadge: refreshBadge,
+    requirePremium: requirePremium, mountUnlock: mountUnlock, gate: gate, applyGates: applyGates, showLockedPopup: showLockedPopup, showTierPanel: showTierPanel, togglePanel: togglePanel, mountBadge: mountBadge, refreshBadge: refreshBadge,
     autoUnlockFromBets: autoUnlockFromBets, autoUnlockFromCache: autoUnlockFromCache,
     sha256Hex: sha256Hex
   };

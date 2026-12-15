@@ -59,7 +59,7 @@ const P = require('../js/core/premium.js');
   P.lockPremium(); delete store['sa-profile'];
   r = await P.autoUnlockFromBets({ premiumCodeHash: 'f'.repeat(64) });
   assert.strictEqual(r.ok, false); assert.strictEqual(P.premiumTier(), 'bronze');
-  assert.strictEqual(typeof P.showLockedPopup, 'function'); assert.strictEqual(typeof P.gate, 'function'); assert.strictEqual(typeof P.applyGates, 'function');
+  assert.strictEqual(typeof P.showLockedPopup, 'function'); assert.strictEqual(typeof P.showTierPanel, 'function'); assert.strictEqual(typeof P.togglePanel, 'function'); assert.strictEqual(typeof P.gate, 'function'); assert.strictEqual(typeof P.applyGates, 'function');
   assert.strictEqual(P.gate(null,'platinum'), false);
   console.log('premium: all passed');
 })().catch(e => { console.error(e); process.exit(1); });
