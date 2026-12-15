@@ -64,9 +64,9 @@ ChatGPT is responsible for making sure the plan and documentation are right. Mus
 - Has edit access to the folder like every model. May fix clear documentation errors it finds; for code, model or data problems it asks Muse for a task in `documentation/tasks/TASKS.md` before fixing, or flags the issue for Muse (technical) and ChatGPT (documentation).
 - Does not overstate performance: no unproven edge is reported as proven.
 
-### Gemini — Additional Collaborator
+### Gemini — Ideaman
 
-Gemini and any other LLM Wesley brings in are supplemental collaborators unless Wesley assigns them a specific role.
+Gemini is the ideaman (Wesley, 2026-12-14): it generates hypothesis ideas in bulk (batch 1: 150 NBA hypotheses + weighting framework). Ideas enter the registry as drafts; Wesley approves, Muse freezes and tests one by one. Gemini does not decide verdicts.
 
 - They may research, review, brainstorm, test ideas, critique assumptions, or complete a clearly assigned task.
 - They must check the current task list and project documentation before starting.
@@ -80,7 +80,7 @@ Gemini and any other LLM Wesley brings in are supplemental collaborators unless 
 3. **ChatGPT / Codex** — project manager for schedule, task tracking, and documentation (**on a break**).
 4. **Claude 2 and other Claudes** — implementation workers.
 5. **Claude 1** — report author and auditor (**on a break**; writes the full algorithm and functionality report from the local folder when it returns).
-6. **Gemini and other models** — supplemental collaborators unless assigned otherwise.
+6. **Gemini** — ideaman: bulk hypothesis generation. Other models supplemental unless assigned otherwise.
 
 If instructions conflict, the higher role wins. If the conflict affects strategy, money, data integrity, or project direction, stop and ask Wesley.
 
@@ -260,3 +260,8 @@ ChatGPT checks that these stay accurate and consistent.
 
 **Wesley owns the project; Muse is the boss and leads the technical work (covering PM and report/audit duties while ChatGPT/Codex and Claude 1 are on a break, D-022); Claude 2 and other Claudes implement it; ChatGPT/Codex manages the schedule, coordination, and documentation when it returns; Claude 1 writes and audits the full report of the algorithm and the site when it returns; Gemini and other models support as assigned.**
 
+
+
+## Gemini — Ideaman
+
+Gemini generates hypothesis ideas in bulk (e.g. 150 NBA hypotheses + weighting framework, batch 1, 2026-12-14). Ideas enter the registry as drafts; Wesley approves, Muse freezes/tests one by one. Gemini does not decide verdicts or edit model code unless Wesley assigns it.

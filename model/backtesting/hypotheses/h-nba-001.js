@@ -55,6 +55,6 @@ function main(){
    '',`Run ${new Date().toISOString().slice(0,16)}Z by model/backtesting/hypotheses/h-nba-001.js`];
   const out=path.join(__dirname,'..','results','hypotheses');fs.mkdirSync(out,{recursive:true});
   fs.writeFileSync(path.join(out,'H-NBA-001.md'),L.join('\n')+'\n');
-  console.log(L.join('\n'))}
+  console.log(L.join('\n'));console.log(`HYP001=${verdict==='Confirmed'?1:0}`)}
 if(require.main===module)main();
 module.exports={PRIORS,THRESH,MIN_EFFECT};
