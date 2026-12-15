@@ -89,3 +89,10 @@ home team covers closing spread. n total = 11,521.
 Hypothesis first (D-024), paper only: mismatch-over and top-vs-top-under
 are leads to register/forward-test, not proven priced edges (closing-line
 sample, alternate prices/fees unknown).
+
+## Registered 2026-12-15 (draft/discovery, NOT confirmed)
+
+- **H-NBA-1174 top vs top Under**: n=1,084, diff -1.83, Over 45.9%. Excl 2026 partial n=1,069 mean -1.65, 8/10 seasons negative.
+- **H-NBA-1175 bottom home vs top Over**: n=799, diff +2.58, Over 55.1%. Excl 2026 n=780 mean +2.37, 9/10 seasons positive.
+- Per-season script: `node wesley-tests/strength-of-teams/per-season-stability.js`
+- Tiny reports: `model/backtesting/results/hypotheses/H-NBA-1174.md`, `H-NBA-1175.md`. Registry now 1,175, both status draft. D-024: discovery only, forward/paper confirmation required before any model use.
