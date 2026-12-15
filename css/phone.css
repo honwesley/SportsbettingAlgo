@@ -24,14 +24,14 @@ body.ph{--tabh:60px;--safe-b:env(safe-area-inset-bottom,0px);font-size:15px;padd
 .ph .ph-badge{position:absolute;top:7px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--ph-live);color:var(--white);font:700 11px/18px var(--font-text);font-style:normal;text-align:center}
 
 /* Now tab: the desktop strip (19-now.css), one column, roomier rows */
-.ph .now{grid-template-columns:minmax(0,1fr);gap:var(--sp-3);margin:0}
+.ph .now{grid-template-columns:minmax(0,1fr);gap:8px;margin:0;align-items:start}
 .ph .now>.nw-p:first-child{grid-column:auto}
-.ph .nw-p{min-height:0;padding:var(--sp-3) var(--sp-4) var(--sp-2)}
-.ph .nw-row{min-height:52px;grid-template-columns:minmax(0,1fr) auto auto;padding:var(--sp-2);gap:var(--sp-3)}
+.ph .nw-p{min-height:0;height:auto;padding:10px 12px 8px}
+.ph .nw-row{min-height:42px;grid-template-columns:minmax(0,1fr) auto auto;padding:5px 6px;gap:8px}
 .ph .nw-row>.nw-fig:last-child{display:none}
-.ph .nw-game{grid-template-columns:62px minmax(0,1fr)}
+.ph .nw-game{grid-template-columns:54px minmax(0,1fr)}
 .ph .nw-row:active{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.07))}
-.ph .nw-f{padding:var(--sp-2) 0 var(--sp-1)}
+.ph .nw-f{padding:4px 0 2px}
 .ph .nw-f a{display:inline-block;padding:var(--sp-2) 0}
 
 /* Games tab: day bar, then one compact row per game, like a scoreboard:
