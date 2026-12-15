@@ -7,4 +7,4 @@
 **Verdict: Confirmed.**
 Ingredient points the right way; weight size is a separate hypothesis.
 
-Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js

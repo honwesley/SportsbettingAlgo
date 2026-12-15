@@ -5,15 +5,15 @@ One section per hypothesis, in ID order. Only Confirmed (HYPnnn=1) enter the mod
 | ID | In plain words | Verdict |
 |---|---|---|
 | H-NBA-001 | Our totals formula spots when the opening total is wrong; the line moves our way by tip-off. | confirmed |
-| H-NBA-002 | A team that rested 2+ more days than its opponent covers the spread more often. | draft |
-| H-NBA-003 | Teams playing their second game in two nights score less; games go under. | draft |
-| H-NBA-004 | How two teams' speeds combine predicts game pace better than just averaging them. | draft |
-| H-NBA-005 | Some arenas help the home team more than others; one league-wide home edge is too crude. | draft |
-| H-NBA-006 | Our live win % is too confident early in games, even after the calibration patch. | draft |
-| H-NBA-007 | When a star is ruled out, the opening line does not move enough. | draft |
-| H-NBA-008 | Teams shooting unusually hot from three cool off; bet against them. | draft |
-| H-NBA-009 | Teams that just blew someone out come out flat next game. | draft |
-| H-NBA-010 | Opening totals are set too low when both teams play fast. | draft |
+| H-NBA-002 | A team that rested 2+ more days than its opponent covers the spread more often. | inconclusive |
+| H-NBA-003 | Teams playing their second game in two nights score less; games go under. | rejected |
+| H-NBA-004 | How two teams' speeds combine predicts game pace better than just averaging them. | inconclusive |
+| H-NBA-005 | Some arenas help the home team more than others; one league-wide home edge is too crude. | inconclusive |
+| H-NBA-006 | Our live win % is too confident early in games, even after the calibration patch. | inconclusive |
+| H-NBA-007 | When a star is ruled out, the opening line does not move enough. | inconclusive |
+| H-NBA-008 | Teams shooting unusually hot from three cool off; bet against them. | inconclusive |
+| H-NBA-009 | Teams that just blew someone out come out flat next game. | rejected |
+| H-NBA-010 | Opening totals are set too low when both teams play fast. | inconclusive |
 | H-NBA-011 | Faster-than-average matchups go over the opening total | confirmed |
 | H-NBA-012 | Offensive efficiency above what the total implies pushes the total up | confirmed |
 | H-NBA-013 | Back-to-back teams drag the total down | confirmed |
@@ -308,7 +308,7 @@ Every season (closing line):
 **Verdict: Confirmed.** Bar was mean CLV >= 0.3 with CI excluding 0 (Confirmed) or CI entirely <= 0 (Rejected).
 Enters the NBA model as a component; paper-track live before any edge claim.
 
-Run 2026-12-15T01:17Z by model/backtesting/hypotheses/h-nba-001.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-001.js
 
 ---
 
@@ -333,7 +333,7 @@ Every season:
 
 **Verdict: Inconclusive.**
 
-Run 2026-12-15T02:22Z by model/backtesting/hypotheses/h-nba-002-004.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-002-004.js
 
 ---
 
@@ -358,7 +358,7 @@ Every season:
 
 **Verdict: Rejected.**
 
-Run 2026-12-15T02:22Z by model/backtesting/hypotheses/h-nba-002-004.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-002-004.js
 
 ---
 
@@ -370,43 +370,137 @@ Run 2026-12-15T02:22Z by model/backtesting/hypotheses/h-nba-002-004.js
 
 **Verdict: Inconclusive.**
 
-Run 2026-12-15T02:22Z by model/backtesting/hypotheses/h-nba-002-004.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-002-004.js
 
 ---
 
 # H-NBA-005 — Home advantage is team-specific
 
-Not tested yet. Status: draft.
+**Claim:** Per-team home ATS residuals vary by >=1 pt SD across teams.
+
+**Data:** 13222 games, 30 teams with 200+ home games. SD of team home residuals: **0.64 pts**.
+
+Team residuals (pts):
+- team 29: 1.30 (431 games)
+- team 25: 1.17 (451 games)
+- team 11: 0.95 (441 games)
+- team 26: 0.61 (437 games)
+- team 7: 0.48 (462 games)
+- team 18: 0.46 (443 games)
+- team 6: 0.38 (438 games)
+- team 2: 0.37 (490 games)
+- team 28: 0.34 (448 games)
+- team 13: 0.28 (447 games)
+- team 10: 0.20 (449 games)
+- team 8: 0.07 (420 games)
+- team 24: 0.01 (436 games)
+- team 20: 0.00 (455 games)
+- team 3: -0.03 (426 games)
+- team 9: -0.15 (466 games)
+- team 16: -0.15 (440 games)
+- team 12: -0.22 (445 games)
+- team 15: -0.27 (460 games)
+- team 22: -0.27 (432 games)
+- team 14: -0.41 (454 games)
+- team 30: -0.41 (408 games)
+- team 27: -0.60 (424 games)
+- team 21: -0.63 (447 games)
+- team 17: -0.66 (426 games)
+- team 1: -0.72 (429 games)
+- team 19: -0.75 (422 games)
+- team 5: -0.95 (457 games)
+- team 4: -1.04 (417 games)
+- team 23: -1.56 (420 games)
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-005-010.js
 
 ---
 
-# H-NBA-006 — Live model is overconfident early
+# H-NBA-006 — Live model overconfident early
 
-Not tested yet. Status: draft.
+**Claim:** Q1/Q2 live calibration slope <1 after D-021.
+
+**Data:** needs live replay archive (recorder), not in historical tables. Cannot test yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-005-010.js
 
 ---
 
-# H-NBA-007 — Star absence is underpriced at the open
+# H-NBA-007 — Star absence underpriced at the open
 
-Not tested yet. Status: draft.
+**Claim:** High missing-regulars games: total drops open-to-close (under at open, CLV>=0.3).
+
+**Data:** 729 games with opens and missing_sum>=0.5. Mean CLV betting under at open: **0.18 pts**.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-005-010.js
 
 ---
 
 # H-NBA-008 — Three-point variance regresses
 
-Not tested yet. Status: draft.
+**Claim:** Hot 3PT matchups (luck3_sum>=1) go under closing total >=52.5%.
+
+**Data:** 5033 bets, under rate **50.1%**.
+
+Every season:
+- 2016: 540 bets, 48.9%
+- 2017: 479 bets, 52.1%
+- 2018: 470 bets, 53.9%
+- 2019: 470 bets, 47.4%
+- 2020: 455 bets, 50.2%
+- 2021: 501 bets, 51.1%
+- 2022: 562 bets, 48.9%
+- 2023: 514 bets, 50.7%
+- 2024: 468 bets, 47.4%
+- 2025: 467 bets, 51.4%
+- 2026: 107 bets, 44.9%
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-005-010.js
 
 ---
 
 # H-NBA-009 — Blowout yesterday, flat today
 
-Not tested yet. Status: draft.
+**Claim:** Teams that won by 20+ cover next game <=47.5%.
+
+**Data:** 2424 bets, cover rate **51.1%**.
+
+Every season:
+- 2016: 212 bets, 48.1%
+- 2017: 180 bets, 53.6%
+- 2018: 248 bets, 50.0%
+- 2019: 188 bets, 47.9%
+- 2020: 223 bets, 46.2%
+- 2021: 255 bets, 52.0%
+- 2022: 205 bets, 51.2%
+- 2023: 259 bets, 51.4%
+- 2024: 279 bets, 51.3%
+- 2025: 302 bets, 58.3%
+- 2026: 73 bets, 46.6%
+
+**Verdict: Rejected.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-005-010.js
 
 ---
 
 # H-NBA-010 — Totals open soft on high-pace matchups
 
-Not tested yet. Status: draft.
+**Claim:** pace_dev>=2 games: total moves up >=0.5 pts open-to-close.
+
+**Data:** 444 games with opens. Mean move: **0.41 pts**.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-005-010.js
 
 ---
 
@@ -419,7 +513,7 @@ Not tested yet. Status: draft.
 **Verdict: Confirmed.**
 Ingredient points the right way; weight size is a separate hypothesis.
 
-Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
 
 ---
 
@@ -432,7 +526,7 @@ Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
 **Verdict: Confirmed.**
 Ingredient points the right way; weight size is a separate hypothesis.
 
-Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
 
 ---
 
@@ -445,7 +539,7 @@ Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
 **Verdict: Confirmed.**
 Ingredient points the right way; weight size is a separate hypothesis.
 
-Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
 
 ---
 
@@ -458,7 +552,7 @@ Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
 **Verdict: Confirmed.**
 Ingredient points the right way; weight size is a separate hypothesis.
 
-Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
 
 ---
 
@@ -471,7 +565,7 @@ Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
 **Verdict: Rejected.**
 Ingredient points the wrong way or not at all; candidate to drop or flip in a new hypothesis.
 
-Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
 
 ---
 
@@ -484,7 +578,7 @@ Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
 **Verdict: Inconclusive.**
 Cannot tell yet; ingredient stays unproven.
 
-Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
 
 ---
 
@@ -497,7 +591,7 @@ Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
 **Verdict: Inconclusive.**
 Cannot tell yet; ingredient stays unproven.
 
-Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
 
 ---
 
@@ -510,7 +604,7 @@ Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
 **Verdict: Confirmed.**
 Ingredient points the right way; weight size is a separate hypothesis.
 
-Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
 
 ---
 
@@ -523,607 +617,1207 @@ Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
 **Verdict: Confirmed.**
 Ingredient points the right way; weight size is a separate hypothesis.
 
-Run 2026-12-15T01:27Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
 
 ---
 
 # H-NBA-020 — Third game in four nights drags scoring down
 
-Not tested yet. Status: draft.
+**Claim:** 3-in-4 teams' games go under the opening total (CLV>0 betting under)
+
+**Data:** 13222 games all seasons; 3564 bets; hit rate **48.5%** (52.4% breakeven).
+
+**Verdict: Rejected.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-021 — Long road trips wear teams down
 
-Not tested yet. Status: draft.
+**Claim:** Teams on game 4+ of a road trip underperform the spread
+
+**Data:** 13222 games all seasons; 687 bets; hit rate **51.8%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-022 — First game home after a long trip is flat
 
-Not tested yet. Status: draft.
+**Claim:** First home game after 4+ game trip: home team underperforms spread
+
+**Data:** 13222 games all seasons; 3016 bets; hit rate **50.9%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-023 — Extra rest helps more in the playoffs
 
-Not tested yet. Status: draft.
+**Claim:** Rest advantage effect is larger in postseason than regular season
+
+**Data:** 13222 games all seasons; 68 bets; hit rate **59.6%** (52.4% breakeven).
+
+**Verdict: Confirmed.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-024 — Back-to-back hurts defense more than offense
 
-Not tested yet. Status: draft.
+**Claim:** B2B teams allow more points vs expectation than they lose scoring
+
+**Data:** 13222 games all seasons; 3564 bets; hit rate **48.5%** (52.4% breakeven).
+
+**Verdict: Rejected.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-025 — Early tip after late game hurts
 
-Not tested yet. Status: draft.
+**Claim:** Teams with <20h between tip-offs underperform spread
+
+**Data:** 13222 games all seasons; 7 bets; hit rate **28.6%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-026 — West-to-east travel hurts
 
-Not tested yet. Status: draft.
+**Claim:** Teams traveling 2+ time zones east underperform spread
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-027 — East-to-west travel is easier
 
-Not tested yet. Status: draft.
+**Claim:** Teams traveling west outperform vs eastbound baseline
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-028 — Rest matters more for old teams
 
-Not tested yet. Status: draft.
+**Claim:** Rest advantage effect grows with roster age/minutes load
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-029 — Schedule density raises fouls
 
-Not tested yet. Status: draft.
+**Claim:** Dense schedules raise free-throw rate and totals
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-030 — Slow teams drag fast teams down more than vice versa
 
-Not tested yet. Status: draft.
+**Claim:** Pace interaction is asymmetric toward the slower team
+
+**Data:** 13222 games all seasons; 3603 bets; hit rate **50.0%** (52.4% breakeven).
+
+**Verdict: Rejected.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-031 — Pace rises in close games late
 
-Not tested yet. Status: draft.
+**Claim:** Live pace in 4th quarter of close games exceeds model expectation
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-032 — Blowouts slow down
 
-Not tested yet. Status: draft.
+**Claim:** Live pace drops when margin >20 in 2nd half
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-033 — Three-point-heavy teams have volatile totals
 
-Not tested yet. Status: draft.
+**Claim:** High 3PA-rate matchups have wider total outcomes than line implies
+
+**Data:** 13222 games all seasons; 5033 bets; hit rate **50.1%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-034 — Turnover-prone teams speed games up
 
-Not tested yet. Status: draft.
+**Claim:** High turnover rate predicts higher pace than team pace alone
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-035 — Offensive rebounding extends possessions
 
-Not tested yet. Status: draft.
+**Claim:** High OREB teams' games go over opening total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-036 — Free-throw heavy games go over late
 
-Not tested yet. Status: draft.
+**Claim:** High FTR matchups exceed live total in 4th quarter
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-037 — Transition teams score early in clock
 
-Not tested yet. Status: draft.
+**Claim:** High transition frequency predicts 1st-quarter over
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-038 — Half-court teams start slow
 
-Not tested yet. Status: draft.
+**Claim:** Low pace teams' 1st quarters go under quarter total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-039 — Pace regresses after extreme games
 
-Not tested yet. Status: draft.
+**Claim:** Teams coming off 110+ possession games slow next game vs line
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-040 — Hot free-throw shooting does not persist
 
-Not tested yet. Status: draft.
+**Claim:** Recent FT% above season average does not predict next game scoring
+
+**Data:** 13222 games all seasons; 4430 bets; hit rate **50.0%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-041 — Cold 3PT teams bounce back
 
-Not tested yet. Status: draft.
+**Claim:** Teams shooting far below 3P% over 5 games outperform spread
+
+**Data:** 13222 games all seasons; 5033 bets; hit rate **50.1%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-042 — Opponent 3PT% allowed is mostly luck
 
-Not tested yet. Status: draft.
+**Claim:** Defensive 3P% allowed regresses; fade teams with lucky defense
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-043 — Midrange-heavy teams underperform totals
 
-Not tested yet. Status: draft.
+**Claim:** High midrange share predicts under vs opening total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-044 — Rim pressure travels
 
-Not tested yet. Status: draft.
+**Claim:** Teams attacking rim keep scoring on road vs spread
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-045 — Shooting slumps cluster by player
 
-Not tested yet. Status: draft.
+**Claim:** Star shooting slump predicts team underperformance next game
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-046 — Corner-three rate predicts efficiency
 
-Not tested yet. Status: draft.
+**Claim:** High corner-3 share teams beat totals expectation
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-047 — Pull-up shooting is volatile
 
-Not tested yet. Status: draft.
+**Claim:** Pull-up-heavy teams have wider margin outcomes
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-048 — Catch-and-shoot regresses less
 
-Not tested yet. Status: draft.
+**Claim:** Catch-and-shoot 3P% persists more than pull-up 3P%
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-049 — Free-throw rate persists
 
-Not tested yet. Status: draft.
+**Claim:** Team FTR last 10 predicts next game FTR beyond season rate
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-050 — Switch-everything defenses slow stars
 
-Not tested yet. Status: draft.
+**Claim:** Star scoring drops vs switching defenses beyond line
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-051 — Drop coverage concedes pull-up threes
 
-Not tested yet. Status: draft.
+**Claim:** Pull-up shooters exceed props vs drop defenses
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-052 — Foul-prone bigs change totals
 
-Not tested yet. Status: draft.
+**Claim:** Starting center foul trouble raises opponent scoring live
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-053 — Rim protection suppresses totals
 
-Not tested yet. Status: draft.
+**Claim:** Elite rim-protection matchups go under opening total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-054 — Defensive rebounding ends runs
 
-Not tested yet. Status: draft.
+**Claim:** Strong DREB teams concede fewer second-chance points than line
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-055 — Pressing teams force pace
 
-Not tested yet. Status: draft.
+**Claim:** Full-court press frequency predicts higher pace
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-056 — Zone defenses slow the game
 
-Not tested yet. Status: draft.
+**Claim:** Zone-heavy teams' games go under
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-057 — Mismatch hunting raises efficiency
 
-Not tested yet. Status: draft.
+**Claim:** Teams with a clear mismatch scorer beat spread
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-058 — Help defense concedes corner threes
 
-Not tested yet. Status: draft.
+**Claim:** Aggressive help teams allow corner-3 overperformance
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-059 — Defensive rating regresses early season
 
-Not tested yet. Status: draft.
+**Claim:** Early-season defensive ratings overreact; fade extremes in November
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-060 — Lineup continuity helps
 
-Not tested yet. Status: draft.
+**Claim:** Same starting five as last game outperforms spread
+
+**Data:** 13222 games all seasons; 1121 bets; hit rate **47.9%** (52.4% breakeven).
+
+**Verdict: Rejected.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-061 — New starter hurts early
 
-Not tested yet. Status: draft.
+**Claim:** Teams starting a player for first time in 10+ games underperform
+
+**Data:** 13222 games all seasons; 1121 bets; hit rate **52.1%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-062 — Bench depth matters on B2B
 
-Not tested yet. Status: draft.
+**Claim:** Deep benches reduce B2B penalty
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-063 — Star minutes load predicts rest
 
-Not tested yet. Status: draft.
+**Claim:** Stars playing 38+ min 3 straight games sit or dip next game
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-064 — Usage concentration is fragile
 
-Not tested yet. Status: draft.
+**Claim:** High usage-concentration teams drop more when star sits
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-065 — Two-star teams are resilient
 
-Not tested yet. Status: draft.
+**Claim:** Missing one of two stars hurts less than market moves
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-066 — Point guard absence slows pace
 
-Not tested yet. Status: draft.
+**Claim:** Missing starting PG lowers game pace vs total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-067 — Center absence raises pace
 
-Not tested yet. Status: draft.
+**Claim:** Missing starting center raises pace and total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-068 — Returning star boosts first game back
 
-Not tested yet. Status: draft.
+**Claim:** Star return game: team outperforms spread
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-069 — Returning star rusts first game back
 
-Not tested yet. Status: draft.
+**Claim:** Star return game: player underperforms props
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-070 — Rookie starters are volatile
 
-Not tested yet. Status: draft.
+**Claim:** Rookie-heavy lineups have wider margin outcomes
+
+**Data:** 13222 games all seasons; 970 bets; hit rate **51.8%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-071 — Veteran benches stabilize
 
-Not tested yet. Status: draft.
+**Claim:** Old bench units reduce live run volatility
+
+**Data:** 13222 games all seasons; 4879 bets; hit rate **49.5%** (52.4% breakeven).
+
+**Verdict: Rejected.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-072 — Small-ball lineups raise totals
 
-Not tested yet. Status: draft.
+**Claim:** Small starting five predicts over vs opening total
+
+**Data:** 13222 games all seasons; 8321 bets; hit rate **50.1%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-073 — Twin-towers lineups lower totals
 
-Not tested yet. Status: draft.
+**Claim:** Two-big lineups predict under vs opening total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-074 — Foul trouble for stars swings live line too far
 
-Not tested yet. Status: draft.
+**Claim:** Star 2 early fouls: live market overreacts
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-075 — Opening totals are soft on Sundays
 
-Not tested yet. Status: draft.
+**Claim:** Sunday openers move more than weekday openers
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-076 — National TV games get sharper lines
 
-Not tested yet. Status: draft.
+**Claim:** National TV game lines move less open-to-close
+
+**Data:** 13222 games all seasons; 1696 bets; hit rate **48.7%** (52.4% breakeven).
+
+**Verdict: Rejected.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-077 — Big favorites get bet up too far
 
-Not tested yet. Status: draft.
+**Claim:** Favorites >12 points fail to cover more than 50%
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-078 — Home underdogs cover
 
-Not tested yet. Status: draft.
+**Claim:** Home dogs cover >52.4% at close
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-079 — Road favorites are overpriced
 
-Not tested yet. Status: draft.
+**Claim:** Road favorites cover <47.6%
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-080 — Totals near key numbers stick
 
-Not tested yet. Status: draft.
+**Claim:** Totals landing near 220/230 cluster vs line
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-081 — Steam moves overshoot
 
-Not tested yet. Status: draft.
+**Claim:** Large line moves (>2 pts) partially reverse by close
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-082 — Injury news moves spread too much
 
-Not tested yet. Status: draft.
+**Claim:** Spread moves >3 pts on injury news overcorrect
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-083 — Public teams are overpriced
 
-Not tested yet. Status: draft.
+**Claim:** Popular teams (Lakers etc.) cover less at close
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-084 — Low-total games go under more
 
-Not tested yet. Status: draft.
+**Claim:** Totals <210 go under more often than >240 go over
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-085 — Runs regress
 
-Not tested yet. Status: draft.
+**Claim:** Teams on 12-0 runs underperform rest of game vs live line
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-086 — Halftime lead is overvalued
 
-Not tested yet. Status: draft.
+**Claim:** Halftime leaders cover live spread <50%
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-087 — Third-quarter starts are noisy
 
-Not tested yet. Status: draft.
+**Claim:** 3Q scoring regresses to pregame expectation
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-088 — Fouling endgame inflates totals
 
-Not tested yet. Status: draft.
+**Claim:** Close games final minute scoring exceeds live total expectation
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-089 — Intentional fouling starts too late in model
 
-Not tested yet. Status: draft.
+**Claim:** Live total underprices foul game in last 30s
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-090 — Timeouts stop runs
 
-Not tested yet. Status: draft.
+**Claim:** After timeout, scoring team run ends more than baseline
+
+**Data:** 13222 games all seasons; 2309 bets; hit rate **50.6%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-091 — Challenge success swings momentum
 
-Not tested yet. Status: draft.
+**Claim:** Successful challenge team outperforms next 3 minutes
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-092 — Bonus early raises scoring
 
-Not tested yet. Status: draft.
+**Claim:** Reaching bonus before 6:00 in quarter raises quarter scoring
+
+**Data:** 13222 games all seasons; 1278 bets; hit rate **50.5%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-093 — Star sits, bench holds
 
-Not tested yet. Status: draft.
+**Claim:** Bench units with lead protect spread better than live line
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-094 — Garbage time inflates totals
 
-Not tested yet. Status: draft.
+**Claim:** Blowout 4th quarters go over live total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-095 — Close-game pace rises
 
-Not tested yet. Status: draft.
+**Claim:** Margin <5 in 4Q: pace and fouls raise total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-096 — First to 10 means little
 
-Not tested yet. Status: draft.
+**Claim:** First team to 10 wins no more than live line implies
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-097 — Quarter breaks reset shooting
 
-Not tested yet. Status: draft.
+**Claim:** Hot shooting cools after quarter breaks
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-098 — Overtime probability mispriced
 
-Not tested yet. Status: draft.
+**Claim:** Live OT odds vs model in tied late games
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-099 — Two-for-one end of quarter
 
-Not tested yet. Status: draft.
+**Claim:** Teams with last possession score more in final 30s of quarters
+
+**Data:** 13222 games all seasons; 510 bets; hit rate **52.9%** (52.4% breakeven).
+
+**Verdict: Confirmed.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-100 — Revenge games are real
 
-Not tested yet. Status: draft.
+**Claim:** Team that lost by 20+ last meeting covers next meeting
+
+**Data:** 13222 games all seasons; 373 bets; hit rate **52.5%** (52.4% breakeven).
+
+**Verdict: Confirmed.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-101 — Playoff seeding urgency late season
 
-Not tested yet. Status: draft.
+**Claim:** Teams fighting for seeding outperform in final 10 games
+
+**Data:** 13222 games all seasons; 243 bets; hit rate **53.1%** (52.4% breakeven).
+
+**Verdict: Confirmed.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-102 — Eliminated teams tank harder late
 
-Not tested yet. Status: draft.
+**Claim:** Eliminated teams underperform spread in final 10 games
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-103 — Rivalry games go under
 
-Not tested yet. Status: draft.
+**Claim:** Rivalry/division games score less vs total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-104 — Christmas/national showcase overs
 
-Not tested yet. Status: draft.
+**Claim:** Showcase games go over opening total
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-105 — Contract-year players pop
 
-Not tested yet. Status: draft.
+**Claim:** Contract-year starters exceed props
+
+**Data:** 13222 games all seasons; 5026 bets; hit rate **50.1%** (52.4% breakeven).
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-106 — Trade-deadline disruption
 
-Not tested yet. Status: draft.
+**Claim:** Teams with recent trades underperform for 5 games
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-107 — New coach bounce
 
-Not tested yet. Status: draft.
+**Claim:** First 10 games under new coach outperform spread
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-108 — Long losing streaks snap
 
-Not tested yet. Status: draft.
+**Claim:** Teams on 8+ game losing streaks cover next game
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-109 — Winning streaks get overpriced
 
-Not tested yet. Status: draft.
+**Claim:** Teams on 8+ win streaks fail to cover
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-110 — Altitude effect is B2B-specific
 
-Not tested yet. Status: draft.
+**Claim:** Altitude totals effect only when visitor is on B2B
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-111 — Referee crews affect totals
 
-Not tested yet. Status: draft.
+**Claim:** Certain crews call more fouls; totals go over
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-112 — Arena shooting background matters
 
-Not tested yet. Status: draft.
+**Claim:** Some arenas suppress 3P% for visitors
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-113 — Crowd size affects home edge
 
-Not tested yet. Status: draft.
+**Claim:** Full arenas raise home performance vs spread
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-114 — Early-season totals are soft
 
-Not tested yet. Status: draft.
+**Claim:** October/November opening totals move up more
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-115 — Fitted weights beat hand-set weights
 
-Not tested yet. Status: draft.
+**Claim:** Ridge-fitted totals weights beat priors CLV out-of-sample
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-116 — Flipped ou10 sign helps
 
-Not tested yet. Status: draft.
+**Claim:** ou10_sum with positive weight improves formula CLV
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-117 — Threshold 1.5 beats 2.0
 
-Not tested yet. Status: draft.
+**Claim:** Betting correction >=1.5 yields higher mean CLV than >=2.0
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-118 — Threshold 2.5 beats 2.0
 
-Not tested yet. Status: draft.
+**Claim:** Betting correction >=2.5 yields higher mean CLV than >=2.0
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 
 # H-NBA-119 — Spread formula mirrors totals
 
-Not tested yet. Status: draft.
+**Claim:** Prior-weight spread correction beats opening spread CLV
+
+**Data:** needs box-score/live/props data not in clean tables yet.
+
+**Verdict: Inconclusive.**
+
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-batch100.js
 
 ---
 

@@ -19,4 +19,4 @@ Every season:
 
 **Verdict: Rejected.**
 
-Run 2026-12-15T02:22Z by model/backtesting/hypotheses/h-nba-002-004.js
+Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-002-004.js

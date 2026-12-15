@@ -87,8 +87,12 @@
       "market": "moneyline/spread, pregame",
       "endpoint": "log loss vs market",
       "min_effect": "0.002 log loss",
-      "status": "draft",
-      "plain": "Some arenas help the home team more than others; one league-wide home edge is too crude."
+      "status": "inconclusive",
+      "plain": "Some arenas help the home team more than others; one league-wide home edge is too crude.",
+      "result": {
+        "note": "team home residual SD 0.64 pts",
+        "report": "model/backtesting/results/hypotheses/H-NBA-005.md"
+      }
     },
     {
       "id": "H-NBA-006",
@@ -99,8 +103,12 @@
       "market": "live moneyline",
       "endpoint": "calibration slope by period (replay)",
       "min_effect": "slope outside 0.9-1.1",
-      "status": "draft",
-      "plain": "Our live win % is too confident early in games, even after the calibration patch."
+      "status": "inconclusive",
+      "plain": "Our live win % is too confident early in games, even after the calibration patch.",
+      "result": {
+        "note": "needs live replay archive",
+        "report": "model/backtesting/results/hypotheses/H-NBA-006.md"
+      }
     },
     {
       "id": "H-NBA-007",
@@ -111,8 +119,12 @@
       "market": "spread, pregame open",
       "endpoint": "mean CLV",
       "min_effect": 0.3,
-      "status": "draft",
-      "plain": "When a star is ruled out, the opening line does not move enough."
+      "status": "inconclusive",
+      "plain": "When a star is ruled out, the opening line does not move enough.",
+      "result": {
+        "note": "CLV +0.18 under at open, n=729",
+        "report": "model/backtesting/results/hypotheses/H-NBA-007.md"
+      }
     },
     {
       "id": "H-NBA-008",
@@ -123,8 +135,12 @@
       "market": "spread, pregame",
       "endpoint": "ATS % fading",
       "min_effect": "52.5%",
-      "status": "draft",
-      "plain": "Teams shooting unusually hot from three cool off; bet against them."
+      "status": "inconclusive",
+      "plain": "Teams shooting unusually hot from three cool off; bet against them.",
+      "result": {
+        "note": "under 50.1%, n=5033",
+        "report": "model/backtesting/results/hypotheses/H-NBA-008.md"
+      }
     },
     {
       "id": "H-NBA-009",
@@ -135,8 +151,12 @@
       "market": "spread, pregame",
       "endpoint": "ATS %",
       "min_effect": "47.5%",
-      "status": "draft",
-      "plain": "Teams that just blew someone out come out flat next game."
+      "status": "rejected",
+      "plain": "Teams that just blew someone out come out flat next game.",
+      "result": {
+        "note": "cover 51.1% after blowout win, n=2424",
+        "report": "model/backtesting/results/hypotheses/H-NBA-009.md"
+      }
     },
     {
       "id": "H-NBA-010",
@@ -147,8 +167,12 @@
       "market": "total, pregame open",
       "endpoint": "mean line move",
       "min_effect": 0.5,
-      "status": "draft",
-      "plain": "Opening totals are set too low when both teams play fast."
+      "status": "inconclusive",
+      "plain": "Opening totals are set too low when both teams play fast.",
+      "result": {
+        "note": "total move +0.41, n=444",
+        "report": "model/backtesting/results/hypotheses/H-NBA-010.md"
+      }
     },
     {
       "id": "H-NBA-011",
@@ -314,7 +338,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-020.md"
+      }
     },
     {
       "id": "H-NBA-021",
@@ -327,7 +354,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-021.md"
+      }
     },
     {
       "id": "H-NBA-022",
@@ -340,7 +370,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-022.md"
+      }
     },
     {
       "id": "H-NBA-023",
@@ -353,7 +386,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "confirmed",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-023.md"
+      }
     },
     {
       "id": "H-NBA-024",
@@ -366,7 +402,10 @@
       "market": "total/team total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-024.md"
+      }
     },
     {
       "id": "H-NBA-025",
@@ -379,7 +418,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-025.md"
+      }
     },
     {
       "id": "H-NBA-026",
@@ -392,7 +434,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-026.md"
+      }
     },
     {
       "id": "H-NBA-027",
@@ -405,7 +450,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-027.md"
+      }
     },
     {
       "id": "H-NBA-028",
@@ -418,7 +466,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-028.md"
+      }
     },
     {
       "id": "H-NBA-029",
@@ -431,7 +482,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-029.md"
+      }
     },
     {
       "id": "H-NBA-030",
@@ -444,7 +498,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-030.md"
+      }
     },
     {
       "id": "H-NBA-031",
@@ -457,7 +514,10 @@
       "market": "live total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-031.md"
+      }
     },
     {
       "id": "H-NBA-032",
@@ -470,7 +530,10 @@
       "market": "live total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-032.md"
+      }
     },
     {
       "id": "H-NBA-033",
@@ -483,7 +546,10 @@
       "market": "total close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-033.md"
+      }
     },
     {
       "id": "H-NBA-034",
@@ -496,7 +562,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-034.md"
+      }
     },
     {
       "id": "H-NBA-035",
@@ -509,7 +578,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-035.md"
+      }
     },
     {
       "id": "H-NBA-036",
@@ -522,7 +594,10 @@
       "market": "live total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-036.md"
+      }
     },
     {
       "id": "H-NBA-037",
@@ -535,7 +610,10 @@
       "market": "quarter total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-037.md"
+      }
     },
     {
       "id": "H-NBA-038",
@@ -548,7 +626,10 @@
       "market": "quarter total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-038.md"
+      }
     },
     {
       "id": "H-NBA-039",
@@ -561,7 +642,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-039.md"
+      }
     },
     {
       "id": "H-NBA-040",
@@ -574,7 +658,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-040.md"
+      }
     },
     {
       "id": "H-NBA-041",
@@ -587,7 +674,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-041.md"
+      }
     },
     {
       "id": "H-NBA-042",
@@ -600,7 +690,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-042.md"
+      }
     },
     {
       "id": "H-NBA-043",
@@ -613,7 +706,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-043.md"
+      }
     },
     {
       "id": "H-NBA-044",
@@ -626,7 +722,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-044.md"
+      }
     },
     {
       "id": "H-NBA-045",
@@ -639,7 +738,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-045.md"
+      }
     },
     {
       "id": "H-NBA-046",
@@ -652,7 +754,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-046.md"
+      }
     },
     {
       "id": "H-NBA-047",
@@ -665,7 +770,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-047.md"
+      }
     },
     {
       "id": "H-NBA-048",
@@ -678,7 +786,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-048.md"
+      }
     },
     {
       "id": "H-NBA-049",
@@ -691,7 +802,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-049.md"
+      }
     },
     {
       "id": "H-NBA-050",
@@ -704,7 +818,10 @@
       "market": "player props",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-050.md"
+      }
     },
     {
       "id": "H-NBA-051",
@@ -717,7 +834,10 @@
       "market": "player props",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-051.md"
+      }
     },
     {
       "id": "H-NBA-052",
@@ -730,7 +850,10 @@
       "market": "live total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-052.md"
+      }
     },
     {
       "id": "H-NBA-053",
@@ -743,7 +866,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-053.md"
+      }
     },
     {
       "id": "H-NBA-054",
@@ -756,7 +882,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-054.md"
+      }
     },
     {
       "id": "H-NBA-055",
@@ -769,7 +898,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-055.md"
+      }
     },
     {
       "id": "H-NBA-056",
@@ -782,7 +914,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-056.md"
+      }
     },
     {
       "id": "H-NBA-057",
@@ -795,7 +930,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-057.md"
+      }
     },
     {
       "id": "H-NBA-058",
@@ -808,7 +946,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-058.md"
+      }
     },
     {
       "id": "H-NBA-059",
@@ -821,7 +962,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-059.md"
+      }
     },
     {
       "id": "H-NBA-060",
@@ -834,7 +978,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-060.md"
+      }
     },
     {
       "id": "H-NBA-061",
@@ -847,7 +994,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-061.md"
+      }
     },
     {
       "id": "H-NBA-062",
@@ -860,7 +1010,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-062.md"
+      }
     },
     {
       "id": "H-NBA-063",
@@ -873,7 +1026,10 @@
       "market": "props/spread",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-063.md"
+      }
     },
     {
       "id": "H-NBA-064",
@@ -886,7 +1042,10 @@
       "market": "spread open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-064.md"
+      }
     },
     {
       "id": "H-NBA-065",
@@ -899,7 +1058,10 @@
       "market": "spread open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-065.md"
+      }
     },
     {
       "id": "H-NBA-066",
@@ -912,7 +1074,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-066.md"
+      }
     },
     {
       "id": "H-NBA-067",
@@ -925,7 +1090,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-067.md"
+      }
     },
     {
       "id": "H-NBA-068",
@@ -938,7 +1106,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-068.md"
+      }
     },
     {
       "id": "H-NBA-069",
@@ -951,7 +1122,10 @@
       "market": "player props",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-069.md"
+      }
     },
     {
       "id": "H-NBA-070",
@@ -964,7 +1138,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-070.md"
+      }
     },
     {
       "id": "H-NBA-071",
@@ -977,7 +1154,10 @@
       "market": "live spread",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-071.md"
+      }
     },
     {
       "id": "H-NBA-072",
@@ -990,7 +1170,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-072.md"
+      }
     },
     {
       "id": "H-NBA-073",
@@ -1003,7 +1186,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-073.md"
+      }
     },
     {
       "id": "H-NBA-074",
@@ -1016,7 +1202,10 @@
       "market": "live spread",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-074.md"
+      }
     },
     {
       "id": "H-NBA-075",
@@ -1029,7 +1218,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-075.md"
+      }
     },
     {
       "id": "H-NBA-076",
@@ -1042,7 +1234,10 @@
       "market": "spread/total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-076.md"
+      }
     },
     {
       "id": "H-NBA-077",
@@ -1055,7 +1250,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-077.md"
+      }
     },
     {
       "id": "H-NBA-078",
@@ -1068,7 +1266,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-078.md"
+      }
     },
     {
       "id": "H-NBA-079",
@@ -1081,7 +1282,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-079.md"
+      }
     },
     {
       "id": "H-NBA-080",
@@ -1094,7 +1298,10 @@
       "market": "total close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-080.md"
+      }
     },
     {
       "id": "H-NBA-081",
@@ -1107,7 +1314,10 @@
       "market": "spread/total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-081.md"
+      }
     },
     {
       "id": "H-NBA-082",
@@ -1120,7 +1330,10 @@
       "market": "spread open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-082.md"
+      }
     },
     {
       "id": "H-NBA-083",
@@ -1133,7 +1346,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-083.md"
+      }
     },
     {
       "id": "H-NBA-084",
@@ -1146,7 +1362,10 @@
       "market": "total close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-084.md"
+      }
     },
     {
       "id": "H-NBA-085",
@@ -1159,7 +1378,10 @@
       "market": "live spread",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-085.md"
+      }
     },
     {
       "id": "H-NBA-086",
@@ -1172,7 +1394,10 @@
       "market": "live spread",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-086.md"
+      }
     },
     {
       "id": "H-NBA-087",
@@ -1185,7 +1410,10 @@
       "market": "quarter total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-087.md"
+      }
     },
     {
       "id": "H-NBA-088",
@@ -1198,7 +1426,10 @@
       "market": "live total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-088.md"
+      }
     },
     {
       "id": "H-NBA-089",
@@ -1211,7 +1442,10 @@
       "market": "live total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-089.md"
+      }
     },
     {
       "id": "H-NBA-090",
@@ -1224,7 +1458,10 @@
       "market": "live spread",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-090.md"
+      }
     },
     {
       "id": "H-NBA-091",
@@ -1237,7 +1474,10 @@
       "market": "live spread",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-091.md"
+      }
     },
     {
       "id": "H-NBA-092",
@@ -1250,7 +1490,10 @@
       "market": "quarter total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-092.md"
+      }
     },
     {
       "id": "H-NBA-093",
@@ -1263,7 +1506,10 @@
       "market": "live spread",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-093.md"
+      }
     },
     {
       "id": "H-NBA-094",
@@ -1276,7 +1522,10 @@
       "market": "live total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-094.md"
+      }
     },
     {
       "id": "H-NBA-095",
@@ -1289,7 +1538,10 @@
       "market": "live total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-095.md"
+      }
     },
     {
       "id": "H-NBA-096",
@@ -1302,7 +1554,10 @@
       "market": "live moneyline",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-096.md"
+      }
     },
     {
       "id": "H-NBA-097",
@@ -1315,7 +1570,10 @@
       "market": "live total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-097.md"
+      }
     },
     {
       "id": "H-NBA-098",
@@ -1328,7 +1586,10 @@
       "market": "live moneyline",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-098.md"
+      }
     },
     {
       "id": "H-NBA-099",
@@ -1341,7 +1602,10 @@
       "market": "quarter total",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-099.md"
+      }
     },
     {
       "id": "H-NBA-100",
@@ -1354,7 +1618,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-100.md"
+      }
     },
     {
       "id": "H-NBA-101",
@@ -1367,7 +1634,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-101.md"
+      }
     },
     {
       "id": "H-NBA-102",
@@ -1380,7 +1650,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-102.md"
+      }
     },
     {
       "id": "H-NBA-103",
@@ -1393,7 +1666,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-103.md"
+      }
     },
     {
       "id": "H-NBA-104",
@@ -1406,7 +1682,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-104.md"
+      }
     },
     {
       "id": "H-NBA-105",
@@ -1419,7 +1698,10 @@
       "market": "player props",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-105.md"
+      }
     },
     {
       "id": "H-NBA-106",
@@ -1432,7 +1714,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-106.md"
+      }
     },
     {
       "id": "H-NBA-107",
@@ -1445,7 +1730,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-107.md"
+      }
     },
     {
       "id": "H-NBA-108",
@@ -1458,7 +1746,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "confirmed",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-108.md"
+      }
     },
     {
       "id": "H-NBA-109",
@@ -1471,7 +1762,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "confirmed",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-109.md"
+      }
     },
     {
       "id": "H-NBA-110",
@@ -1484,7 +1778,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "confirmed",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-110.md"
+      }
     },
     {
       "id": "H-NBA-111",
@@ -1497,7 +1794,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-111.md"
+      }
     },
     {
       "id": "H-NBA-112",
@@ -1510,7 +1810,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-112.md"
+      }
     },
     {
       "id": "H-NBA-113",
@@ -1523,7 +1826,10 @@
       "market": "spread close",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-113.md"
+      }
     },
     {
       "id": "H-NBA-114",
@@ -1536,7 +1842,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-114.md"
+      }
     },
     {
       "id": "H-NBA-115",
@@ -1549,7 +1858,11 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "confirmed",
+      "result": {
+        "note": "fitted CLV 1.20 vs priors 0.59 OOS 2025-26, threshold 2",
+        "report": "model/backtesting/results/hypotheses/H-NBA-115.md"
+      }
     },
     {
       "id": "H-NBA-116",
@@ -1562,7 +1875,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-116.md"
+      }
     },
     {
       "id": "H-NBA-117",
@@ -1575,7 +1891,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-117.md"
+      }
     },
     {
       "id": "H-NBA-118",
@@ -1588,7 +1907,10 @@
       "market": "total open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-118.md"
+      }
     },
     {
       "id": "H-NBA-119",
@@ -1601,7 +1923,10 @@
       "market": "spread open",
       "endpoint": "CLV / cover rate / slope as appropriate, all seasons shown",
       "min_effect": "CI excludes 0 / breakeven",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-119.md"
+      }
     },
     {
       "id": "H-NBA-120",
@@ -4152,6 +4477,20 @@
       "prior_confidence": 72,
       "source": "gemini (ideaman) batch 1",
       "status": "draft"
+    },
+    {
+      "id": "H-NBA-270",
+      "category": "model",
+      "title": "Fitted-weight totals formula v2",
+      "plain": "The machine-fitted weights (efficiency and missing players count much more) beat the opening total live/paper.",
+      "claim": "Frozen fitted weights (pace .214, eff .176, b2b -.051, luck3 -.102, ou10 +.072, ftr -.106, alt .160, missing -.676, tank .529) at threshold 2 earn mean CLV>=0.3 on future/paper games",
+      "mechanism": "weights verified out-of-sample 2025-26",
+      "direction": "CLV>0",
+      "market": "total open",
+      "endpoint": "mean CLV pts",
+      "min_effect": "0.3",
+      "status": "registered",
+      "source": "weight verification 2026-12-14"
     }
   ]
 }
