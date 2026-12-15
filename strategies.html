@@ -5,16 +5,21 @@
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
 <style>
-.st{max-width:900px;margin:0 auto;padding:24px 16px 60px}
-.st h1{font-family:'Barlow Condensed',sans-serif;font-size:42px;margin:8px 0 4px}
-.st .sub{opacity:.75;margin:0 0 22px}
-.st-card{display:block;border:1px solid rgba(20,184,166,.4);border-radius:14px;padding:18px;margin:12px 0;color:inherit;text-decoration:none;background:rgba(20,184,166,.05);cursor:pointer;text-align:left;width:100%}
-.st-card:hover{border-color:#14b8a6}
-.st-card b{font-size:22px}.st-card span{display:block;opacity:.75;margin-top:4px}
-.st-tag{float:right;color:#14b8a6;font-weight:700;font-size:12px;letter-spacing:.08em}
-.st-doc{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 22px 18px;margin:18px 0;line-height:1.55}
-.st-doc h1{font-size:32px}.st-doc h2{font-size:20px;margin:18px 0 6px}.st-doc li{margin:4px 0}
-.st-doc code{background:rgba(255,255,255,.1);padding:1px 5px;border-radius:5px}
+.st{max-width:900px;margin:0 auto;padding:14px 14px 40px}
+.st>h1{font-family:'Barlow Condensed',sans-serif;font-size:30px;margin:4px 0 2px}
+.st .sub{opacity:.75;margin:0 0 12px;font-size:13px}
+.st-card{border:1px solid rgba(20,184,166,.4);border-radius:12px;margin:8px 0;background:rgba(20,184,166,.05);overflow:hidden}
+.st-card:hover,.st-card.open{border-color:#14b8a6}
+.st-head{display:block;width:100%;padding:12px 14px;color:inherit;background:none;border:0;cursor:pointer;text-align:left;font:inherit}
+.st-head b{font-size:18px}.st-head .desc{display:block;opacity:.75;margin-top:3px;font-size:13px;line-height:1.4}
+.st-head .file{display:block;opacity:.6;margin-top:3px;font-size:12px}
+.st-tag{float:right;color:#14b8a6;font-weight:700;font-size:11px;letter-spacing:.08em;margin-left:10px}
+.st-chev{display:inline-block;transition:transform .2s;margin-left:8px;color:#14b8a6}
+.st-card.open .st-chev{transform:rotate(180deg)}
+.st-body{display:none;border-top:1px solid rgba(20,184,166,.25);padding:4px 16px 14px;line-height:1.5;font-size:14px}
+.st-card.open .st-body{display:block}
+.st-body h1{font-size:24px;margin:12px 0 6px}.st-body h2{font-size:17px;margin:14px 0 5px}.st-body li{margin:3px 0}.st-body p{margin:6px 0}
+.st-body code{background:rgba(255,255,255,.1);padding:1px 5px;border-radius:5px}
 </style></head>
 <body class="home sa-building">
 <header class="top" id="top">
@@ -25,7 +30,6 @@
 <h1>Strategies</h1>
 <p class="sub">Mod only. Docs from <code>strategies/</code>. Paper only until a strategy proves edge on fresh forward data.</p>
 <div id="stList"></div>
-<div id="stDoc"></div>
 </main>
 <script>
 const STRATEGIES=[
@@ -46,14 +50,25 @@ function md(t){let h='',ul=false;for(const line of t.split(/\r?\n/)){
  else if(/^##\s/.test(line))h+='<h2>'+inline(line.slice(3))+'</h2>';
  else if(line.trim())h+='<p>'+inline(line)+'</p>';}
  if(ul)h+='</ul>';return h}
-async function openDoc(s){const d=document.getElementById('stDoc');d.innerHTML='<div class="st-doc"><p>Loading '+esc(s.name)+'…</p></div>';
- try{const r=await fetch(s.file);if(!r.ok)throw new Error(r.status);d.innerHTML='<div class="st-doc">'+md(await r.text())+'</div>'}
- catch(e){d.innerHTML='<div class="st-doc"><p>Could not load <code>'+esc(s.file)+'</code> here. Open it in the repo: <code>'+esc(s.file)+'</code></p></div>'}
- d.scrollIntoView({behavior:'smooth',block:'start'})}
+const cache={};
+async function loadDoc(s,body){if(cache[s.id]){body.innerHTML=cache[s.id];return}
+ body.innerHTML='<p>Loading '+esc(s.name)+'…</p>';
+ try{const r=await fetch(s.file);if(!r.ok)throw new Error(r.status);cache[s.id]=md(await r.text())}
+ catch(e){cache[s.id]='<p>Could not load <code>'+esc(s.file)+'</code> here. Open it in the repo: <code>'+esc(s.file)+'</code></p>'}
+ body.innerHTML=cache[s.id]}
 document.getElementById('stList').innerHTML=STRATEGIES.map((s,i)=>
- `<button type="button" class="st-card" data-tier="mod" data-tier-label="${s.name} (mod only)" data-i="${i}"><span class="st-tag">${s.tag}</span><b>${s.name}</b><span>${s.desc}</span><span><code>${s.file}</code></span></button>`).join('');
-document.querySelectorAll('.st-card').forEach(b=>b.addEventListener('click',()=>openDoc(STRATEGIES[+b.dataset.i])));
-openDoc(STRATEGIES[0]);
+ `<div class="st-card" data-i="${i}"><button type="button" class="st-head" data-tier="mod" data-tier-label="${s.name} (mod only)" aria-expanded="false"><span class="st-tag">${s.tag}<span class="st-chev">▾</span></span><b>${s.name}</b><span class="desc">${s.desc}</span><span class="file"><code>${s.file}</code></span></button><div class="st-body"></div></div>`).join('');
+document.querySelectorAll('.st-card').forEach(card=>{
+ card.querySelector('.st-head').addEventListener('click',()=>{
+  const wasOpen=card.classList.contains('open');
+  document.querySelectorAll('.st-card.open').forEach(c=>{c.classList.remove('open');c.querySelector('.st-head').setAttribute('aria-expanded','false')});
+  if(wasOpen)return;
+  card.classList.add('open');
+  card.querySelector('.st-head').setAttribute('aria-expanded','true');
+  loadDoc(STRATEGIES[+card.dataset.i],card.querySelector('.st-body'));
+ });
+});
+document.querySelector('.st-card .st-head').click();
 </script>
 <script src="js/core/premium.js"></script>
 </body></html>
