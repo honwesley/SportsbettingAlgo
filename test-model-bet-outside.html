@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Straddle · Test Model · Sports Algo</title>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=20261215d">
 <style>
 .tm{--gold:#ffd60a;--green:#2ecc71;--red:#ff5a52;--blue:#5aa0ff;--line:rgba(150,150,175,.32);--surf:rgba(150,150,175,.07);--surf2:rgba(150,150,175,.12);
  max-width:980px;margin:0 auto;padding:28px 18px 72px;box-sizing:border-box}
@@ -16,12 +16,19 @@
 .snum{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#191400;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
 .shead h2{font-size:22px;margin:0;line-height:1.2}
 .shead p{margin:2px 0 0;opacity:.68;font-size:14px;line-height:1.45}
-.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.chip{text-align:left;padding:16px;border-radius:16px;border:2px solid var(--line);background:transparent;color:inherit;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
-.chip b{display:block;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip span{display:block;opacity:.72;font-size:13.5px;margin-top:3px;line-height:1.4}
-.chip:hover{border-color:rgba(255,214,10,.65)}
-.chip.on{border-color:var(--gold);background:rgba(255,214,10,.13)}
+.gamecards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gcard{position:relative;text-align:left;width:100%;height:auto;min-height:0;padding:10px 12px 9px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel,transparent);color:inherit;cursor:pointer;font:inherit;overflow:hidden;transition:border-color .15s,background .15s,transform .15s}
+.gcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--c1,#888) 50%,var(--c2,#555) 50%)}
+.gcard:hover{border-color:rgba(255,214,10,.65);transform:translateY(-1px)}
+.gcard.on{border-color:var(--gold);background:rgba(255,214,10,.10);box-shadow:inset 0 0 0 1px var(--gold)}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.75;margin-bottom:7px;white-space:nowrap}
+.gtop .tot{opacity:1;background:rgba(150,150,175,.18);padding:2px 8px;border-radius:999px;letter-spacing:0;text-transform:none;font-size:12px}
+.gteam{display:flex;align-items:center;gap:9px;padding:3px 0;min-width:0}
+.glogo{position:relative;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--tc,#666);display:grid;place-items:center;font-size:9px;font-weight:900;color:#fff;overflow:hidden}
+.glogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:rgba(255,255,255,.92);padding:2px;box-sizing:border-box}
+.gteam b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gteam small{margin-left:auto;opacity:.6;font-weight:700;font-size:12px}
+.gcustom{display:grid;place-items:center;min-height:92px;text-align:center}.gcustom b{font-size:17px}.gcustom span{opacity:.7;font-size:13px}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
 .fields label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
 .fields input,.fields select{width:100%;margin-top:7px;padding:13px 14px;border-radius:13px;border:1.5px solid var(--line);background:transparent;color:inherit;font-size:17px;font-weight:600}
@@ -101,8 +108,24 @@ input[type=range]{width:100%;height:48px;accent-color:var(--gold);cursor:pointer
 .loglist{display:grid;gap:9px}
 .logitem{border:1px solid var(--line);border-radius:14px;padding:13px 15px;line-height:1.55;overflow-wrap:anywhere;background:var(--surf)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-@media(max-width:760px){.chips{grid-template-columns:1fr}.stats,.gtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.evhero{flex:1 1 100%;text-align:left}}
-@media(max-width:560px){.tm{padding:20px 12px 56px}.stepcard,.out,.graphcard{padding:17px}.row{grid-template-columns:1fr}.step input{font-size:32px}.leg .line{font-size:34px}}
+@media(max-width:760px){.gamecards{grid-template-columns:1fr}.stats,.gtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.evhero{flex:1 1 100%;text-align:left}}
+@media(max-width:560px){.tm{padding:14px 10px 40px}.stepcard,.out,.graphcard{padding:13px}.row{grid-template-columns:1fr}.step input{font-size:26px}.leg .line{font-size:27px}}
+/* compact scale */
+.tm{max-width:860px;padding:16px 14px 44px;font-size:14px}
+.tm h1{font-size:clamp(32px,5vw,44px);margin-bottom:6px}.sub{font-size:14px;line-height:1.45}.eyebrow{font-size:11px;margin-bottom:5px}
+.stepcard,.graphcard{margin-top:14px;padding:14px;border-radius:16px}.out{margin-top:14px;padding:15px;border-radius:18px}
+.shead{gap:10px;margin-bottom:11px}.snum{flex-basis:28px;width:28px;height:28px;font-size:14px}.shead h2{font-size:17px}.shead p{font-size:12.5px}
+.fields{gap:10px;margin-top:11px}.fields label{font-size:11px}.fields input,.fields select{padding:9px 10px;font-size:14.5px;border-radius:10px;margin-top:5px}
+.xbig .xv{font-size:38px}.xbig .xo{font-size:13px}.xbig .xo b{font-size:22px}input[type=range]{height:34px}.xticks button{font-size:12px;padding:4px 7px}
+.seg{gap:8px;margin-top:10px}.seg button{flex-basis:90px;padding:9px 8px;font-size:14.5px;border-radius:11px}.seg button small{font-size:11.5px}
+.row{gap:11px}.leg{padding:12px;border-radius:14px}.leg .lab{font-size:11px}.leg .line{font-size:29px}.fair{margin:4px 0 10px;padding:4px 9px;font-size:12px}
+.step{gap:7px}.step button{width:42px;flex-basis:42px;font-size:21px;border-radius:11px}.step input{font-size:27px;padding:6px 2px;border-radius:11px}.unit{font-size:11.5px;margin-top:5px}
+.verdict{font-size:clamp(40px,6vw,58px)}.vsub{font-size:12.5px}.evhero{flex-basis:240px;padding:11px 14px;border-radius:14px}.evhero b{font-size:clamp(28px,4.5vw,38px)}.evhero small{font-size:13px}
+.headline{font-size:15px;line-height:1.5;margin:12px 0 2px}.barwrap{margin:13px 0 2px}.barlab{font-size:13px}.track{height:17px;margin:7px 0 6px}
+.stats{gap:8px;margin:12px 0}.stat{padding:9px 10px;border-radius:11px}.stat .k{font-size:10px}.stat .v{font-size:clamp(16px,2.2vw,20px)}
+.split{height:34px;border-radius:11px}.split div{font-size:13px}.note{font-size:12.5px;line-height:1.5}
+.graphcard h3{font-size:19px}.legend{gap:6px;margin:10px 0 4px}.legend span{padding:4px 9px;font-size:12px}.gtiles{gap:8px;margin-top:10px}.gtile{padding:9px 10px;border-radius:11px}.gtile b{font-size:clamp(17px,2.5vw,21px)}.edgeText{font-size:15px;line-height:1.5;margin-top:11px}
+.biglog{margin-top:14px;padding:13px;font-size:16px;border-radius:13px}.tools{gap:8px;margin-top:9px}.tools button{padding:10px;font-size:13.5px}.logh{margin:18px 0 8px}.logitem{padding:10px 12px;font-size:13.5px}
 </style></head>
 <body class="home">
 <header class="top" id="top">
@@ -116,10 +139,18 @@ input[type=range]{width:100%;height:48px;accent-color:var(--gold);cursor:pointer
 
 <section class="stepcard">
  <div class="shead"><div class="snum">1</div><div><h2>Pick today's game</h2><p>One tap sets the game and listed total.</p></div></div>
- <div class="chips" id="games">
-  <button type="button" class="chip on" data-game="SA @ CLE" data-total="225.5"><b>SA @ CLE</b><span>Today 5:00 PM · listed 225.5</span></button>
-  <button type="button" class="chip" data-game="DEN @ POR" data-total="231.5"><b>DEN @ POR</b><span>Today 8:00 PM · listed 231.5</span></button>
-  <button type="button" class="chip" data-game="" data-total=""><b>Custom game</b><span>Type it below</span></button>
+ <div class="gamecards" id="games">
+  <button type="button" class="gcard on" data-game="SA @ CLE" data-total="225.5" style="--c1:#8a94a6;--c2:#860038" aria-pressed="true">
+   <span class="gtop"><span>NBA · Today 5:00 PM</span><span class="tot">O/U 225.5</span></span>
+   <span class="gteam"><span class="glogo" style="--tc:#222">SA<img src="https://a.espncdn.com/i/teamlogos/nba/500/sa.png" alt="" onerror="this.remove()"></span><b>San Antonio Spurs</b><small>SA</small></span>
+   <span class="gteam"><span class="glogo" style="--tc:#860038">CLE<img src="https://a.espncdn.com/i/teamlogos/nba/500/cle.png" alt="" onerror="this.remove()"></span><b>Cleveland Cavaliers</b><small>CLE</small></span>
+  </button>
+  <button type="button" class="gcard" data-game="DEN @ POR" data-total="231.5" style="--c1:#0e2240;--c2:#e03a3e" aria-pressed="false">
+   <span class="gtop"><span>NBA · Today 8:00 PM</span><span class="tot">O/U 231.5</span></span>
+   <span class="gteam"><span class="glogo" style="--tc:#0e2240">DEN<img src="https://a.espncdn.com/i/teamlogos/nba/500/den.png" alt="" onerror="this.remove()"></span><b>Denver Nuggets</b><small>DEN</small></span>
+   <span class="gteam"><span class="glogo" style="--tc:#e03a3e">POR<img src="https://a.espncdn.com/i/teamlogos/nba/500/por.png" alt="" onerror="this.remove()"></span><b>Portland Trail Blazers</b><small>POR</small></span>
+  </button>
+  <button type="button" class="gcard gcustom" data-game="" data-total="" style="--c1:#ffd60a;--c2:#ffd60a" aria-pressed="false"><span><b>+ Custom game</b><br><span>Type it below</span></span></button>
  </div>
  <div class="fields">
   <label>Game<input id="game" value="SA @ CLE" maxlength="40"></label>
@@ -129,18 +160,13 @@ input[type=range]{width:100%;height:48px;accent-color:var(--gold);cursor:pointer
 </section>
 
 <section class="stepcard">
- <div class="shead"><div class="snum">2</div><div><h2>Pick X — how far outside?</h2><p>Drag the slider, or tap a preset.</p></div></div>
+ <div class="shead"><div class="snum">2</div><div><h2>Pick X — how far outside?</h2><p>Drag the slider.</p></div></div>
  <div class="xbig"><div class="xv">X = <span id="xVal">10</span></div>
   <div class="xo">lands outside<b id="xOutside">56.8%</b>of the time</div></div>
- <input id="xRange" type="range" min="0" max="25" step="0.5" value="10" list="xTicks" aria-label="X in points, 0 to 25">
+ <input id="xRange" type="range" min="0" max="25" step="1" value="10" list="xTicks" aria-label="X in points, 0 to 25">
  <datalist id="xTicks"><option value="0"></option><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option><option value="25"></option></datalist>
  <div class="xticks"><button type="button" data-xtick="0">0</button><button type="button" data-xtick="5">5</button><button type="button" data-xtick="10">10</button><button type="button" data-xtick="15">15</button><button type="button" data-xtick="20">20</button><button type="button" data-xtick="25">25</button></div>
- <div class="seg" id="xseg">
-  <button type="button" data-x="5">X = 5<small>outside 77.3%</small></button>
-  <button type="button" data-x="10" class="on">X = 10<small>outside 56.8% · start here</small></button>
-  <button type="button" data-x="15">X = 15<small>outside 40.4%</small></button>
- </div>
- <div class="fields"><label>Custom X (points)<input id="x" type="number" min="0" max="25" step="0.5" value="10" inputmode="decimal"></label></div>
+ <div class="fields"><label>X (points)<input id="x" type="number" min="0" max="25" step="1" value="10" inputmode="numeric" pattern="[0-9]*"></label></div>
 </section>
 
 <section class="stepcard">
@@ -286,19 +312,20 @@ function drawGraph(r){
  et.innerHTML=`At your fee-inclusive cost of <b>${pct(eff)}</b>, you have an edge for <b>${fmt(cx)}</b>`+
   (ct!=null&&ct>0?`, and a TAKE (≥2 pts) for <b>${fmt(ct)}</b>`:'')+
   `. At your current X=${xv}, fair is <b>${pct(r.outsideProb)}</b>, so edge after fees is <b>${(r.edgeAfterFees*100).toFixed(1)} pts</b> → <b>${r.verdict}</b>.`;}
-function calc(){const mode=$('mode').value;
+function snapTotal(v){return isFinite(v)&&v>0?Math.floor(v-0.5)+0.5:v} // totals sit on a .5 line: 226->225.5, 225->224.5, 225.5 stays
+function calc(){const mode=$('mode').value;$('x').value=Math.min(25,Math.max(0,Math.round(+$('x').value||0)));
  $('overUnit').textContent=mode==='am'?'American odds':'price %';
  $('underUnit').textContent=mode==='am'?'American odds':'price %';
- const r=Straddle.evaluate({listedTotal:+$('total').value,x:+$('x').value,overPrice:$('over').value,underPrice:$('under').value,priceMode:mode,stake:+$('stake').value});
+ const r=Straddle.evaluate({listedTotal:snapTotal(+$('total').value),x:+$('x').value,overPrice:$('over').value,underPrice:$('under').value,priceMode:mode,stake:+$('stake').value});
  feeAdjust(r);const bank=+$('bank').value||0, v=r.verdict.toLowerCase();drawGraph(r);
  $('overLine').textContent='Over '+(r.overLine==null?'—':r.overLine);
  $('underLine').textContent='Under '+(r.underLine==null?'—':r.underLine);
  $('overFair').textContent='Fair '+r.fairOverPct.toFixed(1)+'% — cheaper is better';
  $('underFair').textContent='Fair '+r.fairUnderPct.toFixed(1)+'% — cheaper is better';
- syncSeg('xseg','x',$('x').value);syncSeg('stakeseg','stake',$('stake').value);
+ syncSeg('stakeseg','stake',$('stake').value);
  const xv=Math.min(25,Math.max(0,+$('x').value||0));
  if(document.activeElement!==$('xRange'))$('xRange').value=xv;
- $('xVal').textContent=(+xv).toFixed(xv%1?1:0);
+ $('xVal').textContent=Math.round(xv);
  $('xOutside').textContent=pct(r.outsideProb);
  document.querySelectorAll('[data-xtick]').forEach(b=>b.classList.toggle('on',+b.dataset.xtick===xv));
  const out=$('out');out.className='out '+v;
@@ -331,12 +358,11 @@ function calc(){const mode=$('mode').value;
 function readLog(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
 function showLog(){const log=readLog();
  $('logOut').innerHTML=log.length?log.slice().reverse().map(e=>`<div class="logitem"><b>${e.verdict||''}</b> · ${e.game||'Custom'} · Over ${e.overLine} + Under ${e.underLine} · true cost ${e.effectiveCombined?pct(e.effectiveCombined):(e.combinedPrice?pct(e.combinedPrice):'—')} vs fair ${e.fairCombinedPct?e.fairCombinedPct.toFixed(1)+'%':'—'}<br><span class="note">${new Date(e.at).toLocaleString()}</span></div>`).join(''):'<p class="note">Nothing logged yet. One tap on the gold button logs the current test.</p>'}
-document.querySelectorAll('#games .chip').forEach(b=>b.onclick=()=>{
- document.querySelectorAll('#games .chip').forEach(c=>c.classList.toggle('on',c===b));
+document.querySelectorAll('#games .gcard').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#games .gcard').forEach(c=>{c.classList.toggle('on',c===b);c.setAttribute('aria-pressed',c===b)});
  if(b.dataset.game){$('game').value=b.dataset.game;$('total').value=b.dataset.total}
  else{$('game').value='';$('game').focus()}
  calc()});
-document.querySelectorAll('#xseg button').forEach(b=>b.onclick=()=>{$('x').value=b.dataset.x;calc()});
 $('xRange').addEventListener('input',e=>{$('x').value=e.target.value;calc()});
 document.querySelectorAll('[data-xtick]').forEach(b=>b.onclick=()=>{$('x').value=b.dataset.xtick;calc()});
 document.querySelectorAll('#stakeseg button').forEach(b=>b.onclick=()=>{$('stake').value=b.dataset.stake;calc()});
@@ -344,8 +370,9 @@ document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
  const [id,dir]=b.dataset.step.split(':'), el=$(id), amt=$('mode').value==='am'?5:1;
  el.value=((+el.value||0)+amt*+dir).toFixed($('mode').value==='am'?0:1);calc()});
 ['game','total','x','mode','over','under','stake','bank','gold','exfees'].forEach(id=>$(id).addEventListener('input',()=>{
- if(id==='game'||id==='total')document.querySelectorAll('#games .chip').forEach(c=>c.classList.toggle('on',c.dataset.game===$('game').value&&+c.dataset.total===+$('total').value));
+ if(id==='game'||id==='total')document.querySelectorAll('#games .gcard').forEach(c=>{const on=c.dataset.game===$('game').value&&+c.dataset.total===+$('total').value;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});
  calc()}));
+['change','blur'].forEach(ev=>$('total').addEventListener(ev,()=>{const v=+$('total').value;if(v>0)$('total').value=snapTotal(v).toFixed(1);calc()}));
 $('log').onclick=()=>{const r=calc(),log=readLog();
  log.push({at:new Date().toISOString(),model:'The Straddle',game:$('game').value,...r});
  localStorage.setItem(KEY,JSON.stringify(log));showLog();
