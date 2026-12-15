@@ -167,6 +167,48 @@ input[type=range]{width:100%;height:48px;accent-color:var(--gold);cursor:pointer
 .gtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:1600px){.tm{padding-left:24px;padding-right:24px}#edgeGraph{height:280px}}
+
+/* fixed one-window desktop: 1+4 left, verdict over graph center, 2+3 right */
+@media(min-width:1024px){
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+header.top{flex:0 0 auto;position:relative}
+.tm{flex:1 1 auto;min-height:0;height:auto;padding:6px 12px 8px;gap:7px;
+ grid-template-columns:minmax(260px,3.1fr) minmax(0,6fr) minmax(260px,3.1fr);
+ grid-template-rows:13px 29px 17px minmax(0,1.18fr) minmax(0,.82fr) minmax(0,1fr) auto auto minmax(0,.5fr)}
+.tm>.eyebrow{grid-column:1/-1;grid-row:1;margin:0;font-size:10px}
+.tm>h1{grid-column:1/-1;grid-row:2;font-size:29px;line-height:1;margin:0}
+.tm>.sub{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm>.stepcard,.tm>.out,.tm>.graphcard{min-height:0;overflow:auto;scrollbar-width:thin;margin:0}
+.tm>.stepcard:nth-child(4){grid-column:1;grid-row:4/6} /* 1 game */
+.tm>.stepcard:nth-child(7){grid-column:1;grid-row:6/10} /* 4 stake */
+.tm>.out{grid-column:2;grid-row:4/6;padding:9px 11px}
+.tm>.graphcard{grid-column:2;grid-row:6/10;padding:9px 11px;display:flex;flex-direction:column;overflow:hidden}
+.tm>.stepcard:nth-child(5){grid-column:3;grid-row:4} /* 2 X */
+.tm>.stepcard:nth-child(6){grid-column:3;grid-row:5/7} /* 3 prices */
+.tm>.stepcard:nth-child(6) .row{grid-template-columns:1fr}
+.tm>.biglog{grid-column:3;grid-row:7;margin:0;padding:8px}
+.tm>.tools{grid-column:3;grid-row:8;margin:0}
+.tm>.logh{display:none}
+.tm>.loglist{grid-column:3;grid-row:9;min-height:0;overflow:auto;align-content:start}
+.tm>.stepcard:nth-child(4) .gamecards{grid-template-columns:1fr;gap:6px}
+.tm>.stepcard:nth-child(4) .gcustom{min-height:40px}
+.tm>.stepcard:nth-child(4) .fields{grid-template-columns:1fr 1fr}
+.tm>.stepcard:nth-child(4) .fields label:first-child{grid-column:1/-1}
+.tm>.stepcard:nth-child(7) .fields{grid-template-columns:1fr 1fr}
+.shead{margin-bottom:6px}.shead h2{font-size:14px}.shead p{font-size:11px}
+.verdict{font-size:36px}.evhero{flex-basis:170px;padding:6px 9px}.evhero b{font-size:24px}.evhero small{font-size:11px}
+.headline{font-size:12.5px;margin:6px 0 0}.barwrap{margin:7px 0 0}.track{height:11px}
+.stats{margin:7px 0;gap:5px}.stat{padding:5px 7px}.stat .v{font-size:14px}
+.split{height:22px}.out .note{font-size:10.5px;margin-top:5px}
+.graphcard h3{font-size:15px}.graphcard>.note{display:none}.legend{margin:5px 0 2px}
+.gwrap{flex:1 1 auto;min-height:0}
+#edgeGraph{height:100%;min-height:150px}
+.gtiles{margin-top:6px}.gtile{padding:5px 7px}.gtile b{font-size:15px}.gtile small{font-size:10.5px}
+.edgeText{font-size:12px;margin-top:6px}
+.logitem{padding:7px 9px;font-size:11.5px}
+}
+@media(min-width:1600px){#edgeGraph{height:100%}}
 </style></head>
 <body class="home sa-building">
 <header class="top" id="top">
