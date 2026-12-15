@@ -92,8 +92,9 @@ function lineRow(z){const k=z.key,done=LOGGED.get(k),open=X.open===k;
   ${open&&!done?logBox(z):''}</li>`}
 function logBet(k,stake,cost,line){const o=X.out,g=X.g;if(!o||!g||typeof BT==='undefined')return false;const z=(o.lines||[]).find(x=>x.key===k);if(!z||!(stake>0))return false;
  if(!(cost>0&&cost<1))return false;
- // the price you typed is the listed price; any fee the model adds on top (cost − listed) stays
- const fee=isFinite(z.cost)&&isFinite(z.listed)?z.cost-z.listed:0,listed=cost;cost=Math.min(.999,cost+fee);
+ // the price you typed is what you paid (desktop rule): cost is the typed price, fee is only the
+ // safety margin the model added, so listed = typed − fee; never add the fee on top of what you paid
+ const fee=isFinite(z.cost)&&isFinite(z.listed)?Math.max(0,z.cost-z.listed):0,listed=Math.max(.001,cost-fee);
  const I=o.I,S=readS(),now=Date.now(),rule=BT.ruleFromSide(z.key,z.yes,I.spLine,I.totLine,S.mode==='yn');if(!rule)return false;
  // a line you changed: the bet keeps your number; the model's chance was for its own line, so no edge is claimed
  const L0=lineOf(z,I),moved=isFinite(line)&&isFinite(L0)&&line!==L0;
@@ -102,7 +103,7 @@ function logBet(k,stake,cost,line){const o=X.out,g=X.g;if(!o||!g||typeof BT==='u
  const r=X.r||{},state=`${GL.name(g.a,SP)} ${r.as??g.a.score??0}, ${GL.name(g.h,SP)} ${r.hs??g.h.score??0} · ${r.detail?GL.status({sd:r.detail}):status(g)}`;
  const L=BT.load();
  L.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,6),at:new Date(now).toISOString(),sp:SP,gid:String(g.id),gt:g.t,away:GL.name(g.a,SP),home:GL.name(g.h,SP),label,rule,
-  listed,cost,mp:moved?null:z.mp,fair:isFinite(z.fair)?z.fair:null,edge,power:z.power,stake:Math.round(stake*100)/100,mdl:true,state,pre:false,mode:S.mode||'book',ct:S.mode==='yn'?(z.yes?'yes':'no'):null,src:'phone',mod:new Date(now).toISOString()});
+  listed,cost,mp:moved?null:z.mp,fair:isFinite(z.fair)?z.fair:null,edge,power:z.power,stake:Math.round(stake*100)/100,...(typeof LS!=='undefined'?LS.betFlags(g,moved):{mdl:!moved,pre:g.st==='pre'}),state,mode:S.mode||'book',ct:S.mode==='yn'?(z.yes?'yes':'no'):null,src:'phone',mod:new Date(now).toISOString()});
  BT.save(L);window.dispatchEvent(new CustomEvent('sa-bets',{detail:{}}));LOGGED.set(k,stake);return true}
 $('gm').addEventListener('click',e=>{const op=e.target.closest('button[data-open]');if(op){X.open=op.dataset.open||null;X.typed={};X.pending=false;document.activeElement&&document.activeElement.blur();render();if(X.open){const i=$('gm').querySelector('.pgm-log input[data-f="stake"]');if(i)i.focus()}return}
  const b=e.target.closest('button[data-log]');if(!b)return;const li=b.closest('li'),inp=f=>li.querySelector(`input[data-f="${f}"]`),v=parseFloat(inp('stake').value),c=priceP(inp('odds').value),ln=inp('line')?parseFloat(String(inp('line').value).replace('−','-')):NaN;

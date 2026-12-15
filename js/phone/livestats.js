@@ -42,5 +42,8 @@ function chips(b,x,g){const out=[];if(!b||!x||!g||g.st!=='in')return out;
  if(lv&&sp!=='mma'){const bits=[];if(fin(+lv.spH))bits.push(`${H} ${sgn(+lv.spH)}`);if(fin(+lv.tot))bits.push(`total ${lv.tot}`);
   if(bits.length)out.push('Live: '+bits.join(' · '))}
  return out}
-return{chips,winH,myLine}})();
+// flags for a phone-logged bet: pregame only if the game hasn't started; a model pick only if it
+// came from the model at the model's own line (a moved line is Wesley's number, not the model's)
+function betFlags(g,moved){return{pre:!!g&&g.st==='pre',mdl:!moved}}
+return{chips,winH,myLine,betFlags}})();
 if(typeof module!=='undefined')module.exports={LS};
