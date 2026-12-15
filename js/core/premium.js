@@ -28,6 +28,15 @@
   var TIER_INK = { bronze: '#1a1208', silver: '#111318', gold: '#111318', platinum: '#0b2233', mod: '#ffffff' };
   function normTier(t) { t = String(t || '').toLowerCase(); return TIERS.indexOf(t) >= 0 ? t : null; }
   function tierRank(t) { return TIERS.indexOf(normTier(t) || 'bronze'); }
+  // Building site (Wesley 2026-12-15): Test Model pages (test-models.html,
+  // test-model-*.html — incl. future registry pages) or body.sa-building.
+  // Same Mod gradient style, teal instead of pink/purple, building pages only.
+  function isBuildingSite() {
+    try {
+      if (typeof document !== 'undefined' && document.body && document.body.classList.contains('sa-building')) return true;
+      return /(^|\/)test-models?(-|\.html)/.test(String((typeof location !== 'undefined' && location.pathname) || ''));
+    } catch (e) { return false; }
+  }
   function stored() {
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
   }
@@ -683,7 +692,14 @@
       '.sa-locked[data-tier=platinum] .sa-lock-tier,.sa-locked.sa-gate-platinum .sa-lock-tier{background:#7fd4ff!important;color:#0b2233!important}' +
       '.sa-locked[data-tier=mod],.sa-locked.sa-gate-mod{--sa-gate-color:#ff2e63!important;--sa-gate-ink:#ffffff!important;border-color:#ff2e63!important;box-shadow:0 0 0 1px #ff2e63,0 0 14px #ff2e6355!important}' +
       '.sa-locked[data-tier=mod]>.sa-lock-overlay,.sa-locked.sa-gate-mod>.sa-lock-overlay{background:rgba(255,46,99,.14)!important}' +
-      '.sa-locked[data-tier=mod] .sa-lock-tier,.sa-locked.sa-gate-mod .sa-lock-tier{background:#ff2e63!important;color:#ffffff!important}';
+      '.sa-locked[data-tier=mod] .sa-lock-tier,.sa-locked.sa-gate-mod .sa-lock-tier{background:#ff2e63!important;color:#ffffff!important}' +
+      /* Building site: Mod gradient same style, teal (building/test pages only) */
+      'body.sa-building.sa-tier-mod header.top,body.sa-building.sa-tier-mod .ph-top{background:linear-gradient(90deg,#063f3a,#0a5c55 55%,#062a2e)!important;border-bottom:2px solid #14b8a6!important;box-shadow:0 2px 18px rgba(20,184,166,.5)!important}' +
+      'body.sa-building .sa-premium-badge.tier-mod{border-color:#2dd4bf!important;background:linear-gradient(135deg,#0f766e,#14b8a6)!important;color:#fff!important;box-shadow:0 0 14px rgba(20,184,166,.8)!important}' +
+      'body.sa-building.sa-tier-mod{background-color:#062a2e;background-image:radial-gradient(1100px 540px at 18% -120px,rgba(13,148,136,.42),transparent 65%),radial-gradient(900px 460px at 92% -80px,rgba(45,212,191,.28),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(20,184,166,.18),transparent 65%)}' +
+      ':root[data-mode=light] body.sa-building.sa-tier-mod{background-color:#ecfdf9;background-image:radial-gradient(1100px 540px at 18% -120px,rgba(13,148,136,.26),transparent 65%),radial-gradient(900px 460px at 92% -80px,rgba(45,212,191,.22),transparent 65%)}' +
+      'body.sa-building .sa-locked[data-tier=mod],body.sa-building .sa-locked.sa-gate-mod{--sa-gate-color:#14b8a6!important;border-color:#14b8a6!important;box-shadow:0 0 0 1px #14b8a6,0 0 14px rgba(20,184,166,.35)!important}' +
+      'body.sa-building .sa-locked[data-tier=mod] .sa-lock-tier,body.sa-building .sa-locked.sa-gate-mod .sa-lock-tier{background:#14b8a6!important;color:#04211d!important}';
     document.head.appendChild(st);
   }
   function makeBadge(on, extra) {
@@ -707,6 +723,7 @@
     injectPremiumStyle();
     var on = isPremium();
     var tier = premiumTier();
+    document.body.classList.toggle('sa-building', isBuildingSite());
     document.body.classList.toggle('sa-premium-on', on);
     TIERS.forEach(function (t) { document.body.classList.toggle('sa-tier-' + t, t === tier); });
     document.documentElement.dataset.premium = tier;

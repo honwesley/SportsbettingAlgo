@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Test Models · Sports Algo</title>
+<title>Test Models · Sports Algo Building Site</title>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
 <style>
@@ -13,9 +13,9 @@
 .tm-card b{font-size:22px}.tm-card span{display:block;opacity:.75;margin-top:4px}
 .tm-tag{float:right;color:#ffd60a;font-weight:700;font-size:12px;letter-spacing:.08em}
 </style></head>
-<body class="home">
+<body class="home sa-building">
 <header class="top" id="top">
-  <a class="brand" href="index.html"><span>Sports Algo</span></a>
+  <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
   <div class="hnav"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="test-models.html"><b>Test Model</b></a></div>
 </header>
 <main class="tm">
@@ -25,6 +25,9 @@
 </main>
 <script>
 // Extensible registry: add one entry per model under wesley-tests/.
+// Building-site header (logo + 'Sports Algo Building Site', teal Mod gradient)
+// is automatic on test-model-*.html pages via js/core/premium.js — copy the
+// header brand markup from this page for new model pages.
 const TEST_MODELS=[
  {id:'bet-outside-totals',name:'The Straddle',folder:'wesley-tests/bet-outside-totals',
   page:'test-model-bet-outside.html',tag:'FORWARD TEST',
