@@ -43,3 +43,51 @@ dialog{max-width:min(520px,94vw)}dialog h3,dialog p{overflow-wrap:anywhere;line-
  .hprof{max-width:46vw}
  .pf-name{max-width:72vw}
 }
+
+/* Menu box fits viewport (Wesley 2026-12-15): fixed under header, internal
+   scroll, compact spacing — nothing clipped at the bottom. */
+header.top,.top .hnav{overflow:visible}
+.menu.mm{position:fixed;top:62px;right:8px;left:auto;z-index:80;
+ width:min(820px,calc(100vw - 16px));max-width:calc(100vw - 16px);
+ max-height:calc(100dvh - 70px);overflow-y:auto!important;overflow-x:hidden;
+ overscroll-behavior:contain;box-sizing:border-box;padding:12px;
+ scrollbar-width:thin;scrollbar-color:#3a424e transparent}
+.menu.mm::-webkit-scrollbar{width:8px}
+.menu.mm::-webkit-scrollbar-thumb{background:#3a424e;border-radius:99px}
+.mm-grid{gap:12px;align-items:start}
+.mm-col{gap:9px;min-height:0}
+.mm-sec{padding:10px 12px 11px}
+.mm-sec h3{margin-bottom:8px}
+.menu .mm-prof{padding:10px 12px;gap:10px}
+.menu .mm-prof .mp-av{width:40px;height:40px}
+.menu .mm-prof .mp-t b{font-size:18px}
+.sa-premium-menu-badge{margin:0!important;padding:8px!important}
+.mm-row{padding:5px 0;gap:8px}
+.mm-find input{height:36px}
+.mm-chips{gap:5px}.mm-chips a{padding:6px 11px;font-size:13px}
+.mm-card{padding:8px 34px 8px 11px;margin-top:6px}
+.mm-card b{font-size:15.5px}.mm-card span{font-size:12px;line-height:1.3}
+.mm-two{gap:6px;margin-top:6px}.mm-two .mm-card{margin-top:0}
+.mm-sec .mm-pages{gap:2px}
+.mm-sec .mm-pages a{padding:6px 10px;gap:8px}
+.mm-sec .mm-pages a b{font-size:15.5px}
+.mm-sec .mm-pages a span{font-size:11.5px;line-height:1.25}
+.mm-save{padding:9px 12px}.mm-save-i,.mm-out-i{width:34px;height:34px}
+.mm-save b,.mm-out b{font-size:15.5px}
+.mm-out{padding:8px 12px;margin-top:6px}
+@media(max-height:860px){
+ .menu.mm{top:56px;max-height:calc(100dvh - 62px);padding:10px}
+ .mm-grid{gap:10px}.mm-col{gap:7px}.mm-sec{padding:8px 10px 9px}
+ .mm-sec h3{margin-bottom:6px;font-size:11px}
+ .menu .mm-prof{padding:8px 10px}.menu .mm-prof .mp-av{width:34px;height:34px}
+ .mm-row{padding:3px 0}.mm .seg.sm button{min-height:28px}
+ .mm-find input{height:33px}.mm-chips a{padding:5px 10px}
+ .mm-card{padding:6px 32px 6px 10px}.mm-sec .mm-pages a{padding:4px 9px}
+ .mm-save,.mm-out{padding:7px 10px}
+}
+@media(max-width:760px){
+ .menu.mm{top:56px;right:6px;width:calc(100vw - 12px);max-width:calc(100vw - 12px);
+  max-height:calc(100dvh - 62px);padding:10px}
+ .mm-grid{grid-template-columns:minmax(0,1fr)}
+ .mm-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}

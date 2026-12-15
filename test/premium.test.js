@@ -56,7 +56,16 @@ const P = require('../js/core/premium.js');
   store['sa-profile'] = JSON.stringify({ name: 'Wesley Hon', premiumCodeHash: mod.codeHash, premiumName: 'Wesley Hon' });
   r = await P.autoUnlockFromCache();
   assert.strictEqual(r.ok, true); assert.strictEqual(P.premiumTier(), 'mod');
+  // Mod-only tier preview: effective tier changes, real tier stays mod.
+  assert.strictEqual(P.realTier(), 'mod');
+  assert.strictEqual(P.setPreviewTier('bronze'), 'bronze');
+  assert.strictEqual(P.premiumTier(), 'bronze'); assert.strictEqual(P.realTier(), 'mod');
+  assert.strictEqual(P.isPremium('gold'), false); assert.strictEqual(P.previewTier(), 'bronze');
+  assert.strictEqual(P.setPreviewTier('platinum'), 'platinum'); assert.strictEqual(P.isPremium('gold'), true);
+  assert.strictEqual(P.exitPreview(), 'mod'); assert.strictEqual(P.previewTier(), null);
   P.lockPremium(); delete store['sa-profile'];
+  // Non-mod cannot preview.
+  assert.strictEqual(P.setPreviewTier('gold'), 'bronze'); assert.strictEqual(P.previewTier(), null);
   r = await P.autoUnlockFromBets({ premiumCodeHash: 'f'.repeat(64) });
   assert.strictEqual(r.ok, false); assert.strictEqual(P.premiumTier(), 'bronze');
   assert.strictEqual(typeof P.showLockedPopup, 'function'); assert.strictEqual(typeof P.showTierPanel, 'function'); assert.strictEqual(typeof P.togglePanel, 'function'); assert.strictEqual(typeof P.gate, 'function'); assert.strictEqual(typeof P.applyGates, 'function');

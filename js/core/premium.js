@@ -19,6 +19,7 @@
 (function (root) {
   'use strict';
   var KEY = 'sa-premium';
+  var PREVIEW_KEY = 'sa-tier-preview'; // mod-only tier preview (view as another tier)
   var TIERS = ['bronze', 'silver', 'gold', 'platinum', 'mod'];
   var TIER_LABEL = { bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', platinum: 'PLATINUM', mod: 'MOD' };
   function normTier(t) { t = String(t || '').toLowerCase(); return TIERS.indexOf(t) >= 0 ? t : null; }
@@ -26,13 +27,31 @@
   function stored() {
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
   }
-  function premiumTier() {
+  function realTier() {
     var v = stored();
     if (v && v.unlocked) {
       return normTier(v.tier) || (v.name === 'Wesley Hon' ? 'mod' : 'gold'); // legacy unlocks
     }
     return 'bronze'; // everyone starts at bronze
   }
+  // Mod-only preview: view the site as another tier (gates, background,
+  // badge) without losing mod. Honored only while the real tier is mod.
+  function previewTier() {
+    if (realTier() !== 'mod') return null;
+    try { return normTier(localStorage.getItem(PREVIEW_KEY)); } catch (e) { return null; }
+  }
+  function premiumTier() { return previewTier() || realTier(); } // effective tier
+  function setPreviewTier(t) {
+    if (realTier() !== 'mod') return premiumTier();
+    t = normTier(t);
+    try {
+      if (!t || t === 'mod') localStorage.removeItem(PREVIEW_KEY);
+      else localStorage.setItem(PREVIEW_KEY, t);
+    } catch (e) {}
+    refreshBadge(); applyPageGate();
+    return premiumTier();
+  }
+  function exitPreview() { return setPreviewTier(null); }
   var USERS_URL = 'premium-users.json';
   // Resolve relative to this script so mobile pages (m/) fetch repo-root JSON.
   try {
@@ -54,7 +73,7 @@
   function setTier(name, tier, via) {
     tier = normTier(tier) || 'bronze';
     // Codes only upgrade; entering a lower-tier code never downgrades.
-    if (tierRank(tier) < tierRank(premiumTier())) tier = premiumTier();
+    if (tierRank(tier) < tierRank(realTier())) tier = realTier();
     try {
       localStorage.setItem(KEY, JSON.stringify({
         unlocked: true, name: name || TIER_LABEL[tier], tier: tier, at: Date.now(), via: via || 'code'
@@ -66,7 +85,7 @@
   function lockPremium() {
     // Note: if the bet file / cached profile carries a matching premium
     // hash, the next load auto-unlocks again (that is the point).
-    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { localStorage.removeItem(KEY); localStorage.removeItem(PREVIEW_KEY); } catch (e) {}
     refreshBadge();
   }
   function sha256Hex(text) {
@@ -147,7 +166,7 @@
   // Cached copy: profile/bets data already in this browser may carry the
   // hash (sa-profile after a bet-file load; scan other cached objects too).
   function autoUnlockFromCache(usersUrl) {
-    if (premiumTier() === 'mod') { refreshBadge(); return Promise.resolve({ ok: true, name: premiumUser(), tier: 'mod' }); }
+    if (realTier() === 'mod') { refreshBadge(); return Promise.resolve({ ok: true, name: premiumUser(), tier: 'mod' }); }
     var found = null;
     try {
       var keys = [];
@@ -297,7 +316,7 @@
   function showTierPanel() {
     injectPremiumStyle();
     var old=document.querySelector('.sa-locked-popup'); if(old) old.remove();
-    var tier=premiumTier();
+    var tier=premiumTier(), real=realTier(), preview=previewTier();
     var wrap=document.createElement('div');
     wrap.className='sa-locked-popup sa-tier-panel sa-gate-'+tier;
     wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true'); wrap.setAttribute('aria-label','Tier status and upgrade');
@@ -306,10 +325,11 @@
       '<div class="sa-locked-ic" aria-hidden="true">&#9733;</div>'+
       '<h2>Your tier</h2>'+
       '<p><span class="sa-lock-tier">&#9733; '+TIER_LABEL[tier]+'</span></p>'+
-      '<p class="sa-locked-cur">'+(premiumUser()?'Unlocked as <b class="sa-tier-user"></b>. ':'Everyone starts at bronze. ')+(tier==='mod'?'Highest tier — all access, including Test Models.':'Enter the 16-character code the mod gave you to upgrade.')+'</p>'+
-      (tier==='mod'?'':'<input type="text" maxlength="16" autocomplete="off" placeholder="16-character tier code" aria-label="16-character tier code">'+
+      '<p class="sa-locked-cur">'+(premiumUser()?'Unlocked as <b class="sa-tier-user"></b>. ':'Everyone starts at bronze. ')+(real==='mod'?(preview?'Previewing '+TIER_LABEL[preview]+' — your real tier is still MOD.':'Highest tier — all access, including Test Models.'):'Enter the 16-character code the mod gave you to upgrade.')+'</p>'+
+      (real==='mod'?'<p class="sa-locked-cur"><b>Preview as tier</b> (mod only)</p><div class="sa-preview-row">'+TIERS.map(function(t){return '<button type="button" class="sa-preview-btn'+(tier===t?' on':'')+'" data-preview="'+t+'">'+TIER_LABEL[t]+'</button>'}).join('')+'</div>'+(preview?'<button type="button" class="sa-locked-unlock" data-exit-preview>Exit preview — back to MOD</button>':'')
+        :'<input type="text" maxlength="16" autocomplete="off" placeholder="16-character tier code" aria-label="16-character tier code">'+
       '<button type="button" class="sa-locked-unlock">Upgrade tier</button>')+
-      (tier!=='bronze'?'<button type="button" class="sa-popup-closebtn" data-reset>Reset to bronze</button>':'')+
+      (real!=='mod'&&tier!=='bronze'?'<button type="button" class="sa-popup-closebtn" data-reset>Reset to bronze</button>':'')+
       '<button type="button" class="sa-popup-closebtn" data-popup-close>Close</button>' + '<span aria-live="polite"></span></div>';
     var ub=wrap.querySelector('.sa-tier-user'); if(ub) ub.textContent=premiumUser();
     var card=wrap.querySelector('.sa-locked-card'), input=wrap.querySelector('input'), msg=wrap.querySelector('span[aria-live]');
@@ -318,7 +338,9 @@
         if(r.ok){ msg.textContent=TIER_LABEL[r.tier]+' unlocked. Reloading\u2026'; location.reload(); }
         else msg.textContent=r.error;
       }); }
-    var ub2=wrap.querySelector('.sa-locked-unlock'); if(ub2) ub2.addEventListener('click', go);
+    var ub2=wrap.querySelector('.sa-locked-unlock:not([data-exit-preview])'); if(ub2&&input) ub2.addEventListener('click', go);
+    wrap.querySelectorAll('[data-preview]').forEach(function(b){ b.addEventListener('click', function(){ setPreviewTier(b.dataset.preview); location.reload(); }); });
+    var ex=wrap.querySelector('[data-exit-preview]'); if(ex) ex.addEventListener('click', function(){ exitPreview(); location.reload(); });
     var rb=wrap.querySelector('[data-reset]'); if(rb) rb.addEventListener('click', function(){ lockPremium(); location.reload(); });
     wirePopupClose(wrap, card, input, go);
     document.body.appendChild(wrap);
@@ -429,11 +451,12 @@
       'body.sa-tier-mod header.top,body.sa-tier-mod .ph-top{background:linear-gradient(90deg,#3d1478,#5c1236 55%,#1c0f2e);border-bottom:2px solid #ff2e63;box-shadow:0 2px 18px rgba(255,46,99,.5)}' +
       'html{background:#0d0f14}' +
       'body.sa-tier-bronze,body.sa-tier-silver,body.sa-tier-gold,body.sa-tier-platinum,body.sa-tier-mod{background-color:#0d0f14;background-attachment:fixed;min-height:100vh}' +
-      'body.sa-tier-bronze{background-image:radial-gradient(1100px 520px at 50% -120px,rgba(205,127,50,.17),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(122,72,32,.10),transparent 65%)}' +
-      'body.sa-tier-silver{background-image:radial-gradient(1100px 520px at 50% -120px,rgba(192,192,192,.13),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(120,130,145,.09),transparent 65%)}' +
-      'body.sa-tier-gold{background-image:radial-gradient(1100px 520px at 50% -120px,rgba(255,214,10,.14),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(255,150,0,.08),transparent 65%)}' +
-      'body.sa-tier-platinum{background-image:radial-gradient(1100px 520px at 50% -120px,rgba(127,212,255,.16),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(90,160,220,.09),transparent 65%)}' +
-      'body.sa-tier-mod{background-image:radial-gradient(1100px 540px at 18% -120px,rgba(123,47,247,.20),transparent 65%),radial-gradient(900px 460px at 92% -80px,rgba(255,46,99,.13),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(255,46,99,.07),transparent 65%)}' +
+      'body.sa-tier-bronze{background-image:radial-gradient(1100px 520px at 50% -120px,rgba(205,127,50,.38),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(160,90,35,.26),transparent 65%)}' +
+      'body.sa-tier-silver{background-image:radial-gradient(1100px 520px at 50% -120px,rgba(192,192,192,.30),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(150,160,180,.22),transparent 65%)}' +
+      'body.sa-tier-gold{background-image:radial-gradient(1100px 520px at 50% -120px,rgba(255,214,10,.32),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(255,150,0,.20),transparent 65%)}' +
+      'body.sa-tier-platinum{background-image:radial-gradient(1100px 520px at 50% -120px,rgba(127,212,255,.36),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(90,160,220,.24),transparent 65%)}' +
+      'body.sa-tier-mod{background-image:radial-gradient(1100px 540px at 18% -120px,rgba(123,47,247,.42),transparent 65%),radial-gradient(900px 460px at 92% -80px,rgba(255,46,99,.30),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(255,46,99,.18),transparent 65%)}' +
+      'body.sa-tier-bronze{background-color:#1d130b}body.sa-tier-silver{background-color:#171a20}body.sa-tier-gold{background-color:#1d1807}body.sa-tier-platinum{background-color:#0e1a24}body.sa-tier-mod{background-color:#1c0f2e}' +
       'body.sa-tier-bronze .pf-hero{border:1px solid rgba(205,127,50,.7)}' + 
       'body.sa-tier-silver .pf-hero{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(192,192,192,.12) 45%,rgba(23,26,33,.92) 78%);border:1px solid #c0c0c0;box-shadow:0 0 22px rgba(192,192,192,.35)}' +
       'body.sa-tier-gold .pf-hero{background:linear-gradient(135deg,rgba(255,228,92,.28),rgba(255,179,0,.14) 42%,rgba(23,26,33,.92) 78%);border:1px solid rgba(255,214,10,.75);box-shadow:0 0 24px rgba(255,214,10,.35)}' +
@@ -474,6 +497,11 @@
       'box-shadow:0 8px 30px rgba(0,0,0,.5);font:14px system-ui,sans-serif}' +
       '.sa-premium-panel input{width:100%;box-sizing:border-box;padding:8px;margin:8px 0;' +
       'border-radius:8px;border:1px solid #555;background:#0f1116;color:#fff}' +
+      '.sa-preview-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}' +
+      '.sa-preview-btn{cursor:pointer;padding:8px 10px;border-radius:999px;border:1px solid #555;background:transparent;color:#f5f7fa;font:700 11px system-ui,sans-serif;letter-spacing:.06em}' +
+      '.sa-preview-btn.on{background:var(--sa-gate-color);border-color:var(--sa-gate-color);color:var(--sa-gate-ink,#111318)}' +
+      '.sa-preview-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;display:flex;align-items:center;gap:10px;max-width:94vw;padding:8px 8px 8px 14px;border-radius:999px;background:#171a21;color:#fff;border:2px solid var(--sa-gate-color,#ff2e63);box-shadow:0 10px 34px rgba(0,0,0,.6);font:700 13px system-ui,sans-serif;white-space:nowrap}' +
+      '.sa-preview-banner button{cursor:pointer;padding:7px 12px;border:0;border-radius:999px;background:#ff2e63;color:#fff;font-weight:800}' +
       '.sa-premium-panel button{cursor:pointer;padding:7px 12px;border-radius:8px;border:0;' +
       'background:linear-gradient(135deg,#e8a56b,#cd7f32);color:#111318;font-weight:700}';
     document.head.appendChild(st);
@@ -483,7 +511,7 @@
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'sa-premium-badge tier-' + tier + (extra ? ' ' + extra : '');
-    b.textContent = '\u2605 ' + TIER_LABEL[tier];
+    b.textContent = '\u2605 ' + TIER_LABEL[tier] + (previewTier() ? ' \u00b7 PREVIEW' : '');
     b.title = TIER_LABEL[tier] + (premiumUser() ? (' — ' + premiumUser()) : ' — click to upgrade');
     b.setAttribute('aria-label', b.title);
     b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); showTierPanel(); });
@@ -502,6 +530,8 @@
     document.body.classList.toggle('sa-premium-on', on);
     TIERS.forEach(function (t) { document.body.classList.toggle('sa-tier-' + t, t === tier); });
     document.documentElement.dataset.premium = tier;
+    document.documentElement.dataset.realPremium = realTier();
+    mountPreviewBanner();
     var host = document.querySelector('header.top .hnav') ||
                document.querySelector('.ph-top') ||
                document.querySelector('header nav, header, nav');
@@ -527,6 +557,15 @@
       else hero.appendChild(hb);
     }
   }
+  function mountPreviewBanner() {
+    var old = document.querySelector('.sa-preview-banner'); if (old) old.remove();
+    var pv = previewTier(); if (!pv || pv === 'mod') return;
+    var bar = document.createElement('div');
+    bar.className = 'sa-preview-banner sa-gate-' + pv;
+    bar.innerHTML = '<span>Previewing \u2605 ' + TIER_LABEL[pv] + ' (real: MOD)</span><button type="button">Exit preview</button>';
+    bar.querySelector('button').addEventListener('click', function () { exitPreview(); location.reload(); });
+    document.body.appendChild(bar);
+  }
   function togglePanel() { showTierPanel(); }
   if (typeof document !== 'undefined') {
     var boot = function () { mountBadge(); applyGates(); applyPageGate(); watchGates(); autoUnlockFromCache(); };
@@ -536,7 +575,7 @@
   }
 
   var api = {
-    isPremium: isPremium, premiumUser: premiumUser, premiumTier: premiumTier, TIERS: TIERS.slice(),
+    isPremium: isPremium, premiumUser: premiumUser, premiumTier: premiumTier, realTier: realTier, previewTier: previewTier, setPreviewTier: setPreviewTier, exitPreview: exitPreview, TIERS: TIERS.slice(),
     unlockPremium: unlockPremium, lockPremium: lockPremium,
     requirePremium: requirePremium, mountUnlock: mountUnlock, gate: gate, applyGates: applyGates, showLockedPopup: showLockedPopup, showTierPanel: showTierPanel, togglePanel: togglePanel, mountBadge: mountBadge, refreshBadge: refreshBadge,
     autoUnlockFromBets: autoUnlockFromBets, autoUnlockFromCache: autoUnlockFromCache,
