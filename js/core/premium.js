@@ -146,7 +146,12 @@
       '.sa-premium-badge.on{background:linear-gradient(135deg,#ffe45c,#ffb300);color:#111318;' +
       'border-color:#ffd60a;box-shadow:0 0 10px rgba(255,214,10,.65)}' +
       'body.sa-premium-on header.top,body.sa-premium-on .ph-top{' +
+      'background:linear-gradient(90deg,rgba(255,214,10,.22),rgba(255,179,0,.08) 45%,transparent);' +
       'border-bottom:2px solid #ffd60a;box-shadow:0 2px 14px rgba(255,214,10,.35)}' +
+      'body.sa-premium-on .pf-hero{background:linear-gradient(135deg,rgba(255,228,92,.28),rgba(255,179,0,.14) 42%,rgba(23,26,33,.92) 78%);' +
+      'border:1px solid rgba(255,214,10,.75);box-shadow:0 0 24px rgba(255,214,10,.35),inset 0 1px 0 rgba(255,228,92,.5)}' +
+      'body.sa-premium-on .pf-av{box-shadow:0 0 0 3px #ffd60a,0 0 18px rgba(255,214,10,.8)}' +
+      '.sa-premium-hero-badge{margin:6px 0}' +
       '.sa-premium-panel{position:fixed;top:56px;right:12px;z-index:9999;max-width:min(320px,92vw);' +
       'background:#171a21;color:#f2f2f2;border:1px solid #ffd60a;border-radius:12px;padding:14px;' +
       'box-shadow:0 8px 30px rgba(0,0,0,.5);font:14px system-ui,sans-serif}' +
@@ -156,25 +161,38 @@
       'background:linear-gradient(135deg,#ffe45c,#ffb300);color:#111318;font-weight:700}';
     document.head.appendChild(st);
   }
-  function mountBadge() {
-    if (typeof document === 'undefined' || document.querySelector('.sa-premium-badge')) return;
-    var host = document.querySelector('header.top .hnav') ||
-               document.querySelector('.ph-top') ||
-               document.querySelector('header nav, header, nav');
-    if (!host) return;
-    injectPremiumStyle();
-    var on = isPremium();
-    document.body.classList.toggle('sa-premium-on', on);
-    document.documentElement.dataset.premium = on ? 'on' : 'off';
+  function makeBadge(on, extra) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'sa-premium-badge' + (on ? ' on' : '');
+    b.className = 'sa-premium-badge' + (on ? ' on' : '') + (extra ? ' ' + extra : '');
     b.textContent = on ? '\u2605 PREMIUM' : 'Premium';
     b.title = on ? ('Premium unlocked as ' + premiumUser()) : 'Unlock premium';
     b.setAttribute('aria-label', b.title);
     b.addEventListener('click', function () { togglePanel(b); });
-    if (host.classList.contains('hnav')) host.insertBefore(b, host.firstChild);
-    else host.appendChild(b);
+    return b;
+  }
+  function mountBadge() {
+    if (typeof document === 'undefined' || !document.body) return;
+    injectPremiumStyle();
+    var on = isPremium();
+    document.body.classList.toggle('sa-premium-on', on);
+    document.documentElement.dataset.premium = on ? 'on' : 'off';
+    var host = document.querySelector('header.top .hnav') ||
+               document.querySelector('.ph-top') ||
+               document.querySelector('header nav, header, nav');
+    if (host && !host.querySelector(':scope > .sa-premium-badge')) {
+      var b = makeBadge(on);
+      if (host.classList.contains('hnav')) host.insertBefore(b, host.firstChild);
+      else host.appendChild(b);
+    }
+    // Profile hero: header badge scrolls off, so badge + gradient live here too.
+    var hero = document.querySelector('.pf-hero .pf-who') || document.querySelector('.pf-hero');
+    if (hero && !hero.querySelector('.sa-premium-hero-badge')) {
+      var hb = makeBadge(on, 'sa-premium-hero-badge');
+      var since = hero.querySelector('.pf-since');
+      if (since && since.parentNode === hero) hero.insertBefore(hb, since.nextSibling);
+      else hero.appendChild(hb);
+    }
   }
   function togglePanel(anchor) {
     var old = document.querySelector('.sa-premium-panel');
