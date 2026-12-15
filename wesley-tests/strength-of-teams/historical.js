@@ -1,8 +1,13 @@
-// Blowout historical + ML regression.
+// Strength of Teams historical + ML regression (blowout analysis kept inside).
+// Tiers by PREGAME standings rank: top=rank 1-8, middle=9-22,
+// bottom ("under")=23-30. All 9 ORDERED combos are reported as
+// home_tier vs away_tier (top_top, top_middle, top_bottom, middle_top,
+// middle_middle, middle_bottom, bottom_top, bottom_middle, bottom_bottom),
+// home-team perspective. Top-8 vs bottom-8 regression below unchanged.
 // Top-8 vs bottom-8 defined by PREGAME standings rank (win% in current
 // season before tip, both teams >= --min-games, default 10). Records and
 // ranks use only games before this one — no leakage. Records update after.
-// Run: node wesley-tests/blowout/historical.js [--min-games 10] [--no-write]
+// Run: node wesley-tests/strength-of-teams/historical.js [--min-games 10] [--no-write]
 // Outputs distributions (spread/total/margin/win/2H/starter min), margin
 // buckets, per-season, and walk-forward ridge regression (train prior
 // seasons, test next; standardized on train only, lambda=10) predicting
@@ -71,7 +76,12 @@ for(const g of games){
    :(rankH>=23&&rankA>=23?'bottom8_vs_bottom8':'other'));
   const topIsHome=homeTop?true:awayTop?false:(wpH>=wpA);
   const q=quarters.get(g.game_id);
+  const tier=r=>r<=8?'top':(r>=23?'bottom':'middle');
+  const tierHome=tier(rankH),tierAway=tier(rankA);
   rows.push({game_id:g.game_id,season,date:g.kickoff_utc,home,away,cat,
+   tier_home:tierHome,tier_away:tierAway,combo:tierHome+'_'+tierAway,
+   spread_home:sh,margin_home:hs-as,home_won:hs>as?1:0,
+   home_cover:sh==null?null:((hs-as+sh)>0?1:0),
    rank_home:rankH,rank_away:rankA,wp_home:round(wpH,4),wp_away:round(wpA,4),
    games_home:gh,games_away:ga,home_is_top:topIsHome?1:0,
    winpct_diff:round(Math.abs(wpH-wpA),4),
@@ -123,6 +133,22 @@ function summarize(list){
   second_half_diff:stats(list.map(r=>r.second_half_diff)),
   starter_min:stats(list.map(r=>r.starter_min)),
   margin_buckets:buckets,half_margin_buckets:halfBuckets}}
+const TIERS=['top','middle','bottom'];
+const COMBOS=TIERS.flatMap(h=>TIERS.map(a=>h+'_'+a)); // ordered home_away, 9
+function summarizeCombo(list){
+ if(!list.length)return{n:0};
+ const base=summarize(list);
+ return{n:list.length,
+  home_win_rate:rate(list.map(r=>r.home_won)),
+  home_cover_rate:rate(list.filter(r=>r.home_cover!=null).map(r=>r.home_cover)),
+  over_rate:base.over_rate,
+  spread_home:stats(list.map(r=>r.spread_home)),
+  total_line:base.total_line,total_points:base.total_points,
+  total_diff:base.total_diff, // actual - closing total
+  margin_home:stats(list.map(r=>r.margin_home)),
+  abs_margin:base.abs_margin,half_margin_abs:base.half_margin_abs,
+  second_half_diff:base.second_half_diff,starter_min:base.starter_min,
+  margin_buckets:base.margin_buckets,half_margin_buckets:base.half_margin_buckets}}
 // --- ridge regression, walk-forward by season ---
 const FEATURES=['winpct_diff','rank_diff','spread_top','total_line','home_is_top','rest_diff'];
 const TARGETS=['total_diff','margin_top','abs_margin','second_half_diff','starter_min'];
@@ -212,6 +238,16 @@ const result={generated_at:new Date().toISOString(),min_games:MIN_GAMES,
   .map(c=>[c,rows.filter(r=>r.cat===c).length])),
  categories:Object.fromEntries(['top8_vs_bottom8','top8_vs_top8','bottom8_vs_bottom8','other']
   .map(c=>[c,summarize(rows.filter(r=>r.cat===c))])),
+ tier_definition:'top=rank 1-8, middle=9-22, bottom/under=23-30, pregame rank, both >=min_games; combo ordered home_tier_away_tier, home perspective; total_diff = actual - closing total',
+ tier_combos:Object.fromEntries(COMBOS.map(c=>[c,summarizeCombo(rows.filter(r=>r.combo===c))])),
+ tier_combos_by_season:Object.fromEntries(COMBOS.map(c=>[c,
+  Object.fromEntries(seasons.map(s=>{const v=summarizeCombo(rows.filter(r=>r.combo===c&&r.season===s));
+   return[s,v.n?{n:v.n,home_win_rate:v.home_win_rate,home_cover_rate:v.home_cover_rate,
+    over_rate:v.over_rate,spread_home_mean:v.spread_home&&v.spread_home.mean,
+    total_diff_mean:v.total_diff&&v.total_diff.mean,total_diff_sd:v.total_diff&&v.total_diff.sd,
+    margin_home_mean:v.margin_home&&v.margin_home.mean,abs_margin_mean:v.abs_margin&&v.abs_margin.mean,
+    second_half_diff_mean:v.second_half_diff&&v.second_half_diff.mean,
+    starter_min_mean:v.starter_min&&v.starter_min.mean}:{n:0}]}))])),
  top8_vs_bottom8_by_season:Object.fromEntries(seasons.map(s=>
   [s,summarize(mismatch.filter(r=>r.season===s))])),
  features:FEATURES,walk_forward_ridge:walkForward,
@@ -219,7 +255,7 @@ const result={generated_at:new Date().toISOString(),min_games:MIN_GAMES,
   mu:finalLog.mu,sd:finalLog.sd,weights:finalLog.weights}:null}};
 const pct=v=>v==null?'n/a':(100*v).toFixed(1)+'%';
 const f=(s,k)=>s&&s[k]!=null?s[k].toFixed(2):'n/a';
-console.log(`Blowout: top8 vs bottom8, pregame rank, min_games=${MIN_GAMES}, no leakage`);
+console.log(`Strength of Teams: top8 vs bottom8, pregame rank, min_games=${MIN_GAMES}, no leakage`);
 for(const c of Object.keys(result.categories)){const s=result.categories[c];
  console.log(`\n${c} n=${s.n} topWin=${pct(s.top_win_rate)} topCover=${pct(s.top_cover_rate)} over=${pct(s.over_rate)}`);
  if(!s.n)continue;
@@ -230,6 +266,14 @@ for(const c of Object.keys(result.categories)){const s=result.categories[c];
  console.log(' margin buckets '+s.margin_buckets.map(b=>`${b.bucket}:${pct(b.pct)}`).join(' '));
  console.log(' half buckets '+s.half_margin_buckets.map(b=>
   `${b.bucket}(n=${b.n},2H-1H=${f(b.second_half_diff,'mean')},starter=${f(b.starter_min,'mean')})`).join(' '))}
+console.log('\nTier combos (ordered home vs away; top 1-8, middle 9-22, bottom/under 23-30):');
+console.log(' combo          n  homeWin homeCover  over  spread_home total_diff(actual-closing) margin_home absMargin 2H-1H starter');
+for(const c of COMBOS){const v=result.tier_combos[c];if(!v.n){console.log(' '+c+' n=0');continue}
+ console.log(' '+c.padEnd(14)+' '+String(v.n).padStart(5)+'  '+pct(v.home_win_rate).padStart(6)+'  '+
+  pct(v.home_cover_rate).padStart(7)+'  '+pct(v.over_rate).padStart(6)+'  '+
+  f(v.spread_home,'mean').padStart(9)+'  '+f(v.total_diff,'mean').padStart(8)+' (sd '+f(v.total_diff,'sd')+')  '+
+  f(v.margin_home,'mean').padStart(8)+'  '+f(v.abs_margin,'mean').padStart(7)+'  '+
+  f(v.second_half_diff,'mean').padStart(6)+'  '+f(v.starter_min,'mean'))}
 console.log('\nWalk-forward ridge (top8_vs_bottom8, test 2021+):');
 for(const t of TARGETS){const wf=walkForward[t];
  console.log(` ${t}: `+wf.folds.map(x=>`${x.test_season} MAE=${x.mae} base=${x.baseline_mae} R2=${x.r2}`+
@@ -247,5 +291,15 @@ if(!noWrite){
   v.second_half_diff&&v.second_half_diff.mean,v.starter_min&&v.starter_min.mean].join(','))};
  for(const c of Object.keys(result.categories))push(c,'ALL',result.categories[c]);
  for(const s of seasons)push('top8_vs_bottom8',s,result.top8_vs_bottom8_by_season[s]);
+ lines.push('tier_combo_home_away,season,n,home_win_rate,home_cover_rate,over_rate,spread_home_mean,total_line_mean,total_diff_mean,total_diff_sd,margin_home_mean,abs_margin_mean,second_half_diff_mean,starter_min_mean');
+ const pushCombo=(c,s,v)=>{if(v&&v.n)lines.push([c,s,v.n,v.home_win_rate,v.home_cover_rate,v.over_rate,
+  v.spread_home&&v.spread_home.mean,v.total_line&&v.total_line.mean,v.total_diff&&v.total_diff.mean,
+  v.total_diff&&v.total_diff.sd,v.margin_home&&v.margin_home.mean,v.abs_margin&&v.abs_margin.mean,
+  v.second_half_diff&&v.second_half_diff.mean,v.starter_min&&v.starter_min.mean].join(','))};
+ for(const c of COMBOS){pushCombo(c,'ALL',result.tier_combos[c]);
+  for(const s of seasons){const v=result.tier_combos_by_season[c][s];
+   if(v&&v.n)lines.push([c,s,v.n,v.home_win_rate,v.home_cover_rate,v.over_rate,v.spread_home_mean,'',
+    v.total_diff_mean,v.total_diff_sd,v.margin_home_mean,v.abs_margin_mean,
+    v.second_half_diff_mean,v.starter_min_mean].join(','))}}
  fs.writeFileSync(path.join(__dirname,'results.csv'),lines.join('\n')+'\n');
  console.log('\nWrote results.json + results.csv in '+__dirname)}

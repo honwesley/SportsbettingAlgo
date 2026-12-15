@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blowout · Sports Algo Building Site</title>
+<title>Strength of Teams · Sports Algo Building Site</title>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
 <style>
@@ -37,8 +37,8 @@ svg{width:100%;height:auto;display:block}
 </header>
 <main class="bl">
 <p class="sub" style="margin:0">TEST MODEL · MOD ONLY · PAPER ONLY</p>
-<h1>Blowout</h1>
-<p class="sub">Top-8 vs bottom-8 (pregame rank, ≥10 games, no leakage, n=1,531). Ridge regression: how mismatch games move totals, margin, 2H scoring, starter minutes.</p>
+<h1>Strength of Teams</h1>
+<p class="sub">Top / middle / bottom (under) tiers by pregame rank (1–8 / 9–22 / 23–30, ≥10 games, no leakage): all 9 ordered home-vs-away combos below, plus the blowout ridge regression (top-8 vs bottom-8, n=1,531) for totals, margin, 2H scoring, starter minutes.</p>
 <div class="grid">
  <section class="card"><h2>1 · Matchup</h2>
   <label>Win% diff <b id="v_wp"></b></label><input id="wp" type="range" min="0.1" max="0.7" step="0.01" value="0.40">
@@ -63,11 +63,14 @@ svg{width:100%;height:auto;display:block}
   <h2 style="margin-top:14px">Halftime blowout effect</h2>
   <table id="half"></table>
   <p class="note">Starter minutes fall when half margin is 21+ (26.97 vs 30.65 close), but 2H−1H does not collapse monotonically — blowout first halves score more. Pregame features do not predict 2H drop (R²&lt;0 every fold).</p>
-  <p class="note">Re-train: <code>node wesley-tests/blowout/historical.js</code></p>
+  <p class="note">Re-train: <code>node wesley-tests/strength-of-teams/historical.js</code></p>
  </section>
 </div>
+<section class="card" style="margin-top:12px"><h2>All 9 tier combos — ordered home vs away (top 1–8 · middle 9–22 · bottom/under 23–30, pregame)</h2>
+<div style="overflow-x:auto"><table id="tiers"></table></div>
+<p class="note">Total diff = actual − closing total. Strongest over: bottom (home) vs top +2.58 / 55.1%. Strongest under: top vs top −1.83 / 45.9% over. Home cover 46.5–52.2% everywhere — priced in, no cover edge on tier alone. Paper only; leads, not proven edges.</p></section>
 </main>
-<script src="wesley-tests/blowout/model.js"></script>
+<script src="wesley-tests/strength-of-teams/model.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const pct=v=>(100*v).toFixed(1)+'%';
@@ -115,6 +118,8 @@ function render(){
  $('half').innerHTML='<tr><th>Half margin</th><th>n</th><th>2H−1H</th><th>Starter</th></tr>'+
   s.half_margin_buckets.map(b=>`<tr><td>${b.bucket}</td><td>${b.n}</td><td>${f(b.second_half_diff.mean,2)}</td><td>${b.starter_min.mean}</td></tr>`).join('');
 }
+$('tiers').innerHTML='<tr><th>Home vs away</th><th>n</th><th>Home win</th><th>Home cover</th><th>Over</th><th>Spread (home)</th><th>Total diff</th><th>Margin (home)</th><th>|Margin|</th><th>2H−1H</th><th>Starter</th></tr>'+
+ BlowoutModel.TIER_COMBOS.map(v=>`<tr><td>${v.combo.replace('_',' vs ')}</td><td>${v.n.toLocaleString()}</td><td>${pct(v.home_win_rate)}</td><td>${pct(v.home_cover_rate)}</td><td>${pct(v.over_rate)}</td><td>${f(v.spread_home_mean,2)}</td><td>${f(v.total_diff_mean,2)}</td><td>${f(v.margin_home_mean,2)}</td><td>${v.abs_margin_mean.toFixed(2)}</td><td>${f(v.second_half_diff_mean,2)}</td><td>${v.starter_min_mean.toFixed(2)}</td></tr>`).join('');
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
 render();
 </script>

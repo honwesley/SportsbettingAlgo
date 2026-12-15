@@ -6,8 +6,8 @@
 //  · Fonts: kept once and reused.
 // Logos and photos (a.espncdn.com) are left to the browser's own cache.
 // Change V to throw away everything kept by an older version.
-const V='sa-m-58',SHELL=V+'-shell',DATA=V+'-data',FONT=V+'-font',MAXDATA=160;
-const PRE=['./','index.html','game.html','team.html','manifest.webmanifest','../test-models.html','../test-model-bet-outside.html','../test-model-in-range.html','../test-model-blowout.html','../wesley-tests/bet-outside-totals/model.js','../wesley-tests/in-range/model.js','../wesley-tests/blowout/model.js','../robinhood-fees/fees.js','../robinhood-fees/index.html',
+const V='sa-m-59',SHELL=V+'-shell',DATA=V+'-data',FONT=V+'-font',MAXDATA=160;
+const PRE=['./','index.html','game.html','team.html','manifest.webmanifest','../test-models.html','../test-model-bet-outside.html','../test-model-in-range.html','../test-model-strength-of-teams.html','../wesley-tests/bet-outside-totals/model.js','../wesley-tests/in-range/model.js','../wesley-tests/strength-of-teams/model.js','../robinhood-fees/fees.js','../robinhood-fees/index.html',
  '../css/styles.css','../css/phone.css',
  '../js/shared/netcache.js','../js/shared/tz.js','../js/data/teamdata.js','../js/data/teams.js','../js/data/slate.js',
  '../js/core/loader.js','../js/core/bets.js','../js/shared/profile-button.js','../js/shared/sync.js','../js/core/f1.js','../js/core/model.js',
