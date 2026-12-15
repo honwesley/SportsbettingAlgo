@@ -122,7 +122,7 @@ function nbaCard(g){if(SP!=='nba')return '';
  const o=(g.st==='in'&&X.lo&&X.lo.live)||(X.lo&&X.lo.pre)||g.o||{},sp=GL.num(o.spH),curTot=GL.num(o.tot);
  const fin=isFinite(sp)&&isFinite(curTot)?` · current ${g.st==='in'?'live':'market'} final <b>${esc(g.a.abbr||'Away')} ${Math.round((curTot+sp)/2)} – ${Math.round((curTot-sp)/2)} ${esc(g.h.abbr||'Home')}</b> (total ${esc(curTot)}, spread ${sgn(sp)})`:'';
  return `<section class="pg-grp pgm-card"><h2>NBA totals model<small>paper · H-NBA-270</small></h2>
-  <p class="pgm-nba">${p.bet?`<b>Paper pick: ${dir} ${esc(p.open_total)}</b>`:`No bet — correction too small`} · predicted total <b>${predTot.toFixed(1)}</b> (correction ${p.correction>0?'+':''}${esc(p.correction)} vs open ${esc(p.open_total)})${fin}</p></section>`}
+  <p class="pgm-nba">${p.bet?`<b>Paper pick: ${dir} ${esc(p.open_total)}</b>`:`No bet — correction too small`} · predicted total <b>${predTot.toFixed(1)}</b> (correction ${p.correction>0?'+':''}${esc(p.correction)} vs open ${esc(p.open_total)})${fin}${p.spread_open!=null?` · spread model: ${Math.abs(p.spread_corr)>=1?`<b>paper ${p.spread_corr>0?'away':'home'} ${sgn(p.spread_corr>0?-p.spread_open:p.spread_open)}</b>`:'no bet'} (corr ${p.spread_corr>0?'+':''}${esc(p.spread_corr)} vs open ${sgn(p.spread_open)})`:''}</p></section>`}
 
 function betsCard(){if(typeof BT==='undefined')return '';const L=BT.load().filter(b=>b.sp===SP&&String(b.gid)===ID);if(!L.length)return '';
  return `<section class="pg-grp pgm-card pgm-mini" data-sec="Your bets"><h2>Your bets<small>${L.length}</small></h2><ul>${L.map(b=>{const r=b.res,p=+b.pnl||0;

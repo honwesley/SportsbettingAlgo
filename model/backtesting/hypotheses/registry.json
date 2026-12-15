@@ -19989,6 +19989,21 @@
       "min_effect": "1.6% edge",
       "status": "draft",
       "source": "flip of rejected H-NBA-213"
+    },
+    {
+      "id": "H-NBA-1153",
+      "category": "spread",
+      "plain": "Opening NBA spreads are soft on missing regulars and rest",
+      "claim": "Fitted spread correction (missing_diff 0.771, rest_diff -0.286, missing_sum 0.338, tank -0.165) at |corr|>=1 earns CLV>=0.3 and covers >52.5% out-of-sample/paper",
+      "status": "confirmed",
+      "source": "spread opening test 2026-12-14",
+      "result": {
+        "clv": 2.05,
+        "cover": 60.8,
+        "n": 74,
+        "thresh": 1,
+        "test": "2025-26 OOS"
+      }
     }
   ]
 }
