@@ -108,3 +108,13 @@ header.top,.top .hnav{overflow:visible}
  .top .hprof{max-width:54vw;padding-right:12px}
  .top .hprof #mpName{max-width:110px}
 }
+
+/* Home Now cards compact FORCED (Wesley 2026-12-15, still huge after
+   19-now edit — cached @import chain). !important in last sheet wins. */
+.now{align-items:start!important}
+.now>.nw-p{min-height:0!important;height:auto!important;align-self:start!important;padding:12px 14px!important}
+.nw-p:has(>.nw-empty){max-height:150px!important}
+.nw-empty{flex:none!important;margin:2px 0 4px!important}
+.nw-f{margin-top:6px!important}
+.now .nw-list>.nw-game:nth-child(n+6){display:none!important}
+.nw-game{padding-top:3px!important;padding-bottom:3px!important}
