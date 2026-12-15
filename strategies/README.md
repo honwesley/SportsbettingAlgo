@@ -1,0 +1,15 @@
+# Strategies
+
+Betting/trading strategies for Sports Algo. Paper only until a strategy proves edge on fresh forward data (D-007).
+
+## Index
+
+- [Unidirectional Total (H-NBA-115 mean shift)](unidirectional-total.md) — low-frequency, win-first NBA totals: use the fitted correction to shift the total in one direction, bet a single leg (or shifted alternate) only when the correction is large. The Straddle / In-Range structures alone create no edge.
+
+## Rules for every strategy here
+
+- Paper bets only; no real bets from models.
+- Low frequency: few, high-conviction entries, confirmed live before entry. No offline fills.
+- Win-first scoring: 90% win probability / 10% edge (D-028), max price 80% (D-027), quarter-Kelly staking.
+- Fees are part of the price. Wesley is Robinhood Gold (k = 5%); see `../robinhood-fees/FEES.md`.
+- A strategy needs a registered hypothesis and fresh forward confirmation before it can enter the Total Model (D-024).

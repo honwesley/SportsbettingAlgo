@@ -22,3 +22,22 @@ See `../../robinhood-fees/FEES.md`.
 Page: `../../test-model-in-range.html` (Test Models → In-Range, Mod).
 Model: `model.js` (`InRange.evaluate`). Log entries in browser localStorage
 `sa-in-range-forward-log`, exportable JSON.
+
+## Historical distribution
+
+```bash
+cd ~/Documents/SportbettingAlgo
+node wesley-tests/in-range/historical.js
+```
+
+Prints closing lines for **every year 2016–2026** and opening lines for
+every available year (**2023+ only** — no opening data exists before
+2023), each year with its full X=1..25 table: P(inside ±X), P(outside),
+breakeven combined (`100% + P(inside)`, pre-fee), Normal comparison,
+plus n/mean/SD/median/MAE. Same-book closing and features.csv opening
+are cross-check series. Writes per-year graph data to `historical.csv` +
+`historical.json` in this folder (`--no-write` to print only,
+`--out <dir>` to redirect).
+
+This cannot backtest prices/EV: no historical alternate-total quotes
+exist. It only gives the fair inside rate a forward quote must beat.
