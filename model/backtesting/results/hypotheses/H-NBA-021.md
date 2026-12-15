@@ -4,6 +4,6 @@
 
 **Data:** 13222 games all seasons; 687 bets; hit rate **51.8%** (52.4% breakeven).
 
-**Verdict: Inconclusive.**
+**Verdict: Watchlist.**
 
-Run 2026-12-15T02:25Z by model/backtesting/hypotheses/h-nba-batch100.js
+Run 2026-12-15T02:50Z by model/backtesting/hypotheses/h-nba-batch100.js

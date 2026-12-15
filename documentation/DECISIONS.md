@@ -235,3 +235,6 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 - **Proposal:** `v6.4-prereg.js` `live()` decides each market at `alpha_familywise / running` (Bonferroni split across markets still running; a stage-1 FAIL drops out), while the locked spec wording describes sequential Holm. Bonferroni is the more conservative of the two at the same familywise alpha, so a PASS under the code would also pass Holm; only a borderline FAIL could differ. Accept the code as the operative rule, note the wording gap here, and change neither the code nor `v6.4-prereg.json` while stage 2 collects.
 - **Reason:** Changing a running pre-registered test mid-collection to match wording would do more damage to credibility than a conservative alpha split.
 - **Approved by:** pending Wesley.
+
+## D-026 — Power score 80/20 win-first (2026-12-14)
+Wesley: "lowk do 80/20" — power score weights change from 70% hit probability / 30% edge (D-012) to **80% hit / 20% edge**. Wins first, edge validates components and breaks ties. Apply in power-score code and docs; negative-EV cap unchanged.

@@ -64,7 +64,7 @@ for(const h of drafts){
    else{const bets=[];for(const r of rows){if(!C.ok(r.spread)||!C.ok(r.total))continue;
      const v=rule[1](r);if(v!==null&&C.ok(v))bets.push(v)}
     const s=cover(bets);
-    verdict=s.n<50?'Inconclusive':s.rate>=0.525?'Confirmed':s.rate<=0.50?'Rejected':'Inconclusive';
+    verdict=s.n<50?'Inconclusive':s.rate>=0.525?'Confirmed':s.rate>=0.515?'Watchlist':s.rate<=0.50?'Rejected':'Inconclusive';
     lines=[`**Data:** ${rows.length} games all seasons; ${s.n} bets; hit rate **${pct(s.rate)}** (52.4% breakeven). Proxy test via box-score/schedule features.`]}}
  if(verdict==='Confirmed')passed++;
  const L=[`# ${h.id} — ${h.plain}`,'',`**Claim:** ${h.claim}`,'',...lines,'',`**Verdict: ${verdict}.**`,'',

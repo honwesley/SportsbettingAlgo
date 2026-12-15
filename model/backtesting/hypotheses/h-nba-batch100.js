@@ -34,7 +34,7 @@ const out=path.join(__dirname,'..','results','hypotheses');fs.mkdirSync(out,{rec
 function cover(bets){const w=bets.filter(x=>x>0).length,l=bets.filter(x=>x<0).length;
  return{n:bets.length,rate:(w+0.5*(bets.length-w-l))/Math.max(1,bets.length)}}
 function verdictRate(s,hi=true){if(s.n<50)return'Inconclusive';
- return hi?(s.rate>=0.525?'Confirmed':s.rate<=0.50?'Rejected':'Inconclusive')
+ return hi?(s.rate>=0.525?'Confirmed':s.rate>=0.515?'Watchlist':s.rate<=0.50?'Rejected':'Inconclusive')
           :(s.rate<=0.475?'Confirmed':s.rate>=0.50?'Rejected':'Inconclusive')}
 function emit(h,lines,verdict){
  const L=[`# ${h.id} — ${h.plain}`,'',`**Claim:** ${h.claim}`,'',...lines,'',`**Verdict: ${verdict}.**`,'',

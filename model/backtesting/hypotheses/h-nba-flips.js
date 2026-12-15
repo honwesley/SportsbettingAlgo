@@ -43,7 +43,7 @@ for(const h of reg.hypotheses.filter(x=>x.category==='negative-correlation')){
  else{const bets=[];for(const r of rows){if(!C.ok(r.spread)||!C.ok(r.total))continue;
    const v=fn(r);if(v!==null&&C.ok(v))bets.push(-v)} // FLIP
   const s=cover(bets);
-  verdict=s.n<50?'Inconclusive':s.rate>=0.525?'Confirmed':s.rate<=0.50?'Rejected':'Inconclusive';
+  verdict=s.n<50?'Inconclusive':s.rate>=0.525?'Confirmed':s.rate>=0.515?'Watchlist':s.rate<=0.50?'Rejected':'Inconclusive';
   lines=[`**Data:** ${rows.length} games; ${s.n} flipped bets; hit rate **${pct(s.rate)}** (52.4% breakeven).`]}
  if(verdict==='Confirmed')passed++;
  const L=[`# ${h.id} — ${h.plain}`,'',`**Claim:** ${h.claim}`,'',...lines,'',`**Verdict: ${verdict}.**`];

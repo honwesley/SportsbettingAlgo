@@ -3943,7 +3943,10 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-220.md"
+      }
     },
     {
       "id": "H-NBA-221",
@@ -3960,7 +3963,10 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-221.md"
+      }
     },
     {
       "id": "H-NBA-222",
@@ -3977,7 +3983,10 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-222.md"
+      }
     },
     {
       "id": "H-NBA-223",
@@ -3994,7 +4003,10 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-223.md"
+      }
     },
     {
       "id": "H-NBA-224",
@@ -4011,7 +4023,10 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 67,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-224.md"
+      }
     },
     {
       "id": "H-NBA-225",
@@ -4028,7 +4043,10 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-225.md"
+      }
     },
     {
       "id": "H-NBA-226",
@@ -4045,7 +4063,10 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-226.md"
+      }
     },
     {
       "id": "H-NBA-227",
@@ -4062,7 +4083,10 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-227.md"
+      }
     },
     {
       "id": "H-NBA-228",
@@ -4079,7 +4103,10 @@
       "leakage_risk": "none",
       "prior_confidence": 56,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-228.md"
+      }
     },
     {
       "id": "H-NBA-229",
@@ -4096,7 +4123,10 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-229.md"
+      }
     },
     {
       "id": "H-NBA-230",
@@ -4113,7 +4143,10 @@
       "leakage_risk": "rolling opponent AST%",
       "prior_confidence": 66,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-230.md"
+      }
     },
     {
       "id": "H-NBA-231",
@@ -4130,7 +4163,10 @@
       "leakage_risk": "rolling shot zones",
       "prior_confidence": 62,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-231.md"
+      }
     },
     {
       "id": "H-NBA-232",
@@ -4147,7 +4183,10 @@
       "leakage_risk": "none",
       "prior_confidence": 55,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-232.md"
+      }
     },
     {
       "id": "H-NBA-233",
@@ -4164,7 +4203,10 @@
       "leakage_risk": "DNP is post-game box score (needs_data for injury timestamps)",
       "prior_confidence": 58,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-233.md"
+      }
     },
     {
       "id": "H-NBA-234",
@@ -4181,7 +4223,10 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-234.md"
+      }
     },
     {
       "id": "H-NBA-235",
@@ -4198,7 +4243,10 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-235.md"
+      }
     },
     {
       "id": "H-NBA-236",
@@ -4215,7 +4263,10 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-236.md"
+      }
     },
     {
       "id": "H-NBA-237",
@@ -4232,7 +4283,10 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-237.md"
+      }
     },
     {
       "id": "H-NBA-238",
@@ -4249,7 +4303,10 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-238.md"
+      }
     },
     {
       "id": "H-NBA-239",
@@ -4266,7 +4323,10 @@
       "leakage_risk": "rolling OREB%",
       "prior_confidence": 59,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-239.md"
+      }
     },
     {
       "id": "H-NBA-240",
@@ -4283,7 +4343,10 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-240.md"
+      }
     },
     {
       "id": "H-NBA-241",
@@ -4300,7 +4363,10 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-241.md"
+      }
     },
     {
       "id": "H-NBA-242",
@@ -4317,7 +4383,10 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 61,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-242.md"
+      }
     },
     {
       "id": "H-NBA-243",
@@ -4334,7 +4403,10 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-243.md"
+      }
     },
     {
       "id": "H-NBA-244",
@@ -4351,7 +4423,10 @@
       "leakage_risk": "rolling FT%",
       "prior_confidence": 64,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-244.md"
+      }
     },
     {
       "id": "H-NBA-245",
@@ -4368,7 +4443,10 @@
       "leakage_risk": "strictly causal rolling four factors",
       "prior_confidence": 75,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-245.md"
+      }
     },
     {
       "id": "H-NBA-246",
@@ -4385,7 +4463,10 @@
       "leakage_risk": "out-of-sample walk-forward validation",
       "prior_confidence": 73,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-246.md"
+      }
     },
     {
       "id": "H-NBA-247",
@@ -4402,7 +4483,10 @@
       "leakage_risk": "causal rolling pace",
       "prior_confidence": 67,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-247.md"
+      }
     },
     {
       "id": "H-NBA-248",
@@ -4419,7 +4503,10 @@
       "leakage_risk": "fit calibration strictly on past seasons",
       "prior_confidence": 71,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-248.md"
+      }
     },
     {
       "id": "H-NBA-249",
@@ -4436,7 +4523,10 @@
       "leakage_risk": "none",
       "prior_confidence": 77,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-249.md"
+      }
     },
     {
       "id": "H-NBA-250",
@@ -4453,7 +4543,10 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-250.md"
+      }
     },
     {
       "id": "H-NBA-251",
@@ -4470,7 +4563,10 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-251.md"
+      }
     },
     {
       "id": "H-NBA-252",
@@ -4487,7 +4583,10 @@
       "leakage_risk": "rolling shot rates",
       "prior_confidence": 60,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-252.md"
+      }
     },
     {
       "id": "H-NBA-253",
@@ -4504,7 +4603,10 @@
       "leakage_risk": "rolling FT%",
       "prior_confidence": 55,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-253.md"
+      }
     },
     {
       "id": "H-NBA-254",
@@ -4521,7 +4623,10 @@
       "leakage_risk": "rolling AST metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-254.md"
+      }
     },
     {
       "id": "H-NBA-255",
@@ -4538,7 +4643,10 @@
       "leakage_risk": "DNP is post-game box score (needs_data for injury timestamps)",
       "prior_confidence": 68,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-255.md"
+      }
     },
     {
       "id": "H-NBA-256",
@@ -4555,7 +4663,10 @@
       "leakage_risk": "strictly pre-game win percentage",
       "prior_confidence": 64,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-256.md"
+      }
     },
     {
       "id": "H-NBA-257",
@@ -4572,7 +4683,10 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-257.md"
+      }
     },
     {
       "id": "H-NBA-258",
@@ -4589,7 +4703,10 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-258.md"
+      }
     },
     {
       "id": "H-NBA-259",
@@ -4606,7 +4723,10 @@
       "leakage_risk": "none",
       "prior_confidence": 46,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-259.md"
+      }
     },
     {
       "id": "H-NBA-260",
@@ -4623,7 +4743,10 @@
       "leakage_risk": "rolling opponent 3PA",
       "prior_confidence": 65,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-260.md"
+      }
     },
     {
       "id": "H-NBA-261",
@@ -4640,7 +4763,10 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-261.md"
+      }
     },
     {
       "id": "H-NBA-262",
@@ -4657,7 +4783,10 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-262.md"
+      }
     },
     {
       "id": "H-NBA-263",
@@ -4674,7 +4803,10 @@
       "leakage_risk": "causal rolling pace",
       "prior_confidence": 76,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-263.md"
+      }
     },
     {
       "id": "H-NBA-264",
@@ -4691,7 +4823,10 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-264.md"
+      }
     },
     {
       "id": "H-NBA-265",
@@ -4708,7 +4843,10 @@
       "leakage_risk": "rolling AST/TOV",
       "prior_confidence": 59,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-265.md"
+      }
     },
     {
       "id": "H-NBA-266",
@@ -4725,7 +4863,10 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-266.md"
+      }
     },
     {
       "id": "H-NBA-267",
@@ -4742,7 +4883,10 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-267.md"
+      }
     },
     {
       "id": "H-NBA-268",
@@ -4759,7 +4903,10 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-268.md"
+      }
     },
     {
       "id": "H-NBA-269",
@@ -4776,7 +4923,10 @@
       "leakage_risk": "strictly causal rolling features",
       "prior_confidence": 72,
       "source": "gemini (ideaman) batch 1",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-269.md"
+      }
     },
     {
       "id": "H-NBA-270",
@@ -4789,8 +4939,11 @@
       "market": "total open",
       "endpoint": "mean CLV pts",
       "min_effect": "0.3",
-      "status": "registered",
-      "source": "weight verification 2026-12-14"
+      "status": "inconclusive",
+      "source": "weight verification 2026-12-14",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-270.md"
+      }
     },
     {
       "id": "H-NBA-271",
@@ -4807,7 +4960,10 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-271.md"
+      }
     },
     {
       "id": "H-NBA-272",
@@ -4824,7 +4980,10 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-272.md"
+      }
     },
     {
       "id": "H-NBA-273",
@@ -4841,7 +5000,10 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-273.md"
+      }
     },
     {
       "id": "H-NBA-274",
@@ -4858,7 +5020,10 @@
       "leakage_risk": "out-of-fold venue calibration",
       "prior_confidence": 47,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-274.md"
+      }
     },
     {
       "id": "H-NBA-275",
@@ -4875,7 +5040,10 @@
       "leakage_risk": "none",
       "prior_confidence": 53,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-275.md"
+      }
     },
     {
       "id": "H-NBA-276",
@@ -4892,7 +5060,10 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-276.md"
+      }
     },
     {
       "id": "H-NBA-277",
@@ -4909,7 +5080,10 @@
       "leakage_risk": "none",
       "prior_confidence": 44,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-277.md"
+      }
     },
     {
       "id": "H-NBA-278",
@@ -4926,7 +5100,10 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-278.md"
+      }
     },
     {
       "id": "H-NBA-279",
@@ -4943,7 +5120,10 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-279.md"
+      }
     },
     {
       "id": "H-NBA-280",
@@ -4960,7 +5140,10 @@
       "leakage_risk": "none",
       "prior_confidence": 52,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-280.md"
+      }
     },
     {
       "id": "H-NBA-281",
@@ -4977,7 +5160,10 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-281.md"
+      }
     },
     {
       "id": "H-NBA-282",
@@ -4994,7 +5180,10 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-282.md"
+      }
     },
     {
       "id": "H-NBA-283",
@@ -5011,7 +5200,10 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-283.md"
+      }
     },
     {
       "id": "H-NBA-284",
@@ -5028,7 +5220,10 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-284.md"
+      }
     },
     {
       "id": "H-NBA-285",
@@ -5045,7 +5240,10 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-285.md"
+      }
     },
     {
       "id": "H-NBA-286",
@@ -5062,7 +5260,10 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-286.md"
+      }
     },
     {
       "id": "H-NBA-287",
@@ -5079,7 +5280,10 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-287.md"
+      }
     },
     {
       "id": "H-NBA-288",
@@ -5096,7 +5300,10 @@
       "leakage_risk": "none",
       "prior_confidence": 52,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-288.md"
+      }
     },
     {
       "id": "H-NBA-289",
@@ -5113,7 +5320,10 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-289.md"
+      }
     },
     {
       "id": "H-NBA-290",
@@ -5130,7 +5340,10 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-290.md"
+      }
     },
     {
       "id": "H-NBA-291",
@@ -5147,7 +5360,10 @@
       "leakage_risk": "requires pregame starting lineups (needs_data)",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-291.md"
+      }
     },
     {
       "id": "H-NBA-292",
@@ -5164,7 +5380,10 @@
       "leakage_risk": "none",
       "prior_confidence": 56,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-292.md"
+      }
     },
     {
       "id": "H-NBA-293",
@@ -5181,7 +5400,10 @@
       "leakage_risk": "rolling opponent TOV%",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-293.md"
+      }
     },
     {
       "id": "H-NBA-294",
@@ -5198,7 +5420,10 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-294.md"
+      }
     },
     {
       "id": "H-NBA-295",
@@ -5215,7 +5440,10 @@
       "leakage_risk": "DNP is post-game box score (needs_data for injury timestamps)",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-295.md"
+      }
     },
     {
       "id": "H-NBA-296",
@@ -5232,7 +5460,10 @@
       "leakage_risk": "requires pregame active status (needs_data)",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-296.md"
+      }
     },
     {
       "id": "H-NBA-297",
@@ -5249,7 +5480,10 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-297.md"
+      }
     },
     {
       "id": "H-NBA-298",
@@ -5266,7 +5500,10 @@
       "leakage_risk": "rolling opponent TOV%",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-298.md"
+      }
     },
     {
       "id": "H-NBA-299",
@@ -5283,7 +5520,10 @@
       "leakage_risk": "rolling positional defense",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-299.md"
+      }
     },
     {
       "id": "H-NBA-300",
@@ -5300,7 +5540,10 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-300.md"
+      }
     },
     {
       "id": "H-NBA-301",
@@ -5317,7 +5560,10 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-301.md"
+      }
     },
     {
       "id": "H-NBA-302",
@@ -5334,7 +5580,10 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-302.md"
+      }
     },
     {
       "id": "H-NBA-303",
@@ -5351,7 +5600,10 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-303.md"
+      }
     },
     {
       "id": "H-NBA-304",
@@ -5368,7 +5620,10 @@
       "leakage_risk": "DNP is post-game box score (needs_data for injury timestamps)",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-304.md"
+      }
     },
     {
       "id": "H-NBA-305",
@@ -5385,7 +5640,10 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-305.md"
+      }
     },
     {
       "id": "H-NBA-306",
@@ -5402,7 +5660,10 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-306.md"
+      }
     },
     {
       "id": "H-NBA-307",
@@ -5419,7 +5680,10 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-307.md"
+      }
     },
     {
       "id": "H-NBA-308",
@@ -5436,7 +5700,10 @@
       "leakage_risk": "rolling 3P%",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-308.md"
+      }
     },
     {
       "id": "H-NBA-309",
@@ -5453,7 +5720,10 @@
       "leakage_risk": "none",
       "prior_confidence": 56,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-309.md"
+      }
     },
     {
       "id": "H-NBA-310",
@@ -5470,7 +5740,10 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-310.md"
+      }
     },
     {
       "id": "H-NBA-311",
@@ -5487,7 +5760,10 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-311.md"
+      }
     },
     {
       "id": "H-NBA-312",
@@ -5504,7 +5780,10 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-312.md"
+      }
     },
     {
       "id": "H-NBA-313",
@@ -5521,7 +5800,10 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-313.md"
+      }
     },
     {
       "id": "H-NBA-314",
@@ -5538,7 +5820,10 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-314.md"
+      }
     },
     {
       "id": "H-NBA-315",
@@ -5555,7 +5840,10 @@
       "leakage_risk": "rolling 10-game quarter splits",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-315.md"
+      }
     },
     {
       "id": "H-NBA-316",
@@ -5572,7 +5860,10 @@
       "leakage_risk": "rolling 1Q pace",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-316.md"
+      }
     },
     {
       "id": "H-NBA-317",
@@ -5589,7 +5880,10 @@
       "leakage_risk": "none",
       "prior_confidence": 55,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-317.md"
+      }
     },
     {
       "id": "H-NBA-318",
@@ -5606,7 +5900,10 @@
       "leakage_risk": "rolling 4Q TOV%",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-318.md"
+      }
     },
     {
       "id": "H-NBA-319",
@@ -5623,7 +5920,10 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-319.md"
+      }
     },
     {
       "id": "H-NBA-320",
@@ -5640,7 +5940,10 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive",
+      "result": {
+        "report": "model/backtesting/results/hypotheses/H-NBA-320.md"
+      }
     },
     {
       "id": "H-NBA-321",
