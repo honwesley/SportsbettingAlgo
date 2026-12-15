@@ -52,7 +52,7 @@ const PF=(()=>{const seen=new WeakMap(); // folder → {file name: the text last
  return{handle,text,write,kind,logsOf,home}})();
 const fileOf=r=>r.kind==='file'?r.h:PF.handle(r.h);
 const fileLabel=r=>r.kind==='file'?r.h.name:`your ${r.h.name} folder`;
-const premTake=o=>{if(o&&o.premiumCodeHash){BT.setProfile({premiumCodeHash:o.premiumCodeHash,premiumName:o.premiumName||(o.owner&&o.owner.name)||''});if(window.Premium)Premium.autoUnlockFromBets(o)}};
+const premTake=o=>{if(!o)return;if(o.premiumCodeHash)BT.setProfile({premiumCodeHash:o.premiumCodeHash,premiumName:o.premiumName||(o.owner&&o.owner.name)||''});if(window.Premium)Premium.autoUnlockFromBets(o)}; // loading a profile JSON grants at least Silver
 function take(o,detail){premTake(o);const M=BT.merge(BT.load(),BT.loadDel(),o.bets,o.deleted);BT.save(M.bets);BT.saveDel(M.deleted);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});
  fill();window.dispatchEvent(new CustomEvent('sa-bets',{detail:detail||{}}));return o.bets.length}
 // read the file into this browser and write the combined record back
@@ -95,7 +95,7 @@ function login(o,h,pass){const me=BT.profile(),who=o.owner&&o.owner.name?{name:o
  else{BT.save(o.bets);BT.saveDel(o.deleted);try{localStorage.removeItem(BT.PKEY)}catch(e){}}
  // your teams and settings: from the file, else (an older file) what this browser put away for you at the log-in card
  BT.applyPrefs(o.user||BT.stashFor(who),!same);BT.dropStash();
- const P=BT.setProfile({name:who.name||me.name,id:who.id||(same&&me.id)||newId(),pass:pass||(o.owner&&o.owner.pass)||null,...(o.owner&&o.owner.bank?{bank:o.owner.bank}:{}),premiumCodeHash:o.premiumCodeHash||(same?me.premiumCodeHash:null)||null,premiumName:o.premiumName||(same?me.premiumName:'')||''});if(o.premiumCodeHash&&window.Premium)Premium.autoUnlockFromBets(o);else if(!same)try{localStorage.removeItem('sa-premium')}catch(e){}
+ const P=BT.setProfile({name:who.name||me.name,id:who.id||(same&&me.id)||newId(),pass:pass||(o.owner&&o.owner.pass)||null,...(o.owner&&o.owner.bank?{bank:o.owner.bank}:{}),premiumCodeHash:o.premiumCodeHash||(same?me.premiumCodeHash:null)||null,premiumName:o.premiumName||(same?me.premiumName:'')||''});if(!same)try{localStorage.removeItem('sa-premium')}catch(e){} if(window.Premium)Premium.autoUnlockFromBets(o); // profile JSON loaded: at least Silver, file hash can raise (Wesley=mod)
  try{sessionStorage.setItem(SKEY,P.id);sessionStorage.setItem('sa-asked','1');localStorage.setItem(LKEY,JSON.stringify({name:P.name,file:h&&h.name||BT.FILE}))}catch(e){}
  return{n:o.bets.length,switched:!same,name:P.name}}
 const fileText=()=>JSON.stringify(BT.toFile(BT.load(),BT.loadDel()),null,2)+'\n';
@@ -120,23 +120,23 @@ async function create(name,pw,pw2,dir){name=String(name||'').trim().slice(0,25);
   BT.save([]);BT.saveDel([]);try{localStorage.removeItem(BT.PKEY)}catch(e){}BT.applyPrefs(null,true);BT.dropStash();BT.setProfile({name,id,pass});
   try{sessionStorage.setItem(SKEY,id);sessionStorage.setItem('sa-asked','1');localStorage.setItem(LKEY,JSON.stringify({name,file:logs.name}))}catch(e){}
   const o=BT.toFile([],[],{name,id,pass});o.user=o.user||{};await PF.write(logs,JSON.stringify(o)); // every file, even the empty onesawait kvSet('logDir',logs).catch(()=>{});await kvDel('betFile').catch(()=>{});
-  return{name,saved:true,folder:logs.name}}
+  if(window.Premium)Premium.grantProfileTier({owner:{name}});return{name,saved:true,folder:logs.name}}
  const text=()=>JSON.stringify(BT.toFile([],[],{name,id,pass}),null,2)+'\n';
  if(typeof window.showSaveFilePicker==='function'&&!BT.FRAMED)h=await window.showSaveFilePicker({id:'sportsbetting-log',startIn:'documents',suggestedName:BT.FILE,types:[{description:'Sports Algo bet file',accept:{'application/json':['.json']}}]});
  BT.save([]);BT.saveDel([]);try{localStorage.removeItem(BT.PKEY)}catch(e){}BT.applyPrefs(null,true);BT.dropStash();BT.setProfile({name,id,pass});
  if(h){const w=await h.createWritable();await w.write(text());await w.close();await kvSet('betFile',h).catch(()=>{});await kvDel('logDir').catch(()=>{})}
  else{download(BT.FILE,text());await kvDel('betFile').catch(()=>{});await kvDel('logDir').catch(()=>{})}
  try{sessionStorage.setItem(SKEY,id);sessionStorage.setItem('sa-asked','1');localStorage.setItem(LKEY,JSON.stringify({name,file:h?h.name:BT.FILE}))}catch(e){}
- return{name,saved:!!h}}
+ if(window.Premium)Premium.grantProfileTier({owner:{name}});return{name,saved:!!h}}
 // log out: save into the file if this browser can, then forget this person's bets, name, teams and file here
 async function logout(){try{const r=await remembered();if(r&&await r.h.queryPermission({mode:'readwrite'})==='granted')await writeTo(await fileOf(r))}catch(e){}
  BT.save([]);BT.saveDel([]);BT.applyPrefs(null,true);BT.dropStash();try{localStorage.removeItem(BT.PKEY);localStorage.removeItem('sa-premium');localStorage.removeItem(LKEY);sessionStorage.removeItem(SKEY);sessionStorage.removeItem('sa-asked')}catch(e){}
  await kvDel('betFile').catch(()=>{});await kvDel('logDir').catch(()=>{});location.reload()}
-// the log-in card: 1) pick your passkey file (the user name), 2) type its password (or set one).
-// forced: the start of a visit (it can't be dismissed); otherwise from the profile button
+// the profile card: 1) pick your profile JSON/passkey file, 2) type its password (or set one).
+// Optional: everyone is Bronze with no file; loading a profile JSON grants Silver. Always dismissible.
 let dlg=null;
 const NOTE='<p class="cap sa-note">Your password is kept in your passkey file, scrambled. It keeps people sharing this computer out of each other\'s bets, but it isn\'t real security.</p>';
-function ask(forced){if(BT.FRAMED)return;forced=forced===true;
+function ask(forced){if(BT.FRAMED)return;forced=false; // never forced: Bronze access needs no passkey
  if(!dlg){dlg=document.createElement('dialog');dlg.className='tkt sa-ask sa-login';dlg.setAttribute('aria-labelledby','saAskT');document.body.appendChild(dlg);
   dlg.addEventListener('cancel',e=>{if(dlg.dataset.forced==='1')e.preventDefault()})}
  dlg.dataset.forced=forced?'1':'';
@@ -173,7 +173,7 @@ function ask(forced){if(BT.FRAMED)return;forced=forced===true;
   <div class="sa-ask-a sa-login-a">${can?`<button type="button" class="btn tkt-go" data-a="re">Continue${nm?` as ${esc(nm)}`:''}<small>${esc(fileLabel(r))}</small></button>`:''}
    <button type="button" class="btn${can?'':' tkt-go'}" data-a="pick">${W.pick}</button>
    <button type="button" class="btn" data-a="new">${W.new}</button>
-   ${forced?'':'<button type="button" class="btn" data-a="no">Not now</button>'}</div>
+   <button type="button" class="btn" data-a="no">Not now — stay Bronze</button></div>
   <div class="sa-new" hidden><p class="sa-new-w" hidden></p><label for="saNewName">Your name</label><input id="saNewName" class="sa-in" maxlength="25" title="25 characters max" autocomplete="username" placeholder="First and last name">
    <label for="saNewPw">Password</label><input id="saNewPw" class="sa-in" type="password" autocomplete="new-password" placeholder="At least ${PWMIN} characters">
    <label for="saNewPw2">Type it again</label><div class="sa-new-r"><input id="saNewPw2" type="password" autocomplete="new-password"><button type="button" class="btn tkt-go" data-a="make">${W.make}</button></div>
@@ -199,8 +199,9 @@ function ask(forced){if(BT.FRAMED)return;forced=forced===true;
   if(!dlg.open)dlg.showModal()})}
  start()}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// on load: not logged in this visit → the log-in card; logged in and the file is connected → sync it
-async function boot(){if(BT.FRAMED)return;if(!loggedIn()){ask(true);return}const r=await remembered();
+// on load: no file = Bronze, site fully accessible; logged in + file connected → sync it (Silver+)
+async function boot(){if(BT.FRAMED)return;if(!loggedIn())return; // Bronze by default, no passkey required
+ const r=await remembered();
  if(r){try{if(await r.h.queryPermission({mode:'readwrite'})==='granted'){await syncFile(await fileOf(r));ready(r);return}}catch(e){}}}
 // pages without their own file sync (home) save settled games into the file too
 async function autosave(){if(document.getElementById('bfSave')||!loggedIn())return;const r=await remembered();if(!r)return;

@@ -86,7 +86,7 @@ const mySettings=()=>{try{if(typeof SCAN==='undefined'||typeof localStorage==='u
 const myFollows=()=>{try{if(typeof GL==='undefined'||typeof window==='undefined')return null;return GL.followed().map(f=>f.k)}catch(e){return null}};
 // My Teams, so the nightly text (tools/daily-digest.js) knows them
 const myTeamsNow=()=>{try{if(typeof window==='undefined')return null;const v=JSON.parse(localStorage.getItem('sa-myteams')||'null');return Array.isArray(v)?v:null}catch(e){return null}};
-const toFile=(list,settings,follow,teams)=>{const st=settings||mySettings(),fo=myFollows()||follow||null,mt=myTeamsNow()||teams||null;return Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'},settings:st||undefined,follow:fo||undefined,my_teams:mt||undefined})};
+const toFile=(list,settings,follow,teams)=>{const st=settings||mySettings(),fo=myFollows()||follow||null,mt=myTeamsNow()||teams||null;return Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',reset_at:(()=>{try{return localStorage.getItem('sa-paper-reset')||undefined}catch(e){return undefined}})(),paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'},settings:st||undefined,follow:fo||undefined,my_teams:mt||undefined})};
 // two copies of the same pick (this browser, the file, the recorder): keep the one recorded first, at its price,
 // and take a result from whichever copy has one. A rewritten copy (higher rev: the stale-feed rules applied after the
 // fact, with stakes replayed) wins over older ones, and a pick taken out (drop) stays out whatever the other copy says.
@@ -99,14 +99,14 @@ function mergePaper(a,b){const by=new Map();
   else if(first.res==null)delete keep.res;
   by.set(x.id,keep)}
  return[...by.values()].sort((x,y)=>String(y.at).localeCompare(String(x.at)))}
-function take(o){const L=mergePaper(load(),o.bets);save(L);return L.length}
+function take(o){let cur=load();if(o&&o.reset_at){cur=cur.filter(b=>String(b.at||'')>o.reset_at);try{localStorage.setItem('sa-paper-reset',o.reset_at)}catch(e){}}const L=mergePaper(cur,o.bets);save(L);return L.length}
 const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})),
   set:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)}))}})();
 const F={h:null,st:'none',at:0,err:''}; // st: none (no file yet) · ask (browser needs a click) · ok · busy · err · cant
 const canFile=typeof window!=='undefined'&&typeof window.showSaveFilePicker==='function'&&!BT.FRAMED;
 async function write(){const t=await(await F.h.getFile()).text();let old=null,oldF=null;
- if(t.trim()){try{const o=JSON.parse(t);old=o.settings||null;oldF=o.follow||null;take(BT.fromFile(o))}catch(e){if(!(e instanceof SyntaxError))throw e}}
+ if(t.trim()){try{const o=JSON.parse(t);old=o.settings||null;oldF=o.follow||null;take(Object.assign(BT.fromFile(o),{reset_at:o.reset_at}))}catch(e){if(!(e instanceof SyntaxError))throw e}}
  const w=await F.h.createWritable();await w.write(JSON.stringify(toFile(load(),mySettings()||old,oldF),null,2)+'\n');await w.close();F.st='ok';F.at=Date.now();F.err=''}
 // quietly save if the file is connected and the browser still allows it
 async function autosave(){if(!canFile||F.st==='busy')return F.st;

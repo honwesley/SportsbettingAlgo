@@ -66,8 +66,17 @@ const P = require('../js/core/premium.js');
   P.lockPremium(); delete store['sa-profile'];
   // Non-mod cannot preview.
   assert.strictEqual(P.setPreviewTier('gold'), 'bronze'); assert.strictEqual(P.previewTier(), null);
-  r = await P.autoUnlockFromBets({ premiumCodeHash: 'f'.repeat(64) });
-  assert.strictEqual(r.ok, false); assert.strictEqual(P.premiumTier(), 'bronze');
+  // Profile JSON loaded with no/unrecognized hash: at least Silver.
+  r = await P.autoUnlockFromBets({ owner: { name: 'New User' }, bets: [] });
+  assert.strictEqual(r.ok, true); assert.strictEqual(r.tier, 'silver'); assert.strictEqual(P.premiumTier(), 'silver');
+  P.lockPremium(); assert.strictEqual(P.premiumTier(), 'bronze');
+  r = await P.autoUnlockFromBets({ premiumCodeHash: 'f'.repeat(64), owner: { name: 'New User' } });
+  assert.strictEqual(r.ok, true); assert.strictEqual(P.premiumTier(), 'silver');
+  // Cached profile (previously uploaded) also grants Silver on load.
+  P.lockPremium(); store['sa-profile'] = JSON.stringify({ name: 'Cached User', id: 'x1' });
+  r = await P.autoUnlockFromCache();
+  assert.strictEqual(r.ok, true); assert.strictEqual(P.premiumTier(), 'silver');
+  delete store['sa-profile']; P.lockPremium();
   assert.strictEqual(typeof P.showLockedPopup, 'function'); assert.strictEqual(typeof P.showTierPanel, 'function'); assert.strictEqual(typeof P.togglePanel, 'function'); assert.strictEqual(typeof P.gate, 'function'); assert.strictEqual(typeof P.applyGates, 'function');
   assert.strictEqual(P.gate(null,'platinum'), false);
   console.log('premium: all passed');

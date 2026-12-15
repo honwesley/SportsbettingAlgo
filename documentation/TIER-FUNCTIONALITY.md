@@ -1,7 +1,7 @@
 # Tier Functionality — Sports Algo
 
 Inventory of user-facing functionality (desktop + mobile `m/`) for assigning
-access by tier: **Bronze** (default, everyone starts here) < **Silver** <
+access by tier: **Bronze** (default, everyone starts here, no passkey/profile file required) < **Silver** <
 **Gold** < **Platinum** < **Mod** (Wesley/admin).
 
 Wesley tier spec (2026-12-15):
@@ -89,7 +89,7 @@ Spreadsheet abandoned — Wesley dictates tiers in chat.
 | Profile page — P&L, win rate, ROI, drawdown, bankroll, running P&L chart | `profile.html` | Platinum | Bet logging distinction |
 | Bet tracker — log bet/line, settle, open bets, beat-the-close/market stats | Lab Bets tab, profile | Platinum | Lower tiers cannot log bets |
 | Paper picks view on profile | Profile | Silver | |
-| Load profile folder / bet file (`sports-algo-bets.json`), autosave, passkey login/logout | Menu, profile | Silver | Local file; never server-gate |
+| Load profile folder / bet file (`sports-algo-bets.json`), autosave, passkey login/logout | Menu, profile | Bronze to open; loading grants Silver | No file required for site access (Bronze); uploading/loading a profile JSON automatically grants at least Silver, higher tier in file/code wins (Wesley=Mod) |
 | Bet sync via gist (phone ↔ desktop) | Tools/profile | Gold | Convenience |
 | Premium auto-unlock from bet-file hash | Profile/premium.js | Mod (Wesley) | Hash in local file matches tier list |
 | Tier unlock by 16-char code (hash-checked) | Premium panel | Bronze+ | Code determines tier |
@@ -106,8 +106,8 @@ Spreadsheet abandoned — Wesley dictates tiers in chat.
 
 ## Suggested tier summary
 
-- **Bronze (default):** games/scores, standings, F1, settings, mobile app, where-to-bet links. No brackets/schedules/roster/guides.
-- **Silver:** Bronze + league guides, live Lab (no recommended bets), bracket viewing, team schedules/roster/schedule page, Lab projections, player stats, profile/bet tracker, save/load, My Teams.
+- **Bronze (default, no passkey required):** games/scores, standings, F1, settings, mobile app, where-to-bet links. No brackets/schedules/roster/guides.
+- **Silver (auto-granted on profile JSON upload/load):** Bronze + league guides, live Lab (no recommended bets), bracket viewing, team schedules/roster/schedule page, Lab projections, player stats, profile/bet tracker, save/load, My Teams.
 - **Gold:** Silver + Live Picks, Rate a Line, own picks, create own brackets, recommended bets, Sports Betting Guide, YouTube Videos, Model page paper picks/CLV, staking settings, MMA fight boards, bet sync. Not player props rating.
 - **Platinum:** all access except model testing; own bet logging/profile tracker, player props rating, NBA pregame model picks, live re-evaluation, derived ML/upset, halftime projection, alerts.
 - **Mod:** everything incl. Test Models/The Straddle, code/tier admin, recorder, research/backtests, private data, docs.

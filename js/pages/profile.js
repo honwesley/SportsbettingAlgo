@@ -48,7 +48,7 @@ const F={dir:null,h:null,st:'local'};
 const FS=BT.canFolder;
 const kv=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('lll',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  return{get:k=>db().then(d=>new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}))}})();
-function take(o){if(PAPER){PB.take(o);ALL=PB.shown(PB.load());return}const M=BT.merge(ALL,DEL,o.bets,o.deleted);ALL=M.bets;DEL=M.deleted;BT.save(ALL);BT.saveDel(DEL);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});if(o.premiumCodeHash){BT.setProfile({premiumCodeHash:o.premiumCodeHash,premiumName:o.premiumName||(o.owner&&o.owner.name)||''});if(window.Premium)Premium.autoUnlockFromBets(o)}}
+function take(o){if(PAPER){PB.take(o);ALL=PB.shown(PB.load());return}const M=BT.merge(ALL,DEL,o.bets,o.deleted);ALL=M.bets;DEL=M.deleted;BT.save(ALL);BT.saveDel(DEL);if(o.owner&&o.owner.name&&!BT.profile().name)BT.setProfile({name:o.owner.name});if(o.premiumCodeHash)BT.setProfile({premiumCodeHash:o.premiumCodeHash,premiumName:o.premiumName||(o.owner&&o.owner.name)||''});if(window.Premium)Premium.autoUnlockFromBets(o)} // profile JSON loaded: at least Silver
 async function fileSync(){try{const t=await(await F.h.getFile()).text();if(t.trim())take(BT.fromFile(t));
   const w=await F.h.createWritable();await w.write(JSON.stringify(BT.toFile(ALL,DEL),null,2)+'\n');await w.close();F.st='file'}catch(e){F.st=e&&e.name==='NotAllowedError'?'reconnect':'local'}
  srcUI();render()}

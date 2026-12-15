@@ -11,7 +11,9 @@
 // Generate codes with: node tools/premium-code.js "Name"
 //
 // Tiers (Wesley 2026-12-15): bronze < silver < gold < platinum < mod.
-// Everyone starts at bronze; a tier code upgrades the badge/gradient.
+// Everyone starts at bronze, no passkey/profile file required to access
+// the site. Uploading/loading a profile JSON grants at least silver;
+// a higher tier in the file (premiumCodeHash) or a tier code wins.
 // Format (premium-users.json at repo root):
 //   {"users":[{"name":"Bronze","tier":"bronze","codeHash":"<sha256 hex>"}]}
 // Codes are exactly 16 characters, case-sensitive as entered
@@ -144,9 +146,18 @@
     hash = String(hash || '').trim().toLowerCase();
     return /^[0-9a-f]{64}$/.test(hash) ? { hash: hash, name: name } : null;
   }
+  // Loading a profile JSON (sports-algo-bets.json / passkey / folder)
+  // automatically grants at least Silver. Higher tiers still win:
+  // setTier only upgrades, and a matching premiumCodeHash below can
+  // raise it further (Wesley's file -> mod).
+  function grantProfileTier(data) {
+    var name = (data && (data.premiumName || (data.owner && data.owner.name) || data.name)) || premiumUser() || 'Silver';
+    var tier = setTier(name, 'silver', 'profile-file');
+    return { ok: true, name: name, tier: tier, via: 'profile-file' };
+  }
   function autoUnlockFromBets(data, usersUrl) {
     var bp = betsPremium(data);
-    if (!bp) return Promise.resolve({ ok: false, error: 'No premium hash in bet data.' });
+    if (!bp) return Promise.resolve(grantProfileTier(data));
     return fetch(usersUrl || USERS_URL, { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('Could not load premium users (' + r.status + ').');
@@ -156,12 +167,12 @@
         var user = ((j && j.users) || []).filter(function (u) {
           return u && u.codeHash && String(u.codeHash).toLowerCase() === bp.hash;
         })[0];
-        if (!user) return { ok: false, error: 'Bet-file premium hash not recognized.' };
+        if (!user) return grantProfileTier(data); // profile loaded: at least silver
         var name = user.name || bp.name || 'premium';
         var tier = setTier(name, user.tier, 'bets-file');
         return { ok: true, name: name, tier: tier, via: 'bets-file' };
       })
-      .catch(function (e) { return { ok: false, error: e.message || 'Auto-unlock failed.' }; });
+      .catch(function () { return grantProfileTier(data); });
   }
   // Cached copy: profile/bets data already in this browser may carry the
   // hash (sa-profile after a bet-file load; scan other cached objects too).
@@ -183,9 +194,13 @@
         try { found = betsPremium(JSON.parse(localStorage.getItem(keys[j]) || 'null')); } catch (e) {}
       }
     } catch (e) {}
-    return found
-      ? autoUnlockFromBets({ premiumCodeHash: found.hash, premiumName: found.name }, usersUrl)
-      : Promise.resolve({ ok: false, error: 'No cached premium hash.' });
+    if (found) return autoUnlockFromBets({ premiumCodeHash: found.hash, premiumName: found.name }, usersUrl);
+    // A cached profile means a profile JSON was loaded before: silver min.
+    try {
+      var prof = JSON.parse(localStorage.getItem('sa-profile') || 'null');
+      if (prof && (prof.name || prof.id)) return Promise.resolve(grantProfileTier(prof));
+    } catch (e) {}
+    return Promise.resolve({ ok: false, error: 'No cached profile.' });
   }
   // Gate an element: if not premium, replace its content with an
   // unlock prompt; on success, reload so gated content renders.
@@ -578,7 +593,7 @@
     isPremium: isPremium, premiumUser: premiumUser, premiumTier: premiumTier, realTier: realTier, previewTier: previewTier, setPreviewTier: setPreviewTier, exitPreview: exitPreview, TIERS: TIERS.slice(),
     unlockPremium: unlockPremium, lockPremium: lockPremium,
     requirePremium: requirePremium, mountUnlock: mountUnlock, gate: gate, applyGates: applyGates, showLockedPopup: showLockedPopup, showTierPanel: showTierPanel, togglePanel: togglePanel, mountBadge: mountBadge, refreshBadge: refreshBadge,
-    autoUnlockFromBets: autoUnlockFromBets, autoUnlockFromCache: autoUnlockFromCache,
+    autoUnlockFromBets: autoUnlockFromBets, autoUnlockFromCache: autoUnlockFromCache, grantProfileTier: grantProfileTier,
     sha256Hex: sha256Hex
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
