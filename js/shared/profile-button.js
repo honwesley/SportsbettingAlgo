@@ -136,7 +136,7 @@ async function logout(){try{const r=await remembered();if(r&&await r.h.queryPerm
 // Optional: everyone is Bronze with no file; loading a profile JSON grants Silver. Always dismissible.
 let dlg=null;
 const NOTE='<p class="cap sa-note">Your password is kept in your passkey file, scrambled. It keeps people sharing this computer out of each other\'s bets, but it isn\'t real security.</p>';
-function ask(forced){if(BT.FRAMED)return;forced=false; // never forced: Bronze access needs no passkey
+function ask(forced,mode){ // mode: 'upload' (passkey JSON) | 'create' (new account), from the Bronze->Silver locked popupif(BT.FRAMED)return;forced=false; // never forced: Bronze access needs no passkey
  if(!dlg){dlg=document.createElement('dialog');dlg.className='tkt sa-ask sa-login';dlg.setAttribute('aria-labelledby','saAskT');document.body.appendChild(dlg);
   dlg.addEventListener('cancel',e=>{if(dlg.dataset.forced==='1')e.preventDefault()})}
  dlg.dataset.forced=forced?'1':'';
@@ -165,7 +165,7 @@ function ask(forced){if(BT.FRAMED)return;forced=false; // never forced: Bronze a
   dlg.querySelector('[data-a=back]').addEventListener('click',()=>start());
   if(!dlg.open)dlg.showModal();pw.focus()}
  // step 1: which passkey file
- function start(){remembered().then(r=>{const L=last(),nm=L&&L.name||'',first=nm.split(/\s+/)[0];let NEWDIR=null;const can=r&&(PICK||DIRP);
+ function start(mode){remembered().then(r=>{const L=last(),nm=L&&L.name||'',first=nm.split(/\s+/)[0];let NEWDIR=null;const can=r&&(PICK||DIRP);
   const W=DIRP?{h:'Log in with your profile folder',p:`Your profile is a folder, <b>Documents/SportbettingAlgo/Logs</b>, with each part in its own file: your account, password, bankroll, open and settled bets, settings, theme, My Teams, followed games and more. Open the folder, then type your password. Everything loads from those files and saves back into them. Each person has their own folder.`,pick:'Open my Logs folder…',new:"I don't have one: create a new profile",make:'Create my profile folder',cap:'Pick where it goes: Documents makes <b>Documents/SportbettingAlgo/Logs</b>, or pick a SportbettingAlgo or Logs folder. The site writes all your files there; keep the folder, it\'s how you log in next time.'}
    :{h:'Log in with your passkey',p:`Your passkey is your own bet file, <b>${BT.FILE}</b>. Open it, then type its password. Your bets, My Teams, followed games and settings load from it and save back into it. (In Chrome or Edge your profile is a whole folder of files instead.)`,pick:'Open my passkey file…',new:"I don't have one: create a new passkey",make:'Create and save my file',cap:`${typeof window.showSaveFilePicker==='function'?'Choose where to save it. ':`It downloads as ${BT.FILE}; move it somewhere safe. `}Keep it: it's how you log in next time.`};
   dlg.innerHTML=`<form method="dialog"><p class="tkt-k">${first?`Welcome back, ${esc(first)}`:'Sports Algo'}</p><h3 id="saAskT">${W.h}</h3>
@@ -196,8 +196,10 @@ function ask(forced){if(BT.FRAMED)return;forced=false; // never forced: Bronze a
   nx('#saNewName',()=>dlg.querySelector('#saNewPw').focus());nx('#saNewPw',()=>dlg.querySelector('#saNewPw2').focus());nx('#saNewPw2',()=>dlg.querySelector('[data-a=make]').click());
   dlg.querySelector('input[type=file]').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
    try{pwStep(BT.fromFile(await f.text()),null,false)}catch(x){fail(x)}});
-  if(!dlg.open)dlg.showModal()})}
- start()}
+  if(!dlg.open)dlg.showModal();
+  if(mode==='create')newForm(null);
+  else if(mode==='upload'){const pk=dlg.querySelector('[data-a=pick]');if(pk){pk.focus();pk.click()}}})}
+ start(mode)}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // on load: no file = Bronze, site fully accessible; logged in + file connected → sync it (Silver+)
 async function boot(){if(BT.FRAMED)return;if(!loggedIn())return; // Bronze by default, no passkey required

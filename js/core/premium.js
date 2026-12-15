@@ -379,6 +379,9 @@
     var minTier = normTier(el && el.dataset && el.dataset.tier) || 'silver';
     var label = (el && el.dataset && el.dataset.tierLabel) || 'This feature';
     var cur = premiumTier();
+    // Bronze -> Silver is not a tier-code upgrade: Silver comes with an
+    // account, so prompt for the passkey JSON / account creation instead.
+    var silverFromBronze = minTier === 'silver' && cur === 'bronze';
     var wrap = document.createElement('div');
     wrap.className = 'sa-locked-popup sa-gate-' + minTier;
     wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true');
@@ -388,12 +391,49 @@
       '<h2>You can\u2019t access this yet</h2>' +
       '<p class="sa-locked-label"></p>' +
       '<p>Requires <span class="sa-lock-tier">\u2605 ' + TIER_LABEL[minTier] + '</span></p>' +
-      '<p class="sa-locked-cur">You are currently <b>\u2605 ' + TIER_LABEL[cur] + '</b>. Enter the code the mod gave you:</p>' +
-      '<input type="text" maxlength="16" autocomplete="off" placeholder="16-character tier code">' +
-      '<button type="button" class="sa-locked-unlock">Unlock ' + TIER_LABEL[minTier] + '</button>' +
+      (silverFromBronze
+        ? '<p class="sa-locked-cur">You are currently <b>\u2605 ' + TIER_LABEL[cur] + '</b>. ' +
+          TIER_LABEL[minTier] + ' comes with an account \u2014 upload your passkey JSON or create an account. No tier code needed.</p>' +
+          '<button type="button" class="sa-locked-unlock" data-silver-upload>Upload passkey JSON</button>' +
+          '<button type="button" class="sa-popup-closebtn" data-silver-create>Create account</button>' +
+          '<input type="file" accept=".json,application/json" hidden>'
+        : '<p class="sa-locked-cur">You are currently <b>\u2605 ' + TIER_LABEL[cur] + '</b>. Enter the code the mod gave you:</p>' +
+          '<input type="text" maxlength="16" autocomplete="off" placeholder="16-character tier code">' +
+          '<button type="button" class="sa-locked-unlock">Unlock ' + TIER_LABEL[minTier] + '</button>') +
       '<button type="button" class="sa-popup-closebtn" data-popup-close>Close</button>' + '<span aria-live="polite"></span></div>';
     wrap.querySelector('.sa-locked-label').textContent = label;
-    var input = wrap.querySelector('input'), msg = wrap.querySelector('span[aria-live]');
+    var card = wrap.querySelector('.sa-locked-card'), msg = wrap.querySelector('span[aria-live]');
+    document.body.appendChild(wrap);
+    if (silverFromBronze) {
+      var closePopup = wirePopupClose(wrap, card, null, null);
+      var fileInput = wrap.querySelector('input[type=file]');
+      // Hand off to the profile/passkey dialog when it is on the page;
+      // otherwise upload the JSON right here (loading it grants Silver).
+      var openAccount = function (mode) {
+        if (typeof PCHIP !== 'undefined' && PCHIP && typeof PCHIP.ask === 'function') {
+          closePopup(); PCHIP.ask(false, mode); return true;
+        }
+        return false;
+      };
+      wrap.querySelector('[data-silver-upload]').addEventListener('click', function () {
+        if (!openAccount('upload')) fileInput.click();
+      });
+      wrap.querySelector('[data-silver-create]').addEventListener('click', function () {
+        if (!openAccount('create')) msg.textContent = 'Open the home page and tap Load profile to create an account.';
+      });
+      fileInput.addEventListener('change', function () {
+        var f = fileInput.files && fileInput.files[0]; fileInput.value = '';
+        if (!f) return;
+        msg.textContent = 'Loading passkey\u2026';
+        f.text().then(function (t) { return autoUnlockFromBets(JSON.parse(t)); }).then(function (r) {
+          if (r && r.ok) { msg.textContent = TIER_LABEL[r.tier] + ' unlocked. Reloading\u2026'; location.reload(); }
+          else msg.textContent = (r && r.error) || 'That file could not be loaded.';
+        }).catch(function () { msg.textContent = "That file isn't valid passkey JSON."; });
+      });
+      setTimeout(function(){ wrap.querySelector('[data-silver-upload]').focus(); },0);
+      return wrap;
+    }
+    var input = wrap.querySelector('input');
     function go(){ msg.textContent='Checking\u2026';
       unlockPremium(input.value).then(function(r){
         if(r.ok && tierRank(r.tier) >= tierRank(minTier)){ msg.textContent=TIER_LABEL[r.tier]+' unlocked. Reloading\u2026'; location.reload(); }
@@ -401,8 +441,7 @@
         else msg.textContent=r.error;
       }); }
     wrap.querySelector('.sa-locked-unlock').addEventListener('click', go);
-    wirePopupClose(wrap, wrap.querySelector('.sa-locked-card'), input, go);
-    document.body.appendChild(wrap);
+    wirePopupClose(wrap, card, input, go);
     setTimeout(function(){ input.focus(); },0);
     return wrap;
   }
@@ -549,7 +588,31 @@
       '.sa-preview-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9999;display:flex;align-items:center;gap:10px;max-width:94vw;padding:8px 8px 8px 14px;border-radius:999px;background:#171a21;color:#fff;border:2px solid var(--sa-gate-color,#ff2e63);box-shadow:0 10px 34px rgba(0,0,0,.6);font:700 13px system-ui,sans-serif;white-space:nowrap}' +
       '.sa-preview-banner button{cursor:pointer;padding:7px 12px;border:0;border-radius:999px;background:#ff2e63;color:#fff;font-weight:800}' +
       '.sa-premium-panel button{cursor:pointer;padding:7px 12px;border-radius:8px;border:0;' +
-      'background:linear-gradient(135deg,#e8a56b,#cd7f32);color:#111318;font-weight:700}';
+      'background:linear-gradient(135deg,#e8a56b,#cd7f32);color:#111318;font-weight:700}' +
+      /* Light mode (html[data-mode=light] from header switch; tokens flip via color-scheme):
+         tier tint over a light base, dark ink, readable header/cards/popups. Dark rules above unchanged. */
+      ':root[data-mode=light]{background:#f7f5f2}' +
+      ':root[data-mode=light] body.sa-tier-bronze{background-color:#faf3ea;background-image:radial-gradient(1100px 520px at 50% -120px,rgba(205,127,50,.34),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(160,90,35,.20),transparent 65%)}' +
+      ':root[data-mode=light] body.sa-tier-silver{background-color:#f2f4f7;background-image:radial-gradient(1100px 520px at 50% -120px,rgba(120,135,155,.30),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(150,160,180,.22),transparent 65%)}' +
+      ':root[data-mode=light] body.sa-tier-gold{background-color:#fdf8e3;background-image:radial-gradient(1100px 520px at 50% -120px,rgba(255,190,0,.34),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(255,150,0,.20),transparent 65%)}' +
+      ':root[data-mode=light] body.sa-tier-platinum{background-color:#edf7fd;background-image:radial-gradient(1100px 520px at 50% -120px,rgba(70,170,230,.32),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(90,160,220,.22),transparent 65%)}' +
+      ':root[data-mode=light] body.sa-tier-mod{background-color:#faf0f7;background-image:radial-gradient(1100px 540px at 18% -120px,rgba(123,47,247,.28),transparent 65%),radial-gradient(900px 460px at 92% -80px,rgba(255,46,99,.24),transparent 65%),radial-gradient(800px 420px at 100% 110%,rgba(255,46,99,.14),transparent 65%)}' +
+      ':root[data-mode=light] .pf-hero{color:#111318}' +
+      ':root[data-mode=light] body.sa-tier-silver .pf-hero{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(192,192,192,.28) 45%,rgba(255,255,255,.94) 78%)}' +
+      ':root[data-mode=light] body.sa-tier-gold .pf-hero{background:linear-gradient(135deg,rgba(255,240,170,.9),rgba(255,200,40,.28) 42%,rgba(255,255,255,.94) 78%)}' +
+      ':root[data-mode=light] body.sa-tier-platinum .pf-hero{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(127,212,255,.30) 45%,rgba(255,255,255,.95) 80%)}' +
+      ':root[data-mode=light] body.sa-tier-mod .pf-hero{background:linear-gradient(135deg,rgba(210,170,255,.55),rgba(255,150,190,.34) 48%,rgba(255,255,255,.94) 82%)}' +
+      ':root[data-mode=light] .sa-lock-overlay{background:color-mix(in srgb,var(--sa-gate-color,#ffd60a) 18%,rgba(255,255,255,.62));color:#111318}' +
+      ':root[data-mode=light] .sa-gate-compact .sa-lock-overlay{background:color-mix(in srgb,var(--sa-gate-color,#ffd60a) 14%,transparent)}' +
+      ':root[data-mode=light] .sa-locked-popup{background:rgba(240,242,245,.72)}' +
+      ':root[data-mode=light] .sa-locked-card{color:#111318;background:linear-gradient(160deg,color-mix(in srgb,var(--sa-gate-color) 26%,#ffffff),#ffffff 62%);box-shadow:0 24px 80px rgba(20,24,32,.28),0 0 42px color-mix(in srgb,var(--sa-gate-color) 45%,transparent)}' +
+      ':root[data-mode=light] .sa-locked-card input{border-color:#b9c0ca;background:#ffffff;color:#111318}' +
+      ':root[data-mode=light] .sa-locked-close{background:rgba(17,19,24,.08);color:#111318}' +
+      ':root[data-mode=light] .sa-popup-closebtn{border-color:#b9c0ca;color:#111318}' +
+      ':root[data-mode=light] .sa-premium-panel{background:#ffffff;color:#111318;box-shadow:0 8px 30px rgba(20,24,32,.22)}' +
+      ':root[data-mode=light] .sa-premium-panel input{border-color:#b9c0ca;background:#ffffff;color:#111318}' +
+      ':root[data-mode=light] .sa-preview-btn{border-color:#b9c0ca;color:#111318}' +
+      ':root[data-mode=light] .sa-preview-banner{background:#ffffff;color:#111318;box-shadow:0 10px 34px rgba(20,24,32,.25)}';
     document.head.appendChild(st);
   }
   function makeBadge(on, extra) {

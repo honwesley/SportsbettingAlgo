@@ -77,6 +77,11 @@ const P = require('../js/core/premium.js');
   r = await P.autoUnlockFromCache();
   assert.strictEqual(r.ok, true); assert.strictEqual(P.premiumTier(), 'silver');
   delete store['sa-profile']; P.lockPremium();
+  // Bronze -> Silver locked popup: passkey/account prompt, no tier code.
+  const premiumSrc = fs.readFileSync(path.join(__dirname, '..', 'js/core/premium.js'), 'utf8');
+  assert(premiumSrc.includes("minTier === 'silver' && cur === 'bronze'"), 'silver-from-bronze branch');
+  assert(premiumSrc.includes('Upload passkey JSON') && premiumSrc.includes('Create account'), 'silver popup buttons');
+  assert(premiumSrc.includes('Enter the code the mod gave you'), 'higher tiers keep code input');
   assert.strictEqual(typeof P.showLockedPopup, 'function'); assert.strictEqual(typeof P.showTierPanel, 'function'); assert.strictEqual(typeof P.togglePanel, 'function'); assert.strictEqual(typeof P.gate, 'function'); assert.strictEqual(typeof P.applyGates, 'function');
   assert.strictEqual(P.gate(null,'platinum'), false);
   console.log('premium: all passed');
