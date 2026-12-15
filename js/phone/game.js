@@ -4,12 +4,12 @@
 //    the lab and Live Picks; one look, so check the price before you bet). Log opens a box with the line, odds and stake,
 //    filled in from the model (Kelly stake) and all changeable.
 //  · the lines in a small grid: spread, total, moneyline (DraftKings live once it starts, else pregame)
-//  · your bets on this game, each with its live stats underneath (score → model → live lines → your bets → stats)
+//  · your bets on this game, then live player stats from the box score (score → model → live lines → your bets → player stats)
 // Refreshes every 20 seconds while the game is live and the page is visible.
 {
 const{$,esc,readS,logo,short,status,lines,teamUrl}=PH;
 const q=new URLSearchParams(location.search),SP=q.get('sp')||'',ID=q.get('id')||'',DAY=q.get('d')||GL.today();
-const X={g:null,r:null,lo:null,out:null,err:'',at:0,busy:false};
+const X={g:null,r:null,lo:null,out:null,box:null,err:'',at:0,busy:false};
 const pct=p=>isFinite(p)?(p*100).toFixed(1)+'%':'—';
 const pr=p=>{if(!(p>0&&p<1))return '—';const f=readS().fmt||'prob';return f==='am'&&typeof toAm==='function'?toAm(p):f==='dec'?(1/p).toFixed(2):pct(p)};
 const pts=p=>isFinite(p)?(p>=0?'+':'−')+Math.abs(p*100).toFixed(1):'—';
@@ -28,7 +28,7 @@ async function load(fresh){if(X.busy)return;X.busy=true;
   if(g.st==='in'||g.st==='post'||!X.lo){
    if(SP==='mma'){const f=await GL.mmaLive(g,true).catch(()=>null);if(f){X.r=f.r;X.lo=f.lo}}
    else{const[sum,od]=await Promise.all([g.st!=='pre'?fetch(GL.SUMMARY(SP)+encodeURIComponent(ID),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null):null,GL.odds(SP,ID).catch(()=>null)]);
-    if(sum&&typeof LV!=='undefined'){const r=LV.parse(sum,SP);if(r)X.r=r}if(od)X.lo=od}}
+    if(sum){X.box=sum.boxscore||null;if(typeof LV!=='undefined'){const r=LV.parse(sum,SP);if(r)X.r=r}}if(od)X.lo=od}}
   X.out=null;
   if(g.st==='in'&&X.lo&&X.lo.live&&typeof SCAN!=='undefined'){const r=X.r||{state:'in',hs:g.h.score,as:g.a.score,period:g.per,clock:g.clock,half:g.half};
    try{X.out=SCAN.run(SP,r,g.o||X.lo.pre||{},X.lo.live,SCAN.settings(readS()),{h:GL.name(g.h,SP),a:GL.name(g.a,SP)})}catch(e){X.out=null}}
@@ -114,6 +114,21 @@ function betsCard(){if(typeof BT==='undefined')return '';const L=BT.load().filte
   const stats=!r&&X.g&&X.g.st==='in'&&typeof LS!=='undefined'?LS.chips(b,{sp:SP,g:X.g,r:X.r,lo:X.lo,out:X.out},X.g):[];
   return `<li class="pk-r"><span class="pk-l"><b>${esc(b.label||'Bet')}</b><small>${money(+b.stake||0)} at ${esc(pr(b.cost))}</small></span>${r?`<span class="pb-res pb-${esc(r)}">${r==='win'?'W':r==='loss'?'L':r==='push'?'P':'—'}</span><span class="nw-fig ${p>0?'pos':p<0?'neg':''}">${p>0?'+':''}${money(p)}</span>`:'<span class="nw-fig"><small>Open</small></span>'}${stats.length?`<span class="pb-live">${stats.map(s=>`<i>${esc(s)}</i>`).join('')}</span>`:''}</li>`}).join('')}</ul></section>`}
 
+// player stats from the ESPN box score, under your bets: each team's top players by the headline stat
+function playerCard(g){const teams=X.box&&X.box.players;if(!Array.isArray(teams)||!teams.length||g.st==='pre')return '';
+ const key={nba:'PTS',cbb:'PTS',nfl:'YDS',cfb:'YDS',nhl:'G',mlb:'H'}[SP]||'PTS';
+ const side=(t,abbr)=>{const st=(t.statistics||[])[0];if(!st||!Array.isArray(st.athletes))return '';
+  const names=st.names||st.labels||[],ki=names.indexOf(key);
+  const rows=st.athletes.filter(a=>a.athlete&&Array.isArray(a.stats)&&a.stats.length)
+   .map(a=>({n:a.athlete.shortName||a.athlete.displayName||'',s:a.stats,v:ki>=0?parseFloat(a.stats[ki])||0:0}))
+   .sort((x,y)=>y.v-x.v).slice(0,5);
+  if(!rows.length)return '';
+  const cols=names.slice(0,6);
+  return `<h3 class="pgm-ps-t">${esc(abbr)}</h3><table class="pgm-lines pgm-ps"><thead><tr><th></th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${esc(r.n)}</td>${cols.map((c,i)=>`<td>${esc(r.s[i]??'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`};
+ const html=teams.map((t,i)=>side(t,(i===0?g.a:g.h).abbr||(t.team&&t.team.abbreviation)||'')).join('');
+ return html?`<section class="pg-grp pgm-card pgm-mini" data-sec="Player stats"><h2>Player stats<small>live box score</small></h2>${html}</section>`:''}
+
 function render(){const g=X.g,box=$('gm');
  // don't redraw under your thumb while you type a stake
  const ae=document.activeElement,typing=ae&&ae.tagName==='INPUT'&&ae.closest('.pgm-log');if(typing){X.pending=true;return}X.pending=false;
@@ -121,7 +136,7 @@ function render(){const g=X.g,box=$('gm');
  if(!g){box.innerHTML=X.err?`<p class="nw-empty pg-msg">${esc(X.err)}</p><p class="pk-foot"><a href="./#games">All games ›</a></p>`:'<div class="ph-skel" aria-busy="true" aria-label="Loading the game"><section class="pgm-board sk-board"><i class="sk sk-c sk-big"></i><i class="sk sk-m"></i><i class="sk sk-c sk-big"></i></section><section class="pg-grp pgm-card"><h2><i class="sk sk-h"></i></h2><i class="sk sk-bar"></i><i class="sk sk-line"></i><i class="sk sk-line"></i></section></div>';return}
  document.title=`${short(g.a,SP)} at ${short(g.h,SP)} · Sports Algo`;
  const fol=$('gmFol'),on=GL.isFollowed(SP,g.id);fol.hidden=SP==='mma';fol.setAttribute('aria-pressed',on);fol.classList.toggle('on',on);fol.setAttribute('aria-label',on?'Stop following this game':'Follow this game');
- box.innerHTML=board(g)+modelCard(g)+linesCard(g)+betsCard()+
+ box.innerHTML=board(g)+modelCard(g)+linesCard(g)+betsCard()+playerCard(g)+
   `${X.err?`<p class="pg-none">${esc(X.err)}</p>`:''}`;
 }
 $('gm').addEventListener('input',e=>{const li=e.target.closest('.pgm-line');if(li&&e.target.dataset.f){X.typed=X.typed||{};X.typed[li.dataset.key+':'+e.target.dataset.f]=e.target.value}});

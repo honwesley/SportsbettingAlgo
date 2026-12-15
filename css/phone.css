@@ -397,3 +397,7 @@ body.ph{--tabgap:10px;padding-bottom:calc(var(--tabh) + var(--safe-b) + var(--ta
 .ph .ph-sheet{bottom:calc(var(--tabh) + var(--safe-b) + var(--tabgap) + 12px)}
 @media(min-width:700px){.ph .ph-tabs{left:50%;right:auto;width:560px;transform:translateX(-50%);border-radius:30px;border-bottom:1px solid color-mix(in srgb,var(--white) 14%,transparent)}}
 @media(prefers-reduced-motion:reduce){.ph .ph-pill{transition:none}}
+
+/* player stats card (phone game page, under your bets) */
+.pgm-ps-t{margin:.7em 0 .2em;font-size:.85em;opacity:.75}
+.pgm-ps td:first-child{text-align:left;white-space:nowrap}
