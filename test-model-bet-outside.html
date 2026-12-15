@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Straddle · Sports Algo Building Site</title>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=20261215d">
+<link rel="stylesheet" href="css/styles.css?v=20261215e">
 <style>
 .tm{--gold:#ffd60a;--green:#2ecc71;--red:#ff5a52;--blue:#5aa0ff;--line:rgba(150,150,175,.32);--surf:rgba(150,150,175,.07);--surf2:rgba(150,150,175,.12);
  max-width:980px;margin:0 auto;padding:28px 18px 72px;box-sizing:border-box}
@@ -142,73 +142,44 @@ input[type=range]{width:100%;height:48px;accent-color:var(--gold);cursor:pointer
 .split{height:26px;border-radius:9px}.split div{font-size:12px}.note{font-size:11.5px;line-height:1.4}
 .graphcard h3{font-size:16px}.legend{gap:5px;margin:7px 0 3px}.legend span{padding:3px 7px;font-size:11px}.gtiles{gap:6px;margin-top:7px}.gtile{padding:7px 8px;border-radius:9px}.gtile b{font-size:clamp(15px,2vw,18px)}.edgeText{font-size:13.5px;line-height:1.4;margin-top:8px}
 .biglog{margin-top:10px;padding:10px;font-size:14px;border-radius:10px}.tools{gap:6px;margin-top:7px}.tools button{padding:8px;font-size:12.5px}.logh{margin:12px 0 6px}.logitem{padding:8px 10px;font-size:12.5px}
-@media(min-width:1024px){
-.tm{max-width:none;width:100%;margin:0;padding:10px 18px 24px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:start}
-.tm>*{grid-column:1/-1;margin-top:0;min-width:0}
-.tm>.eyebrow{margin-bottom:-6px}.tm>h1{font-size:34px;margin:0}.tm>.sub{max-width:none}
-/* inputs on both sides, verdict + graph displays centered */
-.tm>.stepcard:nth-child(4){grid-column:1/4;grid-row:4}
-.tm>.stepcard:nth-child(4) .gamecards{grid-template-columns:1fr}
-.tm>.stepcard:nth-child(4) .fields{grid-template-columns:1fr}
-.tm>.stepcard:nth-child(5){grid-column:1/4;grid-row:5}
-.tm>.stepcard:nth-child(7){grid-column:1/4;grid-row:6}
-.tm>.stepcard:nth-child(7) .fields{grid-template-columns:1fr 1fr}
-.tm>.out{grid-column:4/10;grid-row:4/6}
-.tm>.graphcard{grid-column:4/10;grid-row:6/10}
-.tm>.stepcard:nth-child(6){grid-column:10/13;grid-row:4/6}
-.tm>.stepcard:nth-child(6) .row{grid-template-columns:1fr}
-.tm>.biglog{grid-column:10/13;grid-row:6;align-self:start}
-.tm>.tools{grid-column:10/13;grid-row:7;margin-top:-4px}
-.tm>.logh{grid-column:10/13;grid-row:8;margin:0}
-.tm>.loglist{grid-column:10/13;grid-row:9}
-.gamecards{gap:7px}.fields{grid-template-columns:repeat(3,minmax(0,1fr))}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat .k{font-size:9px}.stat .v{font-size:15px}
-#edgeGraph{height:250px}
-.gtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media(min-width:1600px){.tm{padding-left:24px;padding-right:24px}#edgeGraph{height:280px}}
-
-/* fixed one-window desktop: 1+4 left, verdict over graph center, 2+3 right */
+/* flow columns: wrappers in normal flow, nothing absolutely positioned, never overlap */
+.tm{display:flex;flex-direction:column}
+.cols,.col{display:contents}
+.tm>.eyebrow{order:0}.tm>h1{order:1}.tm>.sub{order:2}
+.s1{order:3}.s2{order:4}.s3{order:5}.s4{order:6}.out{order:7}.graphcard{order:8}.biglog{order:9}.tools{order:10}.logh{order:11}.loglist{order:12}
 @media(min-width:1024px){
 html,body{height:100%;overflow:hidden}
 body{display:flex;flex-direction:column;height:100dvh}
-header.top{flex:0 0 auto;position:relative}
-.tm{flex:1 1 auto;min-height:0;height:auto;padding:6px 12px 8px;gap:7px;
- grid-template-columns:minmax(260px,3.1fr) minmax(0,6fr) minmax(260px,3.1fr);
- grid-template-rows:13px 29px 17px minmax(0,1.18fr) minmax(0,.82fr) minmax(0,1fr) auto auto minmax(0,.5fr)}
-.tm>.eyebrow{grid-column:1/-1;grid-row:1;margin:0;font-size:10px}
-.tm>h1{grid-column:1/-1;grid-row:2;font-size:29px;line-height:1;margin:0}
-.tm>.sub{grid-column:1/-1;grid-row:3;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm>.stepcard,.tm>.out,.tm>.graphcard{min-height:0;overflow:auto;scrollbar-width:thin;margin:0}
-.tm>.stepcard:nth-child(4){grid-column:1;grid-row:4/6} /* 1 game */
-.tm>.stepcard:nth-child(7){grid-column:1;grid-row:6/10} /* 4 stake */
-.tm>.out{grid-column:2;grid-row:4/6;padding:9px 11px}
-.tm>.graphcard{grid-column:2;grid-row:6/10;padding:9px 11px;display:flex;flex-direction:column;overflow:hidden}
-.tm>.stepcard:nth-child(5){grid-column:3;grid-row:4} /* 2 X */
-.tm>.stepcard:nth-child(6){grid-column:3;grid-row:5/7} /* 3 prices */
-.tm>.stepcard:nth-child(6) .row{grid-template-columns:1fr}
-.tm>.biglog{grid-column:3;grid-row:7;margin:0;padding:8px}
-.tm>.tools{grid-column:3;grid-row:8;margin:0}
-.tm>.logh{display:none}
-.tm>.loglist{grid-column:3;grid-row:9;min-height:0;overflow:auto;align-content:start}
-.tm>.stepcard:nth-child(4) .gamecards{grid-template-columns:1fr;gap:6px}
-.tm>.stepcard:nth-child(4) .gcustom{min-height:40px}
-.tm>.stepcard:nth-child(4) .fields{grid-template-columns:1fr 1fr}
-.tm>.stepcard:nth-child(4) .fields label:first-child{grid-column:1/-1}
-.tm>.stepcard:nth-child(7) .fields{grid-template-columns:1fr 1fr}
+header.top{flex:0 0 auto}
+.tm{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:6px 12px 8px;gap:3px}
+.tm>.eyebrow{flex:0 0 auto;margin:0;font-size:10px}
+.tm>h1{flex:0 0 auto;font-size:29px;line-height:1;margin:0}
+.tm>.sub{flex:0 0 auto;font-size:12px;line-height:1.35;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cols{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(250px,3fr) minmax(0,6.2fr) minmax(250px,3fr);gap:8px;align-items:stretch;margin-top:5px}
+.col{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding-right:2px}
+.col>*{flex:0 0 auto;margin:0;min-width:0}
+.col-center{overflow:hidden;padding-right:0}
+.col-center>.out{flex:0 1 auto;min-height:0;overflow-y:auto;padding:9px 11px;scrollbar-width:thin}
+.col-center>.graphcard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:9px 11px}
+.gwrap{flex:1 1 auto;min-height:110px}
+#edgeGraph{width:100%;height:100%;min-height:110px}
+.s1 .gamecards{grid-template-columns:1fr;gap:6px}
+.s1 .gcustom{min-height:40px}
+.s1 .fields{grid-template-columns:1fr 1fr}
+.s1 .fields label:first-child{grid-column:1/-1}
+.s4 .fields{grid-template-columns:1fr 1fr}
+.s3 .row{grid-template-columns:1fr}
 .shead{margin-bottom:6px}.shead h2{font-size:14px}.shead p{font-size:11px}
 .verdict{font-size:36px}.evhero{flex-basis:170px;padding:6px 9px}.evhero b{font-size:24px}.evhero small{font-size:11px}
 .headline{font-size:12.5px;margin:6px 0 0}.barwrap{margin:7px 0 0}.track{height:11px}
 .stats{margin:7px 0;gap:5px}.stat{padding:5px 7px}.stat .v{font-size:14px}
 .split{height:22px}.out .note{font-size:10.5px;margin-top:5px}
-.graphcard h3{font-size:15px}.graphcard>.note{display:none}.legend{margin:5px 0 2px}
-.gwrap{flex:1 1 auto;min-height:0}
-#edgeGraph{height:100%;min-height:150px}
-.gtiles{margin-top:6px}.gtile{padding:5px 7px}.gtile b{font-size:15px}.gtile small{font-size:10.5px}
-.edgeText{font-size:12px;margin-top:6px}
+.graphcard h3{font-size:15px;flex:0 0 auto}.graphcard>.note{display:none}.legend{flex:0 0 auto;margin:5px 0 2px}
+.gtiles{flex:0 0 auto;margin-top:6px}.gtile{padding:5px 7px}.gtile b{font-size:15px}.gtile small{font-size:10.5px}
+.edgeText{flex:0 0 auto;font-size:12px;margin-top:6px}
+.logh{display:none}
 .logitem{padding:7px 9px;font-size:11.5px}
 }
-@media(min-width:1600px){#edgeGraph{height:100%}}
 </style></head>
 <body class="home sa-building">
 <header class="top" id="top">
@@ -220,7 +191,9 @@ header.top{flex:0 0 auto;position:relative}
 <h1>The Straddle</h1>
 <p class="sub">Bet <b>Over listed+X</b> and <b>Under listed−X</b>. You win if the final total lands <b>outside</b> the band. Fair outside prob: empirical closing totals, 2016+, n=13,221 (SD 18.05). Verdict and EV are <b>fee-inclusive</b>.</p>
 
-<section class="stepcard">
+<div class="cols">
+<div class="col col-left">
+<section class="stepcard s1">
  <div class="shead"><div class="snum">1</div><div><h2>Pick today's game</h2><p>One tap sets the game and listed total.</p></div></div>
  <div class="gamecards" id="games">
   <button type="button" class="gcard on" data-game="SA @ CLE" data-total="225.5" style="--c1:#8a94a6;--c2:#860038" aria-pressed="true">
@@ -242,7 +215,46 @@ header.top{flex:0 0 auto;position:relative}
  </div>
 </section>
 
-<section class="stepcard">
+<section class="stepcard s4">
+ <div class="shead"><div class="snum">4</div><div><h2>Stake &amp; fees</h2><p>Fees decide the verdict — set Gold correctly.</p></div></div>
+ <div class="seg" id="stakeseg" style="margin-top:0">
+  <button type="button" data-stake="25">$25</button>
+  <button type="button" data-stake="50">$50</button>
+  <button type="button" data-stake="100" class="on">$100</button>
+ </div>
+ <div class="fields">
+  <label>Total stake $<input id="stake" type="number" step="1" value="100" inputmode="decimal"></label>
+  <label>Bankroll $ (Kelly)<input id="bank" type="number" step="1" value="1000" inputmode="decimal"></label>
+  <label>Robinhood Gold?<select id="gold"><option value="0">No — fee k=10%</option><option value="1" selected>Yes — fee k=5%</option></select></label>
+  <label>Exchange fee?<select id="exfees"><option value="1">Include ($0.01/contract)</option><option value="0">Exclude</option></select></label>
+ </div>
+</section>
+
+</div>
+<div class="col col-center">
+<div class="out" id="out" aria-live="polite"></div>
+
+<section class="graphcard" aria-label="Edge by X graph">
+ <h3>Where is the edge? Fair cost vs your cost, by X</h3>
+ <p class="note" style="margin:0">X = points away from the listed total · Y = combined cost %. The green <b>fair (true) curve</b> is how often the final total actually lands outside ±X. Your cost is a flat line — <b>where the fair curve is above your cost, you have an edge</b> (shaded). Hover or tap the graph for values at any X.</p>
+ <div class="legend">
+  <span><i style="background:#2ecc71"></i>Fair / true outside %</span>
+  <span><i style="background:#2ecc71;opacity:.45"></i>TAKE line (fair − 2)</span>
+  <span><i style="background:#ff5a52"></i>Your true cost (incl. fees)</span>
+  <span><i style="background:#ffd60a"></i>Market combined (pre-fee)</span>
+ </div>
+ <div class="gwrap">
+  <svg id="edgeGraph" viewBox="0 0 720 430" role="img" aria-label="Graph of fair outside probability and combined cost versus X"></svg>
+  <div id="gtip" role="status"></div>
+ </div>
+ <div class="gtiles" id="graphTiles"></div>
+ <p class="edgeText" id="edgeText"></p>
+ <p class="note">Your cost line is flat at the prices you entered. In real life leg prices change when X changes (smaller X = pricier legs), so other X values mean “what if I could still get this combined price there?” — re-enter real prices at each X. Fees: commission min(k·p·(1−p), $0.01) per contract (k=10%, 5% Gold), rounded up to $0.01, + $0.01 exchange per contract per leg. No NFA on event contracts. Source: Robinhood event-contracts overview + RHD fee schedule (see robinhood-fees/FEES.md).</p>
+</section>
+
+</div>
+<div class="col col-right">
+<section class="stepcard s2">
  <div class="shead"><div class="snum">2</div><div><h2>Pick X — how far outside?</h2><p>Drag the slider.</p></div></div>
  <div class="xbig"><div class="xv">X = <span id="xVal">10</span></div>
   <div class="xo">lands outside<b id="xOutside">56.8%</b>of the time</div></div>
@@ -252,7 +264,7 @@ header.top{flex:0 0 auto;position:relative}
  <div class="fields"><label>X (points)<input id="x" type="number" min="0" max="25" step="1" value="10" inputmode="numeric" pattern="[0-9]*"></label></div>
 </section>
 
-<section class="stepcard">
+<section class="stepcard s3">
  <div class="shead"><div class="snum">3</div><div><h2>Enter the two alternate prices</h2><p>From Robinhood. Cheaper than fair is better.</p></div></div>
  <div class="row">
   <section class="leg">
@@ -274,41 +286,6 @@ header.top{flex:0 0 auto;position:relative}
  </div>
 </section>
 
-<section class="stepcard">
- <div class="shead"><div class="snum">4</div><div><h2>Stake &amp; fees</h2><p>Fees decide the verdict — set Gold correctly.</p></div></div>
- <div class="seg" id="stakeseg" style="margin-top:0">
-  <button type="button" data-stake="25">$25</button>
-  <button type="button" data-stake="50">$50</button>
-  <button type="button" data-stake="100" class="on">$100</button>
- </div>
- <div class="fields">
-  <label>Total stake $<input id="stake" type="number" step="1" value="100" inputmode="decimal"></label>
-  <label>Bankroll $ (Kelly)<input id="bank" type="number" step="1" value="1000" inputmode="decimal"></label>
-  <label>Robinhood Gold?<select id="gold"><option value="0">No — fee k=10%</option><option value="1">Yes — fee k=5%</option></select></label>
-  <label>Exchange fee?<select id="exfees"><option value="1">Include ($0.01/contract)</option><option value="0">Exclude</option></select></label>
- </div>
-</section>
-
-<div class="out" id="out" aria-live="polite"></div>
-
-<section class="graphcard" aria-label="Edge by X graph">
- <h3>Where is the edge? Fair cost vs your cost, by X</h3>
- <p class="note" style="margin:0">X = points away from the listed total · Y = combined cost %. The green <b>fair (true) curve</b> is how often the final total actually lands outside ±X. Your cost is a flat line — <b>where the fair curve is above your cost, you have an edge</b> (shaded). Hover or tap the graph for values at any X.</p>
- <div class="legend">
-  <span><i style="background:#2ecc71"></i>Fair / true outside %</span>
-  <span><i style="background:#2ecc71;opacity:.45"></i>TAKE line (fair − 2)</span>
-  <span><i style="background:#ff5a52"></i>Your true cost (incl. fees)</span>
-  <span><i style="background:#ffd60a"></i>Market combined (pre-fee)</span>
- </div>
- <div class="gwrap">
-  <svg id="edgeGraph" viewBox="0 0 720 430" role="img" aria-label="Graph of fair outside probability and combined cost versus X"></svg>
-  <div id="gtip" role="status"></div>
- </div>
- <div class="gtiles" id="graphTiles"></div>
- <p class="edgeText" id="edgeText"></p>
- <p class="note">Your cost line is flat at the prices you entered. In real life leg prices change when X changes (smaller X = pricier legs), so other X values mean “what if I could still get this combined price there?” — re-enter real prices at each X. Fees: commission min(k·p·(1−p), $0.01) per contract (k=10%, 5% Gold), rounded up to $0.01, + $0.01 exchange per contract per leg. No NFA on event contracts. Source: Robinhood event-contracts overview + RHD fee schedule (see robinhood-fees/FEES.md).</p>
-</section>
-
 <button class="biglog" id="log" type="button">Log this test entry</button>
 <div class="tools">
  <button id="exp" type="button">Export log JSON</button>
@@ -316,6 +293,8 @@ header.top{flex:0 0 auto;position:relative}
 </div>
 <h2 class="logh">Forward-test log (this browser)</h2>
 <div class="loglist" id="logOut"></div>
+</div>
+</div>
 </main>
 <script src="wesley-tests/bet-outside-totals/model.js"></script>
 <script src="robinhood-fees/fees.js"></script>
