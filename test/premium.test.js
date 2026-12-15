@@ -84,5 +84,13 @@ const P = require('../js/core/premium.js');
   assert(premiumSrc.includes('Enter the code the mod gave you'), 'higher tiers keep code input');
   assert.strictEqual(typeof P.showLockedPopup, 'function'); assert.strictEqual(typeof P.showTierPanel, 'function'); assert.strictEqual(typeof P.togglePanel, 'function'); assert.strictEqual(typeof P.gate, 'function'); assert.strictEqual(typeof P.applyGates, 'function');
   assert.strictEqual(P.gate(null,'platinum'), false);
+  // Parlays are Platinum, not Gold.
+  assert(premiumSrc.includes('Parlays are Platinum everywhere'), 'parlays platinum');
+  assert(!premiumSrc.includes('\\uD83D\\uDD12'), 'no lock icon anywhere');
+  assert(premiumSrc.includes('.sa-lock-ic{display:none!important}'), 'legacy lock icon hidden');
+  assert(!premiumSrc.includes("dataset.tier = 'gold'; el.dataset.tierLabel = 'Parlays'"), 'no gold parlay gate');
+  const labSrc = fs.readFileSync(path.join(__dirname, '..', 'lab.html'), 'utf8');
+  assert(labSrc.includes('id="plCard" data-tier="platinum"'), 'parlay card platinum');
+  assert(!labSrc.includes('data-tier="gold" data-tier-label="Parlays"'), 'no gold parlay in lab');
   console.log('premium: all passed');
 })().catch(e => { console.error(e); process.exit(1); });

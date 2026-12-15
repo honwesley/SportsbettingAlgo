@@ -16,7 +16,7 @@ Wesley tier spec (2026-12-15):
   picks, create your own brackets (Make your picks). NOT player props
   rating (Platinum). Recommended bets, Sports Betting Guide and YouTube
   Videos also Gold. Parlays (builder, recommended
-  parlays, Add-to-parlay) Gold; Every Listed Bet Priced table, Line
+  parlays, Add-to-parlay) Platinum; Every Listed Bet Priced table, Line
   Checks, and Original vs Live vs Model sections Gold.
 - **Platinum = all access except model testing.** Main distinction: own
   bets can be logged (profile/bet tracker/log buttons Platinum; lower
@@ -69,7 +69,7 @@ Spreadsheet abandoned — Wesley dictates tiers in chat.
 | MMA fight bets — method of victory, round betting boards | Lab (MMA) | Gold | |
 | MLB live model (runners/outs), NHL power-play model, football possession value | Lab | Silver–Gold | League models |
 | Where to bet links (Robinhood / Polymarket US / Kalshi) | Lab | Bronze | Outbound links only |
-| Parlays — builder, recommended parlays, Add-to-parlay legs/cards | Lab `#plCard`, desktop+mobile dynamic | Gold | Logging a parlay: Platinum (bet logging) |
+| Parlays — builder, recommended parlays, Add-to-parlay legs/cards | Lab `#plCard`, desktop+mobile dynamic | Platinum | Logging a parlay: Platinum (bet logging) |
 | Every Listed Bet, Priced table | Lab `#tblSec` | Gold | |
 | Line Checks | Lab `#checksSec` | Gold | |
 | Original vs Live vs Model | Lab `#ladSec` | Gold | |
@@ -115,6 +115,6 @@ Spreadsheet abandoned — Wesley dictates tiers in chat.
 
 - **Bronze (default, no passkey required):** games/scores, standings, F1, settings, mobile app, where-to-bet links. No brackets/schedules/roster/guides.
 - **Silver (auto-granted on profile JSON upload/load):** Bronze + league guides, live Lab (no recommended bets), bracket viewing, team schedules/roster/schedule page, Lab projections, player stats, My Teams.
-- **Gold:** Silver + Live Picks, Rate a Line, own picks, create own brackets, recommended bets, Sports Betting Guide, YouTube Videos, Model page paper picks/CLV, staking settings, MMA fight boards, bet sync, parlays, Every Listed Bet Priced, Line Checks, Original vs Live vs Model. Not player props rating.
-- **Platinum:** all access except model testing; own bet logging/profile tracker, player props rating, NBA pregame model picks, live re-evaluation, derived ML/upset, halftime projection, alerts, Save and Load, Quick Entry.
+- **Gold:** Silver + Live Picks, Rate a Line, own picks, create own brackets, recommended bets, Sports Betting Guide, YouTube Videos, Model page paper picks/CLV, staking settings, MMA fight boards, bet sync, Every Listed Bet Priced, Line Checks, Original vs Live vs Model. Not player props rating.
+- **Platinum:** all access except model testing; own bet logging/profile tracker, player props rating, NBA pregame model picks, live re-evaluation, derived ML/upset, halftime projection, alerts, Save and Load, Quick Entry, parlays.
 - **Mod:** everything incl. Test Models/The Straddle, code/tier admin, recorder, research/backtests, private data, docs.

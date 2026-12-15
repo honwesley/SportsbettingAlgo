@@ -249,7 +249,7 @@
 
 
 
-  // --- Tier gating: locked cards opaque/blurred + lock + tier color ---
+  // --- Tier gating: locked cards opaque/blurred + tier badge/color, NO lock icon anywhere ---
   // Usage: Premium.gate(el,'platinum','The Straddle') or data-tier="gold"
   // data-tier-label="Live Picks" in HTML. Mod sees all. Click opens unlock.
   function gate(el, minTier, label) {
@@ -259,8 +259,8 @@
     if (label) el.dataset.tierLabel = label;
     return applyGate(el);
   }
-  // Small buttons/pills/links: NO lock icon — tier border/tint + small
-  // tier badge only. Lock icon only on large cards / full-page gates.
+  // NO lock icon on anything (buttons, cards, full-page gates):
+  // tier border/tint + tier badge/label only.
   function sizeGate(el) {
     if (!el || !el.classList.contains('sa-locked')) return;
     var r = el.getBoundingClientRect ? el.getBoundingClientRect() : {height:0,width:0};
@@ -275,7 +275,7 @@
     } catch (e) {}
     var compact = force || h < 84;
     el.classList.toggle('sa-gate-compact', compact);
-    el.classList.toggle('sa-gate-nolock', compact);
+    el.classList.add('sa-gate-nolock');
     el.classList.toggle('sa-gate-tiny', compact && w > 0 && w < 170);
   }
   function applyGate(el) {
@@ -302,8 +302,7 @@
       overlay.setAttribute('aria-label', el.title + '.');
       el.appendChild(overlay);
     }
-    overlay.innerHTML = '<span class="sa-lock-ic" aria-hidden="true">\uD83D\uDD12</span>' +
-      '<span class="sa-lock-tier">\u2605 ' + TIER_LABEL[minTier] + '</span>' +
+    overlay.innerHTML = '<span class="sa-lock-tier">\u2605 ' + TIER_LABEL[minTier] + '</span>' +
       '<span class="sa-lock-label">' + (el.dataset.tierLabel ? '' : '') + 'Locked \u2014 click to unlock</span>';
     if (el.dataset.tierLabel) overlay.lastChild.textContent = el.dataset.tierLabel;
     sizeGate(el);
@@ -399,7 +398,7 @@
     wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true');
     wrap.innerHTML = '<div class="sa-locked-card">' +
        '<button type="button" class="sa-locked-close" data-popup-close aria-label="Close">\u00d7</button>' +
-      '<div class="sa-locked-ic" aria-hidden="true">\uD83D\uDD12</div>' +
+      '<div class="sa-locked-ic" aria-hidden="true">\u2605</div>' +
       '<h2>You can\u2019t access this yet</h2>' +
       '<p class="sa-locked-label"></p>' +
       '<p>Requires <span class="sa-lock-tier">\u2605 ' + TIER_LABEL[minTier] + '</span></p>' +
@@ -484,24 +483,24 @@
     d.addEventListener('click', function(){ var fake=document.createElement('div'); fake.dataset.tier=spec[0]; fake.dataset.tierLabel=spec[1]; showLockedPopup(fake); });
     document.body.appendChild(d);
   }
-  // Parlays are Gold everywhere (builder, recommended parlays, cards,
+  // Parlays are Platinum everywhere (builder, recommended parlays, cards,
   // Add-to-parlay buttons) on desktop + mobile, incl. dynamic content.
-  // Logging a parlay stays Platinum (bet logging) where already gated.
+  // Logging a parlay is also Platinum (bet logging).
   function tagParlays(scope) {
     try {
       scope.querySelectorAll('[id*="parlay" i],[class*="parlay" i]').forEach(function (el) {
-        if (!el.dataset.tier && !/log/i.test(el.id || '')) { el.dataset.tier = 'gold'; el.dataset.tierLabel = el.dataset.tierLabel || 'Parlays'; }
+        if ((!el.dataset.tier || (el.dataset.tier==='gold' && /parlay/i.test(el.dataset.tierLabel||''))) && !/log/i.test(el.id || '')) { el.dataset.tier = 'platinum'; el.dataset.tierLabel = el.dataset.tierLabel || 'Parlays'; }
       });
       scope.querySelectorAll('button,a').forEach(function (el) {
         var t = (el.textContent || '').trim();
         if (/parlay/i.test(t) && !/^log/i.test(t) && !el.dataset.tier && !el.closest('[data-tier="platinum"],[data-tier="mod"]')) {
-          el.dataset.tier = 'gold'; el.dataset.tierLabel = 'Parlays';
+          el.dataset.tier = 'platinum'; el.dataset.tierLabel = 'Parlays';
         }
       });
       scope.querySelectorAll('h2,h3,h4').forEach(function (h) {
         if (/^\s*(recommended\s+)?parlays?\b/i.test(h.textContent || '')) {
           var card = h.closest('.card,.sec,section,article,li') || h.parentElement;
-          if (card && !card.dataset.tier) { card.dataset.tier = 'gold'; card.dataset.tierLabel = 'Parlays'; }
+          if (card && !card.dataset.tier) { card.dataset.tier = 'platinum'; card.dataset.tierLabel = 'Parlays'; }
         }
       });
     } catch (e) {}
@@ -581,7 +580,7 @@
       '.sa-locked{cursor:pointer!important;overflow:hidden!important;box-sizing:border-box!important;border:2px solid var(--sa-gate-color,#ffd60a)!important;box-shadow:0 0 0 1px var(--sa-gate-color,#ffd60a),0 0 18px color-mix(in srgb,var(--sa-gate-color,#ffd60a) 45%,transparent)!important}' +
       '.sa-locked>*:not(.sa-lock-overlay){opacity:.38!important;filter:blur(3px) saturate(.6)!important;pointer-events:none!important;user-select:none!important}' +
       '.sa-lock-overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;box-sizing:border-box;overflow:hidden;border-radius:inherit;background:color-mix(in srgb,var(--sa-gate-color,#ffd60a) 16%,rgba(10,12,16,.55));color:#fff;font:700 13px/1.25 system-ui,sans-serif;letter-spacing:.04em}' +
-      '.sa-lock-overlay .sa-lock-ic{flex:none;font-size:26px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}' +
+      '.sa-lock-ic{display:none!important}' +
       '.sa-lock-overlay .sa-lock-tier{flex:none;max-width:100%;box-sizing:border-box;padding:4px 10px;border-radius:999px;background:var(--sa-gate-color,#ffd60a);color:#111318;font-size:11px;line-height:1.2;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '.sa-lock-overlay .sa-lock-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       /* Compact: small buttons/pills/links (header Live Picks etc.) — one row, fits inside */ +
@@ -605,7 +604,7 @@
       '.sa-locked.sa-gate-platinum{--sa-gate-color:#7fd4ff}.sa-locked.sa-gate-mod{--sa-gate-color:#ff2e63}' +
       '.sa-locked.sa-gate-bronze{--sa-gate-color:#cd7f32}' +
       '@keyframes sa-lock-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}' +
-      '.sa-lock-shake{animation:sa-lock-shake .5s ease}.sa-lock-shake .sa-lock-ic{transform:scale(1.35)}' +
+      '.sa-lock-shake{animation:sa-lock-shake .5s ease}.sa-lock-shake .sa-lock-tier{transform:scale(1.12)}' +
       '.sa-locked-popup{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,7,10,.78);backdrop-filter:blur(8px);--sa-gate-color:#ffd60a}' +
       '.sa-locked-popup.sa-gate-silver{--sa-gate-color:#c0c0c0;--sa-gate-ink:#111318}.sa-locked-popup.sa-gate-gold{--sa-gate-color:#ffd60a;--sa-gate-ink:#111318}.sa-locked-popup.sa-gate-platinum{--sa-gate-color:#7fd4ff;--sa-gate-ink:#0b2233}.sa-locked-popup.sa-gate-mod{--sa-gate-color:#ff2e63;--sa-gate-ink:#fff}.sa-locked-popup.sa-gate-bronze{--sa-gate-color:#cd7f32;--sa-gate-ink:#1a1208}' +
       '.sa-locked-card button,.sa-locked-card input{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease}' +
