@@ -117,8 +117,11 @@ function nbaCard(g){if(SP!=='nba')return '';
  if(NBAP===null){NBAP={};fetch('../nba-picks.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{NBAP=(j&&j.picks)||{};render()}).catch(()=>{})}
  const p=NBAP[ID];if(!p)return '';
  const dir=p.side==='over'?'Over':'Under';
+ const predTot=p.open_total+p.correction;
+ const o=(g.st==='in'&&X.lo&&X.lo.live)||(X.lo&&X.lo.pre)||g.o||{},sp=GL.num(o.spH),curTot=GL.num(o.tot);
+ const fin=isFinite(sp)&&isFinite(curTot)?` · current ${g.st==='in'?'live':'market'} final <b>${esc(g.a.abbr||'Away')} ${Math.round((curTot+sp)/2)} – ${Math.round((curTot-sp)/2)} ${esc(g.h.abbr||'Home')}</b> (total ${esc(curTot)}, spread ${sgn(sp)})`:'';
  return `<section class="pg-grp pgm-card"><h2>NBA totals model<small>paper · H-NBA-270</small></h2>
-  <p class="pgm-nba">${p.bet?`<b>Paper pick: ${dir} ${esc(p.open_total)}</b>`:`No bet — correction too small`} · model correction ${p.correction>0?'+':''}${esc(p.correction)} pts vs opening total ${esc(p.open_total)}</p></section>`}
+  <p class="pgm-nba">${p.bet?`<b>Paper pick: ${dir} ${esc(p.open_total)}</b>`:`No bet — correction too small`} · predicted total <b>${predTot.toFixed(1)}</b> (correction ${p.correction>0?'+':''}${esc(p.correction)} vs open ${esc(p.open_total)})${fin}</p></section>`}
 
 function betsCard(){if(typeof BT==='undefined')return '';const L=BT.load().filter(b=>b.sp===SP&&String(b.gid)===ID);if(!L.length)return '';
  return `<section class="pg-grp pgm-card pgm-mini" data-sec="Your bets"><h2>Your bets<small>${L.length}</small></h2><ul>${L.map(b=>{const r=b.res,p=+b.pnl||0;
@@ -135,9 +138,11 @@ function playerCard(g){const teams=X.box&&X.box.players;if(!Array.isArray(teams)
    .map(a=>({n:a.athlete.shortName||a.athlete.displayName||'',s:a.stats,v:ki>=0?parseFloat(a.stats[ki])||0:0}))
    .sort((x,y)=>y.v-x.v); // everyone who has played
   if(!rows.length)return '';
-  const cols=names.slice(0,6);
-  return `<h3 class="pgm-ps-t">${esc(abbr)}</h3><table class="pgm-lines pgm-ps"><thead><tr><th></th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
-  <tbody>${rows.map(r=>`<tr><td>${esc(r.n)}</td>${cols.map((c,i)=>`<td>${esc(r.s[i]??'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`};
+  const want=['MIN','PTS','FG','3PT','AST','REB'];
+  const cols=want.filter(c=>names.includes(c)).slice(0,6);
+  const use=cols.length?cols:names.slice(0,6);
+  return `<h3 class="pgm-ps-t">${esc(abbr)}</h3><table class="pgm-lines pgm-ps"><thead><tr><th></th>${use.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${esc(r.n)}</td>${use.map(c=>`<td>${esc(r.s[names.indexOf(c)]??'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`};
  const html=teams.map((t,i)=>side(t,(i===0?g.a:g.h).abbr||(t.team&&t.team.abbreviation)||'')).join('');
  return html?`<section class="pg-grp pgm-card pgm-mini" data-sec="Player stats"><h2>Player stats<small>live box score</small></h2>${html}</section>`:''}
 
