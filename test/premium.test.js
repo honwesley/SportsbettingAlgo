@@ -1,6 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const store = {};
 global.localStorage = {
   getItem: k => (k in store ? store[k] : null),
@@ -10,40 +11,55 @@ global.localStorage = {
   key: i => Object.keys(store)[i] || null
 };
 const users = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'premium-users.json'), 'utf8'));
-// Hash only: no plain codes anywhere in the public file.
-assert(users.users.every(u => !u.code && u.codeHash), 'plain code found in premium-users.json');
-const crypto=require('crypto');
-let served={users:[{name:'example',codeHash:crypto.createHash('sha256').update('0123456789ABCDEF').digest('hex')}]};
+assert(users.users.every(u => !u.code && u.codeHash && u.tier), 'plain code / missing tier in premium-users.json');
+assert.deepStrictEqual(users.users.map(u => u.tier), ['bronze','silver','gold','platinum','mod']);
+// Codes = first16 hex uppercase of SHA-256(phrase); verify stored hashes match.
+const phrases = { bronze:'Milk Mile', silver:'Waterboarding', gold:'Armpit Waxing', platinum:'Period Cramp Sim', mod:'Wesley Hon' };
+const codeFor = t => crypto.createHash('sha256').update(phrases[t]).digest('hex').slice(0,16).toUpperCase();
+for (const u of users.users) {
+  assert.strictEqual(u.codeHash, crypto.createHash('sha256').update(codeFor(u.tier)).digest('hex'), u.tier + ' hash');
+}
+let served = users;
 global.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve(served) });
 const P = require('../js/core/premium.js');
 (async () => {
+  // Everyone starts at bronze.
+  assert.strictEqual(P.premiumTier(), 'bronze');
   assert.strictEqual(P.isPremium(), false);
+  assert.strictEqual(P.isPremium('bronze'), true);
   let r = await P.unlockPremium('short');
   assert.strictEqual(r.ok, false);
-  // Example entry is hash of this code; hash-only unlock works.
-  r = await P.unlockPremium('0123456789ABCDEF');
-  assert.strictEqual(r.ok, true); assert.strictEqual(P.isPremium(), true);
-  P.lockPremium(); assert.strictEqual(P.isPremium(), false);
-  // Entering the hash itself (first 16 chars) must not work.
-  r = await P.unlockPremium(served.users[0].codeHash.slice(0, 16));
+  // Tier upgrades in order; lower code never downgrades.
+  r = await P.unlockPremium(codeFor('silver'));
+  assert.strictEqual(r.ok, true); assert.strictEqual(r.tier, 'silver'); assert.strictEqual(P.premiumTier(), 'silver');
+  assert.strictEqual(P.isPremium(), true); assert.strictEqual(P.isPremium('gold'), false);
+  r = await P.unlockPremium(codeFor('bronze'));
+  assert.strictEqual(r.tier, 'silver'); assert.strictEqual(P.premiumTier(), 'silver');
+  r = await P.unlockPremium(codeFor('platinum'));
+  assert.strictEqual(r.tier, 'platinum'); assert.strictEqual(P.isPremium('gold'), true);
+  // Reset returns to bronze default.
+  P.lockPremium(); assert.strictEqual(P.premiumTier(), 'bronze'); assert.strictEqual(P.isPremium(), false);
+  // Entering a hash itself must not work; plain entries rejected.
+  r = await P.unlockPremium(users.users[4].codeHash.slice(0, 16));
   assert.strictEqual(r.ok, false);
-  // Plain-code entries are rejected even if someone adds one.
-  served = { users: [{ name: 'plain', code: 'AAAAAAAAAAAAAAAA' }] };
+  served = { users: [{ name: 'plain', tier: 'mod', code: 'AAAAAAAAAAAAAAAA' }] };
   r = await P.unlockPremium('AAAAAAAAAAAAAAAA');
-  assert.strictEqual(r.ok, false); assert.strictEqual(P.isPremium(), false);
-  r = await P.unlockPremium('FFFFFFFFFFFFFFFF');
-  assert.strictEqual(r.ok, false);
-  // Auto-unlock from bet file hash (no plain code).
-  served = { users: [{ name: 'Wesley', codeHash: crypto.createHash('sha256').update('0123456789ABCDEF').digest('hex') }] };
-  r = await P.autoUnlockFromBets({ premiumCodeHash: served.users[0].codeHash, premiumName: 'Wesley Hon' });
-  assert.strictEqual(r.ok, true); assert.strictEqual(P.isPremium(), true); assert.strictEqual(P.premiumUser(), 'Wesley');
-  P.lockPremium(); assert.strictEqual(P.isPremium(), false);
-  // Cached profile hash auto-unlocks.
-  store['sa-profile'] = JSON.stringify({ name: 'Wesley Hon', premiumCodeHash: served.users[0].codeHash, premiumName: 'Wesley Hon' });
+  assert.strictEqual(r.ok, false); assert.strictEqual(P.premiumTier(), 'bronze');
+  // Auto-unlock from bet file: Wesley's mod hash.
+  served = users;
+  const mod = users.users.find(u => u.tier === 'mod');
+  r = await P.autoUnlockFromBets({ premiumCodeHash: mod.codeHash, premiumName: 'Wesley Hon' });
+  assert.strictEqual(r.ok, true); assert.strictEqual(r.tier, 'mod');
+  assert.strictEqual(P.premiumTier(), 'mod'); assert.strictEqual(P.premiumUser(), 'Wesley Hon');
+  P.lockPremium(); assert.strictEqual(P.premiumTier(), 'bronze');
+  // Cached profile hash auto-unlocks to mod.
+  store['sa-profile'] = JSON.stringify({ name: 'Wesley Hon', premiumCodeHash: mod.codeHash, premiumName: 'Wesley Hon' });
   r = await P.autoUnlockFromCache();
-  assert.strictEqual(r.ok, true); assert.strictEqual(P.isPremium(), true);
+  assert.strictEqual(r.ok, true); assert.strictEqual(P.premiumTier(), 'mod');
   P.lockPremium(); delete store['sa-profile'];
   r = await P.autoUnlockFromBets({ premiumCodeHash: 'f'.repeat(64) });
-  assert.strictEqual(r.ok, false); assert.strictEqual(P.isPremium(), false);
+  assert.strictEqual(r.ok, false); assert.strictEqual(P.premiumTier(), 'bronze');
+  assert.strictEqual(typeof P.showLockedPopup, 'function'); assert.strictEqual(typeof P.gate, 'function'); assert.strictEqual(typeof P.applyGates, 'function');
+  assert.strictEqual(P.gate(null,'platinum'), false);
   console.log('premium: all passed');
 })().catch(e => { console.error(e); process.exit(1); });

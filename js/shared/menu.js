@@ -15,7 +15,7 @@ const I={gear:ic('<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0
  find:ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',16)};
 const LG=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['mlb','MLB'],['cfb','CFB'],['cbb','CBB'],['f1','F1']].filter(([k])=>k==='f1'||typeof GL==='undefined'||!GL.STF||GL.STF[k]);
 const GUIDES=[['cbb','CBB'],['cfb','CFB'],['nfl','NFL'],['nba','NBA'],['nhl','NHL']];
-const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live'],['picks.html','Live Picks','Every live line the model likes'],['model.html','Model','Paper picks and closing line value'],['test-models.html','Test Model','Wesley forward tests, incl. The Straddle','gold']];
+const PAGES=[['index.html','Load a Game','Today\'s games, every league'],['lab.html','The Lab','Model any game, live',null,'silver'],['picks.html','Live Picks','Every live line the model likes',null,'gold'],['model.html','Model','Paper picks and closing line value',null,'gold'],['test-models.html','Test Model','Wesley forward tests, incl. The Straddle','gold','platinum']];
 // a phone that chose the full site gets a way back to the phone site
 try{if(localStorage.getItem('sa-full')==='1')PAGES.push(['m/','Phone site','Back to the layout made for your phone'])}catch(e){}
 const cur=p=>(p===page||(p==='test-models.html'&&page.startsWith('test-model')))?' aria-current="page"':'';
@@ -30,7 +30,7 @@ menu.innerHTML=`<div class="mm-grid">
    <div class="mm-row"><span class="mm-l">Appearance</span><button type="button" class="mm-theme" id="mmTheme"><span class="mm-ti" id="mmTi"></span><b id="mmThemeTxt">Dark</b></button></div>
    <div data-slot="model"></div>
   </section>
-  <section class="mm-sec"><h3>${I.go}Pages</h3><nav class="mm-pages" aria-label="Pages">${PAGES.map(([h,n,s,g])=>`<a href="${h}"${g?` class="mm-gold"`:''}${cur(h)}><b>${n}</b><span>${s}</span></a>`).join('')}</nav></section>
+  <section class="mm-sec"><h3>${I.go}Pages</h3><nav class="mm-pages" aria-label="Pages">${PAGES.map(([h,n,s,g,t])=>`<a href="${h}"${g?` class="mm-gold"`:''}${t?` data-tier="${t}" data-tier-label="${n}"`:''}${cur(h)}><b>${n}</b><span>${s}</span></a>`).join('')}</nav></section>
   <button type="button" class="mm-save" id="mmSave"><span class="mm-save-i" aria-hidden="true">${ic('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/>',20)}</span><span><b>Load profile folder</b><small id="mmSaveTxt">Your profile: Documents/SportbettingAlgo/Logs</small></span></button>
   <button type="button" class="mm-out" id="mmOut" hidden><span class="mm-out-i" aria-hidden="true">${ic('<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h10"/>',19)}</span><span><b>Log out</b><small id="mmOutTxt">Saves into your passkey, then locks the site</small></span></button>
  </div>
@@ -74,7 +74,7 @@ if(sv){if(typeof PCHIP==='undefined'||!PCHIP.ask)sv.hidden=true;else{
  o.addEventListener('click',()=>{o.disabled=true;const b=o.querySelector('b');if(b)b.textContent='Logging out…';PCHIP.logout()})}}
 // Live Picks, in the header on every page (it folds away with the rest while the menu is open)
 {const nav=document.querySelector('.top .hnav');if(nav&&!document.getElementById('hLive')){const a=document.createElement('a');a.id='hLive';a.className='h-live';a.href='picks.html';
- a.innerHTML='<i class="h-live-dot" aria-hidden="true"></i><span>Live Picks</span>';a.title='Every live line the model likes';if(page==='picks.html')a.setAttribute('aria-current','page');
+ a.innerHTML='<i class="h-live-dot" aria-hidden="true"></i><span>Live Picks</span>';a.title='Every live line the model likes';a.dataset.tier='gold';a.dataset.tierLabel='Live Picks';if(page==='picks.html')a.setAttribute('aria-current','page');
  const first=nav.querySelector('#mprof')||nav.firstElementChild;nav.insertBefore(a,first)}}
 // Schedules: every team in the five leagues (the standings feeds), best matches first
 const inp=$('mmFind'),res=$('mmRes');let ALL=null,sel=0,list=[];

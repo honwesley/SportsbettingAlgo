@@ -1,6 +1,10 @@
 {
-  "_comment": "Premium users, HASH ONLY. This file is public on GitHub Pages. Never put plain codes here. Generate entries with: node tools/premium-code.js \"Name\" and paste the printed JSON entry.",
+  "_comment": "Premium tiers, HASH ONLY. This file is public on GitHub Pages. Never put plain codes here. Everyone starts at bronze; tier codes upgrade. Codes are first 16 hex chars (uppercase) of SHA-256 of a phrase; codeHash is SHA-256 of the code.",
   "users": [
-    {"name": "Wesley Hon", "codeHash": "81f13e8400903a7ba3ce7d586ea74472170af2e3cc215cd9ff41595727686b17"}
+    {"name": "Bronze", "tier": "bronze", "codeHash": "91d741ef04fd23a263edd3ca551e4fbcb679f6c32cf8b2bcab04cda18de90e20"},
+    {"name": "Silver", "tier": "silver", "codeHash": "57f22f8022d4b046cd146b205374a0286d970f79302ab0d72b7f82a06114d443"},
+    {"name": "Gold", "tier": "gold", "codeHash": "2638fecc86b5596cfb2d97ebd00da471fc5ed4e76c498d4b1fac46fc3c43b747"},
+    {"name": "Platinum", "tier": "platinum", "codeHash": "2eebf503ecf13b8cac7e4ace6762a9ca5bc7e0df2686b27579d4efd9069472a2"},
+    {"name": "Wesley Hon", "tier": "mod", "codeHash": "81f13e8400903a7ba3ce7d586ea74472170af2e3cc215cd9ff41595727686b17"}
   ]
 }

@@ -10,13 +10,29 @@
 // Auto-unlock: a bet file carrying premiumCodeHash matching premium-users.json unlocks on load.
 // Generate codes with: node tools/premium-code.js "Name"
 //
+// Tiers (Wesley 2026-12-15): bronze < silver < gold < platinum < mod.
+// Everyone starts at bronze; a tier code upgrades the badge/gradient.
 // Format (premium-users.json at repo root):
-//   {"users":[{"name":"example","codeHash":"<sha256 hex>"}]}
+//   {"users":[{"name":"Bronze","tier":"bronze","codeHash":"<sha256 hex>"}]}
 // Codes are exactly 16 characters, case-sensitive as entered
 // (input is trimmed only).
 (function (root) {
   'use strict';
   var KEY = 'sa-premium';
+  var TIERS = ['bronze', 'silver', 'gold', 'platinum', 'mod'];
+  var TIER_LABEL = { bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', platinum: 'PLATINUM', mod: 'MOD' };
+  function normTier(t) { t = String(t || '').toLowerCase(); return TIERS.indexOf(t) >= 0 ? t : null; }
+  function tierRank(t) { return TIERS.indexOf(normTier(t) || 'bronze'); }
+  function stored() {
+    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  }
+  function premiumTier() {
+    var v = stored();
+    if (v && v.unlocked) {
+      return normTier(v.tier) || (v.name === 'Wesley Hon' ? 'mod' : 'gold'); // legacy unlocks
+    }
+    return 'bronze'; // everyone starts at bronze
+  }
   var USERS_URL = 'premium-users.json';
   // Resolve relative to this script so mobile pages (m/) fetch repo-root JSON.
   try {
@@ -26,17 +42,26 @@
     }
   } catch (e) {}
 
-  function isPremium() {
-    try {
-      var v = JSON.parse(localStorage.getItem(KEY) || 'null');
-      return !!(v && v.unlocked && v.name);
-    } catch (e) { return false; }
+  function isPremium(minTier) {
+    // Bronze is the default for everyone; isPremium() = above bronze.
+    // isPremium('gold') = gold or higher, etc.
+    return tierRank(premiumTier()) >= tierRank(minTier || 'silver');
   }
   function premiumUser() {
+    var v = stored();
+    return v && v.unlocked ? v.name : null;
+  }
+  function setTier(name, tier, via) {
+    tier = normTier(tier) || 'bronze';
+    // Codes only upgrade; entering a lower-tier code never downgrades.
+    if (tierRank(tier) < tierRank(premiumTier())) tier = premiumTier();
     try {
-      var v = JSON.parse(localStorage.getItem(KEY) || 'null');
-      return v && v.unlocked ? v.name : null;
-    } catch (e) { return null; }
+      localStorage.setItem(KEY, JSON.stringify({
+        unlocked: true, name: name || TIER_LABEL[tier], tier: tier, at: Date.now(), via: via || 'code'
+      }));
+    } catch (e) {}
+    refreshBadge();
+    return tier;
   }
   function lockPremium() {
     // Note: if the bet file / cached profile carries a matching premium
@@ -81,12 +106,8 @@
       })
       .then(function (user) {
         if (!user) return { ok: false, error: 'Code not recognized.' };
-        try {
-          localStorage.setItem(KEY, JSON.stringify({
-            unlocked: true, name: user.name || 'premium', at: Date.now()
-          }));
-        } catch (e) {}
-        return { ok: true, name: user.name || 'premium' };
+        var tier = setTier(user.name || 'premium', user.tier, 'code');
+        return { ok: true, name: user.name || 'premium', tier: tier };
       })
       .catch(function (e) {
         return { ok: false, error: e.message || 'Unlock failed.' };
@@ -107,7 +128,6 @@
   function autoUnlockFromBets(data, usersUrl) {
     var bp = betsPremium(data);
     if (!bp) return Promise.resolve({ ok: false, error: 'No premium hash in bet data.' });
-    if (isPremium()) { refreshBadge(); return Promise.resolve({ ok: true, name: premiumUser(), already: true }); }
     return fetch(usersUrl || USERS_URL, { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error('Could not load premium users (' + r.status + ').');
@@ -119,20 +139,15 @@
         })[0];
         if (!user) return { ok: false, error: 'Bet-file premium hash not recognized.' };
         var name = user.name || bp.name || 'premium';
-        try {
-          localStorage.setItem(KEY, JSON.stringify({
-            unlocked: true, name: name, at: Date.now(), via: 'bets-file'
-          }));
-        } catch (e) {}
-        refreshBadge();
-        return { ok: true, name: name, via: 'bets-file' };
+        var tier = setTier(name, user.tier, 'bets-file');
+        return { ok: true, name: name, tier: tier, via: 'bets-file' };
       })
       .catch(function (e) { return { ok: false, error: e.message || 'Auto-unlock failed.' }; });
   }
   // Cached copy: profile/bets data already in this browser may carry the
   // hash (sa-profile after a bet-file load; scan other cached objects too).
   function autoUnlockFromCache(usersUrl) {
-    if (isPremium()) { refreshBadge(); return Promise.resolve({ ok: isPremium(), name: premiumUser() }); }
+    if (premiumTier() === 'mod') { refreshBadge(); return Promise.resolve({ ok: true, name: premiumUser(), tier: 'mod' }); }
     var found = null;
     try {
       var keys = [];
@@ -156,13 +171,13 @@
   // Gate an element: if not premium, replace its content with an
   // unlock prompt; on success, reload so gated content renders.
   // Usage: Premium.requirePremium(document.getElementById('premiumBox'))
-  function requirePremium(el) {
-    if (!el) return isPremium();
-    if (isPremium()) { el.hidden = false; return true; }
+  function requirePremium(el, minTier) {
+    if (!el) return isPremium(minTier);
+    if (isPremium(minTier)) { el.hidden = false; return true; }
     el.hidden = false;
     el.innerHTML =
       '<div class="premium-gate">' +
-      '<p><b>Premium</b> — enter your 16-character passcode.</p>' +
+      '<p><b>' + TIER_LABEL[premiumTier()] + '</b> — enter a 16-character tier passcode to upgrade.</p>' +
       '<input type="text" maxlength="16" autocomplete="off" ' +
       'placeholder="16-character code" data-premium-input style="width:16em"> ' +
       '<button type="button" data-premium-unlock>Unlock</button> ' +
@@ -187,8 +202,8 @@
   function mountUnlock(el) {
     if (!el) return;
     if (isPremium()) {
-      el.innerHTML = '<p class="cap">Premium unlocked as <b></b>. ' +
-        '<button type="button" data-premium-lock>Lock</button></p>';
+      el.innerHTML = '<p class="cap">' + TIER_LABEL[premiumTier()] + ' unlocked as <b></b>. ' +
+        '<button type="button" data-premium-lock>Reset to bronze</button></p>';
       el.querySelector('b').textContent = premiumUser();
       el.querySelector('[data-premium-lock]').addEventListener('click', function () {
         lockPremium(); location.reload();
@@ -199,6 +214,124 @@
   }
 
 
+
+  // --- Tier gating: locked cards opaque/blurred + lock + tier color ---
+  // Usage: Premium.gate(el,'platinum','The Straddle') or data-tier="gold"
+  // data-tier-label="Live Picks" in HTML. Mod sees all. Click opens unlock.
+  function gate(el, minTier, label) {
+    if (!el) return false;
+    minTier = normTier(minTier) || 'silver';
+    el.dataset.tier = minTier;
+    if (label) el.dataset.tierLabel = label;
+    return applyGate(el);
+  }
+  function applyGate(el) {
+    var minTier = normTier(el && el.dataset && el.dataset.tier);
+    if (!el || !minTier) return true;
+    injectPremiumStyle();
+    el.classList.add('sa-gate');
+    var unlocked = tierRank(premiumTier()) >= tierRank(minTier);
+    var overlay = el.querySelector(':scope > .sa-lock-overlay');
+    if (unlocked) {
+      el.classList.remove('sa-locked');
+      TIERS.forEach(function (t) { el.classList.remove('sa-gate-' + t); });
+      el.removeAttribute('aria-disabled');
+      if (overlay) overlay.remove();
+      return true;
+    }
+    el.classList.add('sa-locked', 'sa-gate-' + minTier);
+    el.setAttribute('aria-disabled', 'true');
+    el.title = (el.dataset.tierLabel || 'This feature') + ' requires ' + TIER_LABEL[minTier];
+    if (!overlay) {
+      overlay = document.createElement('span');
+      overlay.className = 'sa-lock-overlay';
+      overlay.setAttribute('role', 'button');
+      overlay.setAttribute('aria-label', el.title + '.');
+      el.appendChild(overlay);
+    }
+    overlay.innerHTML = '<span class="sa-lock-ic" aria-hidden="true">\uD83D\uDD12</span>' +
+      '<span class="sa-lock-tier">\u2605 ' + TIER_LABEL[minTier] + '</span>' +
+      '<span>' + (el.dataset.tierLabel ? '' : '') + 'Locked \u2014 click to unlock</span>';
+    if (el.dataset.tierLabel) overlay.lastChild.textContent = el.dataset.tierLabel;
+    if (!el.dataset.saGateBound) {
+      el.dataset.saGateBound = '1';
+      el.addEventListener('click', function (e) {
+        if (!el.classList.contains('sa-locked')) return;
+        e.preventDefault(); e.stopPropagation();
+        var now = Date.now();
+        if (el.dataset.saLockArmed && now - (+el.dataset.saLockArmed) < 4000) {
+          delete el.dataset.saLockArmed;
+          showLockedPopup(el);
+        } else {
+          el.dataset.saLockArmed = String(now);
+          el.classList.remove('sa-lock-shake'); void el.offsetWidth;
+          el.classList.add('sa-lock-shake');
+          setTimeout(function(){ el.classList.remove('sa-lock-shake'); }, 600);
+        }
+      }, true);
+    }
+    return false;
+  }
+
+  function showLockedPopup(el) {
+    injectPremiumStyle();
+    var old = document.querySelector('.sa-locked-popup'); if (old) old.remove();
+    var minTier = normTier(el && el.dataset && el.dataset.tier) || 'silver';
+    var label = (el && el.dataset && el.dataset.tierLabel) || 'This feature';
+    var cur = premiumTier();
+    var wrap = document.createElement('div');
+    wrap.className = 'sa-locked-popup sa-gate-' + minTier;
+    wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true');
+    wrap.innerHTML = '<div class="sa-locked-card">' +
+      '<button type="button" class="sa-locked-close" aria-label="Close">\u00d7</button>' +
+      '<div class="sa-locked-ic" aria-hidden="true">\uD83D\uDD12</div>' +
+      '<h2>You can\u2019t access this yet</h2>' +
+      '<p class="sa-locked-label"></p>' +
+      '<p>Requires <span class="sa-lock-tier">\u2605 ' + TIER_LABEL[minTier] + '</span></p>' +
+      '<p class="sa-locked-cur">You are currently <b>\u2605 ' + TIER_LABEL[cur] + '</b></p>' +
+      '<input type="text" maxlength="16" autocomplete="off" placeholder="16-character tier code">' +
+      '<button type="button" class="sa-locked-unlock">Unlock ' + TIER_LABEL[minTier] + '</button>' +
+      '<span aria-live="polite"></span></div>';
+    wrap.querySelector('.sa-locked-label').textContent = label;
+    var input = wrap.querySelector('input'), msg = wrap.querySelector('span[aria-live]');
+    function close(){ wrap.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(e){ if(e.key==='Escape') close(); if(e.key==='Enter') go(); }
+    function go(){ msg.textContent='Checking\u2026';
+      unlockPremium(input.value).then(function(r){
+        if(r.ok && tierRank(r.tier) >= tierRank(minTier)){ msg.textContent=TIER_LABEL[r.tier]+' unlocked. Reloading\u2026'; location.reload(); }
+        else if(r.ok){ msg.textContent='That code is '+TIER_LABEL[r.tier]+' \u2014 still below '+TIER_LABEL[minTier]+'.'; }
+        else msg.textContent=r.error;
+      }); }
+    wrap.querySelector('.sa-locked-close').addEventListener('click', close);
+    wrap.querySelector('.sa-locked-unlock').addEventListener('click', go);
+    wrap.addEventListener('click', function(e){ if(e.target===wrap) close(); });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(wrap);
+    setTimeout(function(){ input.focus(); },0);
+    return wrap;
+  }
+  function applyGates(rootEl) {
+    if (typeof document === 'undefined') return;
+    var scope = rootEl && rootEl.querySelectorAll ? rootEl : document;
+    if (scope !== document && scope.dataset && scope.dataset.tier) applyGate(scope);
+    scope.querySelectorAll('[data-tier]').forEach(applyGate);
+  }
+  var gateObserver = null;
+  function watchGates() {
+    if (gateObserver || typeof MutationObserver === 'undefined' || !document.body) return;
+    gateObserver = new MutationObserver(function (muts) {
+      var need = false;
+      muts.forEach(function (m) {
+        m.addedNodes.forEach(function (n) {
+          if (n.nodeType === 1 && !n.classList.contains('sa-lock-overlay') &&
+              (n.dataset && n.dataset.tier || n.querySelector && n.querySelector('[data-tier]'))) need = true;
+        });
+      });
+      if (need) applyGates();
+    });
+    gateObserver.observe(document.body, { childList: true, subtree: true });
+  }
+
   // --- Premium status badge (auto-mounted in header/nav on every page) ---
   function injectPremiumStyle() {
     if (document.getElementById('sa-premium-style')) return;
@@ -206,32 +339,64 @@
     st.id = 'sa-premium-style';
     st.textContent =
       '.sa-premium-badge{cursor:pointer;font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;' +
-      'padding:6px 10px;border-radius:999px;border:1px solid rgba(255,214,10,.55);' +
-      'background:transparent;color:#c9a227;white-space:nowrap;flex:none}' +
-      '.sa-premium-badge.on{background:linear-gradient(135deg,#ffe45c,#ffb300);color:#111318;' +
-      'border-color:#ffd60a;box-shadow:0 0 10px rgba(255,214,10,.65)}' +
-      'body.sa-premium-on header.top,body.sa-premium-on .ph-top{' +
-      'background:linear-gradient(90deg,rgba(255,214,10,.22),rgba(255,179,0,.08) 45%,transparent);' +
-      'border-bottom:2px solid #ffd60a;box-shadow:0 2px 14px rgba(255,214,10,.35)}' +
-      'body.sa-premium-on .pf-hero{background:linear-gradient(135deg,rgba(255,228,92,.28),rgba(255,179,0,.14) 42%,rgba(23,26,33,.92) 78%);' +
-      'border:1px solid rgba(255,214,10,.75);box-shadow:0 0 24px rgba(255,214,10,.35),inset 0 1px 0 rgba(255,228,92,.5)}' +
-      'body.sa-premium-on .pf-av{box-shadow:0 0 0 3px #ffd60a,0 0 18px rgba(255,214,10,.8)}' +
+      'padding:6px 10px;border-radius:999px;border:1px solid #cd7f32;background:linear-gradient(135deg,#e8a56b,#cd7f32);' +
+      'color:#1a1208;white-space:nowrap;flex:none}' +
+      '.sa-premium-badge.tier-silver{border-color:#e8e8e8;background:linear-gradient(135deg,#ffffff,#c0c0c0 55%,#8f9aa6);color:#15181d;box-shadow:0 0 8px rgba(192,192,192,.55)}' +
+      '.sa-premium-badge.tier-gold{border-color:#ffd60a;background:linear-gradient(135deg,#ffe45c,#ffb300);color:#111318;box-shadow:0 0 10px rgba(255,214,10,.65)}' +
+      '.sa-premium-badge.tier-platinum{border-color:#bfefff;background:linear-gradient(135deg,#ffffff,#bfefff 45%,#7fd4ff);color:#0b2233;box-shadow:0 0 12px rgba(127,212,255,.75)}' +
+      '.sa-premium-badge.tier-mod{border-color:#ff4d6d;background:linear-gradient(135deg,#7b2ff7,#ff2e63);color:#fff;box-shadow:0 0 14px rgba(255,46,99,.8)}' +
+      'body.sa-tier-bronze header.top,body.sa-tier-bronze .ph-top{border-bottom:2px solid #cd7f32}' +
+      'body.sa-tier-silver header.top,body.sa-tier-silver .ph-top{background:linear-gradient(90deg,rgba(192,192,192,.28),transparent 55%);border-bottom:2px solid #c0c0c0;box-shadow:0 2px 14px rgba(192,192,192,.35)}' +
+      'body.sa-tier-gold header.top,body.sa-tier-gold .ph-top{background:linear-gradient(90deg,rgba(255,214,10,.22),rgba(255,179,0,.08) 45%,transparent);border-bottom:2px solid #ffd60a;box-shadow:0 2px 14px rgba(255,214,10,.35)}' +
+      'body.sa-tier-platinum header.top,body.sa-tier-platinum .ph-top{background:linear-gradient(90deg,rgba(191,239,255,.34),rgba(127,212,255,.10) 50%,transparent);border-bottom:2px solid #bfefff;box-shadow:0 2px 16px rgba(127,212,255,.45)}' +
+      'body.sa-tier-mod header.top,body.sa-tier-mod .ph-top{background:linear-gradient(90deg,rgba(123,47,247,.38),rgba(255,46,99,.22) 50%,transparent);border-bottom:2px solid #ff2e63;box-shadow:0 2px 18px rgba(255,46,99,.5)}' +
+      'body.sa-tier-bronze .pf-hero{border:1px solid rgba(205,127,50,.7)}' +
+      'body.sa-tier-silver .pf-hero{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(192,192,192,.12) 45%,rgba(23,26,33,.92) 78%);border:1px solid #c0c0c0;box-shadow:0 0 22px rgba(192,192,192,.35)}' +
+      'body.sa-tier-gold .pf-hero{background:linear-gradient(135deg,rgba(255,228,92,.28),rgba(255,179,0,.14) 42%,rgba(23,26,33,.92) 78%);border:1px solid rgba(255,214,10,.75);box-shadow:0 0 24px rgba(255,214,10,.35)}' +
+      'body.sa-tier-platinum .pf-hero{background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(127,212,255,.18) 45%,rgba(23,26,33,.92) 80%);border:1px solid #bfefff;box-shadow:0 0 26px rgba(127,212,255,.5)}' +
+      'body.sa-tier-mod .pf-hero{background:linear-gradient(135deg,rgba(123,47,247,.42),rgba(255,46,99,.24) 48%,rgba(23,26,33,.92) 82%);border:1px solid #ff2e63;box-shadow:0 0 28px rgba(255,46,99,.55)}' +
+      'body.sa-tier-bronze .pf-av{box-shadow:0 0 0 3px #cd7f32}' +
+      'body.sa-tier-silver .pf-av{box-shadow:0 0 0 3px #c0c0c0,0 0 16px rgba(192,192,192,.8)}' +
+      'body.sa-tier-gold .pf-av{box-shadow:0 0 0 3px #ffd60a,0 0 18px rgba(255,214,10,.8)}' +
+      'body.sa-tier-platinum .pf-av{box-shadow:0 0 0 3px #bfefff,0 0 20px rgba(127,212,255,.9)}' +
+      'body.sa-tier-mod .pf-av{box-shadow:0 0 0 3px #ff2e63,0 0 22px rgba(255,46,99,.95)}' +
       '.sa-premium-hero-badge{margin:6px 0}' +
+      '.sa-gate{position:relative!important}' +
+      '.sa-locked{cursor:pointer!important;border:2px solid var(--sa-gate-color,#ffd60a)!important;box-shadow:0 0 0 1px var(--sa-gate-color,#ffd60a),0 0 18px color-mix(in srgb,var(--sa-gate-color,#ffd60a) 45%,transparent)!important}' +
+      '.sa-locked>*:not(.sa-lock-overlay){opacity:.38!important;filter:blur(3px) saturate(.6)!important;pointer-events:none!important;user-select:none!important}' +
+      '.sa-lock-overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;border-radius:inherit;background:color-mix(in srgb,var(--sa-gate-color,#ffd60a) 16%,rgba(10,12,16,.55));color:#fff;font:700 13px system-ui,sans-serif;letter-spacing:.04em}' +
+      '.sa-lock-overlay .sa-lock-ic{font-size:26px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}' +
+      '.sa-lock-overlay .sa-lock-tier{padding:4px 10px;border-radius:999px;background:var(--sa-gate-color,#ffd60a);color:#111318;font-size:11px;letter-spacing:.1em}' +
+      '.sa-locked.sa-gate-silver{--sa-gate-color:#c0c0c0}.sa-locked.sa-gate-gold{--sa-gate-color:#ffd60a}' +
+      '.sa-locked.sa-gate-platinum{--sa-gate-color:#7fd4ff}.sa-locked.sa-gate-mod{--sa-gate-color:#ff2e63}' +
+      '.sa-locked.sa-gate-bronze{--sa-gate-color:#cd7f32}' +
+      '@keyframes sa-lock-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}' +
+      '.sa-lock-shake{animation:sa-lock-shake .5s ease}.sa-lock-shake .sa-lock-ic{transform:scale(1.35)}' +
+      '.sa-locked-popup{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,7,10,.78);backdrop-filter:blur(8px);--sa-gate-color:#ffd60a}' +
+      '.sa-locked-popup.sa-gate-silver{--sa-gate-color:#c0c0c0}.sa-locked-popup.sa-gate-gold{--sa-gate-color:#ffd60a}.sa-locked-popup.sa-gate-platinum{--sa-gate-color:#7fd4ff}.sa-locked-popup.sa-gate-mod{--sa-gate-color:#ff2e63}.sa-locked-popup.sa-gate-bronze{--sa-gate-color:#cd7f32}' +
+      '.sa-locked-card{position:relative;width:min(420px,94vw);text-align:center;color:#f5f7fa;background:linear-gradient(160deg,color-mix(in srgb,var(--sa-gate-color) 24%,#171a21),#10131a 62%);border:2px solid var(--sa-gate-color);border-radius:24px;padding:38px 30px 30px;box-shadow:0 24px 80px rgba(0,0,0,.65),0 0 42px color-mix(in srgb,var(--sa-gate-color) 55%,transparent);font:15px system-ui,sans-serif}' +
+      '.sa-locked-card h2{margin:10px 0 8px;font-size:27px}.sa-locked-ic{font-size:52px}.sa-locked-label{font-weight:700;color:var(--sa-gate-color)}' +
+      '.sa-locked-card .sa-lock-tier{padding:5px 12px;border-radius:999px;background:var(--sa-gate-color);color:#111318;font-weight:800;letter-spacing:.08em}' +
+      '.sa-locked-cur{opacity:.82}.sa-locked-card input{width:100%;box-sizing:border-box;padding:12px;margin:14px 0 10px;border-radius:12px;border:1px solid #555;background:#0b0e13;color:#fff;text-align:center;letter-spacing:.12em}' +
+      '.sa-locked-unlock{width:100%;cursor:pointer;padding:12px;border:0;border-radius:12px;background:var(--sa-gate-color);color:#111318;font-weight:800}' +
+      '.sa-locked-close{position:absolute;top:10px;right:14px;cursor:pointer;border:0;background:transparent;color:#fff;font-size:28px}' +
+      '.sa-locked-card span[aria-live]{display:block;margin-top:10px;min-height:1em}' +
       '.sa-premium-panel{position:fixed;top:56px;right:12px;z-index:9999;max-width:min(320px,92vw);' +
-      'background:#171a21;color:#f2f2f2;border:1px solid #ffd60a;border-radius:12px;padding:14px;' +
+      'background:#171a21;color:#f2f2f2;border:1px solid #cd7f32;border-radius:12px;padding:14px;' +
       'box-shadow:0 8px 30px rgba(0,0,0,.5);font:14px system-ui,sans-serif}' +
       '.sa-premium-panel input{width:100%;box-sizing:border-box;padding:8px;margin:8px 0;' +
       'border-radius:8px;border:1px solid #555;background:#0f1116;color:#fff}' +
       '.sa-premium-panel button{cursor:pointer;padding:7px 12px;border-radius:8px;border:0;' +
-      'background:linear-gradient(135deg,#ffe45c,#ffb300);color:#111318;font-weight:700}';
+      'background:linear-gradient(135deg,#e8a56b,#cd7f32);color:#111318;font-weight:700}';
     document.head.appendChild(st);
   }
   function makeBadge(on, extra) {
+    var tier = premiumTier();
     var b = document.createElement('button');
     b.type = 'button';
-    b.className = 'sa-premium-badge' + (on ? ' on' : '') + (extra ? ' ' + extra : '');
-    b.textContent = on ? '\u2605 PREMIUM' : 'Premium';
-    b.title = on ? ('Premium unlocked as ' + premiumUser()) : 'Unlock premium';
+    b.className = 'sa-premium-badge tier-' + tier + (extra ? ' ' + extra : '');
+    b.textContent = '\u2605 ' + TIER_LABEL[tier];
+    b.title = TIER_LABEL[tier] + (premiumUser() ? (' — ' + premiumUser()) : ' — click to upgrade');
     b.setAttribute('aria-label', b.title);
     b.addEventListener('click', function () { togglePanel(b); });
     return b;
@@ -239,14 +404,16 @@
   function refreshBadge() {
     if (typeof document === 'undefined' || !document.body) return;
     document.querySelectorAll('.sa-premium-badge').forEach(function (b) { b.remove(); });
-    mountBadge();
+    mountBadge(); applyGates();
   }
   function mountBadge() {
     if (typeof document === 'undefined' || !document.body) return;
     injectPremiumStyle();
     var on = isPremium();
+    var tier = premiumTier();
     document.body.classList.toggle('sa-premium-on', on);
-    document.documentElement.dataset.premium = on ? 'on' : 'off';
+    TIERS.forEach(function (t) { document.body.classList.toggle('sa-tier-' + t, t === tier); });
+    document.documentElement.dataset.premium = tier;
     var host = document.querySelector('header.top .hnav') ||
                document.querySelector('.ph-top') ||
                document.querySelector('header nav, header, nav');
@@ -269,43 +436,41 @@
     if (old) { old.remove(); return; }
     var panel = document.createElement('div');
     panel.className = 'sa-premium-panel';
-    if (isPremium()) {
-      panel.innerHTML = '<b style="color:#ffd60a">\u2605 PREMIUM</b><p>Unlocked as <b></b></p>' +
-        '<button type="button" data-lock>Lock premium</button>';
-      panel.querySelector('p b').textContent = premiumUser();
-      panel.querySelector('[data-lock]').addEventListener('click', function () {
-        lockPremium(); location.reload();
+    var tier = premiumTier();
+    panel.innerHTML = '<b>\u2605 ' + TIER_LABEL[tier] + '</b>' +
+      (premiumUser() ? '<p>Unlocked as <b></b></p>' : '<p>Everyone starts at bronze.</p>') +
+      '<p>Enter a 16-character tier passcode to upgrade.</p>' +
+      '<input type="text" maxlength="16" autocomplete="off" placeholder="16-character code">' +
+      '<button type="button" data-unlock>Upgrade</button> ' +
+      (tier !== 'bronze' ? '<button type="button" data-lock>Reset to bronze</button> ' : '') +
+      '<span aria-live="polite"></span>';
+    if (premiumUser()) panel.querySelector('p b').textContent = premiumUser();
+    var input = panel.querySelector('input'), msg = panel.querySelector('span');
+    function go() {
+      msg.textContent = 'Checking\u2026';
+      unlockPremium(input.value).then(function (r) {
+        if (r.ok) { msg.textContent = TIER_LABEL[r.tier] + ' unlocked. Reloading\u2026'; location.reload(); }
+        else msg.textContent = r.error;
       });
-    } else {
-      panel.innerHTML = '<b style="color:#ffd60a">Premium</b>' +
-        '<p>Enter your 16-character passcode.</p>' +
-        '<input type="text" maxlength="16" autocomplete="off" placeholder="16-character code">' +
-        '<button type="button" data-unlock>Unlock</button> <span aria-live="polite"></span>';
-      var input = panel.querySelector('input'), msg = panel.querySelector('span');
-      function go() {
-        msg.textContent = 'Checking\u2026';
-        unlockPremium(input.value).then(function (r) {
-          if (r.ok) { msg.textContent = 'Unlocked. Reloading\u2026'; location.reload(); }
-          else msg.textContent = r.error;
-        });
-      }
-      panel.querySelector('[data-unlock]').addEventListener('click', go);
-      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
-      setTimeout(function () { input.focus(); }, 0);
     }
+    panel.querySelector('[data-unlock]').addEventListener('click', go);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    var lockBtn = panel.querySelector('[data-lock]');
+    if (lockBtn) lockBtn.addEventListener('click', function () { lockPremium(); location.reload(); });
+    setTimeout(function () { input.focus(); }, 0);
     document.body.appendChild(panel);
   }
   if (typeof document !== 'undefined') {
-    var boot = function () { mountBadge(); autoUnlockFromCache(); };
+    var boot = function () { mountBadge(); applyGates(); watchGates(); autoUnlockFromCache(); };
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', boot);
     } else boot();
   }
 
   var api = {
-    isPremium: isPremium, premiumUser: premiumUser,
+    isPremium: isPremium, premiumUser: premiumUser, premiumTier: premiumTier, TIERS: TIERS.slice(),
     unlockPremium: unlockPremium, lockPremium: lockPremium,
-    requirePremium: requirePremium, mountUnlock: mountUnlock, mountBadge: mountBadge, refreshBadge: refreshBadge,
+    requirePremium: requirePremium, mountUnlock: mountUnlock, gate: gate, applyGates: applyGates, showLockedPopup: showLockedPopup, mountBadge: mountBadge, refreshBadge: refreshBadge,
     autoUnlockFromBets: autoUnlockFromBets, autoUnlockFromCache: autoUnlockFromCache,
     sha256Hex: sha256Hex
   };

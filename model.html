@@ -43,7 +43,7 @@
 </header>
 
 <main class="bk md">
-  <section class="bk-card" aria-labelledby="mdT">
+  <section class="bk-card" aria-labelledby="mdT" data-tier="gold" data-tier-label="Model paper picks">
     <div class="bk-head">
       <div><h1 id="mdT"><svg viewBox="0 0 20 20" width="26" height="26" aria-hidden="true"><path d="M2.5 16.5 7 11l3.5 3 7-8.5M13 5.5h4.5V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Model: Paper Picks</h1>
       <p class="cap">The frozen v6.2 model, paper-tracked: every NFL total and college football spread it likes, logged at the first line the recorder sees, then followed to the closing line and the final score. Paper only, no real money.</p></div>
@@ -57,7 +57,7 @@
     <div class="md-scroll"><div id="mdOut"></div></div>
     <p class="cap bk-note"><b>CLV</b> (closing line value) is how many points the line moved toward the pick between when it was logged and kickoff: an Over logged at 44.5 that closes at 46 is +1.5. Beating the close is the test that matters, because a season of wins and losses is mostly luck; the record and ROI (at −110) are shown but count for little until there are hundreds of picks. Before kickoff, CLV is the move so far. The verdict needs the 97.5% interval of mean CLV to sit above zero. The daily paper pass (<code>tools/paper-daily.js</code>, 9 AM) writes <code>model/reports/paper-v62.json</code>; the page shows the copy last committed.</p>
   </section>
-  <section class="bk-card" aria-labelledby="nbaT">
+  <section class="bk-card" aria-labelledby="nbaT" data-tier="platinum" data-tier-label="NBA Model">
     <div class="bk-head"><div><h1 id="nbaT">NBA Model: Totals + Spread (paper)</h1>
     <p class="cap">Confirmed opening-line components: fitted totals formula (H-NBA-270, CLV +1.20 OOS) and spread formula (H-NBA-1153, CLV +2.05, cover 60.8% OOS). Paper only.</p></div></div>
     <div id="nbaOut">Loading NBA picks…</div>
