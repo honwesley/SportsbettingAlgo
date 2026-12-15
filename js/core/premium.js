@@ -24,6 +24,8 @@
   var PREVIEW_KEY = 'sa-tier-preview'; // mod-only tier preview (view as another tier)
   var TIERS = ['bronze', 'silver', 'gold', 'platinum', 'mod'];
   var TIER_LABEL = { bronze: 'BRONZE', silver: 'SILVER', gold: 'GOLD', platinum: 'PLATINUM', mod: 'MOD' };
+  var TIER_COLOR = { bronze: '#cd7f32', silver: '#c0c0c0', gold: '#ffd60a', platinum: '#7fd4ff', mod: '#ff2e63' };
+  var TIER_INK = { bronze: '#1a1208', silver: '#111318', gold: '#111318', platinum: '#0b2233', mod: '#ffffff' };
   function normTier(t) { t = String(t || '').toLowerCase(); return TIERS.indexOf(t) >= 0 ? t : null; }
   function tierRank(t) { return TIERS.indexOf(normTier(t) || 'bronze'); }
   function stored() {
@@ -288,11 +290,15 @@
     if (unlocked) {
       el.classList.remove('sa-locked','sa-gate-compact','sa-gate-nolock','sa-gate-tiny');
       TIERS.forEach(function (t) { el.classList.remove('sa-gate-' + t); });
+      el.style.removeProperty('--sa-gate-color'); el.style.removeProperty('--sa-gate-ink');
       el.removeAttribute('aria-disabled');
       if (overlay) overlay.remove();
       return true;
     }
+    TIERS.forEach(function (t) { el.classList.remove('sa-gate-' + t); });
     el.classList.add('sa-locked', 'sa-gate-' + minTier);
+    el.style.setProperty('--sa-gate-color', TIER_COLOR[minTier], 'important');
+    el.style.setProperty('--sa-gate-ink', TIER_INK[minTier], 'important');
     el.setAttribute('aria-disabled', 'true');
     el.title = (el.dataset.tierLabel || 'This feature') + ' requires ' + TIER_LABEL[minTier];
     if (!overlay) {
@@ -354,7 +360,7 @@
     var old=document.querySelector('.sa-locked-popup'); if(old) old.remove();
     var tier=premiumTier(), real=realTier(), preview=previewTier();
     var wrap=document.createElement('div');
-    wrap.className='sa-locked-popup sa-tier-panel sa-gate-'+tier;
+    wrap.className='sa-locked-popup sa-tier-panel sa-gate-'+tier; wrap.style.setProperty('--sa-gate-color',TIER_COLOR[tier],'important'); wrap.style.setProperty('--sa-gate-ink',TIER_INK[tier],'important');
     wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true'); wrap.setAttribute('aria-label','Tier status and upgrade');
     wrap.innerHTML='<div class="sa-locked-card">'+
       '<button type="button" class="sa-locked-close" data-popup-close aria-label="Close">&times;</button>'+
@@ -394,7 +400,7 @@
     // account, so prompt for the passkey JSON / account creation instead.
     var silverFromBronze = minTier === 'silver' && cur === 'bronze';
     var wrap = document.createElement('div');
-    wrap.className = 'sa-locked-popup sa-gate-' + minTier;
+    wrap.className = 'sa-locked-popup sa-gate-' + minTier; wrap.style.setProperty('--sa-gate-color', TIER_COLOR[minTier], 'important'); wrap.style.setProperty('--sa-gate-ink', TIER_INK[minTier], 'important');
     wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true');
     wrap.innerHTML = '<div class="sa-locked-card">' +
        '<button type="button" class="sa-locked-close" data-popup-close aria-label="Close">\u00d7</button>' +
@@ -479,7 +485,7 @@
     if (tierRank(premiumTier()) >= tierRank(spec[0])) return;
     var d = document.createElement('div'); d.id = 'sa-page-lock';
     d.setAttribute('style','position:fixed;inset:0;z-index:9998;background:rgba(5,5,10,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;cursor:pointer');
-    d.innerHTML = '<div style="text-align:center;color:#fff;font-family:system-ui"><div style="font-size:56px">\u{1F512}</div><h2>'+spec[1]+'</h2><p>Requires \u2605 '+TIER_LABEL[spec[0]]+' tier</p><p style="opacity:.8">Tap to enter your upgrade code</p></div>';
+    d.innerHTML = '<div style="text-align:center;color:#fff;font-family:system-ui"><div style="font-size:56px">\u2605</div><h2>'+spec[1]+'</h2><p>Requires \u2605 '+TIER_LABEL[spec[0]]+' tier</p><p style="opacity:.8">Tap to enter your upgrade code</p></div>';
     d.addEventListener('click', function(){ var fake=document.createElement('div'); fake.dataset.tier=spec[0]; fake.dataset.tierLabel=spec[1]; showLockedPopup(fake); });
     document.body.appendChild(d);
   }
@@ -505,10 +511,19 @@
       });
     } catch (e) {}
   }
+  // F1 season results/standings/calendar/driver archive are Silver.
+  // Basic next-race hero stays Bronze. Safety net for dynamic/cached F1 DOM.
+  function tagF1(scope) {
+    try {
+      scope.querySelectorAll('#champ,#cal,.f1p-sec,.f1p-bar').forEach(function (el) {
+        if (!el.dataset.tier) { el.dataset.tier = 'silver'; el.dataset.tierLabel = el.id === 'cal' ? 'F1 season results & calendar' : el.id === 'champ' ? 'F1 championship standings' : 'F1 season archive'; }
+      });
+    } catch (e) {}
+  }
   function applyGates(rootEl) {
     if (typeof document === 'undefined') return;
     var scope = rootEl && rootEl.querySelectorAll ? rootEl : document;
-    tagParlays(scope === document ? document : scope);
+    tagParlays(scope === document ? document : scope); tagF1(scope === document ? document : scope);
     if (scope !== document && scope.dataset && scope.dataset.tier) applyGate(scope);
     scope.querySelectorAll('[data-tier]').forEach(applyGate);
     if (typeof window !== 'undefined' && !window.__saGateResize) {
@@ -530,7 +545,7 @@
       muts.forEach(function (m) {
         m.addedNodes.forEach(function (n) {
           if (n.nodeType === 1 && !n.classList.contains('sa-lock-overlay') &&
-              (n.dataset && n.dataset.tier || /parlay/i.test((n.id||'')+' '+(n.className||'')+' '+(n.textContent||'').slice(0,120)) || n.querySelector && n.querySelector('[data-tier],#menu,.pf-hero'))) need = true;
+              (n.dataset && n.dataset.tier || /(parlay|f1p|champ|cal)/i.test((n.id||'')+' '+(n.className||'')+' '+(n.textContent||'').slice(0,120)) || n.querySelector && n.querySelector('[data-tier],#menu,.pf-hero'))) need = true;
         });
       });
       if (need) { mountBadge(); applyGates(); }
@@ -581,7 +596,7 @@
       '.sa-locked>*:not(.sa-lock-overlay){opacity:.38!important;filter:blur(3px) saturate(.6)!important;pointer-events:none!important;user-select:none!important}' +
       '.sa-lock-overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;box-sizing:border-box;overflow:hidden;border-radius:inherit;background:color-mix(in srgb,var(--sa-gate-color,#ffd60a) 16%,rgba(10,12,16,.55));color:#fff;font:700 13px/1.25 system-ui,sans-serif;letter-spacing:.04em}' +
       '.sa-lock-ic{display:none!important}' +
-      '.sa-lock-overlay .sa-lock-tier{flex:none;max-width:100%;box-sizing:border-box;padding:4px 10px;border-radius:999px;background:var(--sa-gate-color,#ffd60a);color:#111318;font-size:11px;line-height:1.2;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.sa-lock-overlay .sa-lock-tier{flex:none;max-width:100%;box-sizing:border-box;padding:4px 10px;border-radius:999px;background:var(--sa-gate-color,#ffd60a);color:var(--sa-gate-ink,#111318);font-size:11px;line-height:1.2;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '.sa-lock-overlay .sa-lock-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       /* Compact: small buttons/pills/links (header Live Picks etc.) — one row, fits inside */ +
       '.sa-gate-compact .sa-lock-overlay{flex-direction:row;justify-content:flex-end;gap:0;padding:2px 6px;background:color-mix(in srgb,var(--sa-gate-color,#ffd60a) 12%,transparent)}' +
@@ -600,13 +615,11 @@
       'header .sa-lock-tier,nav .sa-lock-tier,.hnav .sa-lock-tier,#menu .sa-lock-tier,a.sa-locked .sa-lock-tier,button.sa-locked .sa-lock-tier,.sa-gate-nolock .sa-lock-tier{flex:none!important;max-height:calc(100% - 2px);padding:1px 6px!important;font-size:9px!important;line-height:1.15!important}' +
       /* Menu/page rows: keep badge inside row height */ +
       '#menu .sa-lock-overlay,.mm-pages .sa-lock-overlay{padding:4px 8px}' +
-      '.sa-locked.sa-gate-silver{--sa-gate-color:#c0c0c0}.sa-locked.sa-gate-gold{--sa-gate-color:#ffd60a}' +
-      '.sa-locked.sa-gate-platinum{--sa-gate-color:#7fd4ff}.sa-locked.sa-gate-mod{--sa-gate-color:#ff2e63}' +
-      '.sa-locked.sa-gate-bronze{--sa-gate-color:#cd7f32}' +
+      '.sa-gate-bronze{--sa-gate-color:#cd7f32!important;--sa-gate-ink:#1a1208!important}.sa-gate-silver{--sa-gate-color:#c0c0c0!important;--sa-gate-ink:#111318!important}.sa-gate-gold{--sa-gate-color:#ffd60a!important;--sa-gate-ink:#111318!important}.sa-gate-platinum{--sa-gate-color:#7fd4ff!important;--sa-gate-ink:#0b2233!important}.sa-gate-mod{--sa-gate-color:#ff2e63!important;--sa-gate-ink:#ffffff!important}' +
       '@keyframes sa-lock-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}' +
       '.sa-lock-shake{animation:sa-lock-shake .5s ease}.sa-lock-shake .sa-lock-tier{transform:scale(1.12)}' +
       '.sa-locked-popup{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,7,10,.78);backdrop-filter:blur(8px);--sa-gate-color:#ffd60a}' +
-      '.sa-locked-popup.sa-gate-silver{--sa-gate-color:#c0c0c0;--sa-gate-ink:#111318}.sa-locked-popup.sa-gate-gold{--sa-gate-color:#ffd60a;--sa-gate-ink:#111318}.sa-locked-popup.sa-gate-platinum{--sa-gate-color:#7fd4ff;--sa-gate-ink:#0b2233}.sa-locked-popup.sa-gate-mod{--sa-gate-color:#ff2e63;--sa-gate-ink:#fff}.sa-locked-popup.sa-gate-bronze{--sa-gate-color:#cd7f32;--sa-gate-ink:#1a1208}' +
+      '.sa-locked-popup.sa-gate-bronze{--sa-gate-color:#cd7f32!important;--sa-gate-ink:#1a1208!important}.sa-locked-popup.sa-gate-silver{--sa-gate-color:#c0c0c0!important;--sa-gate-ink:#111318!important}.sa-locked-popup.sa-gate-gold{--sa-gate-color:#ffd60a!important;--sa-gate-ink:#111318!important}.sa-locked-popup.sa-gate-platinum{--sa-gate-color:#7fd4ff!important;--sa-gate-ink:#0b2233!important}.sa-locked-popup.sa-gate-mod{--sa-gate-color:#ff2e63!important;--sa-gate-ink:#ffffff!important}' +
       '.sa-locked-card button,.sa-locked-card input{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease}' +
       '.sa-locked-card button:hover,.sa-locked-card button:focus-visible,.sa-locked-card input:hover,.sa-locked-card input:focus-visible{background:var(--sa-gate-color)!important;border-color:var(--sa-gate-color)!important;color:var(--sa-gate-ink,#111318)!important;box-shadow:0 0 18px color-mix(in srgb,var(--sa-gate-color) 65%,transparent);outline:none}' +
       '.sa-locked-card input:hover::placeholder,.sa-locked-card input:focus-visible::placeholder{color:var(--sa-gate-ink,#111318);opacity:.75}' +

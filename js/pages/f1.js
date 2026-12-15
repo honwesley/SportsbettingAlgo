@@ -41,11 +41,11 @@ async function espnColors(S){if(typeof F1==='undefined')return;try{const s=await
 function seasonHTML(S){const n=S.done.length,k=n-1,lead=k>=0&&S.drivers.get(S.stand[k].d[0]),lt=k>=0&&S.teams.get(S.stand[k].t[0]);
  const hero=`<section class="tm-hero f1p-hero" style="--tc:${esc(lead?(S.teams.get(lead.team)||{}).color:'#e10600')}"><div class="tm-id"><img class="f1p-logo" src="https://a.espncdn.com/i/teamlogos/leagues/500/f1.png" alt="" width="64" height="64" onerror="this.remove()"><div><p class="tm-lg"><b>F1</b> · Formula 1 World Championship</p><h1 class="tm-name">${S.year} season</h1>
   <p class="tm-stand">${S.over?'Final':`After ${n} of ${S.rounds.length} rounds`}${lead?` · ${S.over?'Champion':'Leader'} ${esc(lead.name)} (${S.cum.d[lead.id][k]} pts)`:''}${lt?` · Constructors ${S.over?'champion':'leader'} ${esc(lt.name)}`:''}${S.next?` · Next: ${esc(S.next.name)}, ${esc(F1S.ptDate(S.next.t))}`:''}</p></div></div></section>`;
- return `${hero}<section class="f1p-sec" id="champ"><div class="f1p-sh"><h2>Championship</h2>
+ return `${hero}<section class="f1p-sec" id="champ" data-tier="silver" data-tier-label="F1 championship standings"><div class="f1p-sh"><h2>Championship</h2>
   <div class="seg sm" id="f1Kind" aria-label="Which championship"><button type="button" data-k="d" aria-pressed="${V.kind==='d'}">Drivers</button><button type="button" data-k="t" aria-pressed="${V.kind==='t'}">Constructors</button></div>
   ${n?`<div class="f1p-rs"><button type="button" class="btn" id="f1Prev" aria-label="Previous round">‹</button><label><span id="f1AtL"></span><input type="range" id="f1At" min="0" max="${k}" value="${V.at}" aria-label="Standings after round"></label><button type="button" class="btn" id="f1Next" aria-label="Next round">›</button></div>`:''}</div>
   <div class="f1p-cg"><div id="f1Chart"></div><div id="f1Table" class="f1p-tw"></div></div></section>
-  <section class="f1p-sec" id="cal"><div class="f1p-sh"><h2>Calendar</h2><p class="cap">${S.rounds.length} rounds · podium, pole and fastest lap for each race run; weekend times in Pacific for the rest. A driver's name opens their season.</p></div>${F1S.calendarHTML(S)}</section>`}
+  <section class="f1p-sec" id="cal" data-tier="silver" data-tier-label="F1 season results & calendar"><div class="f1p-sh"><h2>Calendar</h2><p class="cap">${S.rounds.length} rounds · podium, pole and fastest lap for each race run; weekend times in Pacific for the rest. A driver's name opens their season.</p></div>${F1S.calendarHTML(S)}</section>`}
 function champ(){const S=V.S,k=V.at,n=S.done.length;if(!n){$('f1Chart').innerHTML='<p class="cap">No races run yet this season.</p>';return}
  const R=S.done[k];$('f1AtL').innerHTML=`After round ${R.r}: <b>${esc(R.name)}</b>`;$('f1Prev').disabled=k<=0;$('f1Next').disabled=k>=n-1;
  // the chart shows the top 10 (drivers) or every team, as they stand after the picked round
@@ -76,7 +76,7 @@ function draw(){const S=V.S,d=DQ&&F1S.find(S,DQ);
  $('f1Drv').innerHTML=`<option value="">${d?'Season overview':'Choose a driver…'}</option>`+ord.map((id,i)=>{const x=S.drivers.get(id);return `<option value="${esc(id)}"${d&&d.id===id?' selected':''}>${k>=0?i+1+'. ':''}${esc(x.name)}</option>`}).join('');
  crumbs(d);
  if(DQ&&!d){$('f1Out').innerHTML=`<div class="pg-empty">No driver called “${esc(DQ)}” raced in ${S.year}. <a href="f1.html?y=${S.year}">See the ${S.year} season</a>.</div>`;return}
- if(d){document.title=`${d.name} · ${S.year} F1 · Sports Algo`;$('f1Out').innerHTML=F1S.driverHTML(S,d.id)+`<p class="f1p-back"><a href="f1.html?y=${S.year}">← The whole ${S.year} season</a></p>`;return}
+ if(d){document.title=`${d.name} · ${S.year} F1 · Sports Algo`;$('f1Out').innerHTML='<section data-tier="silver" data-tier-label="F1 driver season">'+F1S.driverHTML(S,d.id)+'</section>'+`<p class="f1p-back"><a href="f1.html?y=${S.year}">← The whole ${S.year} season</a></p>`;return}
  document.title=`${S.year} Formula 1 Season · Sports Algo`;$('f1Out').innerHTML=seasonHTML(S);champ();
  if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el){el.classList.add('sd-flash');el.scrollIntoView({block:'center'})}}}
 $('f1Drv').addEventListener('change',e=>{const v=e.target.value;location.href=`f1.html?y=${YEAR}${v?'&d='+encodeURIComponent(v):''}`});

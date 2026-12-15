@@ -92,5 +92,9 @@ const P = require('../js/core/premium.js');
   const labSrc = fs.readFileSync(path.join(__dirname, '..', 'lab.html'), 'utf8');
   assert(labSrc.includes('id="plCard" data-tier="platinum"'), 'parlay card platinum');
   assert(!labSrc.includes('data-tier="gold" data-tier-label="Parlays"'), 'no gold parlay in lab');
+  // F1 season archive Silver; gate colors per tier (silver gray, not gold).
+  assert(premiumSrc.includes("tagF1") && premiumSrc.includes("'F1 season results & calendar'"), 'f1 silver gate');
+  assert(premiumSrc.includes("silver: '#c0c0c0'") && premiumSrc.includes('.sa-gate-silver{--sa-gate-color:#c0c0c0!important'), 'silver gate gray');
+  assert(premiumSrc.includes("bronze: '#cd7f32'") && premiumSrc.includes("gold: '#ffd60a'") && premiumSrc.includes("platinum: '#7fd4ff'") && premiumSrc.includes("mod: '#ff2e63'"), 'tier gate colors');
   console.log('premium: all passed');
 })().catch(e => { console.error(e); process.exit(1); });

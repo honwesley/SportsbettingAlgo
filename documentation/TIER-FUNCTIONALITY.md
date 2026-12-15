@@ -6,12 +6,13 @@ access by tier: **Bronze** (default, everyone starts here, no passkey/profile fi
 
 Wesley tier spec (2026-12-15):
 - **Bronze = any random user. Fully public information only** — games/scores,
-  standings, F1, settings. No brackets, team schedules, roster, schedule
-  page, or guides.
+  standings, basic F1 next race, settings. No brackets, team schedules,
+  roster, schedule page, or guides.
 - **Silver = Bronze +** league guides (CBB/CFB/NFL/NBA/NHL; NOT Sports
   Betting Guide, NOT YouTube Videos — those are Gold), live Lab access
   (NO recommended bets), bracket viewing, team schedules, roster list,
-  everything on the schedule/team page.
+  everything on the schedule/team page, F1 season results/standings/
+  calendar archive/driver seasons.
 - **Gold = Silver +** Live Picks (test live pick), Rate a Line, your own
   picks, create your own brackets (Make your picks). NOT player props
   rating (Platinum). Recommended bets, Sports Betting Guide and YouTube
@@ -37,11 +38,11 @@ Spreadsheet abandoned — Wesley dictates tiers in chat.
 |---|---|---|---|
 | Home / Load a Game — today's games all leagues, day picker, team search, live scores/lines | `index.html`, `m/index.html` | Bronze | Core landing; keep free |
 | League filter, All / Live / My Teams / Comp views, Game of the Day | Home, mobile Games/Now | Bronze (My Teams: Silver) | My Teams is personalization |
-| Standings by league (NFL/NBA/NHL/MLB/CFB/CBB/F1), college rankings/polls, hover team cards | Home, menu | Bronze | Public ESPN data; brackets are Silver |
+| Standings by league (NFL/NBA/NHL/MLB/CFB/CBB), college rankings/polls, hover team cards | Home, menu | Bronze | Public ESPN data; brackets and F1 championship standings are Silver |
 | Team pages / schedule page — record, splits, schedule, lines, roster list/injuries, filters | `team.html`, `m/team.html` | Silver | Bronze does not get team schedules/roster |
 | Schedules search (find a team's schedule) | Menu | Silver | |
 | CFP Bracket viewing | `bracket.html` | Silver | Create own bracket / Make your picks: Gold |
-| F1 season — calendar, championship slider, drivers/constructors, sessions/results | `f1.html`, home F1 tab | Bronze | Reference only, outside betting model |
+| F1 season — calendar/results, championship slider/standings, drivers/constructors, driver season archive | `f1.html` `#champ`/`#cal`/driver, season picker | Silver | Basic next-race hero Bronze; reference only, outside betting model |
 | Guides — league guides CBB/CFB/NFL/NBA/NHL | `guides/*.html` | Silver | |
 | Sports Betting Guide (odds, vig, EV, staking) | `guides/betting.html` | Gold | Not Silver |
 | YouTube Videos page (+ add own videos) | `guides/videos.html` | Gold | Not Silver |
@@ -113,8 +114,8 @@ Spreadsheet abandoned — Wesley dictates tiers in chat.
 
 ## Suggested tier summary
 
-- **Bronze (default, no passkey required):** games/scores, standings, F1, settings, mobile app, where-to-bet links. No brackets/schedules/roster/guides.
-- **Silver (auto-granted on profile JSON upload/load):** Bronze + league guides, live Lab (no recommended bets), bracket viewing, team schedules/roster/schedule page, Lab projections, player stats, My Teams.
+- **Bronze (default, no passkey required):** games/scores, standings, basic F1 next race, settings, mobile app, where-to-bet links. No brackets/schedules/roster/guides/F1 season archive.
+- **Silver (auto-granted on profile JSON upload/load):** Bronze + league guides, live Lab (no recommended bets), bracket viewing, team schedules/roster/schedule page, F1 season results/standings/calendar/driver archive, Lab projections, player stats, My Teams.
 - **Gold:** Silver + Live Picks, Rate a Line, own picks, create own brackets, recommended bets, Sports Betting Guide, YouTube Videos, Model page paper picks/CLV, staking settings, MMA fight boards, bet sync, Every Listed Bet Priced, Line Checks, Original vs Live vs Model. Not player props rating.
 - **Platinum:** all access except model testing; own bet logging/profile tracker, player props rating, NBA pregame model picks, live re-evaluation, derived ML/upset, halftime projection, alerts, Save and Load, Quick Entry, parlays.
 - **Mod:** everything incl. Test Models/The Straddle, code/tier admin, recorder, research/backtests, private data, docs.
