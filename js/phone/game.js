@@ -4,7 +4,7 @@
 //    the lab and Live Picks; one look, so check the price before you bet). Log opens a box with the line, odds and stake,
 //    filled in from the model (Kelly stake) and all changeable.
 //  · the lines in a small grid: spread, total, moneyline (DraftKings live once it starts, else pregame)
-//  · your bets on this game
+//  · your bets on this game, each with its live stats underneath (score → model → live lines → your bets → stats)
 // Refreshes every 20 seconds while the game is live and the page is visible.
 {
 const{$,esc,readS,logo,short,status,lines,teamUrl}=PH;
@@ -111,7 +111,8 @@ $('gm').addEventListener('click',e=>{const op=e.target.closest('button[data-open
  if(!(v>0)){inp('stake').focus();return}if(logBet(b.dataset.log,v,c,ln)){X.open=null;b.blur();render();PH.buzz&&PH.buzz();PH.toast&&PH.toast(`Bet logged: $${Math.round(v)}`)}});
 function betsCard(){if(typeof BT==='undefined')return '';const L=BT.load().filter(b=>b.sp===SP&&String(b.gid)===ID);if(!L.length)return '';
  return `<section class="pg-grp pgm-card pgm-mini" data-sec="Your bets"><h2>Your bets<small>${L.length}</small></h2><ul>${L.map(b=>{const r=b.res,p=+b.pnl||0;
-  return `<li class="pk-r"><span class="pk-l"><b>${esc(b.label||'Bet')}</b><small>${money(+b.stake||0)} at ${esc(pr(b.cost))}</small></span>${r?`<span class="pb-res pb-${esc(r)}">${r==='win'?'W':r==='loss'?'L':r==='push'?'P':'—'}</span><span class="nw-fig ${p>0?'pos':p<0?'neg':''}">${p>0?'+':''}${money(p)}</span>`:'<span class="nw-fig"><small>Open</small></span>'}</li>`}).join('')}</ul></section>`}
+  const stats=!r&&X.g&&X.g.st==='in'&&typeof LS!=='undefined'?LS.chips(b,{sp:SP,g:X.g,r:X.r,lo:X.lo,out:X.out},X.g):[];
+  return `<li class="pk-r"><span class="pk-l"><b>${esc(b.label||'Bet')}</b><small>${money(+b.stake||0)} at ${esc(pr(b.cost))}</small></span>${r?`<span class="pb-res pb-${esc(r)}">${r==='win'?'W':r==='loss'?'L':r==='push'?'P':'—'}</span><span class="nw-fig ${p>0?'pos':p<0?'neg':''}">${p>0?'+':''}${money(p)}</span>`:'<span class="nw-fig"><small>Open</small></span>'}${stats.length?`<span class="pb-live">${stats.map(s=>`<i>${esc(s)}</i>`).join('')}</span>`:''}</li>`}).join('')}</ul></section>`}
 
 function render(){const g=X.g,box=$('gm');
  // don't redraw under your thumb while you type a stake
