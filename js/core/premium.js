@@ -34,7 +34,7 @@
   function isBuildingSite() {
     try {
       if (typeof document !== 'undefined' && document.body && document.body.classList.contains('sa-building')) return true;
-      return /(^|\/)test-models?(-|\.html)/.test(String((typeof location !== 'undefined' && location.pathname) || ''));
+      return /(^|\/)test-models?(-|\.html)/.test(String((typeof location !== 'undefined' && location.pathname) || '')) || /\/robinhood-fees\//.test(String((typeof location !== 'undefined' && location.pathname) || ''));
     } catch (e) { return false; }
   }
   function stored() {
@@ -491,7 +491,7 @@
   function applyPageGate() {
     if (typeof document === 'undefined' || !document.body) return;
     var page = (location.pathname.split('/').pop() || 'index.html');
-    var spec = PAGE_TIERS[page]; if (!spec) return;
+    var spec = /\/robinhood-fees\//.test(location.pathname) ? ['mod','Robinhood Fees (mod only)'] : PAGE_TIERS[page]; if (!spec) return;
     var old = document.getElementById('sa-page-lock'); if (old) old.remove();
     if (tierRank(premiumTier()) >= tierRank(spec[0])) return;
     var d = document.createElement('div'); d.id = 'sa-page-lock';

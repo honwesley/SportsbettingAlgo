@@ -32,6 +32,9 @@ const TEST_MODELS=[
  {id:'bet-outside-totals',name:'The Straddle',folder:'wesley-tests/bet-outside-totals',
   page:'test-model-bet-outside.html',tag:'FORWARD TEST',
   desc:'Bet Over (listed+X) AND Under (listed−X). Wins outside the ±X band. Fair prob from 13,221 closing totals.'},
+ {id:'robinhood-fees',name:'Robinhood Fees',folder:'wesley-tests/robinhood-fees',
+  page:'robinhood-fees/index.html',tag:'FEE TOOL',
+  desc:'Event-contract fee calculator + graph: commission k×p×(1−p)×c plus exchange/NFA. Single source at robinhood-fees/ (wesley-tests entry is a pointer).'},
 ];
 document.getElementById('tmList').innerHTML=TEST_MODELS.map(m=>
  `<a class="tm-card" data-tier="mod" data-tier-label="${m.name} (mod only)" href="${m.page}"><span class="tm-tag">${m.tag}</span><b>${m.name}</b><span>${m.desc}</span><span><code>${m.folder}/</code></span></a>`).join('');

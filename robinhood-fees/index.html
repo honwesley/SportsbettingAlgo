@@ -1,40 +1,49 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Robinhood Fees — Sports Algo</title>
+<title>Robinhood Fees · Sports Algo Building Site</title>
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/styles.css">
 <style>
-:root{color-scheme:dark;--bg:#0d0f14;--card:#171a22;--ink:#f2f4f8;--mut:#9aa3b2;--acc:#00c805;--gold:#ffd60a;--line:#2a2f3a}
-@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--ink:#14171d;--mut:#5b6472;--line:#dde1e8}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:980px;margin:auto;padding:20px}h1{margin:.2em 0}.sub{color:var(--mut)}
-.grid{display:grid;grid-template-columns:320px 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
-label{display:block;font-weight:650;margin:14px 0 6px}input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:20px}
-input[type=range]{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer}
-.chip.on{background:var(--acc);color:#04150a;font-weight:800;border-color:var(--acc)}
-table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
-.big{font-size:42px;font-weight:850}.mut{color:var(--mut)}svg{width:100%;height:auto;display:block}
-.warn{border-left:4px solid var(--gold);padding-left:10px;color:var(--mut)}
-</style></head><body><main>
-<h1>Robinhood Fees</h1><p class="sub">Event contracts: commission <b>k × p × (1−p) × c</b>, rounded up to $0.01. Graph: contract price → total fee.</p>
-<div class="grid">
-<section class="card">
+.rf{--rf-bg:#041614;--rf-card:rgba(10,32,30,.72);--rf-ink:#f2f4f8;--rf-mut:#9fb3b0;--rf-acc:#00c805;--rf-gold:#ffd60a;--rf-line:rgba(20,184,166,.28);color:var(--rf-ink);max-width:1100px;margin:auto;padding:18px 16px 48px;font:15px/1.45 system-ui,sans-serif}
+:root[data-mode=light] .rf{--rf-card:rgba(255,255,255,.82);--rf-ink:#12211f;--rf-mut:#52635f;--rf-line:#c9d8d4}
+.rf h1{margin:.2em 0;font-size:34px}.rf-sub{color:var(--rf-mut)}
+.rf-grid{display:grid;grid-template-columns:300px 1fr;gap:14px}@media(max-width:760px){.rf-grid{grid-template-columns:1fr}}
+.rf-card{background:var(--rf-card);border:1px solid var(--rf-line);border-radius:14px;padding:14px;min-width:0}
+.rf label{display:block;font-weight:650;margin:12px 0 5px}
+.rf input[type=number]{width:100%;padding:10px;border-radius:9px;border:1px solid var(--rf-line);background:transparent;color:var(--rf-ink);font-size:18px;box-sizing:border-box}
+.rf input[type=range]{width:100%}.rf-row{display:flex;gap:7px;flex-wrap:wrap}
+.rf-chip{border:1px solid var(--rf-line);background:transparent;color:var(--rf-ink);border-radius:999px;padding:7px 11px;cursor:pointer}
+.rf-chip.on{background:var(--rf-acc);color:#04150a;font-weight:800;border-color:var(--rf-acc)}
+.rf table{width:100%;border-collapse:collapse}.rf td,.rf th{padding:7px 4px;border-bottom:1px solid var(--rf-line);text-align:right}.rf td:first-child,.rf th:first-child{text-align:left}
+.rf-big{font-size:38px;font-weight:850}.rf-mut{color:var(--rf-mut)}.rf svg{width:100%;height:auto;display:block}
+.rf-warn{border-left:4px solid var(--rf-gold);padding-left:10px;color:var(--rf-mut)}
+</style></head>
+<body class="home sa-building">
+<header class="top" id="top">
+  <a class="brand" href="../index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
+  <div class="hnav"><a class="mlink" href="../test-models.html">← Test Models</a><a class="mlink" href="../index.html">Home</a></div>
+</header>
+<main class="rf">
+<h1>Robinhood Fees</h1><p class="rf-sub">Event contracts: commission <b>k × p × (1−p) × c</b>, rounded up to $0.01. Graph: contract price → total fee.</p>
+<div class="rf-grid">
+<section class="rf-card">
 <label>Contract price p (%)</label><input id="pNum" type="number" min="0" max="100" step="0.1" value="26"><input id="pRange" type="range" min="0" max="100" step="0.5" value="26">
 <label>Number of contracts c</label><input id="cNum" type="number" min="0" step="1" value="100">
-<div class="row" id="cPresets"></div>
-<label>Robinhood Gold?</label><div class="row"><button class="chip on" id="nonGold">No · k=10%</button><button class="chip" id="gold">Gold · k=5%</button></div>
+<div class="rf-row" id="cPresets"></div>
+<label>Robinhood Gold?</label><div class="rf-row"><button class="rf-chip on" id="nonGold">No · k=10%</button><button class="rf-chip" id="gold">Gold · k=5%</button></div>
 <label><input type="checkbox" id="exOn" checked> Exchange fee $/contract/side</label><input id="exRate" type="number" min="0" step="0.001" value="0.01">
 <label><input type="checkbox" id="nfaOn" checked> NFA fee $/contract/side</label><input id="nfaRate" type="number" min="0" step="0.001" value="0.02">
-<label>Sides charged (exchange/NFA)</label><div class="row"><button class="chip on" data-sides="1">1 side</button><button class="chip" data-sides="2">2 sides</button></div>
+<label>Sides charged (exchange/NFA)</label><div class="rf-row"><button class="rf-chip on" data-sides="1">1 side</button><button class="rf-chip" data-sides="2">2 sides</button></div>
 </section>
-<section class="card">
-<div class="mut">Total fee</div><div class="big" id="total">—</div><div id="summary" class="mut"></div>
+<section class="rf-card">
+<div class="rf-mut">Total fee</div><div class="rf-big" id="total">—</div><div id="summary" class="rf-mut"></div>
 <svg id="chart" viewBox="0 0 640 360" role="img" aria-label="Total fee by contract price"></svg>
 <table><thead><tr><th>Breakdown</th><th>Amount</th></tr></thead><tbody id="rows"></tbody></table>
-<p class="warn">Verify against Robinhood's official fee schedule before trading. Exchange/NFA amounts can vary by venue and may apply on opening and closing/settlement. See FEES.md.</p>
+<p class="rf-warn">Verify against Robinhood's official fee schedule before trading. Exchange/NFA amounts can vary by venue and may apply on opening and closing/settlement. See FEES.md.</p>
 </section></div></main>
 <script src="fees.js"></script><script>
 let gold=false,sides=1;const $=id=>document.getElementById(id);
 const money=x=>'$'+x.toFixed(2),pct=x=>(x*100).toFixed(2)+'%';
-[10,25,50,100,250,500,1000].forEach(n=>{let b=document.createElement('button');b.className='chip';b.textContent=n;b.onclick=()=>{$('cNum').value=n;draw()};$('cPresets').appendChild(b)});
+[10,25,50,100,250,500,1000].forEach(n=>{let b=document.createElement('button');b.className='rf-chip';b.textContent=n;b.onclick=()=>{$('cNum').value=n;draw()};$('cPresets').appendChild(b)});
 $('nonGold').onclick=()=>{gold=false;draw()};$('gold').onclick=()=>{gold=true;draw()};
 document.querySelectorAll('[data-sides]').forEach(b=>b.onclick=()=>{sides=+b.dataset.sides;draw()});
 $('pRange').oninput=e=>{$('pNum').value=e.target.value;draw()};$('pNum').oninput=e=>{$('pRange').value=e.target.value;draw()};
@@ -48,13 +57,14 @@ function draw(){
  $('summary').textContent=`at ${pct(p)} × ${r.c} contracts · ${money(r.perContract)}/contract · effective price ${pct(r.effectivePrice)}`;
  const rows=[['Robinhood commission (rounded up)',r.commission],['Exchange',r.exchange],['NFA',r.nfa],['Total fee',r.total],['Contract cost (p×c)',r.contractCost],['All-in cost',r.allInCost],['Profit if wins ($1/contract)',r.profitIfWin],['Effective price / breakeven prob',null]];
  $('rows').innerHTML=rows.map(([k,v])=>`<tr><td>${k}</td><td>${v==null?pct(r.effectivePrice):money(v)}</td></tr>`).join('');
- // chart
  const pts=RHFees.curve(o,100),max=Math.max(...pts.map(x=>x.total),.01)*1.15,W=640,H=360,L=58,R=16,T=18,B=42;
  const X=q=>L+q*(W-L-R),Y=v=>H-B-(v/max)*(H-T-B);
  const path=key=>pts.map((q,i)=>(i?'L':'M')+X(q.p).toFixed(1)+' '+Y(q[key]).toFixed(1)).join(' ');
- let g='';for(let i=0;i<=4;i++){let v=max*i/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="4" y="${y+4}" fill="var(--mut)" font-size="12">$${v.toFixed(2)}</text>`}
- for(let q=0;q<=100;q+=10)g+=`<text x="${X(q/100)-10}" y="${H-14}" fill="var(--mut)" font-size="12">${q}%</text>`;
- $('chart').innerHTML=g+`<path d="${path('commission')}" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="6 5"/><path d="${path('total')}" fill="none" stroke="var(--acc)" stroke-width="3"/><line x1="${X(p)}" x2="${X(p)}" y1="${T}" y2="${H-B}" stroke="var(--mut)" stroke-dasharray="3 4"/><circle cx="${X(p)}" cy="${Y(r.total)}" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/><text x="${Math.min(W-170,X(p)+10)}" y="${Math.max(24,Y(r.total)-12)}" fill="var(--ink)" font-size="15" font-weight="700">${pct(p)} · ${money(r.total)}</text><text x="${L}" y="14" fill="var(--mut)" font-size="12">— total fee   - - commission only</text>`;
+ let g='';for(let i=0;i<=4;i++){let v=max*i/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--rf-line)"/><text x="4" y="${y+4}" fill="var(--rf-mut)" font-size="12">$${v.toFixed(2)}</text>`}
+ for(let q=0;q<=100;q+=10)g+=`<text x="${X(q/100)-10}" y="${H-14}" fill="var(--rf-mut)" font-size="12">${q}%</text>`;
+ $('chart').innerHTML=g+`<path d="${path('commission')}" fill="none" stroke="var(--rf-gold)" stroke-width="2" stroke-dasharray="6 5"/><path d="${path('total')}" fill="none" stroke="var(--rf-acc)" stroke-width="3"/><line x1="${X(p)}" x2="${X(p)}" y1="${T}" y2="${H-B}" stroke="var(--rf-mut)" stroke-dasharray="3 4"/><circle cx="${X(p)}" cy="${Y(r.total)}" r="7" fill="var(--rf-acc)" stroke="var(--rf-bg)" stroke-width="2"/><text x="${Math.min(W-170,X(p)+10)}" y="${Math.max(24,Y(r.total)-12)}" fill="var(--rf-ink)" font-size="15" font-weight="700">${pct(p)} · ${money(r.total)}</text><text x="${L}" y="14" fill="var(--rf-mut)" font-size="12">— total fee   - - commission only</text>`;
 }
 draw();
-</script></body></html>
+</script>
+<script src="../js/core/premium.js"></script>
+</body></html>
