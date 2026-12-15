@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-Range · Sports Algo Building Site</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css?v=20261215e">
+<style>
+.tm{--gold:#ffd60a;--green:#2ecc71;--red:#ff5a52;--blue:#5aa0ff;--line:rgba(150,150,175,.32);--surf:rgba(150,150,175,.07);--surf2:rgba(150,150,175,.12);
+ max-width:980px;margin:0 auto;padding:28px 18px 72px;box-sizing:border-box}
+.tm *{box-sizing:border-box;min-width:0}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.tm h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(44px,7vw,64px);line-height:.95;margin:0 0 10px;letter-spacing:.01em}
+.sub{opacity:.8;line-height:1.6;margin:0;max-width:68ch;font-size:16.5px}
+.stepcard{margin-top:26px;border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--surf)}
+.shead{display:flex;align-items:center;gap:14px;margin:0 0 18px;flex-wrap:wrap}
+.snum{flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#191400;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+.shead h2{font-size:22px;margin:0;line-height:1.2}
+.shead p{margin:2px 0 0;opacity:.68;font-size:14px;line-height:1.45}
+.gamecards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gcard{position:relative;text-align:left;width:100%;height:auto;min-height:0;padding:10px 12px 9px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel,transparent);color:inherit;cursor:pointer;font:inherit;overflow:hidden;transition:border-color .15s,background .15s,transform .15s}
+.gcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--c1,#888) 50%,var(--c2,#555) 50%)}
+.gcard:hover{border-color:rgba(255,214,10,.65);transform:translateY(-1px)}
+.gcard.on{border-color:var(--gold);background:rgba(255,214,10,.10);box-shadow:inset 0 0 0 1px var(--gold)}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.75;margin-bottom:7px;white-space:nowrap}
+.gtop .tot{opacity:1;background:rgba(150,150,175,.18);padding:2px 8px;border-radius:999px;letter-spacing:0;text-transform:none;font-size:12px}
+.gteam{display:flex;align-items:center;gap:9px;padding:3px 0;min-width:0}
+.glogo{position:relative;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:var(--tc,#666);display:grid;place-items:center;font-size:9px;font-weight:900;color:#fff;overflow:hidden}
+.glogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:rgba(255,255,255,.92);padding:2px;box-sizing:border-box}
+.gteam b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gteam small{margin-left:auto;opacity:.6;font-weight:700;font-size:12px}
+.gcustom{display:grid;place-items:center;min-height:92px;text-align:center}.gcustom b{font-size:17px}.gcustom span{opacity:.7;font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
+.fields label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.fields input,.fields select{width:100%;margin-top:7px;padding:13px 14px;border-radius:13px;border:1.5px solid var(--line);background:transparent;color:inherit;font-size:17px;font-weight:600}
+.fields select option{color:#111}
+.xbig{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.xbig .xv{font-family:'Barlow Condensed',sans-serif;font-size:56px;line-height:1;font-weight:800}
+.xbig .xv span{color:var(--gold)}
+.xbig .xo{text-align:right;font-size:15px;opacity:.8;line-height:1.45}
+.xbig .xo b{display:block;font-size:30px;color:var(--gold);opacity:1}
+input[type=range]{width:100%;height:48px;accent-color:var(--gold);cursor:pointer;margin:6px 0 0}
+.xticks{display:flex;justify-content:space-between;gap:4px}
+.xticks button{background:none;border:0;color:inherit;font:inherit;font-size:13.5px;opacity:.65;cursor:pointer;padding:6px 9px;border-radius:9px}
+.xticks button.on{opacity:1;font-weight:900;color:var(--gold);background:rgba(255,214,10,.12)}
+.seg{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.seg button{flex:1 1 110px;padding:13px 10px;border-radius:14px;border:2px solid var(--line);background:transparent;color:inherit;cursor:pointer;font:inherit;font-weight:800;font-size:17px;line-height:1.25}
+.seg button small{display:block;font-weight:500;opacity:.68;font-size:12.5px;margin-top:2px}
+.seg button:hover{border-color:rgba(255,214,10,.65)}
+.seg button.on{border-color:var(--gold);background:rgba(255,214,10,.15)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.leg{border:1.5px solid var(--line);border-top:5px solid var(--green);border-radius:18px;padding:18px;background:var(--surf2)}
+.leg.under{border-top-color:var(--blue)}
+.leg .lab{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.leg .line{font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fair{display:inline-block;margin:6px 0 16px;padding:5px 11px;border-radius:999px;background:rgba(150,150,175,.16);font-size:13.5px;font-weight:700}
+.step{display:flex;gap:9px}
+.step button{width:54px;flex:0 0 54px;border-radius:14px;border:2px solid var(--line);background:transparent;color:inherit;font-size:27px;cursor:pointer}
+.step button:active{background:rgba(255,214,10,.28)}
+.step input{flex:1;width:100%;text-align:center;font-size:36px;font-weight:900;padding:9px 2px;border-radius:14px;border:2px solid var(--line);background:transparent;color:inherit}
+.unit{text-align:center;opacity:.62;font-size:13px;margin-top:8px}
+.out{margin-top:26px;border:2.5px solid var(--line);border-radius:24px;padding:24px;background:var(--surf)}
+.out.take{border-color:var(--green)}.out.watch{border-color:var(--gold)}.out.pass{border-color:var(--red)}
+.vrow{display:flex;justify-content:space-between;align-items:stretch;gap:18px;flex-wrap:wrap}
+.verdict{font-family:'Barlow Condensed',sans-serif;font-size:clamp(58px,9vw,84px);line-height:.92;font-weight:800}
+.verdict.take{color:var(--green)}.verdict.watch{color:#e6b800}.verdict.pass{color:var(--red)}
+.vsub{opacity:.68;font-size:14px;margin-top:6px}
+.evhero{flex:0 1 300px;border-radius:18px;padding:16px 20px;border:2px solid var(--line);text-align:right;display:flex;flex-direction:column;justify-content:center}
+.evhero span{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;opacity:.68}
+.evhero b{font-size:clamp(38px,6vw,52px);line-height:1.08;font-weight:900;white-space:nowrap}
+.evhero small{font-size:15.5px;font-weight:700;opacity:.85;line-height:1.4}
+.evhero.pos{border-color:rgba(46,204,113,.7);background:rgba(46,204,113,.12)}.evhero.pos b{color:var(--green)}
+.evhero.neg{border-color:rgba(255,90,82,.7);background:rgba(255,90,82,.11)}.evhero.neg b{color:var(--red)}
+.headline{font-size:18px;line-height:1.6;margin:18px 0 4px;max-width:75ch}
+.barwrap{margin:20px 0 4px}
+.barlab{display:flex;justify-content:space-between;gap:8px 16px;font-size:14.5px;flex-wrap:wrap}
+.track{position:relative;height:24px;border-radius:999px;background:rgba(150,150,175,.22);margin:9px 0 8px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--gold);max-width:100%}
+.fill.good{background:var(--green)}.fill.bad{background:var(--red)}
+.mark{position:absolute;top:-6px;bottom:-6px;width:4px;border-radius:2px;background:currentColor;transform:translateX(-2px)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:18px 0}
+.stat{border:1px solid var(--line);border-radius:15px;padding:13px 14px;background:var(--surf)}
+.stat .k{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6;line-height:1.35}
+.stat .v{font-size:clamp(19px,2.6vw,25px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.split{display:flex;height:46px;border-radius:14px;overflow:hidden;margin:9px 0 8px;border:1px solid var(--line)}
+.split div{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;padding:0 6px}
+.split .so{background:rgba(46,204,113,.38)}.split .su{background:rgba(90,160,255,.38)}
+.note{opacity:.74;line-height:1.6;font-size:14px;margin:10px 0 0}
+.graphcard{margin-top:26px;border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--surf)}
+.graphcard h3{margin:0 0 6px;font-size:24px;line-height:1.25}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.legend span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13.5px;font-weight:650}
+.legend i{display:inline-block;width:24px;height:4px;border-radius:2px;vertical-align:middle;margin-right:8px}
+.gwrap{position:relative}
+#edgeGraph{width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair}
+#gtip{position:absolute;display:none;z-index:5;pointer-events:none;min-width:172px;padding:11px 13px;border-radius:13px;background:rgba(16,18,26,.94);color:#f4f5f8;border:1px solid rgba(255,255,255,.25);font-size:13.5px;line-height:1.55;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.gtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-top:14px}
+.gtile{border:1px solid var(--line);border-radius:15px;padding:13px 14px;background:var(--surf)}
+.gtile span{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.gtile b{display:block;font-size:clamp(20px,3vw,27px);font-weight:900;margin:3px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtile small{opacity:.7;font-size:13px;line-height:1.4;display:block}
+.gtile.ev b{color:var(--gold)}
+.edgeText{font-size:17.5px;line-height:1.6;margin:16px 0 0}
+.biglog{width:100%;margin-top:26px;padding:18px;border-radius:17px;border:0;background:var(--gold);color:#191400;font:inherit;font-size:19px;font-weight:900;cursor:pointer}
+.biglog.done{background:var(--green);color:#04150a}
+.tools{display:flex;flex-wrap:wrap;gap:11px;margin-top:12px}
+.tools button{flex:1 1 170px;padding:13px;border-radius:13px;border:1.5px solid var(--line);background:transparent;color:inherit;cursor:pointer;font:inherit;font-weight:700}
+.logh{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin:28px 0 10px}
+.loglist{display:grid;gap:9px}
+.logitem{border:1px solid var(--line);border-radius:14px;padding:13px 15px;line-height:1.55;overflow-wrap:anywhere;background:var(--surf)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:760px){.gamecards{grid-template-columns:1fr}.stats,.gtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.evhero{flex:1 1 100%;text-align:left}}
+@media(max-width:560px){.tm{padding:14px 10px 40px}.stepcard,.out,.graphcard{padding:13px}.row{grid-template-columns:1fr}.step input{font-size:26px}.leg .line{font-size:27px}}
+/* compact scale */
+.tm{max-width:860px;padding:16px 14px 44px;font-size:14px}
+.tm h1{font-size:clamp(32px,5vw,44px);margin-bottom:6px}.sub{font-size:14px;line-height:1.45}.eyebrow{font-size:11px;margin-bottom:5px}
+.stepcard,.graphcard{margin-top:14px;padding:14px;border-radius:16px}.out{margin-top:14px;padding:15px;border-radius:18px}
+.shead{gap:10px;margin-bottom:11px}.snum{flex-basis:28px;width:28px;height:28px;font-size:14px}.shead h2{font-size:17px}.shead p{font-size:12.5px}
+.fields{gap:10px;margin-top:11px}.fields label{font-size:11px}.fields input,.fields select{padding:9px 10px;font-size:14.5px;border-radius:10px;margin-top:5px}
+.xbig .xv{font-size:38px}.xbig .xo{font-size:13px}.xbig .xo b{font-size:22px}input[type=range]{height:34px}.xticks button{font-size:12px;padding:4px 7px}
+.seg{gap:8px;margin-top:10px}.seg button{flex-basis:90px;padding:9px 8px;font-size:14.5px;border-radius:11px}.seg button small{font-size:11.5px}
+.row{gap:11px}.leg{padding:12px;border-radius:14px}.leg .lab{font-size:11px}.leg .line{font-size:29px}.fair{margin:4px 0 10px;padding:4px 9px;font-size:12px}
+.step{gap:7px}.step button{width:42px;flex-basis:42px;font-size:21px;border-radius:11px}.step input{font-size:27px;padding:6px 2px;border-radius:11px}.unit{font-size:11.5px;margin-top:5px}
+.verdict{font-size:clamp(40px,6vw,58px)}.vsub{font-size:12.5px}.evhero{flex-basis:240px;padding:11px 14px;border-radius:14px}.evhero b{font-size:clamp(28px,4.5vw,38px)}.evhero small{font-size:13px}
+.headline{font-size:15px;line-height:1.5;margin:12px 0 2px}.barwrap{margin:13px 0 2px}.barlab{font-size:13px}.track{height:17px;margin:7px 0 6px}
+.stats{gap:8px;margin:12px 0}.stat{padding:9px 10px;border-radius:11px}.stat .k{font-size:10px}.stat .v{font-size:clamp(16px,2.2vw,20px)}
+.split{height:34px;border-radius:11px}.split div{font-size:13px}.note{font-size:12.5px;line-height:1.5}
+.graphcard h3{font-size:19px}.legend{gap:6px;margin:10px 0 4px}.legend span{padding:4px 9px;font-size:12px}.gtiles{gap:8px;margin-top:10px}.gtile{padding:9px 10px;border-radius:11px}.gtile b{font-size:clamp(17px,2.5vw,21px)}.edgeText{font-size:15px;line-height:1.5;margin-top:11px}
+.biglog{margin-top:14px;padding:13px;font-size:16px;border-radius:13px}.tools{gap:8px;margin-top:9px}.tools button{padding:10px;font-size:13.5px}.logh{margin:18px 0 8px}.logitem{padding:10px 12px;font-size:13.5px}
+/* compact blocks + desktop full-width multi-column */
+.tm{padding:10px 12px 30px;font-size:13px}.tm h1{font-size:clamp(28px,4vw,38px);margin-bottom:4px}.sub{font-size:13px;line-height:1.4}.eyebrow{margin-bottom:3px}
+.stepcard,.graphcard{margin-top:10px;padding:10px;border-radius:13px}.out{margin-top:10px;padding:11px;border-radius:14px}
+.shead{gap:8px;margin-bottom:8px}.snum{flex-basis:24px;width:24px;height:24px;font-size:12px}.shead h2{font-size:15px}.shead p{font-size:11.5px}
+.gcard{padding:7px 9px 7px 12px;border-radius:11px}.gtop{font-size:10px;margin-bottom:4px}.glogo{flex-basis:22px;width:22px;height:22px}.gteam{gap:7px;padding:2px 0}.gteam b{font-size:13.5px}.gcustom{min-height:64px}
+.fields{gap:8px;margin-top:8px}.fields input,.fields select{padding:7px 8px;font-size:13px;border-radius:8px;margin-top:3px}
+.xbig .xv{font-size:30px}.xbig .xo{font-size:12px}.xbig .xo b{font-size:18px}input[type=range]{height:26px}.xticks button{font-size:11px;padding:3px 6px}
+.seg{gap:6px;margin-top:7px}.seg button{padding:7px 6px;font-size:13px;border-radius:9px}
+.row{gap:8px}.leg{padding:9px;border-radius:11px}.leg .line{font-size:23px}.fair{margin:3px 0 7px;padding:3px 8px;font-size:11px}
+.step{gap:5px}.step button{width:34px;flex-basis:34px;font-size:17px;border-radius:9px}.step input{font-size:21px;padding:4px 2px;border-radius:9px}.unit{font-size:10.5px;margin-top:3px}
+.verdict{font-size:clamp(34px,5vw,46px)}.evhero{flex-basis:200px;padding:8px 11px;border-radius:11px}.evhero b{font-size:clamp(23px,3.5vw,30px)}.evhero small{font-size:12px}
+.headline{font-size:13.5px;line-height:1.4;margin:8px 0 2px}.barwrap{margin:9px 0 2px}.barlab{font-size:12px}.track{height:13px;margin:5px 0 4px}
+.stats{gap:6px;margin:9px 0}.stat{padding:7px 8px;border-radius:9px}.stat .v{font-size:clamp(14px,1.8vw,17px)}
+.split{height:26px;border-radius:9px}.split div{font-size:12px}.note{font-size:11.5px;line-height:1.4}
+.graphcard h3{font-size:16px}.legend{gap:5px;margin:7px 0 3px}.legend span{padding:3px 7px;font-size:11px}.gtiles{gap:6px;margin-top:7px}.gtile{padding:7px 8px;border-radius:9px}.gtile b{font-size:clamp(15px,2vw,18px)}.edgeText{font-size:13.5px;line-height:1.4;margin-top:8px}
+.biglog{margin-top:10px;padding:10px;font-size:14px;border-radius:10px}.tools{gap:6px;margin-top:7px}.tools button{padding:8px;font-size:12.5px}.logh{margin:12px 0 6px}.logitem{padding:8px 10px;font-size:12.5px}
+/* flow columns: wrappers in normal flow, nothing absolutely positioned, never overlap */
+.tm{display:flex;flex-direction:column}
+.cols,.col{display:contents}
+.tm>.eyebrow{order:0}.tm>h1{order:1}.tm>.sub{order:2}
+.s1{order:3}.s2{order:4}.s3{order:5}.s4{order:6}.out{order:7}.graphcard{order:8}.biglog{order:9}.tools{order:10}.logh{order:11}.loglist{order:12}
+@media(min-width:1024px){
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+header.top{flex:0 0 auto}
+.tm{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:6px 12px 8px;gap:3px}
+.tm>.eyebrow{flex:0 0 auto;margin:0;font-size:10px}
+.tm>h1{flex:0 0 auto;font-size:29px;line-height:1;margin:0}
+.tm>.sub{flex:0 0 auto;font-size:12px;line-height:1.35;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cols{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(250px,3fr) minmax(0,6.2fr) minmax(250px,3fr);gap:8px;align-items:stretch;margin-top:5px}
+.col{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding-right:2px}
+.col>*{flex:0 0 auto;margin:0;min-width:0}
+.col-center{overflow:hidden;padding-right:0}
+.col-center>.out{flex:0 1 auto;min-height:0;overflow-y:auto;padding:9px 11px;scrollbar-width:thin}
+.col-center>.graphcard{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:9px 11px}
+.gwrap{flex:1 1 auto;min-height:110px}
+#edgeGraph{width:100%;height:100%;min-height:110px}
+.s1 .gamecards{grid-template-columns:1fr;gap:6px}
+.s1 .gcustom{min-height:40px}
+.s1 .fields{grid-template-columns:1fr 1fr}
+.s1 .fields label:first-child{grid-column:1/-1}
+.s4 .fields{grid-template-columns:1fr 1fr}
+.s3 .row{grid-template-columns:1fr}
+.shead{margin-bottom:6px}.shead h2{font-size:14px}.shead p{font-size:11px}
+.verdict{font-size:36px}.evhero{flex-basis:170px;padding:6px 9px}.evhero b{font-size:24px}.evhero small{font-size:11px}
+.headline{font-size:12.5px;margin:6px 0 0}.barwrap{margin:7px 0 0}.track{height:11px}
+.stats{margin:7px 0;gap:5px}.stat{padding:5px 7px}.stat .v{font-size:14px}
+.split{height:22px}.out .note{font-size:10.5px;margin-top:5px}
+.graphcard h3{font-size:15px;flex:0 0 auto}.graphcard>.note{display:none}.legend{flex:0 0 auto;margin:5px 0 2px}
+.gtiles{flex:0 0 auto;margin-top:6px}.gtile{padding:5px 7px}.gtile b{font-size:15px}.gtile small{font-size:10.5px}
+.edgeText{flex:0 0 auto;font-size:12px;margin-top:6px}
+.logh{display:none}
+.logitem{padding:7px 9px;font-size:11.5px}
+}
+
+/* compact pass: everything ~35% smaller, graph fills center */
+@media(min-width:1024px){
+.tm{padding:4px 8px 6px;gap:2px;font-size:11px}
+.tm>.eyebrow{order:0;font-size:8.5px}
+.tm>h1{order:1;font-size:20px}
+.tm>.sub{order:2;font-size:10.5px}
+.cols{order:3;gap:6px;margin-top:3px;grid-template-columns:minmax(210px,2.6fr) minmax(0,6.8fr) minmax(210px,2.6fr)}
+.col{gap:6px}
+.stepcard,.graphcard{padding:7px 8px;border-radius:10px}
+.shead{gap:6px;margin-bottom:4px}.snum{flex-basis:18px;width:18px;height:18px;font-size:10px}
+.shead h2{font-size:12px}.shead p{font-size:9.5px}
+.gcard{padding:5px 7px 5px 10px;border-radius:8px}.gtop{font-size:8.5px;margin-bottom:2px}.gtop .tot{font-size:9.5px;padding:1px 6px}
+.glogo{flex-basis:17px;width:17px;height:17px}.gteam{gap:5px;padding:1px 0}.gteam b{font-size:11px}.gteam small{font-size:9.5px}
+.gcustom{min-height:30px}.gcustom b{font-size:12px}.gcustom span{font-size:10px}
+.fields{gap:5px;margin-top:5px}.fields label{font-size:9px}
+.fields input,.fields select{padding:5px 6px;font-size:11px;border-radius:7px;margin-top:2px}
+.seg{gap:4px}.seg button{padding:5px 4px;font-size:11px;border-radius:7px}
+.xbig .xv{font-size:22px}.xbig .xo{font-size:10px}.xbig .xo b{font-size:14px}
+input[type=range]{height:18px}.xticks button{font-size:9.5px;padding:2px 4px}
+.leg{padding:6px;border-radius:9px;border-top-width:3px}.leg .lab{font-size:9px}.leg .line{font-size:17px}
+.fair{margin:2px 0 5px;padding:2px 7px;font-size:9.5px}
+.step{gap:4px}.step button{width:26px;flex-basis:26px;font-size:13px;border-radius:7px}
+.step input{font-size:16px;padding:2px;border-radius:7px}.unit{font-size:9px;margin-top:2px}
+.col-center>.out{flex:0 0 auto;overflow:visible;padding:7px 9px;border-radius:11px}
+.verdict{font-size:26px}.vsub{font-size:10px;margin-top:2px}
+.evhero{flex-basis:140px;padding:5px 8px;border-radius:9px}.evhero span{font-size:8.5px}
+.evhero b{font-size:18px}.evhero small{font-size:9.5px}
+.headline{font-size:11px;line-height:1.35;margin:4px 0 0}
+.barwrap{margin:5px 0 0}.barlab{font-size:10px}.track{height:8px;margin:3px 0}
+.stats{gap:4px;margin:5px 0}.stat{padding:4px 6px;border-radius:7px}
+.stat .k{font-size:8px}.stat .v{font-size:12px;margin-top:1px}
+.split{height:16px;border-radius:7px}.split div{font-size:10px}
+.out .note{display:none}
+.col-center>.graphcard{flex:1 1 auto;min-height:0;padding:7px 9px}
+.graphcard h3{font-size:12.5px;margin:0}
+.legend{gap:4px;margin:3px 0 2px}.legend span{padding:2px 6px;font-size:9.5px}
+.gwrap{flex:1 1 auto;min-height:0;position:relative}
+#edgeGraph{width:100%;height:100%;min-height:0;display:block}
+.gtiles{gap:4px;margin-top:4px}.gtile{padding:4px 6px;border-radius:7px}
+.gtile span{font-size:8px}.gtile b{font-size:12px;margin:1px 0}.gtile small{font-size:9px}
+.edgeText{font-size:10.5px;line-height:1.35;margin-top:4px}
+.graphcard>.note:last-child{display:none}
+.biglog{padding:7px;font-size:12px;border-radius:8px;margin-top:0}
+.tools{gap:4px}.tools button{padding:6px;font-size:10.5px;border-radius:8px}
+.logitem{padding:5px 7px;font-size:10px}
+}
+@media(max-width:1023px){.tm{font-size:12px}.tm h1{font-size:26px}.stepcard,.graphcard,.out{padding:9px}}
+</style></head>
+<body class="home sa-building">
+<header class="top" id="top">
+  <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
+  <div class="hnav"><a class="mlink" href="test-models.html">← Test Models</a><a class="mlink" href="index.html">Home</a></div>
+</header>
+<main class="tm" data-tier="platinum" data-tier-label="In-Range">
+<p class="eyebrow">Test Model · Paper forward test</p>
+<h1>In-Range</h1>
+<p class="sub">Bet <b>Over listed−X</b> and <b>Under listed+X</b> (the middle). <b>Both win inside</b> ±X; one wins outside. Fair inside prob: empirical closing totals, 2016+, n=13,221 (SD 18.05). Verdict and EV are <b>fee-inclusive</b>.</p>
+
+<div class="cols">
+<div class="col col-left">
+<section class="stepcard s1">
+ <div class="shead"><div class="snum">1</div><div><h2>Pick today's game</h2><p>One tap sets the game and listed total.</p></div></div>
+ <div class="gamecards" id="games">
+  <button type="button" class="gcard on" data-game="SA @ CLE" data-total="225.5" style="--c1:#8a94a6;--c2:#860038" aria-pressed="true">
+   <span class="gtop"><span>NBA · Today 5:00 PM</span><span class="tot">O/U 225.5</span></span>
+   <span class="gteam"><span class="glogo" style="--tc:#222">SA<img src="https://a.espncdn.com/i/teamlogos/nba/500/sa.png" alt="" onerror="this.remove()"></span><b>San Antonio Spurs</b><small>SA</small></span>
+   <span class="gteam"><span class="glogo" style="--tc:#860038">CLE<img src="https://a.espncdn.com/i/teamlogos/nba/500/cle.png" alt="" onerror="this.remove()"></span><b>Cleveland Cavaliers</b><small>CLE</small></span>
+  </button>
+  <button type="button" class="gcard" data-game="DEN @ POR" data-total="231.5" style="--c1:#0e2240;--c2:#e03a3e" aria-pressed="false">
+   <span class="gtop"><span>NBA · Today 8:00 PM</span><span class="tot">O/U 231.5</span></span>
+   <span class="gteam"><span class="glogo" style="--tc:#0e2240">DEN<img src="https://a.espncdn.com/i/teamlogos/nba/500/den.png" alt="" onerror="this.remove()"></span><b>Denver Nuggets</b><small>DEN</small></span>
+   <span class="gteam"><span class="glogo" style="--tc:#e03a3e">POR<img src="https://a.espncdn.com/i/teamlogos/nba/500/por.png" alt="" onerror="this.remove()"></span><b>Portland Trail Blazers</b><small>POR</small></span>
+  </button>
+  <button type="button" class="gcard gcustom" data-game="" data-total="" style="--c1:#ffd60a;--c2:#ffd60a" aria-pressed="false"><span><b>+ Custom game</b><br><span>Type it below</span></span></button>
+ </div>
+ <div class="fields">
+  <label>Game<input id="game" value="SA @ CLE" maxlength="40"></label>
+  <label>Listed total<input id="total" type="number" step="0.5" value="225.5" inputmode="decimal"></label>
+  <label>Price format<select id="mode"><option value="pct">Percent % (Robinhood)</option><option value="am">American</option></select></label>
+ </div>
+</section>
+
+<section class="stepcard s4">
+ <div class="shead"><div class="snum">4</div><div><h2>Stake &amp; fees</h2><p>Fees decide the verdict — set Gold correctly.</p></div></div>
+ <div class="seg" id="stakeseg" style="margin-top:0">
+  <button type="button" data-stake="25">$25</button>
+  <button type="button" data-stake="50">$50</button>
+  <button type="button" data-stake="100" class="on">$100</button>
+ </div>
+ <div class="fields">
+  <label>Total stake $<input id="stake" type="number" step="1" value="100" inputmode="decimal"></label>
+  <label>Bankroll $ (Kelly)<input id="bank" type="number" step="1" value="1000" inputmode="decimal"></label>
+  <label>Robinhood Gold?<select id="gold"><option value="0">No — fee k=10%</option><option value="1" selected>Yes — fee k=5%</option></select></label>
+  <label>Exchange fee?<select id="exfees"><option value="1">Include ($0.01/contract)</option><option value="0">Exclude</option></select></label>
+ </div>
+</section>
+
+</div>
+<div class="col col-center">
+<div class="out" id="out" aria-live="polite"></div>
+
+<section class="graphcard" aria-label="Edge by X graph">
+ <h3>Where is the edge? Fair cost vs your cost, by X</h3>
+ <p class="note" style="margin:0">X = points away from the listed total · Y = combined cost %. The green <b>fair (true) curve</b> is breakeven combined = 100% + P(inside ±X). Your cost is a flat line — <b>where the fair curve is above your cost, you have an edge</b> (shaded). Hover or tap the graph for values at any X.</p>
+ <div class="legend">
+  <span><i style="background:#2ecc71"></i>Fair breakeven (100%+inside)</span>
+  <span><i style="background:#2ecc71;opacity:.45"></i>TAKE line (fair − 2)</span>
+  <span><i style="background:#ff5a52"></i>Your true cost (incl. fees)</span>
+  <span><i style="background:#ffd60a"></i>Market combined (pre-fee)</span>
+ </div>
+ <div class="gwrap">
+  <svg id="edgeGraph" viewBox="0 0 900 320" preserveAspectRatio="none" role="img" aria-label="Graph of fair breakeven combined and cost versus X"></svg>
+  <div id="gtip" role="status"></div>
+ </div>
+ <div class="gtiles" id="graphTiles"></div>
+ <p class="edgeText" id="edgeText"></p>
+ <p class="note">Your cost line is flat at the prices you entered. In real life leg prices change when X changes (smaller X = pricier legs), so other X values mean “what if I could still get this combined price there?” — re-enter real prices at each X. Fees: commission min(k·p·(1−p), $0.01) per contract (k=10%, 5% Gold), rounded up to $0.01, + $0.01 exchange per contract per leg. No NFA on event contracts. Source: Robinhood event-contracts overview + RHD fee schedule (see robinhood-fees/FEES.md).</p>
+</section>
+
+</div>
+<div class="col col-right">
+<section class="stepcard s2">
+ <div class="shead"><div class="snum">2</div><div><h2>Pick X — how wide inside?</h2><p>Drag the slider.</p></div></div>
+ <div class="xbig"><div class="xv">X = <span id="xVal">10</span></div>
+  <div class="xo">lands inside<b id="xOutside">43.2%</b>of the time</div></div>
+ <input id="xRange" type="range" min="0" max="25" step="1" value="10" list="xTicks" aria-label="X in points, 0 to 25">
+ <datalist id="xTicks"><option value="0"></option><option value="5"></option><option value="10"></option><option value="15"></option><option value="20"></option><option value="25"></option></datalist>
+ <div class="xticks"><button type="button" data-xtick="0">0</button><button type="button" data-xtick="5">5</button><button type="button" data-xtick="10">10</button><button type="button" data-xtick="15">15</button><button type="button" data-xtick="20">20</button><button type="button" data-xtick="25">25</button></div>
+ <div class="fields"><label>X (points)<input id="x" type="number" min="0" max="25" step="1" value="10" inputmode="numeric" pattern="[0-9]*"></label></div>
+</section>
+
+<section class="stepcard s3">
+ <div class="shead"><div class="snum">3</div><div><h2>Enter the two alternate prices</h2><p>From Robinhood. Cheaper than fair is better.</p></div></div>
+ <div class="row">
+  <section class="leg">
+   <div class="lab">Over leg</div><div class="line" id="overLine">Over 215.5</div>
+   <span class="fair" id="overFair">Fair 71.6%</span>
+   <div class="step"><button type="button" data-step="over:-1" aria-label="Over price down">−</button>
+   <input id="over" type="number" step="0.1" value="62" inputmode="decimal" aria-label="Over price">
+   <button type="button" data-step="over:1" aria-label="Over price up">+</button></div>
+   <div class="unit" id="overUnit">price %</div>
+  </section>
+  <section class="leg under">
+   <div class="lab">Under leg</div><div class="line" id="underLine">Under 235.5</div>
+   <span class="fair" id="underFair">Fair 71.6%</span>
+   <div class="step"><button type="button" data-step="under:-1" aria-label="Under price down">−</button>
+   <input id="under" type="number" step="0.1" value="64" inputmode="decimal" aria-label="Under price">
+   <button type="button" data-step="under:1" aria-label="Under price up">+</button></div>
+   <div class="unit" id="underUnit">price %</div>
+  </section>
+ </div>
+</section>
+
+<button class="biglog" id="log" type="button">Log this test entry</button>
+<div class="tools">
+ <button id="exp" type="button">Export log JSON</button>
+ <button id="clr" type="button">Clear log</button>
+</div>
+<h2 class="logh">Forward-test log (this browser)</h2>
+<div class="loglist" id="logOut"></div>
+</div>
+</div>
+</main>
+<script src="wesley-tests/in-range/model.js"></script>
+<script src="robinhood-fees/fees.js"></script>
+<script>
+
+const $=id=>document.getElementById(id), KEY='sa-in-range-forward-log';
+const pct=p=>p==null?'—':(p*100).toFixed(1)+'%';
+const money=v=>(v<0?'−$':'+$')+Math.abs(v).toFixed(2);
+function syncSeg(id,attr,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',+b.dataset[attr]===+val))}
+
+function feeAdjust(r){
+ if(!r.combinedPrice||!r.grossPayout)return r;
+ const gold=$('gold').value==='1', ex=$('exfees').value==='1';
+ const c=Math.max(1,Math.round(r.contracts)); // equal contracts per leg
+ const fo=RHFees.calc({p:r.pOver,c,gold,exchange:ex,nfa:false});
+ const fu=RHFees.calc({p:r.pUnder,c,gold,exchange:ex,nfa:false});
+ r.contractsPerLeg=c; r.feeOver=fo.total; r.feeUnder=fu.total; r.fees=fo.total+fu.total;
+ r.gold=gold; r.includeExchangeFees=ex;
+ r.allInCost=r.stake+r.fees;
+ r.effectiveCombined=r.allInCost/c; // true cost per contract pair
+ r.edgeAfterFees=r.fairCombined-r.effectiveCombined;
+ r.evAfterFees=c*r.fairCombined-r.allInCost;
+ r.profitInsideAfterFees=2*c-r.allInCost;r.profitOutsideAfterFees=c-r.allInCost;
+ r.kellyAfterFees=Math.max(0,r.edgeAfterFees);
+ r.quarterKellyAfterFees=r.kellyAfterFees/4;
+ r.verdictPreFee=r.verdict; r.edgePreFee=r.edge;
+ if(r.edgeAfterFees>=0.02)r.verdict='TAKE';
+ else if(r.edgeAfterFees>0)r.verdict='WATCH';
+ else r.verdict='PASS';
+ return r}
+function crossX(level){ // X where fair breakeven = level (fair rises with X); edge for X >= cross
+ if(level<=InRange.fairCombined(0))return 0;
+ if(level>InRange.fairCombined(25))return null;
+ let lo=0,hi=25;for(let i=0;i<60;i++){const m=(lo+hi)/2;InRange.fairCombined(m)<level?lo=m:hi=m}return (lo+hi)/2}
+function drawGraph(r){
+ const W=900,H=320,L=52,R=14,T=12,B=42,pw=W-L-R,ph=H-T-B;
+ const X=x=>L+pw*x/25, Y=y=>T+ph*(1-Math.min(1.05,Math.max(0,y))/1.05);
+ let g='';
+ for(let y=1;y<=2.001;y+=0.2){g+=`<line x1="${L}" y1="${Y(y)}" x2="${W-R}" y2="${Y(y)}" stroke="rgba(140,140,160,.25)"/><text x="${L-8}" y="${Y(y)+5}" text-anchor="end" font-size="14" fill="currentColor" opacity=".7">${Math.round(y*100)}%</text>`}
+ for(let x=0;x<=25;x+=5){g+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${H-B}" stroke="rgba(140,140,160,.15)"/><text x="${X(x)}" y="${H-B+24}" text-anchor="middle" font-size="14" fill="currentColor" opacity=".7">${x}</text>`}
+ g+=`<text x="${L+pw/2}" y="${H-6}" text-anchor="middle" font-size="15" fill="currentColor" opacity=".8">X — points away from listed total</text>`;
+ g+=`<text x="16" y="${T+ph/2}" text-anchor="middle" font-size="15" fill="currentColor" opacity=".8" transform="rotate(-90 16 ${T+ph/2})">Combined cost %</text>`;
+ const pts=[],ptsT=[];
+ for(let x=0;x<=25.001;x+=0.25){pts.push([x,InRange.fairCombined(x)]);ptsT.push([x,InRange.fairCombined(x)-0.02])}
+ const path=a=>a.map((q,i)=>(i?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join(' ');
+ const eff=r.effectiveCombined, raw=r.combinedPrice;
+ if(eff){ // shade edge zone: fair above effective cost
+  const cx=crossX(eff);
+  if(cx!=null){const zone=[[cx,InRange.fairCombined(cx)],...pts.filter(q=>q[0]>cx)];
+   g+=`<path d="${path(zone)} L${X(25).toFixed(1)} ${Y(eff).toFixed(1)} L${X(cx).toFixed(1)} ${Y(eff).toFixed(1)} Z" fill="rgba(46,204,113,.20)"/>`}}
+ g+=`<path d="${path(ptsT)}" fill="none" stroke="#2ecc71" stroke-width="2.5" stroke-dasharray="7 6" opacity=".55"/>`;
+ g+=`<path d="${path(pts)}" fill="none" stroke="#2ecc71" stroke-width="4" stroke-linejoin="round"/>`;
+ if(raw)g+=`<line x1="${L}" y1="${Y(raw)}" x2="${W-R}" y2="${Y(raw)}" stroke="#ffd60a" stroke-width="3" stroke-dasharray="2 5"/>`;
+ if(eff){g+=`<line x1="${L}" y1="${Y(eff)}" x2="${W-R}" y2="${Y(eff)}" stroke="#ff5a52" stroke-width="4"/>`;
+  const cx=crossX(eff);
+  if(cx!=null&&cx>0)g+=`<circle cx="${X(cx)}" cy="${Y(eff)}" r="7" fill="#ff5a52" stroke="currentColor" stroke-width="2"/><text x="${X(cx)}" y="${Y(eff)-14}" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">edge starts X≈${cx.toFixed(1)}</text>`}
+ const xv=Math.min(25,Math.max(0,+$('x').value||0));
+ g+=`<line x1="${X(xv)}" y1="${T}" x2="${X(xv)}" y2="${H-B}" stroke="currentColor" stroke-width="2" opacity=".55"/>`;
+ g+=`<circle cx="${X(xv)}" cy="${Y(InRange.fairCombined(xv))}" r="6" fill="#2ecc71" stroke="currentColor" stroke-width="2"/>`;
+ if(eff)g+=`<circle cx="${X(xv)}" cy="${Y(eff)}" r="6" fill="#ff5a52" stroke="currentColor" stroke-width="2"/>`;
+ g+=`<text x="${Math.min(W-R-4,X(xv)+10)}" y="${T+18}" font-size="15" font-weight="700" fill="currentColor">you: X=${xv}</text>`;
+ $('edgeGraph').innerHTML=g;
+ window._sr=r;
+ const gt=$('graphTiles');
+ if(gt){const cx0=r.effectiveCombined?crossX(r.effectiveCombined):null, ct0=r.effectiveCombined?crossX(r.effectiveCombined+0.02):null;
+  const f=v=>v==null?'none ≤25':'X ≥ '+v.toFixed(1);
+  gt.innerHTML=
+   `<div class="gtile"><span>Edge zone</span><b>${r.effectiveCombined?f(cx0):'—'}</b><small>fair curve above your cost</small></div>`+
+   `<div class="gtile"><span>TAKE zone</span><b>${r.effectiveCombined&&ct0!=null?f(ct0):'none'}</b><small>edge ≥ 2 pts after fees</small></div>`+
+   `<div class="gtile"><span>Edge at your X</span><b>${r.effectiveCombined?(r.edgeAfterFees*100).toFixed(1)+' pts':'—'}</b><small>fair ${pct(r.fairCombined)} vs cost ${r.effectiveCombined?pct(r.effectiveCombined):'—'}</small></div>`+
+   `<div class="gtile ev"><span>EV after fees</span><b>${r.effectiveCombined?money(r.evAfterFees):'—'}</b><small>${r.effectiveCombined?(r.evAfterFees/r.allInCost*100).toFixed(1)+'% on $'+r.allInCost.toFixed(2)+' all-in':'enter prices'}</small></div>`}
+ const et=$('edgeText');
+ if(!eff){et.textContent='Enter both leg prices to draw your cost line.';return}
+ const cx=crossX(eff), ct=crossX(eff+0.02);
+ const fmt=v=>v==null?'no X ≤ 25':'X ≥ '+v.toFixed(1);
+ et.innerHTML=`At your fee-inclusive cost of <b>${pct(eff)}</b>, you have an edge for <b>${fmt(cx)}</b>`+
+  (ct!=null?`, and a TAKE (≥2 pts) for <b>${fmt(ct)}</b>`:'')+
+  `. At your current X=${xv}, fair breakeven is <b>${pct(r.fairCombined)}</b>, so edge after fees is <b>${(r.edgeAfterFees*100).toFixed(1)} pts</b> → <b>${r.verdict}</b>.`;}
+function snapTotal(v){return isFinite(v)&&v>0?Math.floor(v-0.5)+0.5:v} // totals sit on a .5 line: 226->225.5, 225->224.5, 225.5 stays
+function calc(){const mode=$('mode').value;$('x').value=Math.min(25,Math.max(0,Math.round(+$('x').value||0)));
+ $('overUnit').textContent=mode==='am'?'American odds':'price %';
+ $('underUnit').textContent=mode==='am'?'American odds':'price %';
+ const r=InRange.evaluate({listedTotal:snapTotal(+$('total').value),x:+$('x').value,overPrice:$('over').value,underPrice:$('under').value,priceMode:mode,stake:+$('stake').value});
+ feeAdjust(r);const bank=+$('bank').value||0, v=r.verdict.toLowerCase();drawGraph(r);
+ $('overLine').textContent='Over '+(r.overLine==null?'—':r.overLine);
+ $('underLine').textContent='Under '+(r.underLine==null?'—':r.underLine);
+ $('overFair').textContent='Fair '+r.fairOverPct.toFixed(1)+'% — cheaper is better';
+ $('underFair').textContent='Fair '+r.fairUnderPct.toFixed(1)+'% — cheaper is better';
+ syncSeg('stakeseg','stake',$('stake').value);
+ const xv=Math.min(25,Math.max(0,+$('x').value||0));
+ if(document.activeElement!==$('xRange'))$('xRange').value=xv;
+ $('xVal').textContent=Math.round(xv);
+ $('xOutside').textContent=pct(r.withinProb);
+ document.querySelectorAll('[data-xtick]').forEach(b=>b.classList.toggle('on',+b.dataset.xtick===xv));
+ const out=$('out');out.className='out '+v;
+ if(!r.combinedPrice){out.innerHTML=`<div class="verdict ${v}">${r.verdict}</div><p class="headline">Enter both alternate prices above.</p><p class="note">Inside prob <b>${pct(r.withinProb)}</b> · fair breakeven combined <b>${r.fairCombinedPct.toFixed(1)}%</b></p>`;return r}
+ const scale=Math.max(160,r.fairCombinedPct,r.combinedPrice*100);
+ const cw=Math.min(100,r.effectiveCombined*100/scale*100), fw=Math.min(100,r.fairCombinedPct/scale*100);
+ const so=r.stake?r.stakeOver/r.stake*100:50;
+ const evPct=r.allInCost?r.evAfterFees/r.allInCost*100:0;
+ out.innerHTML=`<div class="vrow"><div class="vmain"><div class="verdict ${v}">${r.verdict}</div>
+ <div class="vsub">fee-inclusive · pre-fee was ${r.verdictPreFee}</div></div>
+ <div class="evhero ${r.evAfterFees>=0?'pos':'neg'}"><span>Expected value</span><b>${money(r.evAfterFees)}</b><small>${evPct>=0?'+':''}${evPct.toFixed(1)}% on $${r.allInCost.toFixed(2)} all-in</small></div></div>
+ <p class="headline">Over <b>${r.overLine}</b> + Under <b>${r.underLine}</b> — market combined <b>${pct(r.combinedPrice)}</b>, but with $${r.fees.toFixed(2)} fees your true cost is <b>${pct(r.effectiveCombined)}</b> for something fair at <b>${r.fairCombinedPct.toFixed(1)}%</b>.</p>
+ <div class="barwrap"><div class="barlab"><span>True cost incl. fees <b>${pct(r.effectiveCombined)}</b></span><span>Fair <b>${r.fairCombinedPct.toFixed(1)}%</b> (line)</span></div>
+ <div class="track"><div class="fill ${r.edgeAfterFees>=0.02?'good':r.edgeAfterFees>0?'':'bad'}" style="width:${cw}%"></div><div class="mark" style="left:${fw}%"></div></div>
+ <div class="note">${r.edgeAfterFees>=0?'Bar left of the fair line = underpriced after fees.':'Bar past the fair line = overpriced after fees.'}</div></div>
+ <div class="stats">
+  <div class="stat"><div class="k">Edge after fees</div><div class="v">${(r.edgeAfterFees*100).toFixed(1)} pts</div></div>
+  <div class="stat"><div class="k">Fees (both legs)</div><div class="v">$${r.fees.toFixed(2)}</div></div>
+  <div class="stat"><div class="k">True cost</div><div class="v">${pct(r.effectiveCombined)}</div></div>
+  <div class="stat"><div class="k">Inside prob</div><div class="v">${pct(r.withinProb)}</div></div>
+  <div class="stat"><div class="k">EV after fees</div><div class="v">${money(r.evAfterFees)}</div></div>
+  <div class="stat"><div class="k">If inside (both win)</div><div class="v">${money(r.profitInsideAfterFees)}</div></div>
+  <div class="stat"><div class="k">If outside (one wins)</div><div class="v">${money(r.profitOutsideAfterFees)}</div></div>
+  <div class="stat"><div class="k">Quarter-Kelly</div><div class="v">${bank?'$'+(bank*r.quarterKellyAfterFees).toFixed(2):(r.quarterKellyAfterFees*100).toFixed(2)+'%'}</div></div>
+ </div>
+ <div class="barlab"><span>Stake split — equal contracts per leg</span><span>win-first ${r.score.toFixed(3)}</span></div>
+ <div class="split"><div class="so" style="width:${so}%">Over $${r.stakeOver.toFixed(2)}</div><div class="su" style="width:${100-so}%">Under $${r.stakeUnder.toFixed(2)}</div></div>
+ <p class="note">Verdict is fee-inclusive (${r.contractsPerLeg} contracts/leg, ${r.gold?'Gold k=5%':'non-Gold k=10%'}${r.includeExchangeFees?', incl. exchange':''}). Pre-fee edge was ${(r.edgePreFee*100).toFixed(1)} pts (${r.verdictPreFee}). Paper forward test only; base rate, no game conditions yet.</p>`;
+ return r}
+function readLog(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function showLog(){const log=readLog();
+ $('logOut').innerHTML=log.length?log.slice().reverse().map(e=>`<div class="logitem"><b>${e.verdict||''}</b> · ${e.game||'Custom'} · Over ${e.overLine} + Under ${e.underLine} · true cost ${e.effectiveCombined?pct(e.effectiveCombined):(e.combinedPrice?pct(e.combinedPrice):'—')} vs fair ${e.fairCombinedPct?e.fairCombinedPct.toFixed(1)+'%':'—'}<br><span class="note">${new Date(e.at).toLocaleString()}</span></div>`).join(''):'<p class="note">Nothing logged yet. One tap on the gold button logs the current test.</p>'}
+document.querySelectorAll('#games .gcard').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#games .gcard').forEach(c=>{c.classList.toggle('on',c===b);c.setAttribute('aria-pressed',c===b)});
+ if(b.dataset.game){$('game').value=b.dataset.game;$('total').value=b.dataset.total}
+ else{$('game').value='';$('game').focus()}
+ calc()});
+$('xRange').addEventListener('input',e=>{$('x').value=e.target.value;calc()});
+document.querySelectorAll('[data-xtick]').forEach(b=>b.onclick=()=>{$('x').value=b.dataset.xtick;calc()});
+document.querySelectorAll('#stakeseg button').forEach(b=>b.onclick=()=>{$('stake').value=b.dataset.stake;calc()});
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+ const [id,dir]=b.dataset.step.split(':'), el=$(id), amt=$('mode').value==='am'?5:1;
+ el.value=((+el.value||0)+amt*+dir).toFixed($('mode').value==='am'?0:1);calc()});
+['game','total','x','mode','over','under','stake','bank','gold','exfees'].forEach(id=>$(id).addEventListener('input',()=>{
+ if(id==='game'||id==='total')document.querySelectorAll('#games .gcard').forEach(c=>{const on=c.dataset.game===$('game').value&&+c.dataset.total===+$('total').value;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});
+ calc()}));
+['change','blur'].forEach(ev=>$('total').addEventListener(ev,()=>{const v=+$('total').value;if(v>0)$('total').value=snapTotal(v).toFixed(1);calc()}));
+$('log').onclick=()=>{const r=calc(),log=readLog();
+ log.push({at:new Date().toISOString(),model:'In-Range',game:$('game').value,...r});
+ localStorage.setItem(KEY,JSON.stringify(log));showLog();
+ const b=$('log');b.textContent='Logged ✓';b.classList.add('done');
+ setTimeout(()=>{b.textContent='Log this test entry';b.classList.remove('done')},1800)};
+$('exp').onclick=()=>{const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)||'[]'],{type:'application/json'}));
+ a.download='in-range-forward-log.json';a.click()};
+$('clr').onclick=()=>{if(confirm('Clear In-Range forward log?')){localStorage.removeItem(KEY);showLog()}};
+
+(function(){const svg=$('edgeGraph'),tip=$('gtip');if(!svg||!tip)return;
+ function move(e){const r=window._sr;if(!r)return;const b=svg.getBoundingClientRect();
+  const vx=(e.clientX-b.left)/b.width*900, vy=(e.clientY-b.top)/b.height*320;
+  const xv=Math.min(25,Math.max(0,(vx-52)/834*25)), fair=InRange.fairCombined(xv);
+  const eff=r.effectiveCombined, edge=eff?fair-eff:null;
+  const verdict=!eff?'—':edge>=0.02?'TAKE':edge>0?'WATCH':'PASS';
+  tip.innerHTML=`<b>X = ${xv.toFixed(1)}</b><br>Fair breakeven: <b>${pct(fair)}</b><br>TAKE line: ${pct(fair-0.02)}`+
+   (eff?`<br>Your true cost: <b>${pct(eff)}</b><br>Edge: <b>${(edge*100).toFixed(1)} pts</b> · ${verdict}`:'<br>Enter prices for your cost');
+  tip.style.display='block';
+  const wrap=svg.parentElement.getBoundingClientRect();
+  let lx=e.clientX-wrap.left+14, ly=e.clientY-wrap.top+14;
+  lx=Math.min(lx,wrap.width-190); ly=Math.min(ly,wrap.height-120);
+  tip.style.left=Math.max(4,lx)+'px'; tip.style.top=Math.max(4,ly)+'px';}
+ svg.addEventListener('pointermove',move);
+ svg.addEventListener('pointerdown',move);
+ svg.addEventListener('pointerleave',()=>tip.style.display='none');})();
+calc();showLog();
+
+</script>
+<script src="js/core/premium.js"></script>
+</body></html>
