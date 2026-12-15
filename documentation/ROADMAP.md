@@ -185,6 +185,13 @@ The ideal site feels like **one calm, fast instrument panel**. It answers "what 
 
 After Christmas the roadmap is `v8.0` Idea Lab, `v9.0` Hypothesis Lab, `v10.0` Total Model, `v11.0` Go Anywhere and `v12.0` Scale.
 
+**The pipeline (D-024, Wesley 2026-12-14): Idea → Hypothesis → Backtest → Total Model.**
+Ideas become falsifiable hypotheses first. Backtesting comes *after* the hypothesis and exists to
+**verify or rebuke** it — a backtest with no registered hypothesis is exploration, not evidence, and
+its result cannot enter the Total Model. The Total Model is assembled only from hypotheses the
+backtests confirmed, because that is how we know what belongs in it.
+
+
 ### v5: Measure (data and backtesting)
 *Know how good the current model really is before changing it.*
 > **Status (Dec 14, 2026):** 15 seasons of free historical data are downloaded (NFL, college football, NBA, college basketball, NHL, MLB, ESPN lines). NFL, college football and NBA game tables are built. The current model has been backtested against closing lines: it matches the market, with no proven edge. Pregame CLV and the first Model page are live. The recorder now archives every finished ESPN feed in `Logs/archive/` for future replay tests. Still to do: the other leagues' normalized tables, a normalized events table, the live replay runner and LiveOdds CLV join.
@@ -228,7 +235,7 @@ After Christmas the roadmap is `v8.0` Idea Lab, `v9.0` Hypothesis Lab, `v10.0` T
 - Begin with the team-strength, availability, matchup, market-behavior, live-state, regime and decision-policy ideas in `model/backtesting/IDEA_LAB.md`.
 
 ### v9: Hypothesis Lab
-*Test Wesley's and the project's model hypotheses in isolation before they can affect the combined model.*
+*State each hypothesis so it can fail, then backtest it to verify or rebuke it — before it can affect the combined model. Backtesting lives here, after the hypothesis (D-024), not before it.*
 - Maintain a permanent hypothesis registry with one falsifiable claim, mechanism, direction, population, primary endpoint, minimum useful effect, multiplicity family, fixed sample/stopping rule and untouched confirmation set per hypothesis.
 - Separate discovery data from confirmation data. Exploration can generate a hypothesis but cannot confirm it.
 - Test related hypotheses as one family with Holm correction; cluster uncertainty by game/week rather than treating snapshots as independent.
@@ -242,7 +249,7 @@ After Christmas the roadmap is `v8.0` Idea Lab, `v9.0` Hypothesis Lab, `v10.0` T
 - Full protocol and registry fields: `model/backtesting/HYPOTHESIS_TESTING_PLAN.md`.
 
 ### v10: Total Model
-*Compile confirmed hypotheses into one calibrated model, then test that locked model on a different untouched holdout.*
+*Compile only the hypotheses the backtests confirmed into one calibrated model, then test that locked model on a different untouched holdout. The Sunday 2026-12-20 Total Lab kickoff is inventory only: which hypotheses we need and what would verify/rebuke each — the model's contents are decided by v9 verdicts, not designed in advance.*
 - Freeze the eligible component list before assembly. Confirmation makes a hypothesis eligible, not automatically useful when correlated signals are combined.
 - Fit each sport/market jointly on total-model build data with the market as its prior; measure every component's incremental contribution and shrink redundant signals.
 - Learn only registered interactions, ensemble weights and calibration in the build zone.

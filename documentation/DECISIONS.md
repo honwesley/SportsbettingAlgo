@@ -218,3 +218,13 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 - **Decision:** Sports Algo Apple Calendar tasks are single-day all-day events. When one is done, do not delete it and do not change its name; move it to the "Completed Tasks" calendar.
 - **Approved by:** Wesley ("if they're done, don't delete it. Change its calendar to 'Completed Tasks'. don't change the name").
 - **Verification:** 2026-12-14: 54 open tasks at 9/day Tue 12/15–Sun 12/20 in Self Learn/Research, 6 completed records in Completed Tasks, all single-day all-day.
+
+## D-024 — Hypotheses first, then backtest to verify or rebuke; Total Model from survivors only
+
+- **Date:** 2026-12-14 (16:21 Pacific)
+- **Decision:** The research pipeline is **Idea (v8.0) → Hypothesis (v9.0) → Backtest → Total Model (v10.0)**. Every model idea is written as a falsifiable hypothesis (claim, direction, population, endpoint, minimum effect) before it is backtested as a component. Backtesting's job is to verify or rebuke that hypothesis on untouched confirmation data (Confirmed / Rejected / Inconclusive). A backtest run without a registered hypothesis is discovery/exploration: useful for generating hypotheses, never evidence, and its result cannot enter the Total Model. The Total Model is assembled only from confirmed hypotheses — that is how we know how to model it. Existing backtest leads (CFB spreads, NFL totals, NBA totals, NHL totals) are discovery evidence; each must be registered as a hypothesis and pass Stage B before feeding v10.0. The Sunday 2026-12-20 Total Lab kickoff becomes a hypothesis inventory (what we need to know, what would verify/rebuke each, what data each needs), not a joint-fit design. Measurement backtests of the existing site model (e.g. power-score calibration) are not component claims and continue as before.
+- **Reason:** Wesley: "I want to have hypotheses and then backtest those hypotheses to see if I can verify or rebuke those hypotheses. because how do we know how to model the total model"
+- **Alternatives considered:** Backtest-first model search (v5/v6 style) feeding the Total Model directly; rejected because searched results overstate evidence and give no principled component list.
+- **Approved by:** Wesley.
+- **Expected effect:** Fewer, sharper backtests; every Total Model component has a verdict; rejected hypotheses stay in the registry instead of being rediscovered.
+- **Verification:** `model/backtesting/IDEA_LAB.md`, `HYPOTHESIS_TESTING_PLAN.md`, `documentation/ROADMAP.md` v8–v10, task board v8/v9/v10 rows and the version table updated 2026-12-14.

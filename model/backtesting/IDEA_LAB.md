@@ -2,11 +2,19 @@
 
 `v8.0` is the intake and feasibility stage before formal hypothesis testing. Its job is to turn raw ideas into testable specifications without confusing brainstorming or discovery results with evidence.
 
+**The pipeline (D-024, Wesley 2026-12-14): Idea → Hypothesis → Backtest → Total Model.**
+Ideas become falsifiable hypotheses first. Backtesting comes *after* the hypothesis and exists to
+**verify or rebuke** it — a backtest with no registered hypothesis is exploration, not evidence, and
+its result cannot enter the Total Model. The Total Model is assembled only from hypotheses the
+backtests confirmed, because that is how we know what belongs in it.
+
+No idea is backtested as a model component before it is written as a hypothesis (step 3 below). Discovery poking is allowed to check an idea is testable; it proves nothing.
+
 ## Workflow
 
 1. Give every idea a permanent ID such as `I-NBA-001` and record its source and date.
 2. Check the idea against the existing registry so failed or duplicate ideas are not silently recycled.
-3. Write the proposed mechanism: why the information could improve win probability or price estimation.
+3. Write the hypothesis: one falsifiable claim with a direction ("X improves Y by at least Z in population P"), plus the mechanism — why the information could improve win probability or price estimation. If it cannot be stated so a backtest could rebuke it, it stays an idea.
 4. Check that the inputs are available for free, timestamped before the prediction, and joinable without leakage.
 5. Prototype only on discovery data and record every material variant tried.
 6. End with one disposition: **Promote**, **Park**, **Merge**, **Reject**, or **Needs data**.

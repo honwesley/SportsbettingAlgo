@@ -1,6 +1,12 @@
 # Hypothesis testing and total-model assembly
 
-This is the required path after `v8.0` Idea Lab. Raw ideas first receive permanent idea IDs and a feasibility/leakage review in `IDEA_LAB.md`. Only ideas marked **Promote** become frozen hypotheses in `v9.0`; discovery performance is not confirmation. Every promoted hypothesis must pass the same evidence gates before it can affect the total model.
+**The pipeline (D-024, Wesley 2026-12-14): Idea → Hypothesis → Backtest → Total Model.**
+Ideas become falsifiable hypotheses first. Backtesting comes *after* the hypothesis and exists to
+**verify or rebuke** it — a backtest with no registered hypothesis is exploration, not evidence, and
+its result cannot enter the Total Model. The Total Model is assembled only from hypotheses the
+backtests confirmed, because that is how we know what belongs in it.
+
+This is the required path after `v8.0` Idea Lab. Backtesting is Stage B below: it runs only on a frozen, registered hypothesis, and its job is to verify or rebuke that hypothesis — not to search for a model. Existing leads found by earlier backtests (CFB spreads, NFL totals, NBA totals, NHL totals) enter this pipeline by being written up as hypotheses and re-tested under these rules before they can feed the Total Model; their earlier results are discovery evidence. Raw ideas first receive permanent idea IDs and a feasibility/leakage review in `IDEA_LAB.md`. Only ideas marked **Promote** become frozen hypotheses in `v9.0`; discovery performance is not confirmation. Every promoted hypothesis must pass the same evidence gates before it can affect the total model.
 
 ## The four data zones
 
@@ -46,9 +52,9 @@ Changing a claim, feature, population, endpoint or decision rule after looking a
 - Estimate the sample required to detect the minimum useful effect.
 - End with a frozen registry entry and a spec hash, or stop the idea as untestable.
 
-## Stage B: isolated confirmation
+## Stage B: backtest to verify or rebuke (isolated confirmation)
 
-- Run the frozen hypothesis once on its assigned confirmation data.
+- Run the frozen hypothesis once, as a backtest, on its assigned confirmation data. The backtest answers one question: does the evidence verify the hypothesis, rebuke it, or leave it inconclusive?
 - Correct related hypotheses as a family with Holm. Do not split one idea into many families after seeing results.
 - Resample at the game, week or event level that preserves dependence; never treat correlated snapshots as independent games.
 - Compare with both the current champion and the market.
