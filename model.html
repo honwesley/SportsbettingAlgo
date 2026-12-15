@@ -57,7 +57,19 @@
     <div class="md-scroll"><div id="mdOut"></div></div>
     <p class="cap bk-note"><b>CLV</b> (closing line value) is how many points the line moved toward the pick between when it was logged and kickoff: an Over logged at 44.5 that closes at 46 is +1.5. Beating the close is the test that matters, because a season of wins and losses is mostly luck; the record and ROI (at −110) are shown but count for little until there are hundreds of picks. Before kickoff, CLV is the move so far. The verdict needs the 97.5% interval of mean CLV to sit above zero. The daily paper pass (<code>tools/paper-daily.js</code>, 9 AM) writes <code>model/reports/paper-v62.json</code>; the page shows the copy last committed.</p>
   </section>
+  <section class="bk-card" aria-labelledby="nbaT">
+    <div class="bk-head"><div><h1 id="nbaT">NBA Model: Totals + Spread (paper)</h1>
+    <p class="cap">Confirmed opening-line components: fitted totals formula (H-NBA-270, CLV +1.20 OOS) and spread formula (H-NBA-1153, CLV +2.05, cover 60.8% OOS). Paper only.</p></div></div>
+    <div id="nbaOut">Loading NBA picks…</div>
+  </section>
 </main>
+<script>
+fetch('nba-picks.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+ const now=Date.now(),rows=Object.entries(j.picks||{}).map(([id,p])=>({id,...p})).filter(p=>new Date(p.kickoff)>now-864e5).sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)));
+ const sgn=v=>v>0?'+'+v:v;
+ document.getElementById('nbaOut').innerHTML=rows.length?'<table><thead><tr><th>Kickoff</th><th>Totals</th><th>Predicted</th><th>Spread</th></tr></thead><tbody>'+rows.map(p=>`<tr><td>${new Date(p.kickoff).toLocaleString()}</td><td>${p.bet?'<b>'+p.side+' '+p.open_total+'</b>':'pass'} (corr ${sgn(p.correction)})</td><td>${(p.open_total+p.correction).toFixed(1)}</td><td>${p.spread_open!=null?(Math.abs(p.spread_corr)>=1?'<b>'+(p.spread_corr>0?'away':'home')+' '+sgn(p.spread_corr>0?-p.spread_open:p.spread_open)+'</b>':'pass')+' (corr '+sgn(p.spread_corr)+' vs open '+sgn(p.spread_open)+')':'—'}</td></tr>`).join('')+'</tbody></table>':'No upcoming NBA picks — run node tools/nba-picks.js after refreshing data.';
+}).catch(()=>{document.getElementById('nbaOut').textContent='Could not load nba-picks.json.'});
+</script>
 <footer class="hm-foot">Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
 <script src="js/shared/netcache.js"></script><script src="js/shared/tz.js"></script>
 <script src="js/data/teamdata.js"></script>
