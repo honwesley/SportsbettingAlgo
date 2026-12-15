@@ -63,11 +63,19 @@
     <div id="nbaOut">Loading NBA picks…</div>
   </section>
 </main>
+<script src="js/core/live-reeval.js"></script><script src="js/core/upset-stats.js"></script>
 <script>
 fetch('nba-picks.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
  const now=Date.now(),rows=Object.entries(j.picks||{}).map(([id,p])=>({id,...p})).filter(p=>new Date(p.kickoff)>now-864e5).sort((a,b)=>String(a.kickoff).localeCompare(String(b.kickoff)));
  const sgn=v=>v>0?'+'+v:v;
- document.getElementById('nbaOut').innerHTML=rows.length?'<table><thead><tr><th>Kickoff</th><th>Totals</th><th>Predicted</th><th>Spread</th></tr></thead><tbody>'+rows.map(p=>`<tr><td>${new Date(p.kickoff).toLocaleString()}</td><td>${p.bet?'<b>'+p.side+' '+p.open_total+'</b>':'pass'} (corr ${sgn(p.correction)})</td><td>${(p.open_total+p.correction).toFixed(1)}</td><td>${p.spread_open!=null?(Math.abs(p.spread_corr)>=1?'<b>'+(p.spread_corr>0?'away':'home')+' '+sgn(p.spread_corr>0?-p.spread_open:p.spread_open)+'</b>':'pass')+' (corr '+sgn(p.spread_corr)+' vs open '+sgn(p.spread_open)+')':'—'}</td></tr>`).join('')+'</tbody></table>':'No upcoming NBA picks — run node tools/nba-picks.js after refreshing data.';
+ const ml=p=>p.spread_open!=null&&window.LiveReeval?LiveReeval.derivedMoneyline(p.spread_open+(p.spread_corr||0)):null;
+ document.getElementById('nbaOut').innerHTML=(rows.length?'<table><thead><tr><th>Kickoff</th><th>Totals</th><th>Predicted</th><th>Spread</th><th>Derived ML (away/home)</th><th>Live re-eval</th></tr></thead><tbody>'+rows.map(p=>{const m=ml(p),tp=m?Math.max(m.homeProb,m.awayProb):null,side=m?(m.homeProb>=.5?'home':'away'):'';
+  return `<tr><td>${new Date(p.kickoff).toLocaleString()}</td><td>${p.bet?'<b>'+p.side+' '+p.open_total+'</b>':'pass'} (corr ${sgn(p.correction)})</td><td>${(p.open_total+p.correction).toFixed(1)}</td><td>${p.spread_open!=null?(Math.abs(p.spread_corr)>=1?'<b>'+(p.spread_corr>0?'away':'home')+' '+sgn(p.spread_corr>0?-p.spread_open:p.spread_open)+'</b>':'pass')+' (corr '+sgn(p.spread_corr)+' vs open '+sgn(p.spread_open)+')':'—'}</td><td>${m?(m.awayML>0?'+':'')+m.awayML+' / '+(m.homeML>0?'+':'')+m.homeML+' · pred <b>'+side+'</b> '+(tp*100).toFixed(1)+'%':'—'}</td><td>${m?'<input type="number" min="1" max="99" step="0.1" placeholder="live %" data-rv-in="'+p.id+'" style="width:6em"> <button type="button" data-rv="'+p.id+'" data-true="'+tp+'">Re-evaluate</button> <span data-rv-out="'+p.id+'"></span>':'—'}</td></tr>`}).join('')+'</tbody></table>':'No upcoming NBA picks — run node tools/nba-picks.js after refreshing data.')+'<p class="cap">Upset watch: historical NBA upset rate 35.7% (12,354 games; record favorite wins 62.1%, spread favorite 67.8%). Per-game record upset flag is on the phone game page. Paper only; log only when online.</p>';
+ document.getElementById('nbaOut').addEventListener('click',e=>{const b=e.target.closest('button[data-rv]');if(!b)return;
+  const inp=document.querySelector('[data-rv-in="'+b.dataset.rv+'"]'),out=document.querySelector('[data-rv-out="'+b.dataset.rv+'"]'),lp=parseFloat(inp.value)/100,tp=parseFloat(b.dataset.true);
+  if(!(lp>0&&lp<1)){out.textContent='Enter live % 1–99.';return}
+  const r=LiveReeval.reevaluate({trueProb:tp,livePrice:lp,league:'NBA'});
+  out.innerHTML='True <b>'+(r.trueProb*100).toFixed(1)+'%</b> vs live <b>'+(r.livePrice*100).toFixed(1)+'%</b> · edge <b>'+(r.edge>=0?'+':'')+(r.edge*100).toFixed(1)+' pts</b> · <b>'+r.verdict+'</b>'+(r.drawbacks.length?' · '+r.drawbacks.join(' '):'');});
 }).catch(()=>{document.getElementById('nbaOut').textContent='Could not load nba-picks.json.'});
 </script>
 <footer class="hm-foot">Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>

@@ -6,12 +6,12 @@
 //  · Fonts: kept once and reused.
 // Logos and photos (a.espncdn.com) are left to the browser's own cache.
 // Change V to throw away everything kept by an older version.
-const V='sa-m-8',SHELL=V+'-shell',DATA=V+'-data',FONT=V+'-font',MAXDATA=160;
+const V='sa-m-9',SHELL=V+'-shell',DATA=V+'-data',FONT=V+'-font',MAXDATA=160;
 const PRE=['./','index.html','game.html','team.html','manifest.webmanifest',
  '../css/styles.css','../css/phone.css',
  '../js/shared/netcache.js','../js/shared/tz.js','../js/data/teamdata.js','../js/data/teams.js','../js/data/slate.js',
  '../js/core/loader.js','../js/core/bets.js','../js/shared/profile-button.js','../js/shared/sync.js','../js/core/f1.js','../js/core/model.js',
- '../js/core/live.js','../js/core/scan.js','../js/pages/now.js',
+ '../js/core/live.js','../js/core/scan.js','../js/core/live-reeval.js','../js/core/upset-stats.js','../js/pages/now.js',
  '../js/phone/ui.js','../js/phone/app.js','../js/phone/phone.js','../js/phone/livestats.js','../js/phone/views.js','../js/phone/more.js','../js/phone/game.js','../js/phone/team.js',
  '../img/icon.svg','../img/icon-192.png','../img/icon-apple-180.png'];
 
