@@ -8,7 +8,7 @@
 const{$,esc,readS,writeS,theme}=PH;
 const PC=typeof PCHIP!=='undefined'?PCHIP:null;
 const LGS=[['nba','NBA'],['nfl','NFL'],['nhl','NHL'],['mlb','MLB'],['cbb','CBB'],['cfb','CFB']];
-const M={lg:(()=>{try{return localStorage.getItem('sa-m-st')||'nba'}catch(e){return 'nba'}})(),st:{},busy:{}};
+const M={lg:(()=>{try{return localStorage.getItem('sa-m-st')||'nba'}catch(e){return 'nba'}})(),st:{},busy:{},whole:(()=>{try{return localStorage.getItem('sa-m-st-whole')==='1'}catch(e){return false}})()};
 const money=v=>(v<0?'−$':'$')+Math.abs(v).toFixed(2);
 const seg=(id,opts,cur)=>`<div class="ph-seg" id="${id}" role="group">${opts.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${esc(t)}</button>`).join('')}</div>`;
 
@@ -36,10 +36,12 @@ function standings(){const sp=M.lg,c=M.st[sp];
  if(!c)body='<p class="pg-none">Loading standings…</p>';
  else if(c.err)body='<p class="pg-none">Couldn\'t reach ESPN for standings. Try again in a minute.</p>';
  else if(!c.length)body='<p class="pg-none">No standings for this league right now.</p>';
+ else if(sp==='nba'&&M.whole){const all=c.flatMap(g=>g.rows||[]).map(r=>{const m=String(r.rec||'').match(/(\d+)\s*[-–]\s*(\d+)/);return{...r,w:m?+m[1]:0,l:m?+m[2]:0}}).sort((a,b)=>b.w-a.w||a.l-b.l||String(a.name||a.loc).localeCompare(String(b.name||b.loc)));const top=all[0];all.forEach(r=>r.gb2=top?((top.w-r.w)+(r.l-top.l))/2:0);
+  body=`<h3 class="pgm-sub">NBA — whole league (by wins)</h3><table class="mo-st"><thead><tr><th></th><th>Team</th><th>W-L</th><th>GB</th><th>Strk</th></tr></thead><tbody>${all.map((r,k)=>`<tr${r.clinch?' class="is-cl"':''}><td>${k+1}</td><td><a class="mo-tm" href="${esc(PH.teamUrl(sp,r.id))}">${r.logo?`<img src="${esc(r.logo)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">`:''}<b>${esc(r.name||r.loc)}</b></a></td><td>${esc(r.rec)}</td><td>${r.gb2||'—'}</td><td>${esc(r.strk||'')}</td></tr>`).join('')}</tbody></table>`}
  else body=c.map((g,i)=>{const pro=!PH.COLLEGE.has(sp),rows=g.rows||[];
   const T=`<table class="mo-st"><thead><tr><th></th><th>Team</th><th>W-L</th>${pro?'<th>GB</th>':''}<th>Strk</th></tr></thead><tbody>${rows.map((r,k)=>`<tr${r.clinch?' class="is-cl"':''}><td>${k+1}</td><td><a class="mo-tm" href="${esc(PH.teamUrl(sp,r.id))}">${r.logo?`<img src="${esc(r.logo)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">`:''}<b>${esc(pro?(r.name||r.loc):(r.loc||r.name))}</b></a></td><td>${esc(r.rec)}</td>${pro?`<td>${esc(r.gb||'—')}</td>`:''}<td>${esc(r.strk||'')}</td></tr>`).join('')}</tbody></table>`;
   return pro||c.length<3?`<h3 class="pgm-sub">${esc(g.name)}</h3>${T}`:`<details class="pgm-all mo-conf"${i===0?' open':''}><summary>${esc(g.name)} <small>${rows.length}</small></summary>${T}</details>`}).join('');
- return `<section class="pg-grp mo-sec" data-sec="Standings" data-n="1"><h2>Standings</h2>${seg('moLg',LGS,sp)}${body}</section>`}
+ return `<section class="pg-grp mo-sec" data-sec="Standings" data-n="1"><h2>Standings</h2>${seg('moLg',LGS,sp)}${sp==='nba'?seg('moWhole',[['conf','By conference'],['whole','Whole league (by wins)']],M.whole?'whole':'conf'):''}${body}</section>`}
 
 async function loadSt(sp){if(M.st[sp]||M.busy[sp])return;M.busy[sp]=true;
  try{M.st[sp]=await GL.standingsFull(sp)}catch(e){M.st[sp]={err:true}}finally{M.busy[sp]=false}if(!$('vMore').hidden)draw()}
@@ -54,6 +56,7 @@ $('mOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(g.id==='moMode')writeS({mode:k});
   if(g.id==='moTheme'){writeS({theme:k});theme()}
   if(g.id==='moLg'){M.lg=k;try{localStorage.setItem('sa-m-st',k)}catch(x){}}
+  if(g.id==='moWhole'){M.whole=k==='whole';try{localStorage.setItem('sa-m-st-whole',M.whole?'1':'0')}catch(x){}}
   draw();return}
  if(b.id==='moIn'&&PC)PC.ask();
  // a phone can't write into the file: log out saves a copy first, so bets logged here aren't lost
