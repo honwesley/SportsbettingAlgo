@@ -259,9 +259,8 @@
     if (label) el.dataset.tierLabel = label;
     return applyGate(el);
   }
-  // Compact overlay for small buttons/pills/links: lock + tier badge on
-  // ONE row, label hidden, everything sized to fit inside the element.
-  // Large cards keep the stacked lock / badge / label layout.
+  // Small buttons/pills/links: NO lock icon — tier border/tint + small
+  // tier badge only. Lock icon only on large cards / full-page gates.
   function sizeGate(el) {
     if (!el || !el.classList.contains('sa-locked')) return;
     var r = el.getBoundingClientRect ? el.getBoundingClientRect() : {height:999,width:999};
@@ -512,12 +511,12 @@
       '.sa-lock-overlay .sa-lock-tier{flex:none;max-width:100%;box-sizing:border-box;padding:4px 10px;border-radius:999px;background:var(--sa-gate-color,#ffd60a);color:#111318;font-size:11px;line-height:1.2;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
       '.sa-lock-overlay .sa-lock-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       /* Compact: small buttons/pills/links (header Live Picks etc.) — one row, fits inside */ +
-      '.sa-gate-compact .sa-lock-overlay{flex-direction:row;gap:5px;padding:2px 8px}' +
-      '.sa-gate-compact .sa-lock-ic{font-size:14px}' +
+      '.sa-gate-compact .sa-lock-overlay{flex-direction:row;justify-content:flex-end;gap:0;padding:2px 6px;background:color-mix(in srgb,var(--sa-gate-color,#ffd60a) 12%,transparent)}' +
+      '.sa-gate-compact .sa-lock-ic{display:none}' +
       '.sa-gate-compact .sa-lock-tier{padding:2px 7px;font-size:9.5px;letter-spacing:.06em}' +
       '.sa-gate-compact .sa-lock-label{display:none}' +
-      '.sa-gate-tiny .sa-lock-overlay{gap:3px;padding:1px 5px}' +
-      '.sa-gate-tiny .sa-lock-ic{font-size:11px}' +
+      '.sa-locked.sa-gate-compact>*:not(.sa-lock-overlay){opacity:.62!important;filter:none!important}' +
+      '.sa-gate-tiny .sa-lock-overlay{padding:1px 4px}' +
       '.sa-gate-tiny .sa-lock-tier{padding:1px 5px;font-size:8.5px;letter-spacing:.03em}' +
       /* Menu/page rows: keep badge inside row height */ +
       '#menu .sa-lock-overlay,.mm-pages .sa-lock-overlay{padding:4px 8px}' +
