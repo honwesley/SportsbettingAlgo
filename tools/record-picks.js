@@ -93,6 +93,7 @@ async function aheadLines(GL,pg=PG,force=false){if(!force&&Date.now()-aheadAt<AH
 
 // ---------- one pass ----------
 const ORDER=['nfl','nba','nhl','mlb','cfb','cbb','mma'];
+const BET_LEAGUES=new Set(['nba']); // Wesley 2026-12-15: NBA-only paper bets; other leagues still recorded/archived, no bets
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 const log=(...a)=>console.log(`${hm(Date.now()).padStart(8)}  `+a.join(''));
 let lastSweep=0,quietUntil=0;
@@ -148,7 +149,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
   {const st=PB.stateOf(sp,{...r,hs:o.I.hs,as:o.I.as},N),rh=rhOf(GL,sp,g),gd=gotdIds(GL,sp,games[sp]).has(String(g.id)),fo=!!(F.follow&&F.follow.includes(gk));
    BOARD.set(gk,o.picks.map(x=>({key:`${gk}:${x.key}${S.mode==='yn'?(x.yes?'+':'-'):''}`,gk,sp,lg:sp==='mma'&&g.mma?g.mma.lg:GL.NAME[sp],am:G('toAm')(x.listed),rh,gotd:gd,followed:fo,
     b:{away:N.a,home:N.h,state:st,label:x.label,listed:x.listed,power:isFinite(x.power)?Math.round(x.power*10)/10:null}})))}
-  const have=new Set(PB.load().map(b=>b.id)),n=PB.record(sp,g,o,{...r,hs:o.I.hs,as:o.I.as},N,S.mode);added+=n;
+  const have=new Set(PB.load().map(b=>b.id)),n=BET_LEAGUES.has(sp)?PB.record(sp,g,o,{...r,hs:o.I.hs,as:o.I.as},N,S.mode):0;added+=n;
   if(n)for(const x of o.picks)if(!have.has(PB.idOf(sp,g.id,x.label))){const b=PB.load().find(b=>b.id===PB.idOf(sp,g.id,x.label));if(!b)continue;
    log(`new pick ${GL.NAME[sp].padEnd(4)} ${N.a} at ${N.h} (${b.state.split(' · ')[1]||''}): ${b.label} at ${(b.listed*100).toFixed(1)}%, power ${b.power}, stake $${b.stake.toFixed(2)}`);
    fresh.push({sp,lg:GL.NAME[sp],b,am:G('toAm')(b.listed),rh:rhOf(GL,sp,g),gotd:gotdIds(GL,sp,games[sp]).has(String(g.id)),followed:!!(F.follow&&F.follow.includes(sp+':'+g.id))})}}};
