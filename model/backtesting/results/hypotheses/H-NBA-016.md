@@ -7,4 +7,4 @@
 **Verdict: Inconclusive.**
 Cannot tell yet; ingredient stays unproven.
 
-Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T03:24Z by model/backtesting/hypotheses/h-nba-features.js

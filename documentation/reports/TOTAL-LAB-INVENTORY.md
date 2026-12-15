@@ -27,3 +27,7 @@ Watchlist: H-NBA-021 long road trips (51.5-52.5%).
 - Fit: ridge on opening-line CLV, walk-forward by season, family weight caps, shrinkage to component priors.
 - Gate: OOS CLV CI > 0 and cover > 52.5% at frozen threshold; then paper; then deploy both website + mobile.
 - Deploy rule: everything ships to both full website and mobile app.
+
+## Staking tiers (paper, 2026-12-14)
+Totals: |corr| 2-2.5 = 1u, 2.5-3 = 1.5u, 3+ = 2u. Spread: 1-1.5 = 1u, 1.5+ = 1.5u.
+Quarter-Kelly cap, max price 80% (D-027). Thresholds: totals 2, spread 1 (win%/CLV monotonic OOS).

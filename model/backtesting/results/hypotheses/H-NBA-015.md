@@ -7,4 +7,4 @@
 **Verdict: Rejected.**
 Ingredient points the wrong way or not at all; candidate to drop or flip in a new hypothesis.
 
-Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-features.js
+Run 2026-12-15T03:24Z by model/backtesting/hypotheses/h-nba-features.js

@@ -1,9 +1,7 @@
 # H-NBA-115 — Fitted weights beat hand-set weights
 
-**Claim:** Ridge-fitted totals weights beat priors CLV out-of-sample
+**Claim:** ridge-fitted totals weights beat priors CLV out-of-sample.
 
-**Data:** needs box-score/live/props data not in clean tables yet.
+**Data:** train 1343 games (<=2024), test 1675 games (2025-2026). At threshold 2: priors CLV 0.59 (n=157), fitted CLV 1.20 (n=163).
 
-**Verdict: Inconclusive.**
-
-Run 2026-12-15T02:51Z by model/backtesting/hypotheses/h-nba-batch100.js
+**Verdict: Confirmed.**

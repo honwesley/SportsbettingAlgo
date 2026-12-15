@@ -30,4 +30,4 @@ Every season (closing line):
 **Verdict: Confirmed.** Bar was mean CLV >= 0.3 with CI excluding 0 (Confirmed) or CI entirely <= 0 (Rejected).
 Enters the NBA model as a component; paper-track live before any edge claim.
 
-Run 2026-12-15T02:24Z by model/backtesting/hypotheses/h-nba-001.js
+Run 2026-12-15T03:24Z by model/backtesting/hypotheses/h-nba-001.js
