@@ -5,14 +5,60 @@
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
 <style>
-.tm{max-width:900px;margin:0 auto;padding:24px 16px 60px}
-.tm h1{font-family:'Barlow Condensed',sans-serif;font-size:44px;margin:8px 0 4px}
-.tm .sub{opacity:.75}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
-label{display:block;font-size:13px;opacity:.85}input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #555;background:transparent;color:inherit;font-size:17px;box-sizing:border-box}
-.out{border:1px solid rgba(255,214,10,.4);border-radius:14px;padding:18px;line-height:1.75}
-.verdict{font-size:30px;font-weight:800}.take{color:#2ecc71}.watch{color:#ffd60a}.pass{color:#ff5a52}
-button{padding:11px 16px;border-radius:10px;border:1px solid #ffd60a;background:transparent;color:inherit;cursor:pointer;margin:8px 8px 0 0}
-pre{white-space:pre-wrap;opacity:.85;font-size:12px}
+.tm{max-width:920px;margin:0 auto;padding:20px 16px 64px;box-sizing:border-box}
+.tm *{box-sizing:border-box}
+.tm h1{font-family:'Barlow Condensed',sans-serif;font-size:48px;line-height:1;margin:8px 0 6px}
+.tm .sub{opacity:.78;line-height:1.55;margin:0 0 18px;max-width:72ch}
+.tm h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin:22px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{flex:1 1 220px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid rgba(140,140,160,.35);background:rgba(140,140,160,.08);color:inherit;cursor:pointer;font:inherit}
+.chip b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip span{opacity:.75;font-size:14px}
+.chip.on{border-color:#ffd60a;background:rgba(255,214,10,.12)}
+.chip:focus-visible,.seg button:focus-visible,.step button:focus-visible,.biglog:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 90px;padding:13px 10px;border-radius:14px;border:2px solid rgba(140,140,160,.35);background:rgba(140,140,160,.08);color:inherit;cursor:pointer;font:inherit;font-weight:700;font-size:17px}
+.seg button small{display:block;font-weight:400;opacity:.7;font-size:12px;margin-top:2px}
+.seg button.on{border-color:#ffd60a;background:rgba(255,214,10,.16)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid rgba(140,140,160,.35);border-radius:18px;padding:16px;background:rgba(140,140,160,.06);min-width:0}
+.card .lab{font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.65}
+.card .line{font-size:30px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .fair{opacity:.72;font-size:14px;margin:2px 0 12px}
+.step{display:flex;align-items:stretch;gap:8px}
+.step button{width:52px;flex:0 0 52px;border-radius:14px;border:2px solid rgba(140,140,160,.4);background:rgba(140,140,160,.1);color:inherit;font-size:26px;cursor:pointer}
+.step button:active{background:rgba(255,214,10,.25)}
+.step input{flex:1;min-width:0;width:100%;text-align:center;font-size:34px;font-weight:800;padding:10px 4px;border-radius:14px;border:2px solid rgba(140,140,160,.4);background:transparent;color:inherit}
+.unit{text-align:center;opacity:.65;font-size:13px;margin-top:6px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.mini label{display:block;font-size:13px;opacity:.8}
+.mini input,.mini select{width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid rgba(140,140,160,.45);background:transparent;color:inherit;font-size:18px}
+.out{margin-top:22px;border:2px solid rgba(140,140,160,.35);border-radius:20px;padding:20px;background:rgba(140,140,160,.06)}
+.out.take{border-color:#2ecc71}.out.watch{border-color:#ffd60a}.out.pass{border-color:#ff5a52}
+.verdict{font-family:'Barlow Condensed',sans-serif;font-size:64px;line-height:.95;font-weight:800}
+.verdict.take{color:#2ecc71}.verdict.watch{color:#e6b800}.verdict.pass{color:#ff5a52}
+.headline{font-size:19px;line-height:1.5;margin:6px 0 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stat{border:1px solid rgba(140,140,160,.3);border-radius:14px;padding:12px;min-width:0}
+.stat .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.62}
+.stat .v{font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barwrap{margin:18px 0 4px}
+.barlab{display:flex;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap}
+.track{position:relative;height:22px;border-radius:999px;background:rgba(140,140,160,.22);margin:8px 0 6px;overflow:visible}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#ffd60a;max-width:100%}
+.fill.good{background:#2ecc71}.fill.bad{background:#ff5a52}
+.mark{position:absolute;top:-5px;bottom:-5px;width:4px;border-radius:2px;background:currentColor;transform:translateX(-2px)}
+.split{display:flex;height:44px;border-radius:14px;overflow:hidden;margin:8px 0 6px;border:1px solid rgba(140,140,160,.35)}
+.split div{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;padding:0 6px}
+.split .so{background:rgba(46,204,113,.35)}.split .su{background:rgba(80,160,255,.35)}
+.note{opacity:.72;line-height:1.55;font-size:14px}
+.biglog{width:100%;margin-top:16px;padding:17px;border-radius:16px;border:0;background:#ffd60a;color:#191400;font:inherit;font-size:19px;font-weight:800;cursor:pointer}
+.biglog.done{background:#2ecc71;color:#04150a}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tools button{flex:1 1 160px;padding:12px;border-radius:12px;border:1px solid rgba(140,140,160,.45);background:transparent;color:inherit;cursor:pointer;font:inherit}
+.loglist{display:grid;gap:8px;margin-top:10px}
+.logitem{border:1px solid rgba(140,140,160,.3);border-radius:12px;padding:11px 13px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:640px){.row{grid-template-columns:1fr}.tm h1{font-size:40px}.verdict{font-size:54px}.step input{font-size:30px}.card .line{font-size:26px}}
 </style></head>
 <body class="home">
 <header class="top" id="top">
@@ -22,48 +68,129 @@ pre{white-space:pre-wrap;opacity:.85;font-size:12px}
 <main class="tm" data-tier="platinum" data-tier-label="The Straddle">
 <h1>The Straddle</h1>
 <p class="sub">Bet <b>Over listed+X</b> and <b>Under listed−X</b>. You win if the final total lands <b>outside</b> the band. Fair outside prob: empirical closing totals, 2016+, n=13,221 (SD 18.05). Paper forward test only.</p>
-<div class="grid">
- <label>Game (optional)<input id="game" placeholder="LAL @ BOS"></label>
- <label>Listed total<input id="total" type="number" step="0.5" value="224"></label>
- <label>X (points)<input id="x" type="number" step="0.5" value="10"></label>
- <label>Price format<select id="mode"><option value="pct">Percent % (Robinhood)</option><option value="am">American</option></select></label>
- <label id="lo">Over price %<input id="over" type="number" step="0.1" value="26"></label>
- <label id="lu">Under price %<input id="under" type="number" step="0.1" value="26"></label>
- <label>Total stake $<input id="stake" type="number" step="1" value="100"></label>
- <label>Bankroll $ (Kelly)<input id="bank" type="number" step="1" value="1000"></label>
+
+<h2>1 · Pick today's game</h2>
+<div class="chips" id="games">
+ <button type="button" class="chip on" data-game="SA @ CLE" data-total="225.5"><b>SA @ CLE</b><span>Today 5:00 PM · listed 225.5</span></button>
+ <button type="button" class="chip" data-game="DEN @ POR" data-total="231.5"><b>DEN @ POR</b><span>Today 8:00 PM · listed 231.5</span></button>
+ <button type="button" class="chip" data-game="" data-total=""><b>Custom game</b><span>Type it below</span></button>
 </div>
-<div class="out" id="out"></div>
-<button id="log" type="button">Log forward-test entry</button>
-<button id="exp" type="button">Export log JSON</button>
-<button id="clr" type="button">Clear log</button>
-<h3>Forward-test log (this browser)</h3><pre id="logOut"></pre>
+<div class="mini" style="margin-top:12px">
+ <label>Game<input id="game" value="SA @ CLE" maxlength="40"></label>
+ <label>Listed total<input id="total" type="number" step="0.5" value="225.5" inputmode="decimal"></label>
+ <label>Price format<select id="mode"><option value="pct">Percent % (Robinhood)</option><option value="am">American</option></select></label>
+</div>
+
+<h2>2 · Pick X — how far outside?</h2>
+<div class="seg" id="xseg">
+ <button type="button" data-x="5">X = 5<small>outside 77.3%</small></button>
+ <button type="button" data-x="10" class="on">X = 10<small>outside 56.8% · start here</small></button>
+ <button type="button" data-x="15">X = 15<small>outside 40.4%</small></button>
+</div>
+<div class="mini" style="margin-top:10px"><label>Custom X (points)<input id="x" type="number" step="0.5" value="10" inputmode="decimal"></label></div>
+
+<h2>3 · Enter the two alternate prices</h2>
+<div class="row">
+ <section class="card">
+  <div class="lab">Over leg</div><div class="line" id="overLine">Over 235.5</div>
+  <div class="fair" id="overFair">Fair 29.2%</div>
+  <div class="step"><button type="button" data-step="over:-1" aria-label="Over price down">−</button>
+  <input id="over" type="number" step="0.1" value="26" inputmode="decimal" aria-label="Over price">
+  <button type="button" data-step="over:1" aria-label="Over price up">+</button></div>
+  <div class="unit" id="overUnit">price %</div>
+ </section>
+ <section class="card">
+  <div class="lab">Under leg</div><div class="line" id="underLine">Under 215.5</div>
+  <div class="fair" id="underFair">Fair 27.6%</div>
+  <div class="step"><button type="button" data-step="under:-1" aria-label="Under price down">−</button>
+  <input id="under" type="number" step="0.1" value="26" inputmode="decimal" aria-label="Under price">
+  <button type="button" data-step="under:1" aria-label="Under price up">+</button></div>
+  <div class="unit" id="underUnit">price %</div>
+ </section>
+</div>
+
+<h2>4 · Stake</h2>
+<div class="seg" id="stakeseg">
+ <button type="button" data-stake="25">$25</button>
+ <button type="button" data-stake="50">$50</button>
+ <button type="button" data-stake="100" class="on">$100</button>
+</div>
+<div class="mini" style="margin-top:10px">
+ <label>Total stake $<input id="stake" type="number" step="1" value="100" inputmode="decimal"></label>
+ <label>Bankroll $ (Kelly)<input id="bank" type="number" step="1" value="1000" inputmode="decimal"></label>
+</div>
+
+<div class="out" id="out" aria-live="polite"></div>
+<button class="biglog" id="log" type="button">Log this test entry</button>
+<div class="tools">
+ <button id="exp" type="button">Export log JSON</button>
+ <button id="clr" type="button">Clear log</button>
+</div>
+<h2>Forward-test log (this browser)</h2>
+<div class="loglist" id="logOut"></div>
 </main>
 <script src="wesley-tests/bet-outside-totals/model.js"></script>
 <script>
 const $=id=>document.getElementById(id), KEY='sa-straddle-forward-log';
 const pct=p=>p==null?'—':(p*100).toFixed(1)+'%';
+const money=v=>(v<0?'−$':'+$')+Math.abs(v).toFixed(2);
+function syncSeg(id,attr,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',+b.dataset[attr]===+val))}
 function calc(){const mode=$('mode').value;
- $('lo').firstChild.textContent=mode==='am'?'Over American ':'Over price % ';
- $('lu').firstChild.textContent=mode==='am'?'Under American ':'Under price % ';
+ $('overUnit').textContent=mode==='am'?'American odds':'price %';
+ $('underUnit').textContent=mode==='am'?'American odds':'price %';
  const r=Straddle.evaluate({listedTotal:+$('total').value,x:+$('x').value,overPrice:$('over').value,underPrice:$('under').value,priceMode:mode,stake:+$('stake').value});
- const bank=+$('bank').value||0;
- $('out').innerHTML=`<div class="verdict ${r.verdict.toLowerCase()}">${r.verdict}</div>
- Over <b>${r.overLine}</b> + Under <b>${r.underLine}</b><br>
- Outside prob <b>${pct(r.outsideProb)}</b> (within ${pct(r.withinProb)}) · fair combined <b>${r.fairCombinedPct.toFixed(1)}%</b><br>
- Fair legs: Over ${r.fairOverPct.toFixed(1)}% · Under ${r.fairUnderPct.toFixed(1)}%<br>
- ${r.combinedPrice?`Combined price <b>${pct(r.combinedPrice)}</b> · edge <b>${(r.edge*100).toFixed(1)} pts</b> · EV <b>${r.ev>=0?'+':''}$${r.ev.toFixed(2)}</b> on $${r.stake} (${(r.evPerDollar*100).toFixed(1)}%)<br>
- Split: $${r.stakeOver.toFixed(2)} Over / $${r.stakeUnder.toFixed(2)} Under → +$${r.profitIfOutside.toFixed(2)} if outside, −$${r.stake.toFixed(2)} if inside<br>
- Quarter-Kelly: <b>${(r.quarterKelly*100).toFixed(2)}% of bankroll</b>${bank?` = $${(bank*r.quarterKelly).toFixed(2)}`:''} · win-first score ${r.score.toFixed(3)}<br>`:''}
- <small>${r.reasons.join(' ')}</small>`;
- return r;}
-function showLog(){try{$('logOut').textContent=JSON.stringify(JSON.parse(localStorage.getItem(KEY)||'[]'),null,1)}catch(e){$('logOut').textContent='[]'}}
-['game','total','x','mode','over','under','stake','bank'].forEach(id=>$(id).addEventListener('input',calc));
-$('log').onclick=()=>{const r=calc();const log=JSON.parse(localStorage.getItem(KEY)||'[]');
+ const bank=+$('bank').value||0, v=r.verdict.toLowerCase();
+ $('overLine').textContent='Over '+(r.overLine==null?'—':r.overLine);
+ $('underLine').textContent='Under '+(r.underLine==null?'—':r.underLine);
+ $('overFair').textContent='Fair '+r.fairOverPct.toFixed(1)+'% — cheaper is better';
+ $('underFair').textContent='Fair '+r.fairUnderPct.toFixed(1)+'% — cheaper is better';
+ syncSeg('xseg','x',$('x').value);syncSeg('stakeseg','stake',$('stake').value);
+ const out=$('out');out.className='out '+v;
+ if(!r.combinedPrice){out.innerHTML=`<div class="verdict ${v}">${r.verdict}</div><p class="headline">Enter both alternate prices above.</p><p class="note">Outside prob <b>${pct(r.outsideProb)}</b> · fair combined <b>${r.fairCombinedPct.toFixed(1)}%</b></p>`;return r}
+ const scale=Math.max(90,r.fairCombinedPct,r.combinedPrice*100);
+ const cw=Math.min(100,r.combinedPrice*100/scale*100), fw=Math.min(100,r.fairCombinedPct/scale*100);
+ const so=r.stake?r.stakeOver/r.stake*100:50;
+ out.innerHTML=`<div class="verdict ${v}">${r.verdict}</div>
+ <p class="headline">Over <b>${r.overLine}</b> + Under <b>${r.underLine}</b> — you pay <b>${pct(r.combinedPrice)}</b> combined for something fair at <b>${r.fairCombinedPct.toFixed(1)}%</b>.</p>
+ <div class="barwrap"><div class="barlab"><span>Combined price <b>${pct(r.combinedPrice)}</b></span><span>Fair <b>${r.fairCombinedPct.toFixed(1)}%</b> (line)</span></div>
+ <div class="track"><div class="fill ${r.edge>=0.02?'good':r.edge>0?'':'bad'}" style="width:${cw}%"></div><div class="mark" style="left:${fw}%"></div></div>
+ <div class="note">${r.edge>=0?'Bar left of the fair line = underpriced.':'Bar past the fair line = overpriced.'}</div></div>
+ <div class="stats">
+  <div class="stat"><div class="k">Edge</div><div class="v">${(r.edge*100).toFixed(1)} pts</div></div>
+  <div class="stat"><div class="k">Outside prob</div><div class="v">${pct(r.outsideProb)}</div></div>
+  <div class="stat"><div class="k">EV on $${r.stake}</div><div class="v">${money(r.ev)}</div></div>
+  <div class="stat"><div class="k">If outside</div><div class="v">${money(r.profitIfOutside)}</div></div>
+  <div class="stat"><div class="k">If inside</div><div class="v">−$${r.stake.toFixed(2)}</div></div>
+  <div class="stat"><div class="k">Quarter-Kelly</div><div class="v">${bank?'$'+(bank*r.quarterKelly).toFixed(2):(r.quarterKelly*100).toFixed(2)+'%'}</div></div>
+ </div>
+ <div class="barlab"><span>Stake split — equal payout either side</span><span>win-first ${r.score.toFixed(3)}</span></div>
+ <div class="split"><div class="so" style="width:${so}%">Over $${r.stakeOver.toFixed(2)}</div><div class="su" style="width:${100-so}%">Under $${r.stakeUnder.toFixed(2)}</div></div>
+ <p class="note">${r.reasons.join(' ')}</p>`;
+ return r}
+function readLog(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function showLog(){const log=readLog();
+ $('logOut').innerHTML=log.length?log.slice().reverse().map(e=>`<div class="logitem"><b>${e.verdict||''}</b> · ${e.game||'Custom'} · Over ${e.overLine} + Under ${e.underLine} · combined ${e.combinedPrice?pct(e.combinedPrice):'—'} vs fair ${e.fairCombinedPct?e.fairCombinedPct.toFixed(1)+'%':'—'}<br><span class="note">${new Date(e.at).toLocaleString()}</span></div>`).join(''):'<p class="note">Nothing logged yet. One tap on the gold button logs the current test.</p>'}
+document.querySelectorAll('#games .chip').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#games .chip').forEach(c=>c.classList.toggle('on',c===b));
+ if(b.dataset.game){$('game').value=b.dataset.game;$('total').value=b.dataset.total}
+ else{$('game').value='';$('game').focus()}
+ calc()});
+document.querySelectorAll('#xseg button').forEach(b=>b.onclick=()=>{$('x').value=b.dataset.x;calc()});
+document.querySelectorAll('#stakeseg button').forEach(b=>b.onclick=()=>{$('stake').value=b.dataset.stake;calc()});
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+ const [id,dir]=b.dataset.step.split(':'), el=$(id), amt=$('mode').value==='am'?5:1;
+ el.value=((+el.value||0)+amt*+dir).toFixed($('mode').value==='am'?0:1);calc()});
+['game','total','x','mode','over','under','stake','bank'].forEach(id=>$(id).addEventListener('input',()=>{
+ if(id==='game'||id==='total')document.querySelectorAll('#games .chip').forEach(c=>c.classList.toggle('on',c.dataset.game===$('game').value&&+c.dataset.total===+$('total').value));
+ calc()}));
+$('log').onclick=()=>{const r=calc(),log=readLog();
  log.push({at:new Date().toISOString(),model:'The Straddle',game:$('game').value,...r});
- localStorage.setItem(KEY,JSON.stringify(log));showLog();};
+ localStorage.setItem(KEY,JSON.stringify(log));showLog();
+ const b=$('log');b.textContent='Logged ✓';b.classList.add('done');
+ setTimeout(()=>{b.textContent='Log this test entry';b.classList.remove('done')},1800)};
 $('exp').onclick=()=>{const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([localStorage.getItem(KEY)||'[]'],{type:'application/json'}));
- a.download='the-straddle-forward-log.json';a.click();};
+ a.download='the-straddle-forward-log.json';a.click()};
 $('clr').onclick=()=>{if(confirm('Clear Straddle forward log?')){localStorage.removeItem(KEY);showLog()}};
 calc();showLog();
 </script>
