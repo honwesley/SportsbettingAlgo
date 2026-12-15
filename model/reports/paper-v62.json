@@ -2,7 +2,7 @@
  "format": "sports-algo-paper",
  "version": 1,
  "model": "v6.2",
- "updated_at": "2026-12-14T17:01:52.385Z",
+ "updated_at": "2026-12-15T17:01:55.066Z",
  "prereg_sha": "40c1fc7145c9ada2712520df491adeda0a26c0238ac010bb713c5026b2348d6c",
  "note": "Paper only: no real bets are placed or recommended.",
  "markets": [
@@ -47,7 +47,7 @@
    "gid": "401874413",
    "market": "spread",
    "side": "spH",
-   "logged_at": "2026-12-14T04:10:42.820Z",
+   "logged_at": "2026-12-15T17:01:54.005Z",
    "kickoff": "2026-12-23T22:30Z",
    "away": "UTSA",
    "home": "Air Force",

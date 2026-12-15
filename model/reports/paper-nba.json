@@ -1,10 +1,22 @@
 {
- "built_utc": "2026-12-14T17:02:42.476Z",
- "games_logged": 0,
+ "built_utc": "2026-12-15T17:02:54.372Z",
+ "games_logged": 2,
  "markets": {
   "spread": {
-   "rows": 0,
+   "rows": 2,
    "models": {
+    "start": {
+     "picks": 0,
+     "settled": 0,
+     "wins": 0,
+     "losses": 0,
+     "roi": null,
+     "clv": {
+      "n": 0
+     },
+     "clv_positive": null,
+     "move_slope": null
+    },
     "ridge": {
      "picks": 0,
      "settled": 0,
@@ -44,8 +56,20 @@
    }
   },
   "total": {
-   "rows": 0,
+   "rows": 2,
    "models": {
+    "start": {
+     "picks": 0,
+     "settled": 0,
+     "wins": 0,
+     "losses": 0,
+     "roi": null,
+     "clv": {
+      "n": 0
+     },
+     "clv_positive": null,
+     "move_slope": null
+    },
     "ridge": {
      "picks": 0,
      "settled": 0,

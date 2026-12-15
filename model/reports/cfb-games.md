@@ -1,6 +1,6 @@
 # College football game table (games with an FBS team)
 
-Built 2026-12-14 from the raw downloads. One row per game in `data/clean/`. Spread, total and moneyline columns are the share of games that have them.
+Built 2026-12-15 from the raw downloads. One row per game in `data/clean/`. Spread, total and moneyline columns are the share of games that have them.
 
 | Season | Games | Finished | Playoff/bowl | Spread | Total | Moneyline |
 |---|---|---|---|---|---|---|

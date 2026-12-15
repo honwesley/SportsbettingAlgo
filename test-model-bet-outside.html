@@ -180,6 +180,54 @@ header.top{flex:0 0 auto}
 .logh{display:none}
 .logitem{padding:7px 9px;font-size:11.5px}
 }
+
+/* compact pass: everything ~35% smaller, graph fills center */
+@media(min-width:1024px){
+.tm{padding:4px 8px 6px;gap:2px;font-size:11px}
+.tm>.eyebrow{order:0;font-size:8.5px}
+.tm>h1{order:1;font-size:20px}
+.tm>.sub{order:2;font-size:10.5px}
+.cols{order:3;gap:6px;margin-top:3px;grid-template-columns:minmax(210px,2.6fr) minmax(0,6.8fr) minmax(210px,2.6fr)}
+.col{gap:6px}
+.stepcard,.graphcard{padding:7px 8px;border-radius:10px}
+.shead{gap:6px;margin-bottom:4px}.snum{flex-basis:18px;width:18px;height:18px;font-size:10px}
+.shead h2{font-size:12px}.shead p{font-size:9.5px}
+.gcard{padding:5px 7px 5px 10px;border-radius:8px}.gtop{font-size:8.5px;margin-bottom:2px}.gtop .tot{font-size:9.5px;padding:1px 6px}
+.glogo{flex-basis:17px;width:17px;height:17px}.gteam{gap:5px;padding:1px 0}.gteam b{font-size:11px}.gteam small{font-size:9.5px}
+.gcustom{min-height:30px}.gcustom b{font-size:12px}.gcustom span{font-size:10px}
+.fields{gap:5px;margin-top:5px}.fields label{font-size:9px}
+.fields input,.fields select{padding:5px 6px;font-size:11px;border-radius:7px;margin-top:2px}
+.seg{gap:4px}.seg button{padding:5px 4px;font-size:11px;border-radius:7px}
+.xbig .xv{font-size:22px}.xbig .xo{font-size:10px}.xbig .xo b{font-size:14px}
+input[type=range]{height:18px}.xticks button{font-size:9.5px;padding:2px 4px}
+.leg{padding:6px;border-radius:9px;border-top-width:3px}.leg .lab{font-size:9px}.leg .line{font-size:17px}
+.fair{margin:2px 0 5px;padding:2px 7px;font-size:9.5px}
+.step{gap:4px}.step button{width:26px;flex-basis:26px;font-size:13px;border-radius:7px}
+.step input{font-size:16px;padding:2px;border-radius:7px}.unit{font-size:9px;margin-top:2px}
+.col-center>.out{flex:0 0 auto;overflow:visible;padding:7px 9px;border-radius:11px}
+.verdict{font-size:26px}.vsub{font-size:10px;margin-top:2px}
+.evhero{flex-basis:140px;padding:5px 8px;border-radius:9px}.evhero span{font-size:8.5px}
+.evhero b{font-size:18px}.evhero small{font-size:9.5px}
+.headline{font-size:11px;line-height:1.35;margin:4px 0 0}
+.barwrap{margin:5px 0 0}.barlab{font-size:10px}.track{height:8px;margin:3px 0}
+.stats{gap:4px;margin:5px 0}.stat{padding:4px 6px;border-radius:7px}
+.stat .k{font-size:8px}.stat .v{font-size:12px;margin-top:1px}
+.split{height:16px;border-radius:7px}.split div{font-size:10px}
+.out .note{display:none}
+.col-center>.graphcard{flex:1 1 auto;min-height:0;padding:7px 9px}
+.graphcard h3{font-size:12.5px;margin:0}
+.legend{gap:4px;margin:3px 0 2px}.legend span{padding:2px 6px;font-size:9.5px}
+.gwrap{flex:1 1 auto;min-height:0;position:relative}
+#edgeGraph{width:100%;height:100%;min-height:0;display:block}
+.gtiles{gap:4px;margin-top:4px}.gtile{padding:4px 6px;border-radius:7px}
+.gtile span{font-size:8px}.gtile b{font-size:12px;margin:1px 0}.gtile small{font-size:9px}
+.edgeText{font-size:10.5px;line-height:1.35;margin-top:4px}
+.graphcard>.note:last-child{display:none}
+.biglog{padding:7px;font-size:12px;border-radius:8px;margin-top:0}
+.tools{gap:4px}.tools button{padding:6px;font-size:10.5px;border-radius:8px}
+.logitem{padding:5px 7px;font-size:10px}
+}
+@media(max-width:1023px){.tm{font-size:12px}.tm h1{font-size:26px}.stepcard,.graphcard,.out{padding:9px}}
 </style></head>
 <body class="home sa-building">
 <header class="top" id="top">
@@ -244,7 +292,7 @@ header.top{flex:0 0 auto}
   <span><i style="background:#ffd60a"></i>Market combined (pre-fee)</span>
  </div>
  <div class="gwrap">
-  <svg id="edgeGraph" viewBox="0 0 720 430" role="img" aria-label="Graph of fair outside probability and combined cost versus X"></svg>
+  <svg id="edgeGraph" viewBox="0 0 900 320" preserveAspectRatio="none" role="img" aria-label="Graph of fair outside probability and combined cost versus X"></svg>
   <div id="gtip" role="status"></div>
  </div>
  <div class="gtiles" id="graphTiles"></div>
@@ -331,7 +379,7 @@ function crossX(level){ // X where fair outside prob = level (fair falls with X)
  if(level<=Straddle.outsideProb(25))return null; // still above at X=25
  let lo=0,hi=25;for(let i=0;i<60;i++){const m=(lo+hi)/2;Straddle.outsideProb(m)>level?lo=m:hi=m}return (lo+hi)/2}
 function drawGraph(r){
- const W=720,H=430,L=58,R=18,T=16,B=52,pw=W-L-R,ph=H-T-B;
+ const W=900,H=320,L=52,R=14,T=12,B=42,pw=W-L-R,ph=H-T-B;
  const X=x=>L+pw*x/25, Y=y=>T+ph*(1-Math.min(1.05,Math.max(0,y))/1.05);
  let g='';
  for(let y=0;y<=1.001;y+=0.2){g+=`<line x1="${L}" y1="${Y(y)}" x2="${W-R}" y2="${Y(y)}" stroke="rgba(140,140,160,.25)"/><text x="${L-8}" y="${Y(y)+5}" text-anchor="end" font-size="14" fill="currentColor" opacity=".7">${Math.round(y*100)}%</text>`}
@@ -447,8 +495,8 @@ $('clr').onclick=()=>{if(confirm('Clear Straddle forward log?')){localStorage.re
 
 (function(){const svg=$('edgeGraph'),tip=$('gtip');if(!svg||!tip)return;
  function move(e){const r=window._sr;if(!r)return;const b=svg.getBoundingClientRect();
-  const vx=(e.clientX-b.left)/b.width*720, vy=(e.clientY-b.top)/b.height*430;
-  const xv=Math.min(25,Math.max(0,(vx-58)/644*25)), fair=Straddle.outsideProb(xv);
+  const vx=(e.clientX-b.left)/b.width*900, vy=(e.clientY-b.top)/b.height*320;
+  const xv=Math.min(25,Math.max(0,(vx-52)/834*25)), fair=Straddle.outsideProb(xv);
   const eff=r.effectiveCombined, edge=eff?fair-eff:null;
   const verdict=!eff?'—':edge>=0.02?'TAKE':edge>0?'WATCH':'PASS';
   tip.innerHTML=`<b>X = ${xv.toFixed(1)}</b><br>Fair / true outside: <b>${pct(fair)}</b><br>TAKE line: ${pct(Math.max(0,fair-0.02))}`+
