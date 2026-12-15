@@ -259,6 +259,16 @@
     if (label) el.dataset.tierLabel = label;
     return applyGate(el);
   }
+  // Compact overlay for small buttons/pills/links: lock + tier badge on
+  // ONE row, label hidden, everything sized to fit inside the element.
+  // Large cards keep the stacked lock / badge / label layout.
+  function sizeGate(el) {
+    if (!el || !el.classList.contains('sa-locked')) return;
+    var r = el.getBoundingClientRect ? el.getBoundingClientRect() : {height:999,width:999};
+    var h = r.height || el.offsetHeight || 999, w = r.width || el.offsetWidth || 999;
+    el.classList.toggle('sa-gate-compact', h < 84);
+    el.classList.toggle('sa-gate-tiny', h < 84 && w < 150);
+  }
   function applyGate(el) {
     var minTier = normTier(el && el.dataset && el.dataset.tier);
     if (!el || !minTier) return true;
@@ -285,8 +295,9 @@
     }
     overlay.innerHTML = '<span class="sa-lock-ic" aria-hidden="true">\uD83D\uDD12</span>' +
       '<span class="sa-lock-tier">\u2605 ' + TIER_LABEL[minTier] + '</span>' +
-      '<span>' + (el.dataset.tierLabel ? '' : '') + 'Locked \u2014 click to unlock</span>';
+      '<span class="sa-lock-label">' + (el.dataset.tierLabel ? '' : '') + 'Locked \u2014 click to unlock</span>';
     if (el.dataset.tierLabel) overlay.lastChild.textContent = el.dataset.tierLabel;
+    sizeGate(el);
     if (!el.dataset.saGateBound) {
       el.dataset.saGateBound = '1';
       el.addEventListener('click', function (e) {
@@ -428,6 +439,16 @@
     var scope = rootEl && rootEl.querySelectorAll ? rootEl : document;
     if (scope !== document && scope.dataset && scope.dataset.tier) applyGate(scope);
     scope.querySelectorAll('[data-tier]').forEach(applyGate);
+    if (typeof window !== 'undefined' && !window.__saGateResize) {
+      window.__saGateResize = 1;
+      var rt = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(rt);
+        rt = setTimeout(function () {
+          document.querySelectorAll('.sa-locked').forEach(sizeGate);
+        }, 120);
+      });
+    }
   }
   var gateObserver = null;
   function watchGates() {
@@ -484,11 +505,22 @@
       'body.sa-tier-mod .pf-av{box-shadow:0 0 0 3px #ff2e63,0 0 22px rgba(255,46,99,.95)}' +
       '.sa-premium-hero-badge{margin:6px 0}' +
       '.sa-gate{position:relative!important}' +
-      '.sa-locked{cursor:pointer!important;border:2px solid var(--sa-gate-color,#ffd60a)!important;box-shadow:0 0 0 1px var(--sa-gate-color,#ffd60a),0 0 18px color-mix(in srgb,var(--sa-gate-color,#ffd60a) 45%,transparent)!important}' +
+      '.sa-locked{cursor:pointer!important;overflow:hidden!important;box-sizing:border-box!important;border:2px solid var(--sa-gate-color,#ffd60a)!important;box-shadow:0 0 0 1px var(--sa-gate-color,#ffd60a),0 0 18px color-mix(in srgb,var(--sa-gate-color,#ffd60a) 45%,transparent)!important}' +
       '.sa-locked>*:not(.sa-lock-overlay){opacity:.38!important;filter:blur(3px) saturate(.6)!important;pointer-events:none!important;user-select:none!important}' +
-      '.sa-lock-overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;border-radius:inherit;background:color-mix(in srgb,var(--sa-gate-color,#ffd60a) 16%,rgba(10,12,16,.55));color:#fff;font:700 13px system-ui,sans-serif;letter-spacing:.04em}' +
-      '.sa-lock-overlay .sa-lock-ic{font-size:26px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}' +
-      '.sa-lock-overlay .sa-lock-tier{padding:4px 10px;border-radius:999px;background:var(--sa-gate-color,#ffd60a);color:#111318;font-size:11px;letter-spacing:.1em}' +
+      '.sa-lock-overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px;box-sizing:border-box;overflow:hidden;border-radius:inherit;background:color-mix(in srgb,var(--sa-gate-color,#ffd60a) 16%,rgba(10,12,16,.55));color:#fff;font:700 13px/1.25 system-ui,sans-serif;letter-spacing:.04em}' +
+      '.sa-lock-overlay .sa-lock-ic{flex:none;font-size:26px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}' +
+      '.sa-lock-overlay .sa-lock-tier{flex:none;max-width:100%;box-sizing:border-box;padding:4px 10px;border-radius:999px;background:var(--sa-gate-color,#ffd60a);color:#111318;font-size:11px;line-height:1.2;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.sa-lock-overlay .sa-lock-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      /* Compact: small buttons/pills/links (header Live Picks etc.) — one row, fits inside */ +
+      '.sa-gate-compact .sa-lock-overlay{flex-direction:row;gap:5px;padding:2px 8px}' +
+      '.sa-gate-compact .sa-lock-ic{font-size:14px}' +
+      '.sa-gate-compact .sa-lock-tier{padding:2px 7px;font-size:9.5px;letter-spacing:.06em}' +
+      '.sa-gate-compact .sa-lock-label{display:none}' +
+      '.sa-gate-tiny .sa-lock-overlay{gap:3px;padding:1px 5px}' +
+      '.sa-gate-tiny .sa-lock-ic{font-size:11px}' +
+      '.sa-gate-tiny .sa-lock-tier{padding:1px 5px;font-size:8.5px;letter-spacing:.03em}' +
+      /* Menu/page rows: keep badge inside row height */ +
+      '#menu .sa-lock-overlay,.mm-pages .sa-lock-overlay{padding:4px 8px}' +
       '.sa-locked.sa-gate-silver{--sa-gate-color:#c0c0c0}.sa-locked.sa-gate-gold{--sa-gate-color:#ffd60a}' +
       '.sa-locked.sa-gate-platinum{--sa-gate-color:#7fd4ff}.sa-locked.sa-gate-mod{--sa-gate-color:#ff2e63}' +
       '.sa-locked.sa-gate-bronze{--sa-gate-color:#cd7f32}' +
