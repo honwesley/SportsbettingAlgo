@@ -238,3 +238,6 @@ These were made before this file existed. Sources: `documentation/log/`, `messag
 
 ## D-026 — Power score 80/20 win-first (2026-12-14)
 Wesley: "lowk do 80/20" — power score weights change from 70% hit probability / 30% edge (D-012) to **80% hit / 20% edge**. Wins first, edge validates components and breaks ties. Apply in power-score code and docs; negative-EV cap unchanged.
+
+## D-027 — Max price cap 80% (2026-12-14)
+Wesley first said 75%, then "actually make it 80" — max listed price cap is **80%**. Update defaults (scan settings) and docs accordingly.

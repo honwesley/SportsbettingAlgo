@@ -110,6 +110,16 @@ $('gm').addEventListener('click',e=>{const op=e.target.closest('button[data-open
  if(!(c>0&&c<1)){inp('odds').focus();PH.toast&&PH.toast(yn()?'Enter a price from 1 to 99¢':'Enter odds like −110 or +150');return}
  if(inp('line')&&!isFinite(ln)){inp('line').focus();return}
  if(!(v>0)){inp('stake').focus();return}if(logBet(b.dataset.log,v,c,ln)){X.open=null;b.blur();render();PH.buzz&&PH.buzz();PH.toast&&PH.toast(`Bet logged: $${Math.round(v)}`)}});
+
+// NBA totals model (H-NBA-270 fitted formula, paper): correction vs opening total from nba-picks.json
+let NBAP=null;
+function nbaCard(g){if(SP!=='nba')return '';
+ if(NBAP===null){NBAP={};fetch('../nba-picks.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{NBAP=(j&&j.picks)||{};render()}).catch(()=>{})}
+ const p=NBAP[ID];if(!p)return '';
+ const dir=p.side==='over'?'Over':'Under';
+ return `<section class="pg-grp pgm-card"><h2>NBA totals model<small>paper · H-NBA-270</small></h2>
+  <p class="pgm-nba">${p.bet?`<b>Paper pick: ${dir} ${esc(p.open_total)}</b>`:`No bet — correction too small`} · model correction ${p.correction>0?'+':''}${esc(p.correction)} pts vs opening total ${esc(p.open_total)}</p></section>`}
+
 function betsCard(){if(typeof BT==='undefined')return '';const L=BT.load().filter(b=>b.sp===SP&&String(b.gid)===ID);if(!L.length)return '';
  return `<section class="pg-grp pgm-card pgm-mini" data-sec="Your bets"><h2>Your bets<small>${L.length}</small></h2><ul>${L.map(b=>{const r=b.res,p=+b.pnl||0;
   const stats=!r&&X.g&&X.g.st==='in'&&typeof LS!=='undefined'?LS.chips(b,{sp:SP,g:X.g,r:X.r,lo:X.lo,out:X.out},X.g):[];
@@ -138,7 +148,7 @@ function render(){const g=X.g,box=$('gm');
  if(!g){box.innerHTML=X.err?`<p class="nw-empty pg-msg">${esc(X.err)}</p><p class="pk-foot"><a href="./#games">All games ›</a></p>`:'<div class="ph-skel" aria-busy="true" aria-label="Loading the game"><section class="pgm-board sk-board"><i class="sk sk-c sk-big"></i><i class="sk sk-m"></i><i class="sk sk-c sk-big"></i></section><section class="pg-grp pgm-card"><h2><i class="sk sk-h"></i></h2><i class="sk sk-bar"></i><i class="sk sk-line"></i><i class="sk sk-line"></i></section></div>';return}
  document.title=`${short(g.a,SP)} at ${short(g.h,SP)} · Sports Algo`;
  const fol=$('gmFol'),on=GL.isFollowed(SP,g.id);fol.hidden=SP==='mma';fol.setAttribute('aria-pressed',on);fol.classList.toggle('on',on);fol.setAttribute('aria-label',on?'Stop following this game':'Follow this game');
- box.innerHTML=board(g)+modelCard(g)+linesCard(g)+betsCard()+playerCard(g)+
+ box.innerHTML=board(g)+modelCard(g)+linesCard(g)+nbaCard(g)+betsCard()+playerCard(g)+
   `${X.err?`<p class="pg-none">${esc(X.err)}</p>`:''}`;
 }
 $('gm').addEventListener('input',e=>{const li=e.target.closest('.pgm-line');if(li&&e.target.dataset.f){X.typed=X.typed||{};X.typed[li.dataset.key+':'+e.target.dataset.f]=e.target.value}});

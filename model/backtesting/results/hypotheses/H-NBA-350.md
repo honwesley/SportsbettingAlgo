@@ -6,4 +6,4 @@
 
 **Verdict: Inconclusive.**
 
-Run 2026-12-15T02:50Z by model/backtesting/hypotheses/h-nba-batch-gemini.js
+Run 2026-12-15T02:51Z by model/backtesting/hypotheses/h-nba-batch-gemini.js
