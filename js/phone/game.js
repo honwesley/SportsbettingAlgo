@@ -115,7 +115,8 @@ $('gm').addEventListener('click',e=>{const op=e.target.closest('button[data-open
 let NBAP=null;
 function nbaCard(g){if(SP!=='nba')return '';
  if(NBAP===null){NBAP={};fetch('../nba-picks.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{NBAP=(j&&j.picks)||{};render()}).catch(()=>{})}
- const p=NBAP[ID]||NBAP['nba:'+ID];if(!p)return '';
+ const p=NBAP[ID]||NBAP['nba:'+ID];
+ if(!p)return `<section class="pg-grp pgm-card"><h2>NBA totals model<small>paper · H-NBA-270</small></h2><p class="pgm-nba">No pick data for this game yet — run node tools/nba-picks.js after refreshing data.</p></section>`;
  const dir=p.side==='over'?'Over':'Under';
  const predTot=p.open_total+p.correction;
  const o=(g.st==='in'&&X.lo&&X.lo.live)||(X.lo&&X.lo.pre)||g.o||{},sp=GL.num(o.spH),curTot=GL.num(o.tot);
