@@ -285,7 +285,7 @@ header.top{flex:0 0 auto;position:relative}
   <label>Total stake $<input id="stake" type="number" step="1" value="100" inputmode="decimal"></label>
   <label>Bankroll $ (Kelly)<input id="bank" type="number" step="1" value="1000" inputmode="decimal"></label>
   <label>Robinhood Gold?<select id="gold"><option value="0">No — fee k=10%</option><option value="1">Yes — fee k=5%</option></select></label>
-  <label>Exchange + NFA fees?<select id="exfees"><option value="1">Include ($0.03/contract)</option><option value="0">Exclude</option></select></label>
+  <label>Exchange fee?<select id="exfees"><option value="1">Include ($0.01/contract)</option><option value="0">Exclude</option></select></label>
  </div>
 </section>
 
@@ -306,7 +306,7 @@ header.top{flex:0 0 auto;position:relative}
  </div>
  <div class="gtiles" id="graphTiles"></div>
  <p class="edgeText" id="edgeText"></p>
- <p class="note">Your cost line is flat at the prices you entered. In real life leg prices change when X changes (smaller X = pricier legs), so other X values mean “what if I could still get this combined price there?” — re-enter real prices at each X. Fees: commission k·p·(1−p) per contract (k=10%, 5% Gold) + $0.01 exchange + $0.02 NFA per contract per leg, rounded up. Verify Robinhood's official schedule.</p>
+ <p class="note">Your cost line is flat at the prices you entered. In real life leg prices change when X changes (smaller X = pricier legs), so other X values mean “what if I could still get this combined price there?” — re-enter real prices at each X. Fees: commission min(k·p·(1−p), $0.01) per contract (k=10%, 5% Gold), rounded up to $0.01, + $0.01 exchange per contract per leg. No NFA on event contracts. Source: Robinhood event-contracts overview + RHD fee schedule (see robinhood-fees/FEES.md).</p>
 </section>
 
 <button class="biglog" id="log" type="button">Log this test entry</button>
@@ -330,8 +330,8 @@ function feeAdjust(r){
  if(!r.combinedPrice||!r.grossPayout)return r;
  const gold=$('gold').value==='1', ex=$('exfees').value==='1';
  const c=Math.max(1,Math.round(r.grossPayout)); // contracts per leg: each leg pays $c gross
- const fo=RHFees.calc({p:r.pOver,c,gold,exchange:ex,nfa:ex});
- const fu=RHFees.calc({p:r.pUnder,c,gold,exchange:ex,nfa:ex});
+ const fo=RHFees.calc({p:r.pOver,c,gold,exchange:ex,nfa:false});
+ const fu=RHFees.calc({p:r.pUnder,c,gold,exchange:ex,nfa:false});
  r.contractsPerLeg=c; r.feeOver=fo.total; r.feeUnder=fu.total; r.fees=fo.total+fu.total;
  r.gold=gold; r.includeExchangeFees=ex;
  r.allInCost=r.stake+r.fees;
@@ -436,7 +436,7 @@ function calc(){const mode=$('mode').value;$('x').value=Math.min(25,Math.max(0,M
  </div>
  <div class="barlab"><span>Stake split — equal payout either side</span><span>win-first ${r.score.toFixed(3)}</span></div>
  <div class="split"><div class="so" style="width:${so}%">Over $${r.stakeOver.toFixed(2)}</div><div class="su" style="width:${100-so}%">Under $${r.stakeUnder.toFixed(2)}</div></div>
- <p class="note">Verdict is fee-inclusive (${r.contractsPerLeg} contracts/leg, ${r.gold?'Gold k=5%':'non-Gold k=10%'}${r.includeExchangeFees?', incl. exchange+NFA':''}). Pre-fee edge was ${(r.edgePreFee*100).toFixed(1)} pts (${r.verdictPreFee}). Paper forward test only; base rate, no game conditions yet.</p>`;
+ <p class="note">Verdict is fee-inclusive (${r.contractsPerLeg} contracts/leg, ${r.gold?'Gold k=5%':'non-Gold k=10%'}${r.includeExchangeFees?', incl. exchange':''}). Pre-fee edge was ${(r.edgePreFee*100).toFixed(1)} pts (${r.verdictPreFee}). Paper forward test only; base rate, no game conditions yet.</p>`;
  return r}
 function readLog(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
 function showLog(){const log=readLog();

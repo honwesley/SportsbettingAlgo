@@ -23,7 +23,7 @@
   <div class="hnav"><a class="mlink" href="../test-models.html">← Test Models</a><a class="mlink" href="../index.html">Home</a></div>
 </header>
 <main class="rf">
-<h1>Robinhood Fees</h1><p class="rf-sub">Event contracts: commission <b>k × p × (1−p) × c</b>, rounded up to $0.01. Graph: contract price → total fee.</p>
+<h1>Robinhood Fees</h1><p class="rf-sub">Event contracts: commission <b>min(k × p × (1−p) × c, $0.01 × c)</b>, rounded up to $0.01, max $0.01/contract. Graph: contract price → total fee.</p>
 <div class="rf-grid">
 <section class="rf-card">
 <label>Contract price p (%)</label><input id="pNum" type="number" min="0" max="100" step="0.1" value="26"><input id="pRange" type="range" min="0" max="100" step="0.5" value="26">
@@ -31,14 +31,14 @@
 <div class="rf-row" id="cPresets"></div>
 <label>Robinhood Gold?</label><div class="rf-row"><button class="rf-chip on" id="nonGold">No · k=10%</button><button class="rf-chip" id="gold">Gold · k=5%</button></div>
 <label><input type="checkbox" id="exOn" checked> Exchange fee $/contract/side</label><input id="exRate" type="number" min="0" step="0.001" value="0.01">
-<label><input type="checkbox" id="nfaOn" checked> NFA fee $/contract/side</label><input id="nfaRate" type="number" min="0" step="0.001" value="0.02">
-<label>Sides charged (exchange/NFA)</label><div class="rf-row"><button class="rf-chip on" data-sides="1">1 side</button><button class="rf-chip" data-sides="2">2 sides</button></div>
+<label><input type="checkbox" id="nfaOn"> NFA fee $/contract/side (futures only — not event contracts)</label><input id="nfaRate" type="number" min="0" step="0.001" value="0.02">
+<label>Sides charged (exchange)</label><div class="rf-row"><button class="rf-chip on" data-sides="1">1 side</button><button class="rf-chip" data-sides="2">2 sides</button></div>
 </section>
 <section class="rf-card">
 <div class="rf-mut">Total fee</div><div class="rf-big" id="total">—</div><div id="summary" class="rf-mut"></div>
 <svg id="chart" viewBox="0 0 640 360" role="img" aria-label="Total fee by contract price"></svg>
 <table><thead><tr><th>Breakdown</th><th>Amount</th></tr></thead><tbody id="rows"></tbody></table>
-<p class="rf-warn">Verify against Robinhood's official fee schedule before trading. Exchange/NFA amounts can vary by venue and may apply on opening and closing/settlement. See FEES.md.</p>
+<p class="rf-warn">Official sources: Robinhood event-contracts overview + RHD fee schedule (see FEES.md). No NFA fee on event contracts; exchange varies by venue (≤$0.01/contract) and may apply on opening and closing.</p>
 </section></div></main>
 <script src="fees.js"></script><script>
 let gold=false,sides=1;const $=id=>document.getElementById(id);
