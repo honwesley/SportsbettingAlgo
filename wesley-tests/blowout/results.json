@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T22:19:32.587Z",
+  "generated_at": "2026-12-15T22:19:51.413Z",
   "min_games": 10,
   "definition": "Top8 rank<=8 and bottom8 rank>=23 by pregame current-season win% (both >=min_games); no leakage",
   "note": "Descriptive + walk-forward ridge. Spread/total_line are market inputs, so coefficients are not standalone edge. Paper only.",
