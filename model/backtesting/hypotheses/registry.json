@@ -5960,7 +5960,7 @@
       "leakage_risk": "rolling FTr metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-322",
@@ -5977,7 +5977,7 @@
       "leakage_risk": "rolling BLK%",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-323",
@@ -5994,7 +5994,7 @@
       "leakage_risk": "rolling rebounding rates",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-324",
@@ -6011,7 +6011,7 @@
       "leakage_risk": "rolling shot clock distribution",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-325",
@@ -6028,7 +6028,7 @@
       "leakage_risk": "rolling transition defense",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-326",
@@ -6045,7 +6045,7 @@
       "leakage_risk": "rolling STL%",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-327",
@@ -6062,7 +6062,7 @@
       "leakage_risk": "rolling 3PA rates",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-328",
@@ -6079,7 +6079,7 @@
       "leakage_risk": "rolling foul types",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-329",
@@ -6096,7 +6096,7 @@
       "leakage_risk": "rolling AST/TOV",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-330",
@@ -6113,7 +6113,7 @@
       "leakage_risk": "rolling home/away splits",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-331",
@@ -6130,7 +6130,7 @@
       "leakage_risk": "requires pregame confirmed starting lineup (needs_data)",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-332",
@@ -6147,7 +6147,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-333",
@@ -6164,7 +6164,7 @@
       "leakage_risk": "DNP/minutes post-game",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-334",
@@ -6181,7 +6181,7 @@
       "leakage_risk": "rolling 5-game share",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-335",
@@ -6198,7 +6198,7 @@
       "leakage_risk": "DNP is post-game box score (needs_data for injury timestamps)",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-336",
@@ -6215,7 +6215,7 @@
       "leakage_risk": "requires pregame lineups (needs_data)",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-337",
@@ -6232,7 +6232,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-338",
@@ -6249,7 +6249,7 @@
       "leakage_risk": "none",
       "prior_confidence": 56,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-339",
@@ -6266,7 +6266,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-340",
@@ -6283,7 +6283,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-341",
@@ -6300,7 +6300,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-342",
@@ -6317,7 +6317,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-343",
@@ -6334,7 +6334,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-344",
@@ -6351,7 +6351,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-345",
@@ -6368,7 +6368,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-346",
@@ -6385,7 +6385,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-347",
@@ -6402,7 +6402,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-348",
@@ -6419,7 +6419,7 @@
       "leakage_risk": "none",
       "prior_confidence": 55,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-349",
@@ -6436,7 +6436,7 @@
       "leakage_risk": "rolling corner-3PA allowed",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-350",
@@ -6453,7 +6453,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-351",
@@ -6470,7 +6470,7 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-352",
@@ -6487,7 +6487,7 @@
       "leakage_risk": "strictly causal rolling estimation",
       "prior_confidence": 79,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-353",
@@ -6504,7 +6504,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-354",
@@ -6521,7 +6521,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-355",
@@ -6538,7 +6538,7 @@
       "leakage_risk": "none",
       "prior_confidence": 42,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-356",
@@ -6555,7 +6555,7 @@
       "leakage_risk": "none",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-357",
@@ -6572,7 +6572,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-358",
@@ -6589,7 +6589,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-359",
@@ -6606,7 +6606,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-360",
@@ -6623,7 +6623,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-361",
@@ -6640,7 +6640,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-362",
@@ -6657,7 +6657,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-363",
@@ -6674,7 +6674,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-364",
@@ -6691,7 +6691,7 @@
       "leakage_risk": "rolling transition defense",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-365",
@@ -6708,7 +6708,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-366",
@@ -6725,7 +6725,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-367",
@@ -6742,7 +6742,7 @@
       "leakage_risk": "rolling 10-game window",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-368",
@@ -6759,7 +6759,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-369",
@@ -6776,7 +6776,7 @@
       "leakage_risk": "none",
       "prior_confidence": 20,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-370",
@@ -6793,7 +6793,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-371",
@@ -6810,7 +6810,7 @@
       "leakage_risk": "rolling FG%",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-372",
@@ -6827,7 +6827,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-373",
@@ -6844,7 +6844,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-374",
@@ -6861,7 +6861,7 @@
       "leakage_risk": "rolling home/away splits",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-375",
@@ -6878,7 +6878,7 @@
       "leakage_risk": "requires pregame lineups",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-376",
@@ -6895,7 +6895,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-377",
@@ -6912,7 +6912,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-378",
@@ -6929,7 +6929,7 @@
       "leakage_risk": "rolling opponent TOV%",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-379",
@@ -6946,7 +6946,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-380",
@@ -6963,7 +6963,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-381",
@@ -6980,7 +6980,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-382",
@@ -6997,7 +6997,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-383",
@@ -7014,7 +7014,7 @@
       "leakage_risk": "rolling 3-game window",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-384",
@@ -7031,7 +7031,7 @@
       "leakage_risk": "none",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-385",
@@ -7048,7 +7048,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-386",
@@ -7065,7 +7065,7 @@
       "leakage_risk": "strictly causal rolling windows",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-387",
@@ -7082,7 +7082,7 @@
       "leakage_risk": "rolling positional OREB",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-388",
@@ -7099,7 +7099,7 @@
       "leakage_risk": "rolling 10-game starter minutes",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-389",
@@ -7116,7 +7116,7 @@
       "leakage_risk": "out-of-fold validation",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-390",
@@ -7133,7 +7133,7 @@
       "leakage_risk": "post-game starter minutes cannot be used pregame without injury report timestamps (needs_data)",
       "prior_confidence": 80,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-391",
@@ -7150,7 +7150,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-392",
@@ -7167,7 +7167,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-393",
@@ -7184,7 +7184,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-394",
@@ -7201,7 +7201,7 @@
       "leakage_risk": "rolling home/away splits",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-395",
@@ -7218,7 +7218,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-396",
@@ -7235,7 +7235,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-397",
@@ -7252,7 +7252,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-398",
@@ -7269,7 +7269,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-399",
@@ -7286,7 +7286,7 @@
       "leakage_risk": "rolling home/away splits",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-400",
@@ -7303,7 +7303,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-401",
@@ -7320,7 +7320,7 @@
       "leakage_risk": "rolling shot location splits",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-402",
@@ -7337,7 +7337,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-403",
@@ -7354,7 +7354,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-404",
@@ -7371,7 +7371,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-405",
@@ -7388,7 +7388,7 @@
       "leakage_risk": "rolling opponent shot zones",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-406",
@@ -7405,7 +7405,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-407",
@@ -7422,7 +7422,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-408",
@@ -7439,7 +7439,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-409",
@@ -7456,7 +7456,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-410",
@@ -7473,7 +7473,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-411",
@@ -7490,7 +7490,7 @@
       "leakage_risk": "none",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-412",
@@ -7507,7 +7507,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-413",
@@ -7524,7 +7524,7 @@
       "leakage_risk": "strictly out-of-sample walk-forward",
       "prior_confidence": 76,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-414",
@@ -7541,7 +7541,7 @@
       "leakage_risk": "rolling defensive rates",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-415",
@@ -7558,7 +7558,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-416",
@@ -7575,7 +7575,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-417",
@@ -7592,7 +7592,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-418",
@@ -7609,7 +7609,7 @@
       "leakage_risk": "rolling opponent TOV%",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-419",
@@ -7626,7 +7626,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-420",
@@ -7643,7 +7643,7 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-421",
@@ -7660,7 +7660,7 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-422",
@@ -7677,7 +7677,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-423",
@@ -7694,7 +7694,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-424",
@@ -7711,7 +7711,7 @@
       "leakage_risk": "none",
       "prior_confidence": 78,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-425",
@@ -7728,7 +7728,7 @@
       "leakage_risk": "none",
       "prior_confidence": 55,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-426",
@@ -7745,7 +7745,7 @@
       "leakage_risk": "none",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-427",
@@ -7762,7 +7762,7 @@
       "leakage_risk": "none",
       "prior_confidence": 56,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-428",
@@ -7779,7 +7779,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-429",
@@ -7796,7 +7796,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-430",
@@ -7813,7 +7813,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-431",
@@ -7830,7 +7830,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-432",
@@ -7847,7 +7847,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-433",
@@ -7864,7 +7864,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-434",
@@ -7881,7 +7881,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-435",
@@ -7898,7 +7898,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-436",
@@ -7915,7 +7915,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-437",
@@ -7932,7 +7932,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-438",
@@ -7949,7 +7949,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-439",
@@ -7966,7 +7966,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-440",
@@ -7983,7 +7983,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-441",
@@ -8000,7 +8000,7 @@
       "leakage_risk": "regularized out-of-fold estimation",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-442",
@@ -8017,7 +8017,7 @@
       "leakage_risk": "fit RAPM strictly on games prior to target date",
       "prior_confidence": 81,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-443",
@@ -8034,7 +8034,7 @@
       "leakage_risk": "causal rolling variance model",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-444",
@@ -8051,7 +8051,7 @@
       "leakage_risk": "none",
       "prior_confidence": 84,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-445",
@@ -8068,7 +8068,7 @@
       "leakage_risk": "none",
       "prior_confidence": 77,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-446",
@@ -8085,7 +8085,7 @@
       "leakage_risk": "causal rolling features",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-447",
@@ -8102,7 +8102,7 @@
       "leakage_risk": "strictly walk-forward training",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-448",
@@ -8119,7 +8119,7 @@
       "leakage_risk": "none",
       "prior_confidence": 79,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-449",
@@ -8136,7 +8136,7 @@
       "leakage_risk": "none",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-450",
@@ -8153,7 +8153,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-451",
@@ -8170,7 +8170,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-452",
@@ -8187,7 +8187,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-453",
@@ -8204,7 +8204,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-454",
@@ -8221,7 +8221,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-455",
@@ -8238,7 +8238,7 @@
       "leakage_risk": "none",
       "prior_confidence": 52,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-456",
@@ -8255,7 +8255,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-457",
@@ -8272,7 +8272,7 @@
       "leakage_risk": "rolling transition metrics",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-458",
@@ -8289,7 +8289,7 @@
       "leakage_risk": "rolling defensive TOV%",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-459",
@@ -8306,7 +8306,7 @@
       "leakage_risk": "rolling AST/FGM",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-460",
@@ -8323,7 +8323,7 @@
       "leakage_risk": "rolling DREB%",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-461",
@@ -8340,7 +8340,7 @@
       "leakage_risk": "rolling 4-game window",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-462",
@@ -8357,7 +8357,7 @@
       "leakage_risk": "rolling 4-game window",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-463",
@@ -8374,7 +8374,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-464",
@@ -8391,7 +8391,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-465",
@@ -8408,7 +8408,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-466",
@@ -8425,7 +8425,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-467",
@@ -8442,7 +8442,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-468",
@@ -8459,7 +8459,7 @@
       "leakage_risk": "referee assignments released morning of game",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-469",
@@ -8476,7 +8476,7 @@
       "leakage_risk": "rolling home/away splits",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-470",
@@ -8493,7 +8493,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-471",
@@ -8510,7 +8510,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-472",
@@ -8527,7 +8527,7 @@
       "leakage_risk": "none",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-473",
@@ -8544,7 +8544,7 @@
       "leakage_risk": "out-of-fold fit",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-474",
@@ -8561,7 +8561,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-475",
@@ -8578,7 +8578,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-476",
@@ -8595,7 +8595,7 @@
       "leakage_risk": "none",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-477",
@@ -8612,7 +8612,7 @@
       "leakage_risk": "none",
       "prior_confidence": 85,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-478",
@@ -8629,7 +8629,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-479",
@@ -8646,7 +8646,7 @@
       "leakage_risk": "strictly causal season-to-date league average",
       "prior_confidence": 88,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-480",
@@ -8663,7 +8663,7 @@
       "leakage_risk": "requires pregame injury news (needs_data for injury timestamps)",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-481",
@@ -8680,7 +8680,7 @@
       "leakage_risk": "none",
       "prior_confidence": 20,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-482",
@@ -8697,7 +8697,7 @@
       "leakage_risk": "requires pregame starting lineup (needs_data)",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-483",
@@ -8714,7 +8714,7 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-484",
@@ -8731,7 +8731,7 @@
       "leakage_risk": "minutes <24 is post-game; test using pregame return flag (needs_data)",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-485",
@@ -8748,7 +8748,7 @@
       "leakage_risk": "rolling home/away splits",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-486",
@@ -8765,7 +8765,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-487",
@@ -8782,7 +8782,7 @@
       "leakage_risk": "none",
       "prior_confidence": 56,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-488",
@@ -8799,7 +8799,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-489",
@@ -8816,7 +8816,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 45,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-490",
@@ -8833,7 +8833,7 @@
       "leakage_risk": "none",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-491",
@@ -8850,7 +8850,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-492",
@@ -8867,7 +8867,7 @@
       "leakage_risk": "meta-test of leakage itself",
       "prior_confidence": 92,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-493",
@@ -8884,7 +8884,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-494",
@@ -8901,7 +8901,7 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-495",
@@ -8918,7 +8918,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-496",
@@ -8935,7 +8935,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-497",
@@ -8952,7 +8952,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-498",
@@ -8969,7 +8969,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-499",
@@ -8986,7 +8986,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-500",
@@ -9003,7 +9003,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-501",
@@ -9020,7 +9020,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-502",
@@ -9037,7 +9037,7 @@
       "leakage_risk": "causal rolling pace",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-503",
@@ -9054,7 +9054,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-504",
@@ -9071,7 +9071,7 @@
       "leakage_risk": "rolling FTr",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-505",
@@ -9088,7 +9088,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-506",
@@ -9105,7 +9105,7 @@
       "leakage_risk": "none",
       "prior_confidence": 54,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-507",
@@ -9122,7 +9122,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-508",
@@ -9139,7 +9139,7 @@
       "leakage_risk": "causal rolling possession durations",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-509",
@@ -9156,7 +9156,7 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-510",
@@ -9173,7 +9173,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-511",
@@ -9190,7 +9190,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-512",
@@ -9207,7 +9207,7 @@
       "leakage_risk": "none",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-513",
@@ -9224,7 +9224,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-514",
@@ -9241,7 +9241,7 @@
       "leakage_risk": "tune L1 penalty strictly on training folds",
       "prior_confidence": 82,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-515",
@@ -9258,7 +9258,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-516",
@@ -9275,7 +9275,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-517",
@@ -9292,7 +9292,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-518",
@@ -9309,7 +9309,7 @@
       "leakage_risk": "none",
       "prior_confidence": 84,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-519",
@@ -9326,7 +9326,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-520",
@@ -9343,7 +9343,7 @@
       "leakage_risk": "strictly temporal train/test split",
       "prior_confidence": 85,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-521",
@@ -9360,7 +9360,7 @@
       "leakage_risk": "none",
       "prior_confidence": 55,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-522",
@@ -9377,7 +9377,7 @@
       "leakage_risk": "none",
       "prior_confidence": 30,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-523",
@@ -9394,7 +9394,7 @@
       "leakage_risk": "rolling opponent 3P%",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-524",
@@ -9411,7 +9411,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-525",
@@ -9428,7 +9428,7 @@
       "leakage_risk": "rolling starting-five net rating",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-526",
@@ -9445,7 +9445,7 @@
       "leakage_risk": "rolling shot zone splits",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-527",
@@ -9462,7 +9462,7 @@
       "leakage_risk": "none",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-528",
@@ -9479,7 +9479,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-529",
@@ -9496,7 +9496,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-530",
@@ -9513,7 +9513,7 @@
       "leakage_risk": "rolling 3-game window",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-531",
@@ -9530,7 +9530,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-532",
@@ -9547,7 +9547,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-533",
@@ -9564,7 +9564,7 @@
       "leakage_risk": "requires pregame injury news (needs_data for injury timestamps)",
       "prior_confidence": 81,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-534",
@@ -9581,7 +9581,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-535",
@@ -9598,7 +9598,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-536",
@@ -9615,7 +9615,7 @@
       "leakage_risk": "requires pregame lineups (needs_data)",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-537",
@@ -9632,7 +9632,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-538",
@@ -9649,7 +9649,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-539",
@@ -9666,7 +9666,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-540",
@@ -9683,7 +9683,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-541",
@@ -9700,7 +9700,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-542",
@@ -9717,7 +9717,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-543",
@@ -9734,7 +9734,7 @@
       "leakage_risk": "causal rolling age/minutes",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-544",
@@ -9751,7 +9751,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-545",
@@ -9768,7 +9768,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-546",
@@ -9785,7 +9785,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-547",
@@ -9802,7 +9802,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-548",
@@ -9819,7 +9819,7 @@
       "leakage_risk": "none",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-549",
@@ -9836,7 +9836,7 @@
       "leakage_risk": "strictly causal ridge adjustment",
       "prior_confidence": 79,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-550",
@@ -9853,7 +9853,7 @@
       "leakage_risk": "none",
       "prior_confidence": 20,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-551",
@@ -9870,7 +9870,7 @@
       "leakage_risk": "none",
       "prior_confidence": 20,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-552",
@@ -9887,7 +9887,7 @@
       "leakage_risk": "rolling opponent DREB%",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-553",
@@ -9904,7 +9904,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-554",
@@ -9921,7 +9921,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-555",
@@ -9938,7 +9938,7 @@
       "leakage_risk": "rolling shot zone splits",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-556",
@@ -9955,7 +9955,7 @@
       "leakage_risk": "rolling guard TOV",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-557",
@@ -9972,7 +9972,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-558",
@@ -9989,7 +9989,7 @@
       "leakage_risk": "rolling FT%",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-559",
@@ -10006,7 +10006,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-560",
@@ -10023,7 +10023,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-561",
@@ -10040,7 +10040,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-562",
@@ -10057,7 +10057,7 @@
       "leakage_risk": "trigger reset strictly after trade date",
       "prior_confidence": 83,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-563",
@@ -10074,7 +10074,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-564",
@@ -10091,7 +10091,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-565",
@@ -10108,7 +10108,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-566",
@@ -10125,7 +10125,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-567",
@@ -10142,7 +10142,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-568",
@@ -10159,7 +10159,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-569",
@@ -10176,7 +10176,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-570",
@@ -10193,7 +10193,7 @@
       "leakage_risk": "strictly causal rolling pace",
       "prior_confidence": 77,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-571",
@@ -10210,7 +10210,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-572",
@@ -10227,7 +10227,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-573",
@@ -10244,7 +10244,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-574",
@@ -10261,7 +10261,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-575",
@@ -10278,7 +10278,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-576",
@@ -10295,7 +10295,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-577",
@@ -10312,7 +10312,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-578",
@@ -10329,7 +10329,7 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-579",
@@ -10346,7 +10346,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-580",
@@ -10363,7 +10363,7 @@
       "leakage_risk": "none",
       "prior_confidence": 53,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-581",
@@ -10380,7 +10380,7 @@
       "leakage_risk": "none",
       "prior_confidence": 56,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-582",
@@ -10397,7 +10397,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-583",
@@ -10414,7 +10414,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-584",
@@ -10431,7 +10431,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-585",
@@ -10448,7 +10448,7 @@
       "leakage_risk": "out-of-fold validation",
       "prior_confidence": 20,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-586",
@@ -10465,7 +10465,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-587",
@@ -10482,7 +10482,7 @@
       "leakage_risk": "attendance known at tip-off",
       "prior_confidence": 55,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-588",
@@ -10499,7 +10499,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-589",
@@ -10516,7 +10516,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-590",
@@ -10533,7 +10533,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-591",
@@ -10550,7 +10550,7 @@
       "leakage_risk": "rolling opponent FTr",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-592",
@@ -10567,7 +10567,7 @@
       "leakage_risk": "rolling opponent FTr",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-593",
@@ -10584,7 +10584,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-594",
@@ -10601,7 +10601,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-595",
@@ -10618,7 +10618,7 @@
       "leakage_risk": "rolling defensive schemes",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-596",
@@ -10635,7 +10635,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-597",
@@ -10652,7 +10652,7 @@
       "leakage_risk": "none",
       "prior_confidence": 54,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-598",
@@ -10669,7 +10669,7 @@
       "leakage_risk": "rolling opponent STL%",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-599",
@@ -10686,7 +10686,7 @@
       "leakage_risk": "requires pregame return status (needs_data)",
       "prior_confidence": 76,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-600",
@@ -10703,7 +10703,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-601",
@@ -10720,7 +10720,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-602",
@@ -10737,7 +10737,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-603",
@@ -10754,7 +10754,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-604",
@@ -10771,7 +10771,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-605",
@@ -10788,7 +10788,7 @@
       "leakage_risk": "rolling DREB%",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-606",
@@ -10805,7 +10805,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-607",
@@ -10822,7 +10822,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-608",
@@ -10839,7 +10839,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-609",
@@ -10856,7 +10856,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-610",
@@ -10873,7 +10873,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-611",
@@ -10890,7 +10890,7 @@
       "leakage_risk": "rolling 1Q eFG%",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-612",
@@ -10907,7 +10907,7 @@
       "leakage_risk": "rolling bench net rating",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-613",
@@ -10924,7 +10924,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-614",
@@ -10941,7 +10941,7 @@
       "leakage_risk": "rolling DREB%",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-615",
@@ -10958,7 +10958,7 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-616",
@@ -10975,7 +10975,7 @@
       "leakage_risk": "rolling home/away splits",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-617",
@@ -10992,7 +10992,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-618",
@@ -11009,7 +11009,7 @@
       "leakage_risk": "none",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-619",
@@ -11026,7 +11026,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-620",
@@ -11043,7 +11043,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-621",
@@ -11060,7 +11060,7 @@
       "leakage_risk": "none",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-622",
@@ -11077,7 +11077,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-623",
@@ -11094,7 +11094,7 @@
       "leakage_risk": "strictly causal rolling window",
       "prior_confidence": 80,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-624",
@@ -11111,7 +11111,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-625",
@@ -11128,7 +11128,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-626",
@@ -11145,7 +11145,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-627",
@@ -11162,7 +11162,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-628",
@@ -11179,7 +11179,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-629",
@@ -11196,7 +11196,7 @@
       "leakage_risk": "rolling defensive metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-630",
@@ -11213,7 +11213,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-631",
@@ -11230,7 +11230,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-632",
@@ -11247,7 +11247,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-633",
@@ -11264,7 +11264,7 @@
       "leakage_risk": "rolling opponent PF",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-634",
@@ -11281,7 +11281,7 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-635",
@@ -11298,7 +11298,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-636",
@@ -11315,7 +11315,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-637",
@@ -11332,7 +11332,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-638",
@@ -11349,7 +11349,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-639",
@@ -11366,7 +11366,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-640",
@@ -11383,7 +11383,7 @@
       "leakage_risk": "none",
       "prior_confidence": 85,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-641",
@@ -11400,7 +11400,7 @@
       "leakage_risk": "filtering by post-game DNP uses post-game info; test as market efficiency diagnostic",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-642",
@@ -11417,7 +11417,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-643",
@@ -11434,7 +11434,7 @@
       "leakage_risk": "causal shrinkage",
       "prior_confidence": 78,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-644",
@@ -11451,7 +11451,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-645",
@@ -11468,7 +11468,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-646",
@@ -11485,7 +11485,7 @@
       "leakage_risk": "rolling opponent AST%",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-647",
@@ -11502,7 +11502,7 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-648",
@@ -11519,7 +11519,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-649",
@@ -11536,7 +11536,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-650",
@@ -11553,7 +11553,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-651",
@@ -11570,7 +11570,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-652",
@@ -11587,7 +11587,7 @@
       "leakage_risk": "none",
       "prior_confidence": 55,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-653",
@@ -11604,7 +11604,7 @@
       "leakage_risk": "rolling opponent DREB%",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-654",
@@ -11621,7 +11621,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-655",
@@ -11638,7 +11638,7 @@
       "leakage_risk": "rolling bench net rating",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-656",
@@ -11655,7 +11655,7 @@
       "leakage_risk": "rolling STL%",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-657",
@@ -11672,7 +11672,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-658",
@@ -11689,7 +11689,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-659",
@@ -11706,7 +11706,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-660",
@@ -11723,7 +11723,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-661",
@@ -11740,7 +11740,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-662",
@@ -11757,7 +11757,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-663",
@@ -11774,7 +11774,7 @@
       "leakage_risk": "strictly forward-filtering pass",
       "prior_confidence": 78,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-664",
@@ -11791,7 +11791,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-665",
@@ -11808,7 +11808,7 @@
       "leakage_risk": "none",
       "prior_confidence": 85,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-666",
@@ -11825,7 +11825,7 @@
       "leakage_risk": "rolling opponent AST%",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-667",
@@ -11842,7 +11842,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-668",
@@ -11859,7 +11859,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-669",
@@ -11876,7 +11876,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-670",
@@ -11893,7 +11893,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-671",
@@ -11910,7 +11910,7 @@
       "leakage_risk": "none",
       "prior_confidence": 56,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-672",
@@ -11927,7 +11927,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-673",
@@ -11944,7 +11944,7 @@
       "leakage_risk": "rolling opponent AST%",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-674",
@@ -11961,7 +11961,7 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-675",
@@ -11978,7 +11978,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-676",
@@ -11995,7 +11995,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-677",
@@ -12012,7 +12012,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-678",
@@ -12029,7 +12029,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-679",
@@ -12046,7 +12046,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-680",
@@ -12063,7 +12063,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-681",
@@ -12080,7 +12080,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-682",
@@ -12097,7 +12097,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-683",
@@ -12114,7 +12114,7 @@
       "leakage_risk": "causal regime routing",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-684",
@@ -12131,7 +12131,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-685",
@@ -12148,7 +12148,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-686",
@@ -12165,7 +12165,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-687",
@@ -12182,7 +12182,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-688",
@@ -12199,7 +12199,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-689",
@@ -12216,7 +12216,7 @@
       "leakage_risk": "rolling STL%",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-690",
@@ -12233,7 +12233,7 @@
       "leakage_risk": "requires pregame active status (needs_data)",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-691",
@@ -12250,7 +12250,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-692",
@@ -12267,7 +12267,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-693",
@@ -12284,7 +12284,7 @@
       "leakage_risk": "rolling shot zone splits",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-694",
@@ -12301,7 +12301,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-695",
@@ -12318,7 +12318,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-696",
@@ -12335,7 +12335,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-697",
@@ -12352,7 +12352,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-698",
@@ -12369,7 +12369,7 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-699",
@@ -12386,7 +12386,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-700",
@@ -12403,7 +12403,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-701",
@@ -12420,7 +12420,7 @@
       "leakage_risk": "none",
       "prior_confidence": 55,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-702",
@@ -12437,7 +12437,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-703",
@@ -12454,7 +12454,7 @@
       "leakage_risk": "strictly causal fitting",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-704",
@@ -12471,7 +12471,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-705",
@@ -12488,7 +12488,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-706",
@@ -12505,7 +12505,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-707",
@@ -12522,7 +12522,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-708",
@@ -12539,7 +12539,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-709",
@@ -12556,7 +12556,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-710",
@@ -12573,7 +12573,7 @@
       "leakage_risk": "requires pregame active status on night 2 (needs_data)",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-711",
@@ -12590,7 +12590,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-712",
@@ -12607,7 +12607,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-713",
@@ -12624,7 +12624,7 @@
       "leakage_risk": "rolling opponent OREB%",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-714",
@@ -12641,7 +12641,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-715",
@@ -12658,7 +12658,7 @@
       "leakage_risk": "rolling 2Q pace",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-716",
@@ -12675,7 +12675,7 @@
       "leakage_risk": "rolling defensive metrics",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-717",
@@ -12692,7 +12692,7 @@
       "leakage_risk": "causal cumulative minutes",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-718",
@@ -12709,7 +12709,7 @@
       "leakage_risk": "none",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-719",
@@ -12726,7 +12726,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-720",
@@ -12743,7 +12743,7 @@
       "leakage_risk": "none",
       "prior_confidence": 89,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-721",
@@ -12760,7 +12760,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-722",
@@ -12777,7 +12777,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-723",
@@ -12794,7 +12794,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-724",
@@ -12811,7 +12811,7 @@
       "leakage_risk": "none",
       "prior_confidence": 55,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-725",
@@ -12828,7 +12828,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-726",
@@ -12845,7 +12845,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-727",
@@ -12862,7 +12862,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-728",
@@ -12879,7 +12879,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-729",
@@ -12896,7 +12896,7 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-730",
@@ -12913,7 +12913,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-731",
@@ -12930,7 +12930,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-732",
@@ -12947,7 +12947,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-733",
@@ -12964,7 +12964,7 @@
       "leakage_risk": "rolling 3P%",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-734",
@@ -12981,7 +12981,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-735",
@@ -12998,7 +12998,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-736",
@@ -13015,7 +13015,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-737",
@@ -13032,7 +13032,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-738",
@@ -13049,7 +13049,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-739",
@@ -13066,7 +13066,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-740",
@@ -13083,7 +13083,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-741",
@@ -13100,7 +13100,7 @@
       "leakage_risk": "causal rolling splits",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-742",
@@ -13117,7 +13117,7 @@
       "leakage_risk": "strictly causal fitting",
       "prior_confidence": 76,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-743",
@@ -13134,7 +13134,7 @@
       "leakage_risk": "causal rolling FTr",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-744",
@@ -13151,7 +13151,7 @@
       "leakage_risk": "meta-validation rule",
       "prior_confidence": 90,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-745",
@@ -13168,7 +13168,7 @@
       "leakage_risk": "causal fitting",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-746",
@@ -13185,7 +13185,7 @@
       "leakage_risk": "causal rolling pace",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-747",
@@ -13202,7 +13202,7 @@
       "leakage_risk": "strictly out-of-fold nested CV",
       "prior_confidence": 81,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-748",
@@ -13219,7 +13219,7 @@
       "leakage_risk": "none",
       "prior_confidence": 83,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-749",
@@ -13236,7 +13236,7 @@
       "leakage_risk": "historical box scores used strictly after games complete",
       "prior_confidence": 84,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-750",
@@ -13253,7 +13253,7 @@
       "leakage_risk": "none",
       "prior_confidence": 86,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-751",
@@ -13270,7 +13270,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-752",
@@ -13287,7 +13287,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-753",
@@ -13304,7 +13304,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-754",
@@ -13321,7 +13321,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-755",
@@ -13338,7 +13338,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-756",
@@ -13355,7 +13355,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-757",
@@ -13372,7 +13372,7 @@
       "leakage_risk": "rolling 3PA rate",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-758",
@@ -13389,7 +13389,7 @@
       "leakage_risk": "rolling AST/TOV",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-759",
@@ -13406,7 +13406,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-760",
@@ -13423,7 +13423,7 @@
       "leakage_risk": "rolling OREB%",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-761",
@@ -13440,7 +13440,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-762",
@@ -13457,7 +13457,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-763",
@@ -13474,7 +13474,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-764",
@@ -13491,7 +13491,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-765",
@@ -13508,7 +13508,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-766",
@@ -13525,7 +13525,7 @@
       "leakage_risk": "none",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-767",
@@ -13542,7 +13542,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-768",
@@ -13559,7 +13559,7 @@
       "leakage_risk": "strictly causal rolling windows",
       "prior_confidence": 77,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-769",
@@ -13576,7 +13576,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-770",
@@ -13593,7 +13593,7 @@
       "leakage_risk": "cannot condition on future comeback outcome; test using live press/pace triggers at 6:00 Q4",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-771",
@@ -13610,7 +13610,7 @@
       "leakage_risk": "fit df strictly on past seasons",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-772",
@@ -13627,7 +13627,7 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-773",
@@ -13644,7 +13644,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-774",
@@ -13661,7 +13661,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-775",
@@ -13678,7 +13678,7 @@
       "leakage_risk": "rolling home/away splits",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-776",
@@ -13695,7 +13695,7 @@
       "leakage_risk": "rolling 3PA rate",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-777",
@@ -13712,7 +13712,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-778",
@@ -13729,7 +13729,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-779",
@@ -13746,7 +13746,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-780",
@@ -13763,7 +13763,7 @@
       "leakage_risk": "rolling 4-game window",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-781",
@@ -13780,7 +13780,7 @@
       "leakage_risk": "rolling shot zones",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-782",
@@ -13797,7 +13797,7 @@
       "leakage_risk": "none",
       "prior_confidence": 82,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-783",
@@ -13814,7 +13814,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-784",
@@ -13831,7 +13831,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-785",
@@ -13848,7 +13848,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-786",
@@ -13865,7 +13865,7 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-787",
@@ -13882,7 +13882,7 @@
       "leakage_risk": "none",
       "prior_confidence": 80,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-788",
@@ -13899,7 +13899,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-789",
@@ -13916,7 +13916,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-790",
@@ -13933,7 +13933,7 @@
       "leakage_risk": "rolling FT%",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-791",
@@ -13950,7 +13950,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-792",
@@ -13967,7 +13967,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-793",
@@ -13984,7 +13984,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-794",
@@ -14001,7 +14001,7 @@
       "leakage_risk": "walk-forward CV",
       "prior_confidence": 84,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-795",
@@ -14018,7 +14018,7 @@
       "leakage_risk": "none",
       "prior_confidence": 87,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-796",
@@ -14035,7 +14035,7 @@
       "leakage_risk": "none",
       "prior_confidence": 85,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-797",
@@ -14052,7 +14052,7 @@
       "leakage_risk": "strictly out-of-sample meta-validation",
       "prior_confidence": 83,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-798",
@@ -14069,7 +14069,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-799",
@@ -14086,7 +14086,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-800",
@@ -14103,7 +14103,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-801",
@@ -14120,7 +14120,7 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-802",
@@ -14137,7 +14137,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-803",
@@ -14154,7 +14154,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-804",
@@ -14171,7 +14171,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-805",
@@ -14188,7 +14188,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-806",
@@ -14205,7 +14205,7 @@
       "leakage_risk": "requires pregame lineups (needs_data)",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-807",
@@ -14222,7 +14222,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-808",
@@ -14239,7 +14239,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-809",
@@ -14256,7 +14256,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-810",
@@ -14273,7 +14273,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-811",
@@ -14290,7 +14290,7 @@
       "leakage_risk": "strictly out-of-fold CV",
       "prior_confidence": 81,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-812",
@@ -14307,7 +14307,7 @@
       "leakage_risk": "none",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-813",
@@ -14324,7 +14324,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-814",
@@ -14341,7 +14341,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-815",
@@ -14358,7 +14358,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-816",
@@ -14375,7 +14375,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-817",
@@ -14392,7 +14392,7 @@
       "leakage_risk": "rolling opponent TOV%",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-818",
@@ -14409,7 +14409,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-819",
@@ -14426,7 +14426,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-820",
@@ -14443,7 +14443,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-821",
@@ -14460,7 +14460,7 @@
       "leakage_risk": "rolling 10-game window",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-822",
@@ -14477,7 +14477,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-823",
@@ -14494,7 +14494,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-824",
@@ -14511,7 +14511,7 @@
       "leakage_risk": "causal rolling splits",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-825",
@@ -14528,7 +14528,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-826",
@@ -14545,7 +14545,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-827",
@@ -14562,7 +14562,7 @@
       "leakage_risk": "requires pregame lineups",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-828",
@@ -14579,7 +14579,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-829",
@@ -14596,7 +14596,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-830",
@@ -14613,7 +14613,7 @@
       "leakage_risk": "rolling transition metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-831",
@@ -14630,7 +14630,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-832",
@@ -14647,7 +14647,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-833",
@@ -14664,7 +14664,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-834",
@@ -14681,7 +14681,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-835",
@@ -14698,7 +14698,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-836",
@@ -14715,7 +14715,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-837",
@@ -14732,7 +14732,7 @@
       "leakage_risk": "strictly causal rolling windows",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-838",
@@ -14749,7 +14749,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-839",
@@ -14766,7 +14766,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-840",
@@ -14783,7 +14783,7 @@
       "leakage_risk": "requires pregame starting lineups (needs_data)",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-841",
@@ -14800,7 +14800,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-842",
@@ -14817,7 +14817,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-843",
@@ -14834,7 +14834,7 @@
       "leakage_risk": "rolling transition defense",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-844",
@@ -14851,7 +14851,7 @@
       "leakage_risk": "rolling DREB%",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-845",
@@ -14868,7 +14868,7 @@
       "leakage_risk": "rolling Q2 rotation minutes",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-846",
@@ -14885,7 +14885,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-847",
@@ -14902,7 +14902,7 @@
       "leakage_risk": "rolling 10-game window",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-848",
@@ -14919,7 +14919,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-849",
@@ -14936,7 +14936,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-850",
@@ -14953,7 +14953,7 @@
       "leakage_risk": "fit calibration strictly on past folds",
       "prior_confidence": 82,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-851",
@@ -14970,7 +14970,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-852",
@@ -14987,7 +14987,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-853",
@@ -15004,7 +15004,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-854",
@@ -15021,7 +15021,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-855",
@@ -15038,7 +15038,7 @@
       "leakage_risk": "none",
       "prior_confidence": 20,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-856",
@@ -15055,7 +15055,7 @@
       "leakage_risk": "rolling opponent shot zones",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-857",
@@ -15072,7 +15072,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-858",
@@ -15089,7 +15089,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-859",
@@ -15106,7 +15106,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-860",
@@ -15123,7 +15123,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-861",
@@ -15140,7 +15140,7 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-862",
@@ -15157,7 +15157,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-863",
@@ -15174,7 +15174,7 @@
       "leakage_risk": "causal rolling estimation",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-864",
@@ -15191,7 +15191,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-865",
@@ -15208,7 +15208,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-866",
@@ -15225,7 +15225,7 @@
       "leakage_risk": "requires pregame lineups (needs_data)",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-867",
@@ -15242,7 +15242,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-868",
@@ -15259,7 +15259,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-869",
@@ -15276,7 +15276,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-870",
@@ -15293,7 +15293,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-871",
@@ -15310,7 +15310,7 @@
       "leakage_risk": "rolling OREB%",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-872",
@@ -15327,7 +15327,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-873",
@@ -15344,7 +15344,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-874",
@@ -15361,7 +15361,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-875",
@@ -15378,7 +15378,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-876",
@@ -15395,7 +15395,7 @@
       "leakage_risk": "strictly causal decay",
       "prior_confidence": 79,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-877",
@@ -15412,7 +15412,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-878",
@@ -15429,7 +15429,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-879",
@@ -15446,7 +15446,7 @@
       "leakage_risk": "rolling minutes",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-880",
@@ -15463,7 +15463,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-881",
@@ -15480,7 +15480,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-882",
@@ -15497,7 +15497,7 @@
       "leakage_risk": "rolling opponent 3P%",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-883",
@@ -15514,7 +15514,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-884",
@@ -15531,7 +15531,7 @@
       "leakage_risk": "rolling FTr",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-885",
@@ -15548,7 +15548,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-886",
@@ -15565,7 +15565,7 @@
       "leakage_risk": "rolling 10-game window",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-887",
@@ -15582,7 +15582,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-888",
@@ -15599,7 +15599,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-889",
@@ -15616,7 +15616,7 @@
       "leakage_risk": "none",
       "prior_confidence": 82,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-890",
@@ -15633,7 +15633,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-891",
@@ -15650,7 +15650,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-892",
@@ -15667,7 +15667,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-893",
@@ -15684,7 +15684,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-894",
@@ -15701,7 +15701,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-895",
@@ -15718,7 +15718,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-896",
@@ -15735,7 +15735,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-897",
@@ -15752,7 +15752,7 @@
       "leakage_risk": "rolling 1Q TOV margin",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-898",
@@ -15769,7 +15769,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-899",
@@ -15786,7 +15786,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-900",
@@ -15803,7 +15803,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-901",
@@ -15820,7 +15820,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-902",
@@ -15837,7 +15837,7 @@
       "leakage_risk": "strictly causal rolling windows",
       "prior_confidence": 88,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-903",
@@ -15854,7 +15854,7 @@
       "leakage_risk": "none",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-904",
@@ -15871,7 +15871,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-905",
@@ -15888,7 +15888,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-906",
@@ -15905,7 +15905,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-907",
@@ -15922,7 +15922,7 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-908",
@@ -15939,7 +15939,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-909",
@@ -15956,7 +15956,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-910",
@@ -15973,7 +15973,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-911",
@@ -15990,7 +15990,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-912",
@@ -16007,7 +16007,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-913",
@@ -16024,7 +16024,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-914",
@@ -16041,7 +16041,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-915",
@@ -16058,7 +16058,7 @@
       "leakage_risk": "strictly causal weights",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-916",
@@ -16075,7 +16075,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-917",
@@ -16092,7 +16092,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-918",
@@ -16109,7 +16109,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-919",
@@ -16126,7 +16126,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-920",
@@ -16143,7 +16143,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-921",
@@ -16160,7 +16160,7 @@
       "leakage_risk": "rolling opponent TOV%",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-922",
@@ -16177,7 +16177,7 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-923",
@@ -16194,7 +16194,7 @@
       "leakage_risk": "rolling 3P%",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-924",
@@ -16211,7 +16211,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-925",
@@ -16228,7 +16228,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-926",
@@ -16245,7 +16245,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-927",
@@ -16262,7 +16262,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-928",
@@ -16279,7 +16279,7 @@
       "leakage_risk": "strictly causal fitting",
       "prior_confidence": 80,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-929",
@@ -16296,7 +16296,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-930",
@@ -16313,7 +16313,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-931",
@@ -16330,7 +16330,7 @@
       "leakage_risk": "requires pregame lineups (needs_data)",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-932",
@@ -16347,7 +16347,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-933",
@@ -16364,7 +16364,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-934",
@@ -16381,7 +16381,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-935",
@@ -16398,7 +16398,7 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-936",
@@ -16415,7 +16415,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-937",
@@ -16432,7 +16432,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-938",
@@ -16449,7 +16449,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-939",
@@ -16466,7 +16466,7 @@
       "leakage_risk": "DNP post-game diagnostic",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-940",
@@ -16483,7 +16483,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-941",
@@ -16500,7 +16500,7 @@
       "leakage_risk": "strictly causal expanding window",
       "prior_confidence": 85,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-942",
@@ -16517,7 +16517,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-943",
@@ -16534,7 +16534,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-944",
@@ -16551,7 +16551,7 @@
       "leakage_risk": "none",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-945",
@@ -16568,7 +16568,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-946",
@@ -16585,7 +16585,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-947",
@@ -16602,7 +16602,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-948",
@@ -16619,7 +16619,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-949",
@@ -16636,7 +16636,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-950",
@@ -16653,7 +16653,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-951",
@@ -16670,7 +16670,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-952",
@@ -16687,7 +16687,7 @@
       "leakage_risk": "rolling OREB%",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-953",
@@ -16704,7 +16704,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-954",
@@ -16721,7 +16721,7 @@
       "leakage_risk": "rolling transition metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-955",
@@ -16738,7 +16738,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-956",
@@ -16755,7 +16755,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-957",
@@ -16772,7 +16772,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-958",
@@ -16789,7 +16789,7 @@
       "leakage_risk": "rolling TOV%",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-959",
@@ -16806,7 +16806,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-960",
@@ -16823,7 +16823,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-961",
@@ -16840,7 +16840,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-962",
@@ -16857,7 +16857,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-963",
@@ -16874,7 +16874,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-964",
@@ -16891,7 +16891,7 @@
       "leakage_risk": "none",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-965",
@@ -16908,7 +16908,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-966",
@@ -16925,7 +16925,7 @@
       "leakage_risk": "rolling 4-game window",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-967",
@@ -16942,7 +16942,7 @@
       "leakage_risk": "rolling 10-game window",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-968",
@@ -16959,7 +16959,7 @@
       "leakage_risk": "none",
       "prior_confidence": 58,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-969",
@@ -16976,7 +16976,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-970",
@@ -16993,7 +16993,7 @@
       "leakage_risk": "rolling 5-game window",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-971",
@@ -17010,7 +17010,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-972",
@@ -17027,7 +17027,7 @@
       "leakage_risk": "none",
       "prior_confidence": 25,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-973",
@@ -17044,7 +17044,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-974",
@@ -17061,7 +17061,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-975",
@@ -17078,7 +17078,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-976",
@@ -17095,7 +17095,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-977",
@@ -17112,7 +17112,7 @@
       "leakage_risk": "none",
       "prior_confidence": 57,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-978",
@@ -17129,7 +17129,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-979",
@@ -17146,7 +17146,7 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-980",
@@ -17163,7 +17163,7 @@
       "leakage_risk": "none",
       "prior_confidence": 79,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-981",
@@ -17180,7 +17180,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-982",
@@ -17197,7 +17197,7 @@
       "leakage_risk": "none",
       "prior_confidence": 76,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-983",
@@ -17214,7 +17214,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-984",
@@ -17231,7 +17231,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-985",
@@ -17248,7 +17248,7 @@
       "leakage_risk": "none",
       "prior_confidence": 60,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-986",
@@ -17265,7 +17265,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-987",
@@ -17282,7 +17282,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-988",
@@ -17299,7 +17299,7 @@
       "leakage_risk": "none",
       "prior_confidence": 78,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-989",
@@ -17316,7 +17316,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-990",
@@ -17333,7 +17333,7 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-991",
@@ -17350,7 +17350,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-992",
@@ -17367,7 +17367,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-993",
@@ -17384,7 +17384,7 @@
       "leakage_risk": "none",
       "prior_confidence": 59,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-994",
@@ -17401,7 +17401,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-995",
@@ -17418,7 +17418,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-996",
@@ -17435,7 +17435,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-997",
@@ -17452,7 +17452,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-998",
@@ -17469,7 +17469,7 @@
       "leakage_risk": "none",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-999",
@@ -17486,7 +17486,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1000",
@@ -17503,7 +17503,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1001",
@@ -17520,7 +17520,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1002",
@@ -17537,7 +17537,7 @@
       "leakage_risk": "strictly walk-forward training",
       "prior_confidence": 80,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1003",
@@ -17554,7 +17554,7 @@
       "leakage_risk": "causal rolling minutes",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1004",
@@ -17571,7 +17571,7 @@
       "leakage_risk": "strictly causal smoothing",
       "prior_confidence": 82,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1005",
@@ -17588,7 +17588,7 @@
       "leakage_risk": "none",
       "prior_confidence": 77,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1006",
@@ -17605,7 +17605,7 @@
       "leakage_risk": "meta-validation rule",
       "prior_confidence": 88,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1007",
@@ -17622,7 +17622,7 @@
       "leakage_risk": "causal fitting",
       "prior_confidence": 84,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1008",
@@ -17639,7 +17639,7 @@
       "leakage_risk": "meta-selection rule",
       "prior_confidence": 91,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1009",
@@ -17656,7 +17656,7 @@
       "leakage_risk": "causal fitting",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1010",
@@ -17673,7 +17673,7 @@
       "leakage_risk": "strictly causal rolling adjustment",
       "prior_confidence": 76,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1011",
@@ -17690,7 +17690,7 @@
       "leakage_risk": "none",
       "prior_confidence": 81,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1012",
@@ -17707,7 +17707,7 @@
       "leakage_risk": "none",
       "prior_confidence": 83,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1013",
@@ -17724,7 +17724,7 @@
       "leakage_risk": "strictly causal rolling window",
       "prior_confidence": 86,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1014",
@@ -17741,7 +17741,7 @@
       "leakage_risk": "tune pooling weight strictly out-of-fold",
       "prior_confidence": 84,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1015",
@@ -17758,7 +17758,7 @@
       "leakage_risk": "none",
       "prior_confidence": 76,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1016",
@@ -17775,7 +17775,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1017",
@@ -17792,7 +17792,7 @@
       "leakage_risk": "requires pregame lineups (needs_data)",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1018",
@@ -17809,7 +17809,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1019",
@@ -17826,7 +17826,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1020",
@@ -17843,7 +17843,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1021",
@@ -17860,7 +17860,7 @@
       "leakage_risk": "none",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1022",
@@ -17877,7 +17877,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1023",
@@ -17894,7 +17894,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1024",
@@ -17911,7 +17911,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1025",
@@ -17928,7 +17928,7 @@
       "leakage_risk": "rolling minutes",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1026",
@@ -17945,7 +17945,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1027",
@@ -17962,7 +17962,7 @@
       "leakage_risk": "none",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1028",
@@ -17979,7 +17979,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1029",
@@ -17996,7 +17996,7 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1030",
@@ -18013,7 +18013,7 @@
       "leakage_risk": "rolling bench net rating",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1031",
@@ -18030,7 +18030,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1032",
@@ -18047,7 +18047,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1033",
@@ -18064,7 +18064,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1034",
@@ -18081,7 +18081,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1035",
@@ -18098,7 +18098,7 @@
       "leakage_risk": "none",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1036",
@@ -18115,7 +18115,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1037",
@@ -18132,7 +18132,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1038",
@@ -18149,7 +18149,7 @@
       "leakage_risk": "rolling transition metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1039",
@@ -18166,7 +18166,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1040",
@@ -18183,7 +18183,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1041",
@@ -18200,7 +18200,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1042",
@@ -18217,7 +18217,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 78,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1043",
@@ -18234,7 +18234,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1044",
@@ -18251,7 +18251,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1045",
@@ -18268,7 +18268,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1046",
@@ -18285,7 +18285,7 @@
       "leakage_risk": "rolling bench net rating",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1047",
@@ -18302,7 +18302,7 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1048",
@@ -18319,7 +18319,7 @@
       "leakage_risk": "rolling defensive metrics",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1049",
@@ -18336,7 +18336,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1050",
@@ -18353,7 +18353,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1051",
@@ -18370,7 +18370,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1052",
@@ -18387,7 +18387,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1053",
@@ -18404,7 +18404,7 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1054",
@@ -18421,7 +18421,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1055",
@@ -18438,7 +18438,7 @@
       "leakage_risk": "none",
       "prior_confidence": 78,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1056",
@@ -18455,7 +18455,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1057",
@@ -18472,7 +18472,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1058",
@@ -18489,7 +18489,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1059",
@@ -18506,7 +18506,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1060",
@@ -18523,7 +18523,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1061",
@@ -18540,7 +18540,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1062",
@@ -18557,7 +18557,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1063",
@@ -18574,7 +18574,7 @@
       "leakage_risk": "none",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1064",
@@ -18591,7 +18591,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1065",
@@ -18608,7 +18608,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1066",
@@ -18625,7 +18625,7 @@
       "leakage_risk": "none",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1067",
@@ -18642,7 +18642,7 @@
       "leakage_risk": "none",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1068",
@@ -18659,7 +18659,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1069",
@@ -18676,7 +18676,7 @@
       "leakage_risk": "none",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1070",
@@ -18693,7 +18693,7 @@
       "leakage_risk": "rolling bench net rating",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1071",
@@ -18710,7 +18710,7 @@
       "leakage_risk": "none",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1072",
@@ -18727,7 +18727,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1073",
@@ -18744,7 +18744,7 @@
       "leakage_risk": "none",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1074",
@@ -18761,7 +18761,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1075",
@@ -18778,7 +18778,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1076",
@@ -18795,7 +18795,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1077",
@@ -18812,7 +18812,7 @@
       "leakage_risk": "none",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1078",
@@ -18829,7 +18829,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1079",
@@ -18846,7 +18846,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1080",
@@ -18863,7 +18863,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1081",
@@ -18880,7 +18880,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1082",
@@ -18897,7 +18897,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1083",
@@ -18914,7 +18914,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1084",
@@ -18931,7 +18931,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 71,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1085",
@@ -18948,7 +18948,7 @@
       "leakage_risk": "rolling DREB%",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1086",
@@ -18965,7 +18965,7 @@
       "leakage_risk": "rolling bench net rating",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1087",
@@ -18982,7 +18982,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1088",
@@ -18999,7 +18999,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1089",
@@ -19016,7 +19016,7 @@
       "leakage_risk": "none",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1090",
@@ -19033,7 +19033,7 @@
       "leakage_risk": "none",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1091",
@@ -19050,7 +19050,7 @@
       "leakage_risk": "none",
       "prior_confidence": 69,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1092",
@@ -19067,7 +19067,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1093",
@@ -19084,7 +19084,7 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1094",
@@ -19101,7 +19101,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 64,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1095",
@@ -19118,7 +19118,7 @@
       "leakage_risk": "rolling DREB%",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1096",
@@ -19135,7 +19135,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1097",
@@ -19152,7 +19152,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1098",
@@ -19169,7 +19169,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 75,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1099",
@@ -19186,7 +19186,7 @@
       "leakage_risk": "rolling 3P%",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1100",
@@ -19203,7 +19203,7 @@
       "leakage_risk": "rolling opponent metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1101",
@@ -19220,7 +19220,7 @@
       "leakage_risk": "none",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1102",
@@ -19237,7 +19237,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1103",
@@ -19254,7 +19254,7 @@
       "leakage_risk": "none",
       "prior_confidence": 77,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1104",
@@ -19271,7 +19271,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 63,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1105",
@@ -19288,7 +19288,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 74,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1106",
@@ -19305,7 +19305,7 @@
       "leakage_risk": "none",
       "prior_confidence": 62,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1107",
@@ -19322,7 +19322,7 @@
       "leakage_risk": "none",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1108",
@@ -19339,7 +19339,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 70,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1109",
@@ -19356,7 +19356,7 @@
       "leakage_risk": "none",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1110",
@@ -19373,7 +19373,7 @@
       "leakage_risk": "rolling bench 3P%",
       "prior_confidence": 61,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1111",
@@ -19390,7 +19390,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1112",
@@ -19407,7 +19407,7 @@
       "leakage_risk": "rolling metrics",
       "prior_confidence": 65,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1113",
@@ -19424,7 +19424,7 @@
       "leakage_risk": "requires pregame lineups (needs_data)",
       "prior_confidence": 67,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1114",
@@ -19441,7 +19441,7 @@
       "leakage_risk": "strictly pre-game standings",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1115",
@@ -19458,7 +19458,7 @@
       "leakage_risk": "rolling DRtg",
       "prior_confidence": 72,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "rejected"
     },
     {
       "id": "H-NBA-1116",
@@ -19475,7 +19475,7 @@
       "leakage_risk": "DNP post-game (needs_data for injury timestamps)",
       "prior_confidence": 68,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1117",
@@ -19492,7 +19492,7 @@
       "leakage_risk": "none",
       "prior_confidence": 66,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1118",
@@ -19509,7 +19509,7 @@
       "leakage_risk": "rolling pace",
       "prior_confidence": 73,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1119",
@@ -19526,7 +19526,7 @@
       "leakage_risk": "strictly out-of-sample walk-forward validation",
       "prior_confidence": 92,
       "source": "gemini (ideaman)",
-      "status": "draft"
+      "status": "inconclusive"
     },
     {
       "id": "H-NBA-1120",
@@ -20004,6 +20004,166 @@
         "thresh": 1,
         "test": "2025-26 OOS"
       }
+    },
+    {
+      "id": "H-NBA-1154",
+      "category": "negative-correlation",
+      "plain": "Opposite of Opening totals in games where one team is on a 3-in-4 nights schedule drop by >=0.8 points by tip-off.",
+      "claim": "Bet NO on H-NBA-926",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-926"
+    },
+    {
+      "id": "H-NBA-1155",
+      "category": "negative-correlation",
+      "plain": "Opposite of Using rolling 20-game opponent-adjusted eFG% and FTr with separate home/road HCA parameters beats global HCA models.",
+      "claim": "Bet NO on H-NBA-928",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-928"
+    },
+    {
+      "id": "H-NBA-1156",
+      "category": "negative-correlation",
+      "plain": "Opposite of Teams playing a back-to-back where Game 1 was an afternoon game and Game 2 is on the road still outperform standard road B2Bs.",
+      "claim": "Bet NO on H-NBA-929",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-929"
+    },
+    {
+      "id": "H-NBA-1157",
+      "category": "negative-correlation",
+      "plain": "Opposite of When a team's starting lineup has 2+ players returning from >=10-game absences, full-game totals go under.",
+      "claim": "Bet NO on H-NBA-931",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-931"
+    },
+    {
+      "id": "H-NBA-1158",
+      "category": "negative-correlation",
+      "plain": "Opposite of Closing totals that move >=3.5 points downward from open to close still go under at >54% when neither team has a star DNP.",
+      "claim": "Bet NO on H-NBA-939",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-939"
+    },
+    {
+      "id": "H-NBA-1159",
+      "category": "negative-correlation",
+      "plain": "Opposite of Teams playing a back-to-back where Game 1 was an overtime game on the road and Game 2 is at home still fail to cover.",
+      "claim": "Bet NO on H-NBA-942",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-942"
+    },
+    {
+      "id": "H-NBA-1160",
+      "category": "negative-correlation",
+      "plain": "Opposite of When a team's starting lineup has 4+ players aged 29 or older, their performance on 3-in-4 nights drops sharply in Game 3.",
+      "claim": "Bet NO on H-NBA-944",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-944"
+    },
+    {
+      "id": "H-NBA-1161",
+      "category": "negative-correlation",
+      "plain": "Opposite of Teams playing a home game after losing a game in which they led by >=20 points at halftime cover their next game.",
+      "claim": "Bet NO on H-NBA-945",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-945"
+    },
+    {
+      "id": "H-NBA-1162",
+      "category": "negative-correlation",
+      "plain": "Opposite of Teams with high free-throw rate and low pace grind out wins and cover narrow spreads against young, foul-prone teams.",
+      "claim": "Bet NO on H-NBA-951",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-951"
+    },
+    {
+      "id": "H-NBA-1163",
+      "category": "negative-correlation",
+      "plain": "Opposite of Teams that rank top-5 in both fast-break points and steals create lopsided home blowouts.",
+      "claim": "Bet NO on H-NBA-961",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-961"
+    },
+    {
+      "id": "H-NBA-1164",
+      "category": "negative-correlation",
+      "plain": "Opposite of Teams that shot <25% from three in back-to-back games despite >=35 3PA per game cover their next game.",
+      "claim": "Bet NO on H-NBA-964",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-964"
+    },
+    {
+      "id": "H-NBA-1165",
+      "category": "negative-correlation",
+      "plain": "Opposite of Teams shooting >88% on free throws in back-to-back games show slight downward regression in close games.",
+      "claim": "Bet NO on H-NBA-973",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-973"
+    },
+    {
+      "id": "H-NBA-1166",
+      "category": "negative-correlation",
+      "plain": "Opposite of Teams whose trailing 10-game restricted-area FG% is >=5% below prior-season career averages rebound positively.",
+      "claim": "Bet NO on H-NBA-974",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-974"
+    },
+    {
+      "id": "H-NBA-1167",
+      "category": "negative-correlation",
+      "plain": "Opposite of Moneyline underdogs priced +105 to +125 at home offer better ROI than taking +1.5 or +2.0 on the spread.",
+      "claim": "Bet NO on H-NBA-980",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-980"
+    },
+    {
+      "id": "H-NBA-1168",
+      "category": "negative-correlation",
+      "plain": "Opposite of Opening spreads in games where a team is playing its first game back from an All-Star break move toward the home team.",
+      "claim": "Bet NO on H-NBA-981",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-981"
+    },
+    {
+      "id": "H-NBA-1169",
+      "category": "negative-correlation",
+      "plain": "Opposite of Closing totals in games where both teams rank top-5 in pace and bottom-5 in defense are inflated by public over betting.",
+      "claim": "Bet NO on H-NBA-987",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-987"
+    },
+    {
+      "id": "H-NBA-1170",
+      "category": "negative-correlation",
+      "plain": "Opposite of Incorporating player-level minutes-weighted age and experience features improves back-to-back fatigue predictions.",
+      "claim": "Bet NO on H-NBA-1003",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-1003"
+    },
+    {
+      "id": "H-NBA-1171",
+      "category": "negative-correlation",
+      "plain": "Opposite of Tracking rolling 10-game pace residuals (actual game pace minus expected pace) identifies coaching tempo shifts faster than raw pace.",
+      "claim": "Bet NO on H-NBA-1010",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-1010"
+    },
+    {
+      "id": "H-NBA-1172",
+      "category": "negative-correlation",
+      "plain": "Opposite of Enforcing monotonicity constraints on rest and injury features in tree/linear models prevents illogical sign flips in sparse regions.",
+      "claim": "Bet NO on H-NBA-1012",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-1012"
+    },
+    {
+      "id": "H-NBA-1173",
+      "category": "negative-correlation",
+      "plain": "Opposite of Teams playing a back-to-back where Game 1 was an overtime game and Game 2 is against a team on 2+ days rest suffer the largest ATS loss.",
+      "claim": "Bet NO on H-NBA-1015",
+      "status": "inconclusive",
+      "source": "flip of rejected H-NBA-1015"
     }
   ]
 }
