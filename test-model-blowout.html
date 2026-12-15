@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blowout · Sports Algo Building Site</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+body.sa-building{background:#041614}
+.bl{max-width:1180px;margin:0 auto;padding:14px 16px 40px}
+.bl h1{font-family:'Barlow Condensed',sans-serif;font-size:34px;margin:4px 0 2px}
+.bl .sub{opacity:.75;margin:0 0 14px;font-size:13px}
+.grid{display:grid;grid-template-columns:300px 1fr 300px;gap:12px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid rgba(45,212,191,.35);border-radius:12px;padding:12px;background:rgba(45,212,191,.05)}
+.card h2{font-size:15px;margin:0 0 10px;letter-spacing:.04em}
+label{display:block;font-size:12px;opacity:.85;margin:10px 0 2px}
+label b{float:right;color:#2dd4bf}
+input[type=range]{width:100%;accent-color:#2dd4bf}
+select,input[type=number]{width:100%;padding:6px;border-radius:8px}
+.big{font-size:30px;font-weight:800;color:#2dd4bf;line-height:1.1}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.tile{border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px;text-align:center}
+.tile b{display:block;font-size:19px}.tile span{font-size:11px;opacity:.7}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0}
+.bar i{display:block;height:14px;background:#2dd4bf;border-radius:4px;min-width:2px}
+.bar em{width:44px;font-style:normal;opacity:.8}.bar u{text-decoration:none;opacity:.8}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.1);text-align:right}
+td:first-child,th:first-child{text-align:left}
+.note{font-size:12px;opacity:.75;line-height:1.45}
+svg{width:100%;height:auto;display:block}
+</style></head>
+<body class="home sa-building">
+<header class="top" id="top">
+  <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
+  <div class="hnav"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="test-models.html"><b>Test Model</b></a></div>
+</header>
+<main class="bl">
+<p class="sub" style="margin:0">TEST MODEL · MOD ONLY · PAPER ONLY</p>
+<h1>Blowout</h1>
+<p class="sub">Top-8 vs bottom-8 (pregame rank, ≥10 games, no leakage, n=1,531). Ridge regression: how mismatch games move totals, margin, 2H scoring, starter minutes.</p>
+<div class="grid">
+ <section class="card"><h2>1 · Matchup</h2>
+  <label>Win% diff <b id="v_wp"></b></label><input id="wp" type="range" min="0.1" max="0.7" step="0.01" value="0.40">
+  <label>Rank diff <b id="v_rank"></b></label><input id="rank" type="range" min="15" max="29" step="1" value="22">
+  <label>Spread (top team, − = favored) <b id="v_spread"></b></label><input id="spread" type="range" min="-24" max="0" step="0.5" value="-10">
+  <label>Listed total <b id="v_total"></b></label><input id="total" type="range" min="200" max="250" step="0.5" value="225.5">
+  <label>Rest diff (days, top − bottom) <b id="v_rest"></b></label><input id="rest" type="range" min="-3" max="3" step="1" value="0">
+  <label>Top team venue</label><select id="home"><option value="0">Away</option><option value="1">Home</option></select>
+  <p class="note">Historical: top wins 77.3%, covers 47.0%, over 53.7%, actual−listed +2.05. Market already prices the mismatch.</p>
+ </section>
+ <section class="card"><h2>2 · Model prediction</h2>
+  <div class="big" id="modelTotal"></div>
+  <div class="note" id="modelSub"></div>
+  <div class="tiles" id="tiles"></div>
+  <h2>Margin distribution (historical)</h2><div id="buckets"></div>
+  <h2 style="margin-top:14px">Total diff distribution</h2>
+  <svg id="dist" viewBox="0 0 640 220" role="img" aria-label="Total difference distribution"></svg>
+  <p class="note">Curve: Normal(model diff, SD 18.09). Shaded right of 0 = over probability. Walk-forward total_diff R²≈0 — the +2 lean is mostly constant, not game-by-game predictable.</p>
+ </section>
+ <section class="card"><h2>3 · What history says</h2>
+  <table id="hist"></table>
+  <h2 style="margin-top:14px">Halftime blowout effect</h2>
+  <table id="half"></table>
+  <p class="note">Starter minutes fall when half margin is 21+ (26.97 vs 30.65 close), but 2H−1H does not collapse monotonically — blowout first halves score more. Pregame features do not predict 2H drop (R²&lt;0 every fold).</p>
+  <p class="note">Re-train: <code>node wesley-tests/blowout/historical.js</code></p>
+ </section>
+</div>
+</main>
+<script src="wesley-tests/blowout/model.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const pct=v=>(100*v).toFixed(1)+'%';
+const f=(v,d=1)=>(v>=0?'+':'')+v.toFixed(d);
+function render(){
+ const x={winpct_diff:+$('wp').value,rank_diff:+$('rank').value,
+  spread_top:+$('spread').value,total_line:+$('total').value,
+  rest_diff:+$('rest').value,home_is_top:+$('home').value};
+ $('v_wp').textContent=pct(x.winpct_diff);$('v_rank').textContent=x.rank_diff;
+ $('v_spread').textContent=x.spread_top.toFixed(1);
+ $('v_total').textContent=x.total_line.toFixed(1);
+ $('v_rest').textContent=x.rest_diff;
+ const p=BlowoutModel.predict(x);
+ $('modelTotal').textContent='Model total '+p.model_total.toFixed(1);
+ $('modelSub').textContent='Listed '+x.total_line.toFixed(1)+' · correction '+f(p.total_diff,2)+' pts · over prob '+pct(p.over_prob);
+ const tiles=[[pct(p.top_win_prob),'top team win'],[f(p.margin_top)+' pts','model margin (top)'],
+  [pct(p.blowout20_prob),'win by 20+'],[pct(p.close5_prob),'within 5'],
+  [f(p.second_half_diff)+' pts','2H − 1H'],[p.starter_min.toFixed(1)+' min','starter minutes']];
+ $('tiles').innerHTML=tiles.map(t=>`<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+ const s=BlowoutModel.SUMMARY;
+ $('buckets').innerHTML=s.margin_buckets.map(b=>
+  `<div class="bar"><em>${b.bucket}</em><i style="width:${(b.pct*220).toFixed(0)}px"></i><u>${pct(b.pct)}</u></div>`).join('');
+ // normal curve for total_diff
+ const sd=18.09,mu=p.total_diff,W=640,H=220,pad=28;
+ const X=v=>pad+(v+45)/90*(W-2*pad),Y=v=>H-24-v*2600;
+ let path='',area='';
+ for(let v=-45;v<=45;v+=1){const y=Math.exp(-((v-mu)**2)/(2*sd*sd))/(sd*Math.sqrt(2*Math.PI));
+  path+=(v===-45?'M':'L')+X(v).toFixed(1)+' '+Y(y).toFixed(1)+' ';
+  if(v>=0)area+=(v===0?'M'+X(0)+' '+(H-24)+' L':'L')+X(v).toFixed(1)+' '+Y(y).toFixed(1)+' ';}
+ area+='L'+X(45)+' '+(H-24)+' Z';
+ $('dist').innerHTML=`<path d="${area}" fill="rgba(45,212,191,.35)"/>
+  <path d="${path}" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
+  <line x1="${X(0)}" y1="10" x2="${X(0)}" y2="${H-24}" stroke="#ffd60a" stroke-dasharray="4 4"/>
+  <text x="${X(0)+6}" y="22" fill="#ffd60a" font-size="12">listed total</text>
+  <text x="${pad}" y="${H-6}" fill="currentColor" font-size="11">−45</text>
+  <text x="${W-pad-18}" y="${H-6}" fill="currentColor" font-size="11">+45</text>`;
+ const rows=[['Games',s.n],['Top win',pct(s.top_win_rate)],['Top cover',pct(s.top_cover_rate)],
+  ['Over',pct(s.over_rate)],['Spread (top)',s.spread_top.mean+' ± '+s.spread_top.sd],
+  ['Listed total',s.total_line.mean],['Actual total',s.total_points.mean],
+  ['Actual − listed',f(s.total_diff.mean,2)+' ± '+s.total_diff.sd],
+  ['Margin (top)',f(s.margin_top.mean,2)+' ± '+s.margin_top.sd],
+  ['|Margin|',s.abs_margin.mean],['2H − 1H',f(s.second_half_diff.mean,2)],
+  ['Starter min',s.starter_min.mean]];
+ $('hist').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ $('half').innerHTML='<tr><th>Half margin</th><th>n</th><th>2H−1H</th><th>Starter</th></tr>'+
+  s.half_margin_buckets.map(b=>`<tr><td>${b.bucket}</td><td>${b.n}</td><td>${f(b.second_half_diff.mean,2)}</td><td>${b.starter_min.mean}</td></tr>`).join('');
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',render));
+render();
+</script>
+<script src="js/core/premium.js"></script>
+</body></html>
