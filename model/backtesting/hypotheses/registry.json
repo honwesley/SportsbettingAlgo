@@ -39,8 +39,12 @@
       "market": "spread, pregame",
       "endpoint": "ATS % / margin vs spread",
       "min_effect": "52.5% ATS",
-      "status": "draft",
-      "plain": "A team that rested 2+ more days than its opponent covers the spread more often."
+      "status": "inconclusive",
+      "plain": "A team that rested 2+ more days than its opponent covers the spread more often.",
+      "result": {
+        "note": "cover 52.1%, n=937",
+        "report": "model/backtesting/results/hypotheses/H-NBA-002.md"
+      }
     },
     {
       "id": "H-NBA-003",
@@ -51,8 +55,12 @@
       "market": "total, pregame",
       "endpoint": "under % / total vs line",
       "min_effect": "52.5%",
-      "status": "draft",
-      "plain": "Teams playing their second game in two nights score less; games go under."
+      "status": "rejected",
+      "plain": "Teams playing their second game in two nights score less; games go under.",
+      "result": {
+        "note": "under 48.5%, n=3564",
+        "report": "model/backtesting/results/hypotheses/H-NBA-003.md"
+      }
     },
     {
       "id": "H-NBA-004",
@@ -63,8 +71,12 @@
       "market": "total, pregame",
       "endpoint": "MAE vs closing total baseline",
       "min_effect": "0.5 pts MAE",
-      "status": "draft",
-      "plain": "How two teams' speeds combine predicts game pace better than just averaging them."
+      "status": "inconclusive",
+      "plain": "How two teams' speeds combine predicts game pace better than just averaging them.",
+      "result": {
+        "note": "interaction gain -0.035 pts MAE",
+        "report": "model/backtesting/results/hypotheses/H-NBA-004.md"
+      }
     },
     {
       "id": "H-NBA-005",
