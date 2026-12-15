@@ -79,7 +79,7 @@ window.addEventListener('sa-bets',e=>{if(window.Premium)Premium.autoUnlockFromCa
 const V={r:'all',l:'all',by:'league',sort:{k:'pnl',d:-1},hx:'all',pk:null,q:'',page:0,hs:{k:'at',d:-1},mo:null};
 function profileUI(){const P=BT.profile();if(document.activeElement!==$('pfName'))$('pfName').value=P.name||'';if(document.activeElement!==$('pfBank'))$('pfBank').value=P.bank??'';PCHIP.avatar($('pfAv'),P.name);
  document.title=(PAPER?'Paper picks · ':P.name?P.name+' · ':'')+'Profile · Sports Algo'}
-$('pfName').addEventListener('input',()=>{BT.setProfile({name:$('pfName').value.trim()});PCHIP.avatar($('pfAv'),$('pfName').value);PCHIP.fill();document.title=($('pfName').value.trim()?$('pfName').value.trim()+' · ':'')+'Profile · Sports Algo'});
+$('pfName').addEventListener('input',()=>{if($('pfName').value.length>25)$('pfName').value=$('pfName').value.slice(0,25);BT.setProfile({name:$('pfName').value.trim().slice(0,25)});PCHIP.avatar($('pfAv'),$('pfName').value);PCHIP.fill();document.title=($('pfName').value.trim()?$('pfName').value.trim()+' · ':'')+'Profile · Sports Algo'});
 $('pfBank').addEventListener('input',()=>{const v=parseFloat($('pfBank').value);BT.setProfile({bank:isFinite(v)&&v>0?v:null});kpis(sel())});
 const seg=(id,key,attr)=>$(id).addEventListener('click',e=>{const b=e.target.closest(`button[data-${attr}]`);if(!b)return;V[key]=b.dataset[attr];V.page=0;render()});
 seg('pfRange','r','r');seg('pfLg','l','l');seg('brBy','by','b');seg('hiRes','hx','x');

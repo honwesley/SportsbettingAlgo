@@ -111,7 +111,7 @@ async function finish(o,h,write,pass){const r=login(o,h,pass);
  return Object.assign(r,{saved,dl})}
 function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 // a new person: an empty bet file with their name, a fresh id and their password
-async function create(name,pw,pw2,dir){name=String(name||'').trim().slice(0,40);if(!name)throw new Error('Type your name first.');
+async function create(name,pw,pw2,dir){name=String(name||'').trim().slice(0,25);if(!name)throw new Error('Type your name first.');
  if(String(pw||'').length<PWMIN)throw new Error(`Choose a password (at least ${PWMIN} characters).`);if(pw!==pw2)throw new Error("The two passwords don't match.");
  const id=newId(),pass=await makePass(pw);let h=null;
  // Chrome and Edge: a profile folder. Pick where it goes (Documents makes Documents/SportbettingAlgo/Logs) and every file is written there
@@ -174,7 +174,7 @@ function ask(forced){if(BT.FRAMED)return;forced=forced===true;
    <button type="button" class="btn${can?'':' tkt-go'}" data-a="pick">${W.pick}</button>
    <button type="button" class="btn" data-a="new">${W.new}</button>
    ${forced?'':'<button type="button" class="btn" data-a="no">Not now</button>'}</div>
-  <div class="sa-new" hidden><p class="sa-new-w" hidden></p><label for="saNewName">Your name</label><input id="saNewName" class="sa-in" maxlength="40" autocomplete="username" placeholder="First and last name">
+  <div class="sa-new" hidden><p class="sa-new-w" hidden></p><label for="saNewName">Your name</label><input id="saNewName" class="sa-in" maxlength="25" title="25 characters max" autocomplete="username" placeholder="First and last name">
    <label for="saNewPw">Password</label><input id="saNewPw" class="sa-in" type="password" autocomplete="new-password" placeholder="At least ${PWMIN} characters">
    <label for="saNewPw2">Type it again</label><div class="sa-new-r"><input id="saNewPw2" type="password" autocomplete="new-password"><button type="button" class="btn tkt-go" data-a="make">${W.make}</button></div>
    <p class="cap sa-new-cap">${W.cap}</p></div>

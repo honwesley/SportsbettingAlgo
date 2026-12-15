@@ -1,0 +1,45 @@
+/* 21-no-overlap.css — Wesley 2026-12-15: never overlapping words.
+   Loaded last: header/nav wrap instead of colliding, long names/labels
+   truncate with ellipsis or wrap, cards keep text inside their box. */
+*{min-width:0}
+img,svg,video{max-width:100%}
+/* Header: ticker/scoreboard shrinks, nav wraps below instead of overlapping */
+header.top,.top{flex-wrap:wrap!important;row-gap:6px;overflow:visible}
+.top>*{min-width:0;max-width:100%}
+.top .sb{flex:1 1 220px;overflow:hidden}
+.top .hnav{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;row-gap:6px;max-width:100%}
+.top .brand{flex:none}
+.hprof{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:min(240px,52vw)}
+.mp-t{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+#mpName,.mp-t b{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-pl{white-space:nowrap}
+.sa-premium-badge{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* Menu rows: title + description never collide */
+.mm-pages a,.mm-sec .mm-pages a{min-width:0}
+.mm-pages a b{flex:none}
+.mm-pages a span{min-width:0;overflow-wrap:anywhere}
+.mm-prof,.mm-save,.mm-out{min-width:0}
+.mm-save b,.mm-out b,.mm-prof b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+/* Profile hero / name (also capped at 25 chars in JS) */
+.pf-hero{flex-wrap:wrap;gap:14px 20px}
+.pf-id,.pf-who{min-width:0;max-width:100%}
+.pf-name{max-width:min(420px,78vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-since,.pf-src p{overflow-wrap:anywhere}
+.pf-out-who{min-width:0}.pf-out-who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(320px,60vw)}
+/* Cards: text stays inside, long words wrap, titles ellipsis where one line */
+.gm,.go-card,.mt-card,.pf-card,.ld,.stat,.lp-g,.sd-c,.card,.panel{overflow:hidden}
+.gm b,.gm span,.go-card b,.go-card span,.mt-who>b,.mt-who small{overflow-wrap:anywhere}
+.go-card b,.ld-head h2,.pf-ch h2{overflow:hidden;text-overflow:ellipsis}
+.pf-ch{flex-wrap:wrap;gap:8px 14px}.pf-ch>*{min-width:0}
+.pf-tw{overflow-x:auto;max-width:100%}
+/* Game rows / standings / schedules */
+.sb-team span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table{max-width:100%}td,th{overflow-wrap:anywhere}
+/* Popups/dialogs */
+dialog{max-width:min(520px,94vw)}dialog h3,dialog p{overflow-wrap:anywhere;line-height:1.4}
+@media(max-width:760px){
+ .top .hnav{justify-content:flex-start}
+ #mpName,.mp-t b{max-width:96px}
+ .hprof{max-width:46vw}
+ .pf-name{max-width:72vw}
+}
