@@ -263,10 +263,20 @@
   // tier badge only. Lock icon only on large cards / full-page gates.
   function sizeGate(el) {
     if (!el || !el.classList.contains('sa-locked')) return;
-    var r = el.getBoundingClientRect ? el.getBoundingClientRect() : {height:999,width:999};
-    var h = r.height || el.offsetHeight || 999, w = r.width || el.offsetWidth || 999;
-    el.classList.toggle('sa-gate-compact', h < 84);
-    el.classList.toggle('sa-gate-tiny', h < 84 && w < 150);
+    var r = el.getBoundingClientRect ? el.getBoundingClientRect() : {height:0,width:0};
+    var h = r.height || el.offsetHeight || 0, w = r.width || el.offsetWidth || 0;
+    // Header/nav/pill/link/button gates are ALWAYS compact no-lock,
+    // regardless of measured height (layout may not be settled at gate
+    // time, which previously left the big lock+badge clipped in pills).
+    var force = false;
+    try {
+      force = /^(A|BUTTON)$/.test(el.tagName || '') ||
+        !!(el.closest && el.closest('header,nav,.top,.hnav,#menu,.mm-pages,.ph-top'));
+    } catch (e) {}
+    var compact = force || h < 84;
+    el.classList.toggle('sa-gate-compact', compact);
+    el.classList.toggle('sa-gate-nolock', compact);
+    el.classList.toggle('sa-gate-tiny', compact && w > 0 && w < 170);
   }
   function applyGate(el) {
     var minTier = normTier(el && el.dataset && el.dataset.tier);
@@ -276,7 +286,7 @@
     var unlocked = tierRank(premiumTier()) >= tierRank(minTier);
     var overlay = el.querySelector(':scope > .sa-lock-overlay');
     if (unlocked) {
-      el.classList.remove('sa-locked');
+      el.classList.remove('sa-locked','sa-gate-compact','sa-gate-nolock','sa-gate-tiny');
       TIERS.forEach(function (t) { el.classList.remove('sa-gate-' + t); });
       el.removeAttribute('aria-disabled');
       if (overlay) overlay.remove();
@@ -297,6 +307,8 @@
       '<span class="sa-lock-label">' + (el.dataset.tierLabel ? '' : '') + 'Locked \u2014 click to unlock</span>';
     if (el.dataset.tierLabel) overlay.lastChild.textContent = el.dataset.tierLabel;
     sizeGate(el);
+    if (window.requestAnimationFrame) requestAnimationFrame(function(){ sizeGate(el); });
+    setTimeout(function(){ sizeGate(el); }, 350);
     if (!el.dataset.saGateBound) {
       el.dataset.saGateBound = '1';
       el.addEventListener('click', function (e) {
@@ -472,9 +484,32 @@
     d.addEventListener('click', function(){ var fake=document.createElement('div'); fake.dataset.tier=spec[0]; fake.dataset.tierLabel=spec[1]; showLockedPopup(fake); });
     document.body.appendChild(d);
   }
+  // Parlays are Gold everywhere (builder, recommended parlays, cards,
+  // Add-to-parlay buttons) on desktop + mobile, incl. dynamic content.
+  // Logging a parlay stays Platinum (bet logging) where already gated.
+  function tagParlays(scope) {
+    try {
+      scope.querySelectorAll('[id*="parlay" i],[class*="parlay" i]').forEach(function (el) {
+        if (!el.dataset.tier && !/log/i.test(el.id || '')) { el.dataset.tier = 'gold'; el.dataset.tierLabel = el.dataset.tierLabel || 'Parlays'; }
+      });
+      scope.querySelectorAll('button,a').forEach(function (el) {
+        var t = (el.textContent || '').trim();
+        if (/parlay/i.test(t) && !/^log/i.test(t) && !el.dataset.tier && !el.closest('[data-tier="platinum"],[data-tier="mod"]')) {
+          el.dataset.tier = 'gold'; el.dataset.tierLabel = 'Parlays';
+        }
+      });
+      scope.querySelectorAll('h2,h3,h4').forEach(function (h) {
+        if (/^\s*(recommended\s+)?parlays?\b/i.test(h.textContent || '')) {
+          var card = h.closest('.card,.sec,section,article,li') || h.parentElement;
+          if (card && !card.dataset.tier) { card.dataset.tier = 'gold'; card.dataset.tierLabel = 'Parlays'; }
+        }
+      });
+    } catch (e) {}
+  }
   function applyGates(rootEl) {
     if (typeof document === 'undefined') return;
     var scope = rootEl && rootEl.querySelectorAll ? rootEl : document;
+    tagParlays(scope === document ? document : scope);
     if (scope !== document && scope.dataset && scope.dataset.tier) applyGate(scope);
     scope.querySelectorAll('[data-tier]').forEach(applyGate);
     if (typeof window !== 'undefined' && !window.__saGateResize) {
@@ -496,7 +531,7 @@
       muts.forEach(function (m) {
         m.addedNodes.forEach(function (n) {
           if (n.nodeType === 1 && !n.classList.contains('sa-lock-overlay') &&
-              (n.dataset && n.dataset.tier || n.querySelector && n.querySelector('[data-tier],#menu,.pf-hero'))) need = true;
+              (n.dataset && n.dataset.tier || /parlay/i.test((n.id||'')+' '+(n.className||'')+' '+(n.textContent||'').slice(0,120)) || n.querySelector && n.querySelector('[data-tier],#menu,.pf-hero'))) need = true;
         });
       });
       if (need) { mountBadge(); applyGates(); }
@@ -557,6 +592,13 @@
       '.sa-locked.sa-gate-compact>*:not(.sa-lock-overlay){opacity:.62!important;filter:none!important}' +
       '.sa-gate-tiny .sa-lock-overlay{padding:1px 4px}' +
       '.sa-gate-tiny .sa-lock-tier{padding:1px 5px;font-size:8.5px;letter-spacing:.03em}' +
+      /* Belt-and-braces: header/nav/pill/link/button gates never show the
+         big lock, even if sizing ran before layout. Badge fits inside. */
+      '.sa-locked{position:relative}' +
+      'header .sa-locked .sa-lock-ic,nav .sa-locked .sa-lock-ic,.hnav .sa-locked .sa-lock-ic,#menu .sa-locked .sa-lock-ic,a.sa-locked .sa-lock-ic,button.sa-locked .sa-lock-ic,.sa-gate-nolock .sa-lock-ic{display:none!important}' +
+      'header .sa-locked .sa-lock-label,nav .sa-locked .sa-lock-label,.hnav .sa-locked .sa-lock-label,#menu .sa-locked .sa-lock-label,a.sa-locked .sa-lock-label,button.sa-locked .sa-lock-label,.sa-gate-nolock .sa-lock-label{display:none!important}' +
+      'header .sa-lock-overlay,nav .sa-lock-overlay,.hnav .sa-lock-overlay,#menu .sa-lock-overlay,a.sa-locked .sa-lock-overlay,button.sa-locked .sa-lock-overlay,.sa-gate-nolock .sa-lock-overlay{flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:0!important;padding:2px 6px!important;overflow:hidden!important}' +
+      'header .sa-lock-tier,nav .sa-lock-tier,.hnav .sa-lock-tier,#menu .sa-lock-tier,a.sa-locked .sa-lock-tier,button.sa-locked .sa-lock-tier,.sa-gate-nolock .sa-lock-tier{flex:none!important;max-height:calc(100% - 2px);padding:1px 6px!important;font-size:9px!important;line-height:1.15!important}' +
       /* Menu/page rows: keep badge inside row height */ +
       '#menu .sa-lock-overlay,.mm-pages .sa-lock-overlay{padding:4px 8px}' +
       '.sa-locked.sa-gate-silver{--sa-gate-color:#c0c0c0}.sa-locked.sa-gate-gold{--sa-gate-color:#ffd60a}' +

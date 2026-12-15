@@ -6,7 +6,7 @@
 //  · Fonts: kept once and reused.
 // Logos and photos (a.espncdn.com) are left to the browser's own cache.
 // Change V to throw away everything kept by an older version.
-const V='sa-m-35',SHELL=V+'-shell',DATA=V+'-data',FONT=V+'-font',MAXDATA=160;
+const V='sa-m-37',SHELL=V+'-shell',DATA=V+'-data',FONT=V+'-font',MAXDATA=160;
 const PRE=['./','index.html','game.html','team.html','manifest.webmanifest','../test-models.html','../test-model-bet-outside.html','../wesley-tests/bet-outside-totals/model.js',
  '../css/styles.css','../css/phone.css',
  '../js/shared/netcache.js','../js/shared/tz.js','../js/data/teamdata.js','../js/data/teams.js','../js/data/slate.js',
