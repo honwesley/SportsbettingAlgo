@@ -40,3 +40,14 @@ console.log('core depth chart test passed');
 const M=ATH.rank('mlb',[P('b','B','SP'),P('a','A','SP'),P('c','C','SS')],ATH.parseDepth({items:[{name:'Depth Chart',positions:{p:{position:{abbreviation:'P'},athletes:[{id:'a',rank:2},{id:'b',rank:1}]},ss:{position:{abbreviation:'SS'},athletes:[{id:'c',rank:1}]}}}]},[P('a','A','SP'),P('b','B','SP'),P('c','C','SS')]));
 assert.deepStrictEqual(M.map(p=>p.id+':'+p.depthTxt),['b:Rotation 1','a:Rotation 2','c:Starter · SS']);
 console.log('rotation test passed');
+// headshots: CBB roster rows often have no ESPN href — derive, then combiner, then .jpg; initials behind
+assert.deepStrictEqual(ATH.headshots('cbb',{id:'123',name:'A B'}),[
+ 'https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/123.png',
+ 'https://a.espncdn.com/combiner/i?img=/i/headshots/mens-college-basketball/players/full/123.png&w=200&h=145',
+ 'https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/123.jpg']);
+assert.strictEqual(ATH.headshots('cbb',{id:'123',head:'https://x/y.png'})[0],'https://x/y.png','ESPN href first');
+assert.deepStrictEqual(ATH.headshots('cbb',{name:'No Id'}),[],'no id, no urls');
+assert.strictEqual(ATH.initials('Jalen Brunson Jr.'),'JB');
+const av=ATH.avatarHTML('cbb',{id:'123',name:'A B'});assert.ok(av.includes('>AB<')&&av.includes('onerror="ATH.imgFallback(this)"'),'initials + fallback chain');
+const img={dataset:{next:'u2|u3'},src:'u1',closest:()=>({classList:{add(){}}})};ATH.imgFallback(img);assert.strictEqual(img.src,'u2');assert.strictEqual(img.dataset.next,'u3');
+console.log('headshot fallback tests passed');

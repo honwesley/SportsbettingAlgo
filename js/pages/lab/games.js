@@ -102,7 +102,7 @@ function psRender(){const body=$('psBody');if(!body)return;const here=LF.id&&LF.
  $('psTeam').innerHTML=here?['a','h'].map(k=>`<button type="button" data-side="${k}" aria-pressed="${PSV.side===k}">${esc(k==='a'?N.a:N.h)}</button>`).join(''):'';
  if(!here){$('psSrc').textContent='';body.innerHTML='<p class="cap">No game loaded.</p>';return}
  const J=LF.raw,P=J?PS.parse(J):[];$('psSrc').textContent=P.length?['ESPN box score',LF.st==='final'?'final':LF.last?'updated '+lfAgo():''].filter(Boolean).join(' · '):prList().length?'ESPN rosters · before the game':'';
- if(!P.length&&prList().length){body.innerHTML=prTable(prList().filter(p=>p.side===PSV.side));return}
+ if(!P.length&&prList().length){body.innerHTML=prTable(prList().filter(p=>p.side===PSV.side));const xi=body.querySelector('tr.ps-x.open .ps-xi'),rp=PSV.open&&prList().find(q=>'roster:'+q.id===PSV.open);if(xi&&rp)psAth(xi,rp);return}
  if(!P.length){prLoad();body.innerHTML=PR.busy&&PR.key===prKey()?'<p class="cap">Loading both rosters…</p>':`<p class="cap">${LF.st==='pre'||LF.st==='wait'?'The game hasn’t started yet.':'No box score yet.'}</p>`;return}
  const N0=names(),f=PS.fam(st.sport),mine=P.filter(p=>p.side===PSV.side||(!p.side&&PSV.side==='a')),live=LF.st==='live';
  const sit=(J&&(J.situation||(J.header&&J.header.competitions&&J.header.competitions[0]&&J.header.competitions[0].situation)))||{};
@@ -137,10 +137,9 @@ function psRender(){const body=$('psBody');if(!body)return;const here=LF.id&&LF.
 // the expanded player card: headshot, a game photo from ESPN's news and highlights (else any recent ESPN photo of the player, else a team card), full name, season stats
 function psCard(p,J){const ph=PS.photo(J,p),lg=st.sport,col=p.teamColor||(typeof teamColor==='function'&&teamColor(p.teamName,null,st.sport))||'';
  const logo=p.teamLogo||(p.teamId?`https://a.espncdn.com/i/teamlogos/${lg==='cbb'||lg==='cfb'?'ncaa':lg}/500/${lg==='cbb'||lg==='cfb'?p.teamId:p.team.toLowerCase()}.png`:'');
- const hs=p.head||`https://a.espncdn.com/i/headshots/${lg==='cbb'?'mens-college-basketball':lg==='cfb'?'college-football':lg}/players/full/${p.id}.png`;
- return `<figure class="ps-ph ps-hs"><img src="${esc(hs)}" alt="${esc(p.name)} headshot" loading="lazy" onerror="this.parentNode.classList.add('none')"><span class="ps-ini">${esc(p.name.split(' ').map(x=>x[0]).join('').slice(0,3))}</span></figure>
+ return `${typeof ATH!=='undefined'?ATH.avatarHTML(lg,p,'ps-ph ps-hs','ps-ini'):''}
  <figure class="ps-ph ps-ig${ph?'':' ps-tc'}"${col?` style="--tc:${esc(col)}"`:''}>${ph?`<img src="${esc(ph)}" alt="${esc(p.name)} in this game" loading="lazy" onerror="this.parentNode.classList.add('ps-tc');this.remove()">`:''}<span class="ps-tcw">${logo?`<img src="${esc(logo)}" alt="" onerror="this.remove()">`:''}<b>${p.jersey?'#'+esc(p.jersey):''}</b></span><figcaption>${ph?'From this game':'No game photo yet'}</figcaption></figure>
- <div class="ps-xt"><b>${esc(p.name)}</b><span>${[p.jersey?'#'+p.jersey:'',p.pos,p.teamName].filter(Boolean).map(esc).join(' · ')}</span>${p.starter?'<span class="ps-tag">Starter</span>':''}</div>
+ <div class="ps-xt"><b>${esc(p.name)}</b><span>${[p.jersey?'#'+p.jersey:'',p.pos,p.teamName||(p.side?names()[p.side]:''),p.ht,p.wt].filter(Boolean).map(esc).join(' · ')}</span>${p.starter?'<span class="ps-tag">Starter</span>':''}</div>
  <div class="ps-ath">${PSA.has(p.id)?psAthHTML(PSA.get(p.id)):typeof ATH!=='undefined'&&ATH.ok(lg)?'<small class="cap">Loading season stats…</small>':''}</div>`}
 // season stats (and, when this game has no photo of the player, any recent ESPN photo of them) from the player's ESPN page
 const PSA=new Map();
@@ -154,15 +153,17 @@ function psAth(box,p){if(!box||typeof ATH==='undefined'||!ATH.ok(st.sport))retur
 function psOpen(key){if(PSV.open===key)return;PSV.open=key;const body=$('psBody');
  body.querySelectorAll('tr.ps-x.open').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-hidden','true');x.previousElementSibling.classList.remove('open')});
  if(!key)return;const r=[...body.querySelectorAll('tr.ps-r')].find(x=>x.dataset.pk===key);if(!r)return;const x=r.nextElementSibling;
- const pid=key.split(':')[1],p=(LF.raw?PS.parse(LF.raw):[]).find(q=>q.id===pid);if(!p)return;
+ const pid=key.split(':')[1],p=(LF.raw?PS.parse(LF.raw):[]).find(q=>q.id===pid)||prList().find(q=>q.id===pid);if(!p)return;
  x.querySelector('.ps-xi').innerHTML=psCard(p,LF.raw);psAth(x.querySelector('.ps-xi'),p);r.classList.add('open');x.setAttribute('aria-hidden','false');requestAnimationFrame(()=>x.classList.add('open'))}
 let psT=null;
 const psKey=t=>{const r=t&&t.closest&&t.closest('tr.ps-r,tr.ps-x');return r?(r.classList.contains('ps-x')?r.previousElementSibling.dataset.pk:r.dataset.pk):null};
 $('psBody').addEventListener('mouseover',e=>{const k=psKey(e.target);clearTimeout(psT);
- if(k&&e.target.closest('.ps-pl'))psT=setTimeout(()=>psOpen(k),110);   // hovering a name opens its card
+ if(k&&!e.target.closest('.ps-bet'))psT=setTimeout(()=>psOpen(k),110); // hovering anywhere on a player row opens its card
  else if(k!==PSV.open)psT=setTimeout(()=>psOpen(null),160)});         // anywhere but the open player's rows closes it
 $('psBody').addEventListener('mouseleave',()=>{clearTimeout(psT);psT=setTimeout(()=>psOpen(null),160)});
 $('psBody').addEventListener('focusin',e=>{const th=e.target.closest('.ps-pl');if(th)psOpen(th.parentNode.dataset.pk)});
+// tap/click a player row toggles its card (touch has no hover); + Bet still bets
+$('psBody').addEventListener('click',e=>{if(e.target.closest('.ps-bet,.ps-so'))return;const k=psKey(e.target);if(k)psOpen(PSV.open===k?null:k)});
 $('psBody').addEventListener('click',e=>{const b=e.target.closest('.ps-so');if(!b)return;const id=b.dataset.t,k=b.dataset.k,S=PSV.sort[id]||{k:'',d:-1};
  PSV.sort[id]=S.k===k?{k,d:-S.d}:{k,d:-1};psRender()});
 $('psTeam').addEventListener('click',e=>{const b=e.target.closest('button[data-side]');if(b){PSV.side=b.dataset.side;psRender()}});
@@ -187,8 +188,9 @@ async function prLoad(){const key=prKey(),G=LF.game||{},ia=G.a&&G.a.id,ih=G.h&&G
  let list=[];try{const[a,h]=await Promise.all([team(ia,'a'),team(ih,'h')]);list=a.concat(h)}catch(e){}
  if(PR.key!==key)return;PR.busy=false;PR.list=list;try{psRender();otPlayers()}catch(e){}}
 function prTable(R){if(!R.length)return '<p class="cap">ESPN has no roster for this team.</p>';
- return `<p class="cap">The game hasn’t started yet. Players from ESPN’s roster, starters first; log a player bet now and it settles from the box score.</p><div class="ps-t"><table><thead><tr><th scope="col" class="ps-pc">Player</th><th><span class="vh">Bet</span></th></tr></thead><tbody>${R.map(p=>
-  `<tr class="ps-rr${p.out?' dnp':''}"><th scope="row"><b>${esc(p.name)}</b><small>${[p.jersey?'#'+p.jersey:'',p.pos,p.depthTxt,p.inj].filter(Boolean).map(esc).join(' · ')}</small></th><td><button type="button" class="ps-bet" data-pid="${esc(p.id)}" title="Bet on ${esc(p.name)}">+ Bet</button></td></tr>`).join('')}</tbody></table></div>`}
+ return `<p class="cap">The game hasn’t started yet. Players from ESPN’s roster, starters first — hover or tap a player for their card; log a player bet now and it settles from the box score.</p><div class="ps-t"><table><thead><tr><th scope="col" class="ps-pc">Player</th><th><span class="vh">Bet</span></th></tr></thead><tbody>${R.map(p=>{const op=PSV.open==='roster:'+p.id;
+  return `<tr class="ps-r ps-rr${p.out?' dnp':''}${op?' open':''}" data-pk="roster:${esc(p.id)}"><th scope="row" class="ps-pl" tabindex="0"><span class="ps-nm">${typeof ATH!=='undefined'?ATH.avatarHTML(st.sport,p,'ps-av','ps-ini'):''}<b>${esc(p.name)}</b></span><small>${[p.jersey?'#'+p.jersey:'',p.pos,p.depthTxt,p.inj].filter(Boolean).map(esc).join(' · ')}</small></th><td><button type="button" class="ps-bet" data-pid="${esc(p.id)}" title="Bet on ${esc(p.name)}">+ Bet</button></td></tr>
+  <tr class="ps-x${op?' open':''}" aria-hidden="${!op}"><td colspan="2"><div class="ps-xw"><div class="ps-xi">${op?psCard(p,null):''}</div></div></td></tr>`}).join('')}</tbody></table></div>`}
 // the players you can pick in the Other tab: the box score once it has players, else the pregame rosters
 function otList(){if(!prKey())return[];const P=LF.raw?PS.parse(LF.raw):[];if(P.length)return P.filter(p=>!p.dnp).sort((a,b)=>a.name.localeCompare(b.name));prLoad();return prList()}
 function otKind(){document.querySelectorAll('#oKind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===OT.kind));$('oProp').hidden=OT.kind!=='prop';$('oText').hidden=OT.kind!=='text';$('oErr').textContent=''}

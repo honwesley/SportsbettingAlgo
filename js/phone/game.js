@@ -9,7 +9,7 @@
 {
 const{$,esc,readS,logo,short,status,lines,teamUrl}=PH;
 const q=new URLSearchParams(location.search),SP=q.get('sp')||'',ID=q.get('id')||'',DAY=q.get('d')||GL.today();
-const X={g:null,r:null,lo:null,out:null,box:null,err:'',at:0,busy:false};
+const X={g:null,r:null,lo:null,out:null,box:null,err:'',at:0,busy:false,openPid:null};const POV=new Map();
 const pct=p=>isFinite(p)?(p*100).toFixed(1)+'%':'—';
 const pr=p=>{if(!(p>0&&p<1))return '—';const f=readS().fmt||'prob';return f==='am'&&typeof toAm==='function'?toAm(p):f==='dec'?(1/p).toFixed(2):pct(p)};
 const pts=p=>isFinite(p)?(p>=0?'+':'−')+Math.abs(p*100).toFixed(1):'—';
@@ -109,6 +109,9 @@ $('gm').addEventListener('click',e=>{const rv=e.target.closest('button[data-reev
   if(!(lp>0&&lp<1)||!X.reeval||typeof LiveReeval==='undefined'){if(out)out.textContent='Enter a live price % between 1 and 99.';return}
   const r=LiveReeval.reevaluate({trueProb:X.reeval.trueProb,livePrice:lp,lead:X.reeval.lead,fracRemaining:X.reeval.frac,league:'NBA'});
   out.innerHTML=`True <b>${pct(r.trueProb)}</b> vs live <b>${pct(r.livePrice)}</b> · edge <b class="${r.edge>=0?'pos':'neg'}">${pts(r.edge)} pts</b> · <b>${esc(r.verdict)}</b>${r.drawbacks.length?'<br>'+r.drawbacks.map(esc).join('<br>'):''}`;return}
+ const pr=e.target.closest('tr.pgm-pr');if(pr){const pid=pr.dataset.pid;X.openPid=X.openPid===pid?null:pid;
+  if(X.openPid&&typeof ATH!=='undefined'&&ATH.ok(SP)&&!POV.has(pid))ATH.overview(SP,pid,pr.dataset.name).then(o=>{POV.set(pid,o);render()},()=>{POV.set(pid,null);render()});
+  render();return}
  const op=e.target.closest('button[data-open]'); if(op){X.open=op.dataset.open||null;X.typed={};X.pending=false;document.activeElement&&document.activeElement.blur();render();if(X.open){const i=$('gm').querySelector('.pgm-log input[data-f="stake"]');if(i)i.focus()}return}
  const b=e.target.closest('button[data-log]');if(!b)return;const li=b.closest('li'),inp=f=>li.querySelector(`input[data-f="${f}"]`),v=parseFloat(inp('stake').value),c=priceP(inp('odds').value),ln=inp('line')?parseFloat(String(inp('line').value).replace('−','-')):NaN;
  if(!(c>0&&c<1)){inp('odds').focus();PH.toast&&PH.toast(yn()?'Enter a price from 1 to 99¢':'Enter odds like −110 or +150');return}
@@ -147,16 +150,17 @@ function playerCard(g){const teams=X.box&&X.box.players;if(!Array.isArray(teams)
   const names=st.names||st.labels||[],ki=names.indexOf(key);
   const mi=names.indexOf('MIN');
   const rows=st.athletes.filter(a=>a.athlete&&Array.isArray(a.stats)&&a.stats.length&&(mi<0||parseFloat(a.stats[mi])>0))
-   .map(a=>({n:a.athlete.shortName||a.athlete.displayName||'',s:a.stats,v:ki>=0?parseFloat(a.stats[ki])||0:0}))
+   .map(a=>({id:String(a.athlete.id||''),n:a.athlete.shortName||a.athlete.displayName||'',name:a.athlete.displayName||a.athlete.shortName||'',head:(a.athlete.headshot&&a.athlete.headshot.href)||'',pos:(a.athlete.position&&a.athlete.position.abbreviation)||'',jersey:a.athlete.jersey||'',s:a.stats,v:ki>=0?parseFloat(a.stats[ki])||0:0}))
    .sort((x,y)=>y.v-x.v); // everyone who has played
   if(!rows.length)return '';
   const want=['MIN','PTS','FG','3PT','AST','REB'];
   const cols=want.filter(c=>names.includes(c)).slice(0,6);
   const use=cols.length?cols:names.slice(0,6);
   return `<h3 class="pgm-ps-t">${esc(abbr)}</h3><table class="pgm-lines pgm-ps"><thead><tr><th></th>${use.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead>
-  <tbody>${rows.map(r=>`<tr><td>${esc(r.n)}</td>${use.map(c=>`<td>${esc(r.s[names.indexOf(c)]??'—')}</td>`).join('')}</tr>`).join('')}</tbody></table>`};
+  <tbody>${rows.map(r=>{const op=X.openPid===r.id,o=POV.get(r.id);
+   return `<tr class="pgm-pr${op?' open':''}" data-pid="${esc(r.id)}" data-name="${esc(r.name)}"><td><span class="pgm-pn">${typeof ATH!=='undefined'?ATH.avatarHTML(SP,r,'pgm-av','pgm-ini'):''}<b>${esc(r.n)}</b></span></td>${use.map(c=>`<td>${esc(r.s[names.indexOf(c)]??'—')}</td>`).join('')}</tr>${op?`<tr class="pgm-px"><td colspan="${use.length+1}"><div class="pgm-pcard">${typeof ATH!=='undefined'?ATH.avatarHTML(SP,r,'pgm-av lg','pgm-ini'):''}<div><b>${esc(r.name)}</b><small>${[r.jersey?'#'+r.jersey:'',r.pos,abbr].filter(Boolean).map(esc).join(' · ')}</small><div class="pgm-pstats">${o?(ATH.seasonHTML(o,12)+ATH.lastHTML(SP,o,8))||'<small class="cap">No season stats yet.</small>':o===null?'<small class="cap">Season stats unavailable right now.</small>':'<small class="cap">Loading season stats…</small>'}</div></div></div></td></tr>`:''}`}).join('')}</tbody></table>`};
  const html=teams.map((t,i)=>side(t,(i===0?g.a:g.h).abbr||(t.team&&t.team.abbreviation)||'')).join('');
- return html?`<section class="pg-grp pgm-card pgm-mini" data-sec="Player stats"><h2>Player stats<small>live box score</small></h2>${html}</section>`:''}
+ return html?`<section class="pg-grp pgm-card pgm-mini" data-sec="Player stats"><h2>Player stats<small>tap a player</small></h2>${html}</section>`:''}
 
 function render(){const g=X.g,box=$('gm');
  // don't redraw under your thumb while you type a stake

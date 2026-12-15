@@ -10,6 +10,24 @@ const PATH={nba:'basketball/nba',cbb:'basketball/mens-college-basketball',nfl:'f
 const ok=sp=>!!PATH[sp];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const x=parseFloat(String(v??'').replace(/,/g,''));return isFinite(x)?x:NaN};
+
+// ---------- headshots: ESPN often omits headshot.href for CBB (and some CFB) roster rows, and the derived
+// full-size PNG 404s for players ESPN has no photo of. Try, in order: ESPN's own href, the derived
+// /i/headshots/<league>/players/full/<id>.png, the same through ESPN's combiner CDN, then .jpg.
+// avatarHTML puts initials behind the <img>; imgFallback walks the list on error and finally removes
+// the <img> so the initials show — never a broken-image icon.
+const HS={nba:'nba',cbb:'mens-college-basketball',nfl:'nfl',cfb:'college-football',nhl:'nhl',mlb:'mlb'};
+const initials=name=>{const w=String(name||'').replace(/\b(jr|sr|ii|iii|iv)\.?$/i,'').trim().split(/\s+/).filter(Boolean);return ((w[0]||'?')[0]+(w.length>1?w[w.length-1][0]:'')).toUpperCase()};
+function headshots(sp,pl){const id=pl&&pl.id!=null?String(pl.id):'',lg=HS[sp],out=[];
+ const add=u=>{u=String(u||'').trim();if(u&&!/nophoto|silhouette|default[-_]?headshot/i.test(u)&&!out.includes(u))out.push(u)};
+ add(pl&&(pl.head||pl.headshot));if(lg&&/^\d+$/.test(id)){const base=`https://a.espncdn.com/i/headshots/${lg}/players/full/${id}`;
+  add(base+'.png');add(`https://a.espncdn.com/combiner/i?img=/i/headshots/${lg}/players/full/${id}.png&w=200&h=145`);add(base+'.jpg')}
+ return out}
+function imgFallback(img){const next=String(img.dataset.next||'').split('|').filter(Boolean);
+ if(next.length){img.dataset.next=next.slice(1).join('|');img.src=next[0]}else{const f=img.closest('figure,span');if(f)f.classList.add('none');img.remove()}}
+function avatarHTML(sp,pl,cls='ath-av',iniCls='ath-ini'){const urls=headshots(sp,pl),name=(pl&&pl.name)||'';
+ return `<figure class="${cls}${urls.length?'':' none'}"><span class="${iniCls}" aria-hidden="true">${esc(initials(name))}</span>${urls.length?`<img src="${esc(urls[0])}" data-next="${esc(urls.slice(1).join('|'))}" alt="" loading="lazy" onerror="ATH.imgFallback(this)">`:''}</figure>`}
+
 const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z ]/g,'').replace(/\s+(jr|sr|ii|iii|iv)$/,'').trim();
 // fetches are kept for 30 minutes in this tab (sessionStorage) and shared while one is in flight
 const MEM=new Map();
@@ -147,5 +165,5 @@ function rank(sp,list,dc,lead){dc=dc||[];lead=lead||{};const best=new Map();
 function pseudoDepth(sp,ranked){const by=new Map();for(const p of ranked){if(p.tier>=98||!p.pos)continue;const k=p.unit+'|'+p.pos;if(!by.has(k))by.set(k,[]);by.get(k).push(p)}
  return(UNITS[sp]||[]).map(([u,label])=>({name:label,special:false,built:true,slots:[...by.entries()].filter(([k])=>k.startsWith(u+'|')).sort((a,b)=>posRank(sp,a[1][0].pos)-posRank(sp,b[1][0].pos))
   .map(([k,P])=>({key:k,abbr:P[0].pos,name:'',unit:u,players:P.slice(0,4).map(p=>({id:p.id,name:p.name,inj:p.inj?String(p.inj).slice(0,3):''}))}))})).filter(f=>f.slots.length)}
-return{PATH,ok,overview,roster,depth,leaders,parseDepth,parseLeaders,rank,pseudoDepth,unitOf,UNITS,POS,key,gval,perGame,lastLine,chart,seasonHTML,lastHTML,parseOverview,photoOf}})();
+return{PATH,ok,overview,roster,depth,leaders,parseDepth,parseLeaders,rank,pseudoDepth,unitOf,UNITS,POS,key,gval,perGame,lastLine,chart,seasonHTML,lastHTML,parseOverview,photoOf,headshots,avatarHTML,imgFallback,initials}})();
 if(typeof module!=='undefined')module.exports=ATH;

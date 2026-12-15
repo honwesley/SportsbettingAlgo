@@ -73,7 +73,7 @@ const yesNo=k=>k==='anyTD'||k==='firstTD';
 // and in football keeps only the skill positions player bets are on. Same ids as the box score, so the bets settle the same way.
 const SKILL=/^(QB|RB|HB|FB|WR|TE|ATH)$/;
 function rosterPlayers(sp,ranked,side){return(ranked||[]).filter(p=>p&&p.id&&p.name&&!(p.tier>=98)&&(fam(sp)!=='fb'||SKILL.test(String(p.pos||'').toUpperCase())))
- .map(p=>({id:String(p.id),name:p.name,short:p.name,pos:p.pos||'',jersey:p.jersey||'',head:p.head||'',side,dnp:false,roster:true,starter:p.tier===0,depthTxt:p.depthTxt||'',inj:p.inj||'',out:/^out$/i.test(p.inj||'')}))}
+ .map(p=>({id:String(p.id),name:p.name,short:p.name,pos:p.pos||'',jersey:p.jersey||'',head:p.head||'',ht:p.ht||'',wt:p.wt||'',age:p.age||'',side,dnp:false,roster:true,starter:p.tier===0,depthTxt:p.depthTxt||'',inj:p.inj||'',out:/^out$/i.test(p.inj||'')}))}
 const label=(sp,rule)=>rule.stat==='anyTD'?`${rule.pname} ${rule.p==='u'?'no touchdown':'scores a touchdown'}`:rule.stat==='firstTD'?`${rule.pname} ${rule.p==='u'?'does not score the first touchdown':'scores the first touchdown'}`:`${rule.pname} ${rule.p==='u'?'under':'over'} ${rule.L} ${propLabel(sp,rule.stat).toLowerCase()}`;
 // columns for the lab's player table
 const COLS={bb:[['MIN','minutes'],['PTS','points'],['REB','rebounds'],['AST','assists'],['3PM','threes'],['STL','steals'],['BLK','blocks'],['PF','fouls']],
