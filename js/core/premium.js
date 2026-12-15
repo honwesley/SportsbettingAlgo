@@ -422,11 +422,12 @@
       '.sa-premium-badge.tier-gold{border-color:#ffd60a;background:linear-gradient(135deg,#ffe45c,#ffb300);color:#111318;box-shadow:0 0 10px rgba(255,214,10,.65)}' +
       '.sa-premium-badge.tier-platinum{border-color:#bfefff;background:linear-gradient(135deg,#ffffff,#bfefff 45%,#7fd4ff);color:#0b2233;box-shadow:0 0 12px rgba(127,212,255,.75)}' +
       '.sa-premium-badge.tier-mod{border-color:#ff4d6d;background:linear-gradient(135deg,#7b2ff7,#ff2e63);color:#fff;box-shadow:0 0 14px rgba(255,46,99,.8)}' +
-      'body.sa-tier-bronze header.top,body.sa-tier-bronze .ph-top{border-bottom:2px solid #cd7f32}' +
-      'body.sa-tier-silver header.top,body.sa-tier-silver .ph-top{background:linear-gradient(90deg,rgba(192,192,192,.28),transparent 55%);border-bottom:2px solid #c0c0c0;box-shadow:0 2px 14px rgba(192,192,192,.35)}' +
-      'body.sa-tier-gold header.top,body.sa-tier-gold .ph-top{background:linear-gradient(90deg,rgba(255,214,10,.22),rgba(255,179,0,.08) 45%,transparent);border-bottom:2px solid #ffd60a;box-shadow:0 2px 14px rgba(255,214,10,.35)}' +
-      'body.sa-tier-platinum header.top,body.sa-tier-platinum .ph-top{background:linear-gradient(90deg,rgba(191,239,255,.34),rgba(127,212,255,.10) 50%,transparent);border-bottom:2px solid #bfefff;box-shadow:0 2px 16px rgba(127,212,255,.45)}' +
-      'body.sa-tier-mod header.top,body.sa-tier-mod .ph-top{background:linear-gradient(90deg,rgba(123,47,247,.38),rgba(255,46,99,.22) 50%,transparent);border-bottom:2px solid #ff2e63;box-shadow:0 2px 18px rgba(255,46,99,.5)}' +
+      'header.top,.ph-top{position:sticky;top:0;z-index:60;background-color:#0d0f14;backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}' +
+      'body.sa-tier-bronze header.top,body.sa-tier-bronze .ph-top{background:linear-gradient(90deg,#3a2413,#171a21 55%,#10131a);border-bottom:2px solid #cd7f32}' +
+      'body.sa-tier-silver header.top,body.sa-tier-silver .ph-top{background:linear-gradient(90deg,#4a5058,#22262e 55%,#10131a);border-bottom:2px solid #c0c0c0;box-shadow:0 2px 14px rgba(192,192,192,.35)}' +
+      'body.sa-tier-gold header.top,body.sa-tier-gold .ph-top{background:linear-gradient(90deg,#4d3d05,#2b2410 50%,#10131a);border-bottom:2px solid #ffd60a;box-shadow:0 2px 14px rgba(255,214,10,.35)}' +
+      'body.sa-tier-platinum header.top,body.sa-tier-platinum .ph-top{background:linear-gradient(90deg,#17445c,#16242f 55%,#10131a);border-bottom:2px solid #bfefff;box-shadow:0 2px 16px rgba(127,212,255,.45)}' +
+      'body.sa-tier-mod header.top,body.sa-tier-mod .ph-top{background:linear-gradient(90deg,#3d1478,#5c1236 55%,#1c0f2e);border-bottom:2px solid #ff2e63;box-shadow:0 2px 18px rgba(255,46,99,.5)}' +
       'body.sa-tier-bronze .pf-hero{border:1px solid rgba(205,127,50,.7)}' +
       'body.sa-tier-silver .pf-hero{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(192,192,192,.12) 45%,rgba(23,26,33,.92) 78%);border:1px solid #c0c0c0;box-shadow:0 0 22px rgba(192,192,192,.35)}' +
       'body.sa-tier-gold .pf-hero{background:linear-gradient(135deg,rgba(255,228,92,.28),rgba(255,179,0,.14) 42%,rgba(23,26,33,.92) 78%);border:1px solid rgba(255,214,10,.75);box-shadow:0 0 24px rgba(255,214,10,.35)}' +
