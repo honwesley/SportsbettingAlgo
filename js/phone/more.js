@@ -45,7 +45,7 @@ async function loadSt(sp){if(M.st[sp]||M.busy[sp])return;M.busy[sp]=true;
  try{M.st[sp]=await GL.standingsFull(sp)}catch(e){M.st[sp]={err:true}}finally{M.busy[sp]=false}if(!$('vMore').hidden)draw()}
 
 function draw(){if($('vMore').hidden)return;
- $('mOut').innerHTML=you()+sync()+`<section class="pg-grp mo-sec" data-sec="Test Model" data-n="1"><h2>Test Model</h2><p class="pg-none"><a href="../test-models.html?full=1"><b>Test Model →</b></a> Wesley forward tests, incl. <b>The Straddle</b>.</p></section>`+settings()+standings()+`<p class="pk-foot"><a href="../index.html?full=1">Open the full desktop site</a></p>`;
+ $('mOut').innerHTML=you()+sync()+`<section class="pg-grp mo-sec" data-sec="Test Model" data-n="1" style="border:1px solid rgba(255,214,10,.45);background:rgba(255,214,10,.06);border-radius:14px;padding:12px"><h2 style="color:#ffd60a">Test Model</h2><p class="pg-none"><a href="../test-models.html?full=1" style="color:#ffd60a"><b>Test Model →</b></a> Wesley forward tests, incl. <b>The Straddle</b>.</p></section>`+settings()+standings()+`<p class="pk-foot"><a href="../index.html?full=1">Open the full desktop site</a></p>`;
  loadSt(M.lg);window.dispatchEvent(new Event('ph-drawn'))}
 
 $('mOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='moApp'){PH.install();return}const g=b.closest('.ph-seg');
