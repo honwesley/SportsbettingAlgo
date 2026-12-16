@@ -18,9 +18,11 @@ function all(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&
 function saveAll(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 const list=slug=>(all()[slug]||[]);
 // one fill: price in cents, fee in cents per contract
-function entry(x){const n=Math.max(0,Math.floor(+x.contracts||0)),p=+x.price,fee=isFinite(+x.fee)?+x.fee:2;
+// total_cost (optional, dollars): what Robinhood actually charged. It replaces the assumed fee; the real fee per contract is worked out from it.
+function entry(x){const n=Math.max(0,Math.floor(+x.contracts||0)),p=+x.price,tc=x.total_cost!=null&&x.total_cost!==''&&isFinite(+x.total_cost)&&+x.total_cost>0?r2(+x.total_cost):null,
+  fee=tc!=null&&n?Math.round((tc*100/n-p)*1000)/1000:isFinite(+x.fee)?+x.fee:2;
  return Object.assign({id:x.id||(Date.now().toString(36)+Math.random().toString(36).slice(2,7)),logged_at:new Date().toISOString()},x,
-  {contracts:n,price:p,fee,cost:r2(n*(p+fee)/100),result:x.result||null,pnl:x.pnl==null?null:x.pnl})}
+  {contracts:n,price:p,fee,total_cost:tc,cost:tc!=null?tc:r2(n*(p+fee)/100),result:x.result||null,pnl:x.pnl==null?null:x.pnl})}
 // settle: win pays $1 a contract; cost already includes the fee
 function settle(e,result){e.result=result;e.pnl=result==='win'?r2(e.contracts-e.cost):result==='loss'?r2(-e.cost):result==='push'?0:null;e.settled_at=result?new Date().toISOString():null;return e}
 function summary(L){const s={bets:L.length,open:0,wins:0,losses:0,pushes:0,contracts:0,staked:0,profit:0};

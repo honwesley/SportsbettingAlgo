@@ -257,3 +257,15 @@ h4.lpm-sec{font-size:18px}
 .lpm-lpb{display:flex;align-items:center;gap:6px}.lpm-lpb .lpm-logbtn{flex:1}
 .lpm-lpanel .lpm-logmsg{font:500 11.5px/1.35 var(--font-text);color:var(--mute)}
 .lpm-lpanel .lpm-logged li{font-size:11.5px}
+.lpm-nav .lpm-lpg{margin:0;font:700 14px/1.2 var(--font-num);letter-spacing:0;text-transform:none;color:var(--ink)}
+.lpm-nav .lpm-lpanel .lpm-logged b{margin:0;font:inherit;letter-spacing:0;text-transform:none;color:var(--ink)}
+
+/* strategy name briefs */
+.lpm-tip{cursor:help;text-decoration:underline dotted color-mix(in srgb,var(--mod-b) 70%,transparent);text-underline-offset:3px;text-decoration-thickness:1.5px}
+.lpm-tip:focus-visible{outline:2px solid var(--mod-b);outline-offset:2px;border-radius:3px}
+.lpm-tipbox{position:fixed;z-index:1000;max-width:320px;padding:10px 12px;border-radius:10px;background:var(--panel);color:var(--ink);border:1px solid color-mix(in srgb,var(--mod-b) 55%,var(--line));box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 14px rgba(255,46,99,.18);font:500 12.5px/1.45 var(--font-text);letter-spacing:0;text-transform:none;pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s}
+.lpm-tipbox.on{opacity:1;transform:none}
+.lpm-lpc{display:flex;flex-direction:column;gap:3px}
+.lpm-lpc small{font:600 9.5px/1.2 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.lpm-lpc small i{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500}
+.lpm-lpc input{width:100%;box-sizing:border-box;height:30px;padding:0 6px;border-radius:8px;border:1px solid color-mix(in srgb,var(--mod-b) 40%,var(--line));background:var(--bg);color:var(--ink);font:700 13px var(--font-num)}

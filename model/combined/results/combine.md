@@ -1,6 +1,6 @@
 # The three models, and the combined one
 
-Run 2026-12-16T10:43Z by `model/combined/combine.js`. Graded seasons 2019-20 to 2026-27, every model fit only on earlier seasons.
+Run 2026-12-16T10:59Z by `model/combined/combine.js`. Graded seasons 2019-20 to 2026-27, every model fit only on earlier seasons.
 
 ## Pregame (tip-off): 9288 games
 

@@ -71,6 +71,11 @@ assert.strictEqual(MODLOG.list('strength-of-teams')[0].cost,7.8);assert.strictEq
 assert.strictEqual(MODLOG.settleTotals([{id:'7',st:'post',a:{score:110},h:{score:112}}]),1);
 const L1=MODLOG.list('strength-of-teams')[0];assert.strictEqual(L1.result,'win');assert.strictEqual(L1.pnl,7.2);
 assert.strictEqual(MODLOG.file('strength-of-teams',MODLOG.list('strength-of-teams')).summary.profit,7.2);
+// actual total cost from Robinhood replaces the assumed fee: 15 @ 50¢ charged $7.56 -> fee 0.4¢, win pays $7.44
+MODLOG.add('strength-of-teams',{id:'t2',ref:'b2',game:'A @ B',game_id:'8',side:'Under',line:220,price:50,contracts:15,fee:2,total_cost:'7.56'});
+const T2=MODLOG.list('strength-of-teams').find(e=>e.id==='t2');assert.strictEqual(T2.cost,7.56);assert.strictEqual(T2.fee,0.4);
+MODLOG.settleTotals([{id:'8',st:'post',a:{score:100},h:{score:100}}]);assert.strictEqual(MODLOG.list('strength-of-teams').find(e=>e.id==='t2').pnl,7.44);
+MODLOG.remove('strength-of-teams','t2');
 console.log('mod-picks ok');
 // with logs loaded the cards carry a log row and the strategy strip
 const h5=MODP.render([],{nba:[{id:'2',st:'pre',a:{abbr:'MIA'},h:{abbr:'MEM'}}]},S);
@@ -100,4 +105,5 @@ console.log('mod-picks auto ok');
 // Line Move section renders (no file in node: shows the run hint)
 assert.ok(/Line Move/.test(MODP.render([],{nba:[]},S)),'line move section');
 assert.ok(/Combined Net/.test(MODP.render([],{nba:[]},S)),'combined net section');
+assert.ok(/class="lpm-tip"[^>]*data-tip="Pregame\. Predicts how far/.test(MODP.render([],{nba:[]},S)),'Line Move brief on hover');
 console.log('mod-picks line move ok');
