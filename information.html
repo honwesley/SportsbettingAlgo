@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Information · Sports Algo Building Site</title>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.info{max-width:900px;margin:0 auto;padding:28px 16px 48px}
+.info h1{font-family:'Barlow Condensed',sans-serif;font-size:36px;line-height:1.05;margin:8px 0 4px}
+.info .sub{opacity:.75;margin:0 0 16px;font-size:14px}
+.info-card{display:block;border:1px solid rgba(20,184,166,.42);border-radius:14px;padding:14px 16px;margin:10px 0;color:inherit;text-decoration:none;background:rgba(20,184,166,.05)}
+.info-card:hover{border-color:#14b8a6}
+.info-card b{font-size:21px}.info-card span{display:block;opacity:.78;margin-top:4px;line-height:1.4}
+.info-tag{float:right;color:#14b8a6;font-weight:700;font-size:12px;letter-spacing:.08em;margin-left:12px}
+.info-note{display:inline-block!important;opacity:1!important;margin-top:9px!important;padding:5px 9px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.3!important;color:#7ff3df;border:1px solid rgba(20,184,166,.45);background:rgba(20,184,166,.09)}
+</style></head>
+<body class="home sa-building">
+<header class="top" id="top">
+  <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
+  <div class="hnav"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="information.html"><b>Information</b></a></div>
+</header>
+<main class="info">
+<h1>Information</h1>
+<p class="sub">Reference tools and notes for the Building Site. Not test models.</p>
+<div id="infoList"></div>
+</main>
+<script>
+const INFORMATION_ITEMS=[
+ {id:'robinhood-fees',name:'Robinhood Fees',folder:'robinhood-fees',
+  page:'robinhood-fees/index.html',tag:'FEE TOOL',
+  note:'Gold default · commission capped at 1¢/contract · exchange fee up to 1¢ · no NFA fee',
+  desc:'Event-contract fee calculator + graph: commission k×p×(1−p)×c, capped at $0.01 per contract, plus exchange fee. Use this before trusting any edge number.'},
+];
+document.getElementById('infoList').innerHTML=INFORMATION_ITEMS.map(m=>
+ `<a class="info-card" data-tier="mod" data-tier-label="${m.name} (mod only)" href="${m.page}"><span class="info-tag">${m.tag}</span><b>${m.name}</b><span>${m.desc}</span><span class="info-note">${m.note}</span><span><code>${m.folder}/</code></span></a>`).join('');
+</script>
+<script src="js/core/premium.js"></script><script src="js/shared/building-menu.js"></script>
+</body></html>
