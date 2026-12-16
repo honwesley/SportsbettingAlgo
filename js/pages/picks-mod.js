@@ -16,6 +16,15 @@ const ORDER=['afterQ1','halftime','afterQ3'];
 const fx=(v,d=1)=>isFinite(v)?(+v).toFixed(d):'—';
 const sg=(v,d=1)=>isFinite(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d):'—';
 const pc=p=>isFinite(p)?(p*100).toFixed(1)+'%':'—';
+// Kelly stake: bank × Kelly fraction (Model and Staking settings, default $1,000 and ¼) × (p − cost) / (1 − cost),
+// cost = price + fee per $1 contract. Whole contracts only; the dollars shown are what those contracts cost with the fee.
+let LS={bank:1000,kelly:.25,fee:.02};
+function size(p,price,S){S=S||LS;const fee=isFinite(S.fee)?S.fee:.02,c=price+fee,bank=isFinite(S.bank)?S.bank:1000,kf=isFinite(S.kelly)?S.kelly:.25;
+ if(!(p>0&&p<1)||!(price>0&&c<1)||p<=c)return{n:0,usd:0,f:0};
+ const f=(p-c)/(1-c),n=Math.floor(bank*kf*f/c);return{n,usd:Math.round(n*c*100)/100,f,c,bank,kf}}
+const ct=v=>(Math.round(v*10)/10).toString()+'¢';
+const money=v=>'$'+(+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const kellyTxt=z=>`${z.kf===.25?'¼':z.kf===.5?'½':z.kf===1?'full':z.kf+'×'} Kelly on ${money(z.bank).replace('.00','')}`;
 // break snapshots, today only: {day, g:{gid:{stage:snap}}}
 const SK='sa-mod-qp',QK='sa-mod-quotes';
 const today=()=>GL.today();
@@ -61,7 +70,7 @@ function snapRow(s,S){return `<div class="lpm-snap${s.take?' is-take':''}">
  <span><small>Edge</small><b class="${Math.abs(s.edge)>=s.th?'pos':''}">${sg(s.edge)} pts</b><i>needs ${s.th}</i></span>
  <span><small>Model</small><b>${pc(s.mp)}</b></span>
  <span><small>Price</small><b>${pc(s.price)}</b>${S.fee>0&&isFinite(s.price)?`<i>${pc(s.cost)} w/ fee</i>`:''}</span>
- <span class="lpm-v ${s.cls}">${esc(s.v)}</span></div>`}
+ <span class="lpm-v ${s.cls}">${esc(s.v)}</span>${s.take?(z=>z.n?`<span class="lpm-size">Bet <b>${money(z.usd)}</b> · ${z.n} contract${z.n===1?'':'s'} at ${ct(s.price*100)} · ${kellyTxt(z)}</span>`:'')(size(s.mp,s.price,S)):''}</div>`}
 function liveCard(o,S){const{x}=o,g=x.g,r=x.r||{};
  const st=r.half?'Halftime':r.detail?GL.status({sd:r.detail}):GL.status(g),take=o.snaps.some(s=>s.take);
  const as=isFinite(r.as)?r.as:g.a.score,hs=isFinite(r.hs)?r.hs:g.h.score;
@@ -115,6 +124,11 @@ function planTxt(b,ln,q,bid){const{A,p,lim,fromBid,ok,far,gap}=suggest(b,ln,q,bi
   :ok?`Place a limit at ${lim}¢, 1¢ over the ${parseFloat(bid)}¢ bid (cap ${fx(A.takeMax)}¢). Edge at ${lim}¢: ${sg(A.breakevenMax-lim)}¢.`
   :`The bid is already at or above the ${fx(A.takeMax)}¢ take price, so there's no room for a limit. Pass.`)+' Edge = breakeven − price.';
  return p.instruction+' Edge = breakeven − price.'}
+// bet size for the card's action: the ask on TAKE ASK, the limit price on LIMIT
+function preSize(b,line,q,bid){const v=preVerdict(b,line,q,bid);if(!/^(TAKE ASK|LIMIT)/.test(v.label))return'<span class="lpm-nosize">No bet size until the action says Take ask or Limit.</span>';
+ const A=atLine(b,line),take=/^TAKE/.test(v.label),pr=take?parseFloat(qv(q)):(/LIMIT (\d+(?:\.\d+)?)/.exec(v.label)||[])[1]*1,z=size(A.truePct/100,pr/100);
+ if(!z.n)return'<span class="lpm-nosize">Too small to size at this price.</span>';
+ return`<span>Bet <b>${money(z.usd)}</b></span><span>${z.n} contract${z.n===1?'':'s'} ${take?'at the':'with a limit at'} ${ct(pr)}${take?' ask':''}</span><small>${kellyTxt(z)}, ${Math.round(LS.fee*100)}¢ fee included</small>`}
 // the model numbers under the inputs: one tidy row of stats
 function preTiles(b,line,q,bid){const{A,p,lim}=suggest(b,line,q,bid);p.edgeBid=A.breakevenMax-lim;
  const fmt=x=>x==null||!isFinite(x)?'—':(x>=0?'+':'−')+Math.abs(x).toFixed(1)+'¢',cl=x=>x==null||!isFinite(x)?'':x>=0?' pos':' neg';
@@ -139,6 +153,7 @@ function preCards(day,games){const L=(typeof ModRecommendedBets!=='undefined'&&M
     <label class="lpm-in lpm-sm"><small>Bid</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-bb="${esc(b.id)}" value="${esc(bd)}" placeholder="46"><i>¢</i></span></label>
     <div class="lpm-do"><small>Action</small><b class="lpm-v ${v.cls}" data-v="${esc(b.id)}">${esc(v.label)}</b></div>
    </div>
+   <div class="lpm-size lpm-psize" data-size="${esc(b.id)}">${preSize(b,ln,q,bd)}</div>
    <div class="lpm-stats lpm-calc">${preTiles(b,ln,q,bd)}</div>
    <p class="lpm-why" data-plan="${esc(b.id)}">${esc(planTxt(b,ln,q,bd))}</p></article>`})}
 
@@ -186,11 +201,11 @@ function daySection(d,all,games,S,store){const list=dayGames(d,games),isT=d===to
   ${qp}
   </div>`}}
 
-function render(all,games,S){const store=snaps(),d=curDay(),d2=shift(d,1);
+function render(all,games,S){LS=S||LS;const store=snaps(),d=curDay(),d2=shift(d,1);
  const A=daySection(d,all,games,S,store),B=daySection(d2,all,games,S,store);saveSnaps(store);
  const takes=A.takes+B.takes,pre=A.pre+B.pre,t=today();
  return `<section class="lp-mod" aria-labelledby="lpmT">
-  <div class="lpm-head"><span class="lpm-badge"><span class="lpm-bstar" aria-hidden="true">★</span>MOD</span><div class="lpm-ht"><h2 id="lpmT">Mod picks</h2><p>Only the Mod strategies' bets, kept apart from the power score. Paper only: max price ${Math.round(S.maxP*100)}%, your ${Math.round(S.fee*100)}¢ fee included, ¼ Kelly.</p><button type="button" class="btn sm lpm-back" data-back-suggested>← Back to Suggested Lines</button></div>
+  <div class="lpm-head"><span class="lpm-badge"><span class="lpm-bstar" aria-hidden="true">★</span>MOD</span><div class="lpm-ht"><h2 id="lpmT">Mod picks</h2><p>Only the Mod strategies' bets, kept apart from the power score. Paper only: max price ${Math.round(S.maxP*100)}%, your ${Math.round(S.fee*100)}¢ fee included, ${esc(kellyTxt({kf:isFinite(S.kelly)?S.kelly:.25,bank:isFinite(S.bank)?S.bank:1000}))} bankroll.</p><button type="button" class="btn sm lpm-back" data-back-suggested>← Back to Suggested Lines</button></div>
    <div class="lpm-counts"><span><b>${takes}</b><small>live take${takes===1?'':'s'}</small></span><span><b>${pre}</b><small>pregame</small></span></div></div>
   <nav class="lpm-dates" aria-label="Mod picks date">
    <button type="button" class="lpm-dbtn" data-mod-day="-1" aria-label="Previous day">‹</button>
@@ -214,8 +229,9 @@ function bind(el,rerender){RERENDER=rerender||null;
  const ln=card.querySelector('input[data-l]').value,q=card.querySelector('input[data-q]').value,bd=card.querySelector('input[data-bb]').value,v=preVerdict(b,ln,q,bd);
  card.querySelector('.lpm-calc').innerHTML=preTiles(b,ln,q,bd);const side=card.querySelector('.lpm-side');if(side)side.textContent=b.bet+(String(ln).trim()!==''?' '+ln:'');
  const pl=card.querySelector('[data-plan]');if(pl)pl.textContent=planTxt(b,ln,q,bd);
+ const sz=card.querySelector('[data-size]');if(sz)sz.innerHTML=preSize(b,ln,q,bd);
  const o=card.querySelector('[data-v]');if(o){o.textContent=v.label;o.className='lpm-v '+v.cls}})}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
 const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date]'));
-return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,TH}})();
+return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,TH}})();
 if(typeof module!=='undefined')module.exports={MODP};
