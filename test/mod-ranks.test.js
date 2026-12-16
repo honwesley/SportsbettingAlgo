@@ -28,4 +28,9 @@ T(()=>{const h1=MODP.render([],games,S);assert.ok(calls>=2&&n>=1,'retried and re
  const P=MODP.parseStandings({children:[{standings:{entries:[ent('MIL',5,22),ent('HOU',19,7)]}}]});
  assert.deepStrictEqual(P.map(r=>[r.abbr,+r.pct.toFixed(3),r.gp]),[['MIL',.185,27],['HOU',.731,26]]);
  const M=MODP.tierMap(Array.from({length:30},(_,i)=>({abbr:'T'+i,rec:(25-i%25)+'-'+(i%25+1)})));assert.strictEqual(M.size,30,'win % from W-L when pct is missing');
- console.log('mod standings parse ok')},60);
+ console.log('mod standings parse ok');
+ // comp teams carry the yellow C (top 4 in conference); WAS on Muse's list matches WSH
+ global.COMP=require('../js/shared/comp.js').COMP;COMP._set('nba',new Map([['MIA',{comp:true}],['MEM',{comp:false}],['WSH',{comp:true}]]));
+ const h2=MODP.render([],games,S);assert.ok(/<b class="lpm-game">MIA<em class="c2c"[^>]*>C<\/em> @ MEM<\/b>/.test(h2),'C after MIA only');
+ assert.strictEqual(COMP.game('nba','WAS @ BOS'),'WAS<em class="c2c" title="Comp: ranked or top 4 in its conference">C</em> @ BOS');
+ assert.ok(COMP.c('cbb',{rank:5}).includes('>C<'),'ranked college team');console.log('comp marks ok')},60);

@@ -43,3 +43,6 @@ td,th{font-variant-numeric:tabular-nums}
  html body:not(.lab-page) header.top .hnav{flex-wrap:nowrap}
  html body.sa-building header.top .brand span{display:none}
 }
+/* comp mark: yellow C next to a team name, everywhere */
+.c2c{display:inline-block;margin-left:5px;vertical-align:1px;font-style:normal;white-space:nowrap}
+.lpm-game .c2c,.lpm-dir .c2c,.lpm-lpg .c2c{font-size:10px;letter-spacing:0}

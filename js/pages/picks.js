@@ -93,7 +93,7 @@ function gameCard(x,s){const{sp,g}=x,r=x.r||{},o=x.out,ph=GL.phase(g,sp),a=nameO
  const best=o&&o.picks[0];
  return `<article class="lp-g ph-${ph}${best?' has':''}" data-k="${esc(key(sp,g.id))}">
   <button type="button" class="lp-gh" data-s="${sp}" data-id="${esc(g.id)}" aria-label="Open ${esc(a)} at ${esc(h)} in the lab">
-   <span class="lp-sc"><span class="lp-t"><i class="chip"><i style="background:${esc(GL.colors(g.a,sp)[0])}"></i><i style="background:${esc(GL.colors(g.a,sp)[1])}"></i></i>${g.a.rank?`<b class="cg-rk">${g.a.rank}</b>`:''}${esc(a)}<b>${as??''}</b></span><span class="lp-t"><i class="chip"><i style="background:${esc(GL.colors(g.h,sp)[0])}"></i><i style="background:${esc(GL.colors(g.h,sp)[1])}"></i></i>${g.h.rank?`<b class="cg-rk">${g.h.rank}</b>`:''}${esc(h)}<b>${hs??''}</b></span></span>
+   <span class="lp-sc"><span class="lp-t"><i class="chip"><i style="background:${esc(GL.colors(g.a,sp)[0])}"></i><i style="background:${esc(GL.colors(g.a,sp)[1])}"></i></i>${g.a.rank?`<b class="cg-rk">${g.a.rank}</b>`:''}${esc(a)}${typeof COMP!=='undefined'?COMP.c(sp,g.a):''}<b>${as??''}</b></span><span class="lp-t"><i class="chip"><i style="background:${esc(GL.colors(g.h,sp)[0])}"></i><i style="background:${esc(GL.colors(g.h,sp)[1])}"></i></i>${g.h.rank?`<b class="cg-rk">${g.h.rank}</b>`:''}${esc(h)}${typeof COMP!=='undefined'?COMP.c(sp,g.h):''}<b>${hs??''}</b></span></span>
    <span class="lp-st st-${ph}"><i class="ldot" aria-hidden="true"></i>${esc(st)}</span>
    ${GL.evTag(g,sp)}${GL.isFollowed(sp,g.id)?'<em class="lp-fol" title="You follow this game">★</em>':''}
    <span class="lp-open">Open in lab ›</span></button>
@@ -131,6 +131,7 @@ function sum(){const all=[...D.g.values()].filter(x=>!x.done),nP=all.reduce((n,x
  $('lpSum').textContent=[all.length?`${all.length} live game${all.length>1?'s':''}`:'',all.length?`${nP} suggested line${nP===1?'':'s'}`:'','Live lines from DraftKings via ESPN',ago!=null?(ago<5?'updated just now':`updated ${ago<60?ago+' s':Math.round(ago/60)+' min'} ago`):''].filter(Boolean).join(' · ')}
 $('lpLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){V.lg=b.dataset.s;saveV();render()}});
 if(typeof MODP!=='undefined')MODP.bind($('lpOut'),render);
+if(typeof COMP!=='undefined')COMP.watch(()=>render()); // comp marks appear once standings load
 // the sticky league/toggle bar: league headings stick just under it
 {const bar=$('lpBar');if(bar&&typeof ResizeObserver!=='undefined')new ResizeObserver(()=>document.documentElement.style.setProperty('--lpb',bar.offsetHeight+'px')).observe(bar)}
 $('lpShow').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){lpUserChoseView=true;V.show=b.dataset.v;saveV();render()}});

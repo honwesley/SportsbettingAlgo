@@ -11,7 +11,7 @@ for (const f of ['data/clean/nba/games.csv', 'data/clean/nba/open_lines.csv', 'd
   const b = fs.readFileSync(path.join(ROOT, f));
   console.log('data ' + f + ' rows=' + (b.toString().split('\n').filter(Boolean).length - 1) + ' md5=' + crypto.createHash('md5').update(b).digest('hex').slice(0, 8));
 }
-for (const f of ['line-move.js', 'hypotheses-13.js', 'combine.js', 'combined-net.js']) { process.stdout.write('running ' + f + ' ...\n'); run(f); }
+for (const f of ['line-move.js', 'hypotheses-13.js', 'combine.js', 'combined-net.js', 'line-move-structures.js']) { process.stdout.write('running ' + f + ' ...\n'); run(f); }
 const lm = R('line-move.json');
 console.log('\nLINE MOVE graded=' + lm.graded + ' ' + lm.from + '..' + lm.to + ' corr=' + lm.corr.toFixed(3));
 console.log('thr   n     toward  none   against avgMv  2+your  hold    mid1+   mid2+   mid3+   midRate2');
@@ -20,6 +20,9 @@ for (const t of lm.tiers) console.log([String(t.threshold).padEnd(4), String(t.n
 console.log('LINE MOVE by season (1.5+: n toward against hold | 1+: n toward against hold)');
 for (const [S, x] of Object.entries(lm.seasons)) console.log('  ' + S + ' graded=' + x.n + ' | ' + [x.t15, x.t1].map(t => t.n + ' ' + p(t.toward) + ' ' + p(t.against) + ' ' + p(t.hold)).join(' | '));
 console.log('  (no opening lines exist in the data before 2023-24, so Line Move cannot be tested earlier)');
+const st = R('line-move-structures.json');
+console.log('\nSTRUCTURES graded=' + st.graded + ' (all legs bought at the opener, fair price + Gold fees)');
+for (const r of st.rows.filter(r => r.t >= 1.5)) console.log('  ' + (r.t + '+').padEnd(5) + (r.name + (r.X ? ' ' + r.X : '')).padEnd(34) + String(r.n).padStart(5) + ' any ' + p(r.anyWin).padStart(6) + ' both ' + p(r.bothWin).padStart(6) + ' ROI ' + p(r.roi));
 console.log('\nHYPOTHESES  id  closeN closeWin  openN openWin  CLV');
 for (const h of R('hypotheses-13.json')) console.log(h.id.padEnd(11) + String(h.close.n).padStart(6) + ' ' + p(h.close.win).padStart(6) + String(h.open.n).padStart(7) + ' ' + p(h.open.win).padStart(6) + ' ' + s(h.open.clv));
 const c = R('combine.json');
