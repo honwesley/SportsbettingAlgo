@@ -172,8 +172,12 @@ const TIERNAME={top:'Top',middle:'Middle',bottom:'Bottom'};
 let RANKS=null,RANK_TRY=false;
 function tierMap(rows){const ok=rows.filter(r=>r.abbr&&isFinite(r.pct)&&(!isFinite(r.gp)||r.gp>=10)).sort((a,b)=>b.pct-a.pct);
  const m=new Map();ok.forEach((r,i)=>{const k=i+1;m.set(String(r.abbr).toUpperCase(),{rank:k,tier:k<=8?'top':k<=22?'middle':'bottom',pct:r.pct,rec:r.rec})});return m}
+// standings drive every auto card. A failed or short answer used to leave RANKS empty for the rest of the visit
+// (only Muse's listed bets showed); now it retries every 20 s and redraws as soon as the ranks arrive.
+let RANK_ERR=0,RANK_DIRTY=false;
 function ranks(){if(RANKS||RANK_TRY||typeof GL.standingsFull!=='function')return RANKS;RANK_TRY=true;
- GL.standingsFull('nba').then(c=>{const rows=(c||[]).flatMap(x=>x.rows||[]);if(rows.length>=20){RANKS=tierMap(rows);if(RERENDER)RERENDER()}}).catch(()=>{});return RANKS}
+ const retry=()=>{RANK_ERR++;setTimeout(()=>{RANK_TRY=false;if(RERENDER)RERENDER()},20000)};
+ GL.standingsFull('nba').then(c=>{const rows=(c||[]).flatMap(x=>x.rows||[]);if(rows.length>=20){RANKS=tierMap(rows);if(RERENDER)RERENDER();else RANK_DIRTY=true}else retry()}).catch(retry);return RANKS}
 const setRanks=rows=>{RANKS=tierMap(rows)};
 function sotGame(g){const R=ranks(),M=SOT();if(!R||!M)return null;const h=R.get(String(g.h.abbr||'').toUpperCase()),a=R.get(String(g.a.abbr||'').toUpperCase());
  if(!h||!a)return{g,h,a,combo:null};const combo=h.tier+'_'+a.tier,row=(M.TIER_COMBOS||[]).find(c=>c.combo===combo)||{},P=PRICED[combo];
@@ -333,6 +337,7 @@ function daySection(d,all,games,S,store){const list=dayGames(d,games),isT=d===to
   html:`<div class="lpm-day" data-day="${esc(d)}" id="lpm-${esc(d)}">
   <h3 class="lpm-dh"><span>${esc(dayName(d))}</span><small>${esc(longDay(d))}</small><i>${n} game${n===1?'':'s'}${live.length?` · ${live.length} live`:''}</i></h3>
   <h4 class="lpm-sec" id="lpm-${esc(d)}-pre">Pregame · ${tipS('Strength of Teams')} &amp; ${tipS('Unidirectional Total')} <small>enter the Robinhood line and the current ask and bid</small></h4>
+  ${!RANKS&&SOT()?`<p class="lpm-empty lpm-wait">${RANK_ERR?'NBA standings didn’t load, retrying':'Loading NBA standings'}… the Strength of Teams cards for every qualifying game appear as soon as they arrive.</p>`:''}
   ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No Mod pregame bets for this date.</p>'}
   <h4 class="lpm-sec" id="lpm-${esc(d)}-lm">${tipS('Line Move')} <small>predicted move of the total from the opener before tipoff</small></h4>
   ${lmSection(d)}
@@ -412,7 +417,8 @@ function tipOn(t){if(typeof document==='undefined')return;let d=document.getElem
  d.textContent=t.dataset.tip;d.classList.add('on');const r=t.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight,vw=document.documentElement.clientWidth;
  let x=t.closest('.lpm-nav')?r.right+10:r.left,y=t.closest('.lpm-nav')?r.top-4:r.bottom+8;x=Math.max(8,Math.min(x,vw-w-8));if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);d.style.left=x+'px';d.style.top=y+'px'}
 function tipOff(){const d=typeof document!=='undefined'&&document.getElementById('lpmTip');if(d)d.classList.remove('on')}
-function bind(el,rerender){RERENDER=rerender||null;
+function bind(el,rerender){RERENDER=rerender||null;if(RANK_DIRTY&&RERENDER){RANK_DIRTY=false;setTimeout(RERENDER,0)}
+ el.addEventListener('focusout',()=>setTimeout(()=>{if(SKIPPED&&RERENDER&&!typing(el)){SKIPPED=false;RERENDER()}},0));
  el.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(t)tipOn(t)});el.addEventListener('mouseout',e=>{const t=e.target.closest('[data-tip]');if(t&&!t.contains(e.relatedTarget))tipOff()});
  el.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t)tipOn(t)});el.addEventListener('focusout',tipOff);el.addEventListener('scroll',tipOff,{passive:true});
  el.addEventListener('click',e=>{if(e.target.closest('[data-back-suggested]')){const b=document.querySelector('#lpShow [data-v="picks"]');if(b)b.click();return}
@@ -458,6 +464,7 @@ function logQP(btn){const x=QPREG[btn.dataset.qplog];if(!x)return;const{s,g}=x,z
   stage:s.stage,side:s.side,line:s.live,order:'take ask',price:Math.round(s.price*1000)/10,contracts:z.n,fee:Math.round(LS.fee*100),model_pct:Math.round(s.mp*1000)/10,
   fair_total:s.fair,closing_total:s.closing,edge_pts:Math.round(s.edge*10)/10,kelly:LS.kelly,bankroll:LS.bank}).finally(()=>RERENDER&&RERENDER())}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
-const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date],input[data-fp],input[data-fn],input[data-lml],input[data-ftc]'));
-return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH,pnlPts,gkey,lmFactors}})();
+let SKIPPED=false;
+const typing=el=>SKIPPED=!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date],input[data-fp],input[data-fn],input[data-lml],input[data-ftc]'));
+return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH,pnlPts,gkey,lmFactors,_ranks:()=>RANKS}})();
 if(typeof module!=='undefined')module.exports={MODP};
