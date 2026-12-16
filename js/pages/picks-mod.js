@@ -170,14 +170,28 @@ const SOT=()=>typeof StrengthOfTeamsModel!=='undefined'?StrengthOfTeamsModel:nul
 const PRICED={top_top:['top_top_under','Under','Top vs top Under'],bottom_top:['bottom_home_top_over','Over','Bottom home vs top Over'],top_bottom:['top_home_bottom_over','Over','Weak top-home Over lean']};
 const TIERNAME={top:'Top',middle:'Middle',bottom:'Bottom'};
 let RANKS=null,RANK_TRY=false;
-function tierMap(rows){const ok=rows.filter(r=>r.abbr&&isFinite(r.pct)&&(!isFinite(r.gp)||r.gp>=10)).sort((a,b)=>b.pct-a.pct);
+// win % from the row, or worked out from its W-L record when ESPN leaves it out
+const recWL=r=>{const m=/^(\d+)-(\d+)/.exec(String(r.rec||''));return m?[+m[1],+m[2]]:null};
+function tierMap(rows){const ok=rows.map(r=>{const wl=recWL(r),pct=isFinite(+r.pct)&&r.pct!==null&&r.pct!==''?+r.pct:wl&&wl[0]+wl[1]?wl[0]/(wl[0]+wl[1]):NaN,gp=isFinite(+r.gp)&&+r.gp>0?+r.gp:wl?wl[0]+wl[1]:NaN;return{...r,pct,gp}})
+  .filter(r=>r.abbr&&isFinite(r.pct)&&(!isFinite(r.gp)||r.gp>=10)).sort((a,b)=>b.pct-a.pct);
  const m=new Map();ok.forEach((r,i)=>{const k=i+1;m.set(String(r.abbr).toUpperCase(),{rank:k,tier:k<=8?'top':k<=22?'middle':'bottom',pct:r.pct,rec:r.rec})});return m}
 // standings drive every auto card. A failed or short answer used to leave RANKS empty for the rest of the visit
 // (only Muse's listed bets showed); now it retries every 20 s and redraws as soon as the ranks arrive.
 let RANK_ERR=0,RANK_DIRTY=false;
-function ranks(){if(RANKS||RANK_TRY||typeof GL.standingsFull!=='function')return RANKS;RANK_TRY=true;
- const retry=()=>{RANK_ERR++;setTimeout(()=>{RANK_TRY=false;if(RERENDER)RERENDER()},20000)};
- GL.standingsFull('nba').then(c=>{const rows=(c||[]).flatMap(x=>x.rows||[]);if(rows.length>=20){RANKS=tierMap(rows);if(RERENDER)RERENDER();else RANK_DIRTY=true}else retry()}).catch(retry);return RANKS}
+// ESPN's standings read straight from the API, without the site loader or its caches (the backup source)
+const ST_URL='https://site.api.espn.com/apis/v2/sports/basketball/nba/standings';
+function parseStandings(j){const out=[],walk=n=>{if(!n)return;const E=n.standings&&n.standings.entries;if(Array.isArray(E))for(const e of E){const t=e.team||{},st=e.stats||[],val=k=>{const s=st.find(x=>x.name===k||x.type===String(k).toLowerCase());return s&&isFinite(+s.value)?+s.value:NaN},
+  tot=st.find(x=>x.type==='total'),w=val('wins'),l=val('losses');out.push({abbr:t.abbreviation||'',pct:val('winPercent'),gp:isFinite(w)&&isFinite(l)?w+l:NaN,rec:tot?String(tot.displayValue||tot.summary||''):''})}
+  (n.children||[]).forEach(walk)};walk(j);return out}
+async function standingsDirect(){const r=await fetch(ST_URL,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return parseStandings(await r.json())}
+// what the last try found, for checking from the browser console: MODP.rankInfo()
+let RANK_INFO={src:'',teams:0,err:''};
+function ranks(){if(RANKS||RANK_TRY)return RANKS;RANK_TRY=true;
+ const retry=e=>{RANK_ERR++;RANK_INFO.err=String(e&&e.message||e||'too few teams');setTimeout(()=>{RANK_TRY=false;if(RERENDER)RERENDER()},20000)};
+ const use=(rows,src)=>{const m=tierMap(rows||[]);RANK_INFO={src,teams:m.size,rows:(rows||[]).length,err:''};if(m.size<20)return false;RANKS=m;if(RERENDER)RERENDER();else RANK_DIRTY=true;return true};
+ const loader=typeof GL.standingsFull==='function'?GL.standingsFull('nba').then(c=>(c||[]).flatMap(x=>x.rows||[])):Promise.reject(new Error('no loader'));
+ loader.then(rows=>use(rows,'site loader')).catch(()=>false)
+  .then(ok=>ok||(typeof fetch==='function'?standingsDirect().then(rows=>use(rows,'ESPN direct')||retry()):retry())).catch(retry);return RANKS}
 const setRanks=rows=>{RANKS=tierMap(rows)};
 function sotGame(g){const R=ranks(),M=SOT();if(!R||!M)return null;const h=R.get(String(g.h.abbr||'').toUpperCase()),a=R.get(String(g.a.abbr||'').toUpperCase());
  if(!h||!a)return{g,h,a,combo:null};const combo=h.tier+'_'+a.tier,row=(M.TIER_COMBOS||[]).find(c=>c.combo===combo)||{},P=PRICED[combo];
@@ -466,5 +480,5 @@ function logQP(btn){const x=QPREG[btn.dataset.qplog];if(!x)return;const{s,g}=x,z
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
 let SKIPPED=false;
 const typing=el=>SKIPPED=!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date],input[data-fp],input[data-fn],input[data-lml],input[data-ftc]'));
-return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH,pnlPts,gkey,lmFactors,_ranks:()=>RANKS}})();
+return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH,pnlPts,gkey,lmFactors,_ranks:()=>RANKS,rankInfo:()=>RANK_INFO,parseStandings,tierMap}})();
 if(typeof module!=='undefined')module.exports={MODP};

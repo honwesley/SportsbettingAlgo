@@ -22,4 +22,10 @@ let n=0;MODP.bind({addEventListener(){}},()=>{n++;MODP.render([],games,S)}); // 
 const h0=MODP.render([],games,S);assert.ok(/Loading NBA standings/.test(h0)&&!/MIL @ HOU/.test(h0),'no ranks yet: says so');
 T(()=>{const h1=MODP.render([],games,S);assert.ok(calls>=2&&n>=1,'retried and redrew');
  assert.ok(/<b class="lpm-game">MIL @ HOU<\/b>/.test(h1),'Bucks game is back');assert.strictEqual((h1.match(/<b class="lpm-game">(WAS|WSH) @ BOS/g)||[]).length,1);
- assert.ok(!/Loading NBA standings/.test(h1));console.log('mod ranks retry ok')},60);
+ assert.ok(!/Loading NBA standings/.test(h1));console.log('mod ranks retry ok');
+ // ESPN's real entry shape (stats by name/type, record under type 'total'): parsed straight, and rows with no win % fall back to the record
+ const st=(n,t,v)=>({name:n,type:t,value:v,displayValue:String(v)}),ent=(ab,w,l)=>({team:{abbreviation:ab},stats:[st('losses','losses',l),st('winPercent','winpercent',w/(w+l)),st('wins','wins',w),{name:'overall',type:'total',summary:w+'-'+l,displayValue:w+'-'+l}]});
+ const P=MODP.parseStandings({children:[{standings:{entries:[ent('MIL',5,22),ent('HOU',19,7)]}}]});
+ assert.deepStrictEqual(P.map(r=>[r.abbr,+r.pct.toFixed(3),r.gp]),[['MIL',.185,27],['HOU',.731,26]]);
+ const M=MODP.tierMap(Array.from({length:30},(_,i)=>({abbr:'T'+i,rec:(25-i%25)+'-'+(i%25+1)})));assert.strictEqual(M.size,30,'win % from W-L when pct is missing');
+ console.log('mod standings parse ok')},60);
