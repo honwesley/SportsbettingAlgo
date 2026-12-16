@@ -67,7 +67,7 @@
 .lpm-ph>div{min-width:0}
 .lpm-side{flex:none;white-space:nowrap;padding-right:2px;font:700 22px/1 var(--font-num);background:var(--mod-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* pregame card: inputs + action on one row, model numbers as a quiet stat strip */
-.lpm-act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:12px;align-items:end}
+.lpm-act{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(64px,.7fr) minmax(64px,.7fr) auto;gap:8px;margin-top:12px;align-items:end}
 .lpm-in,.lpm-do{display:flex;flex-direction:column;gap:5px;min-width:0}
 .lpm-act small,.lpm-stats small{font:600 10px/1.2 var(--font-text);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 .lpm-act input{width:100%;box-sizing:border-box;height:40px;padding:0 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--mod-b) 40%,var(--line));background:var(--panel);color:var(--ink);font:700 19px/1 var(--font-num)}
@@ -125,3 +125,9 @@ h4.lpm-sec{font-size:18px}
 }
 .lpm-badge{grid-auto-flow:column;gap:6px}
 .lpm-bstar{font-size:12px;letter-spacing:0;line-height:1}
+.lpm-main input{height:46px;font-size:24px;border-color:color-mix(in srgb,var(--mod-b) 65%,var(--line))}
+.lpm-main small{color:var(--ink)}
+.lpm-sm input{height:34px;font-size:16px;padding:0 8px}
+.lpm-sm .lpm-u input{padding-right:20px}.lpm-sm .lpm-u i{right:8px;font-size:12px}
+.lpm-act .lpm-do .lpm-v{height:34px}
+@media(max-width:720px){.lpm-act{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lpm-main,.lpm-do{grid-column:1/-1}}

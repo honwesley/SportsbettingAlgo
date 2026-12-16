@@ -84,6 +84,9 @@ function liveCard(o,S){const{x}=o,g=x.g,r=x.r||{};
 // take/breakeven caps move with it (same cents below True % as listed). Without b.line, True % stays as listed.
 const LK='sa-mod-lines',SD_TOTAL=18.09;
 function lines(){try{return JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){return{}}}
+const BK='sa-mod-mkt-bids';
+function bids(){try{return JSON.parse(localStorage.getItem(BK)||'{}')||{}}catch(e){return{}}}
+function saveBid(id,v){const q=bids();if(String(v).trim()==='')delete q[id];else q[id]=v;try{localStorage.setItem(BK,JSON.stringify(q))}catch(e){}}
 function saveLine(id,v){const q=lines();if(String(v).trim()==='')delete q[id];else q[id]=v;try{localStorage.setItem(LK,JSON.stringify(q))}catch(e){}}
 const ncdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
 const ninv=p=>{let lo=-8,hi=8;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(ncdf(m)<p)lo=m;else hi=m}return(lo+hi)/2};
@@ -91,34 +94,53 @@ function atLine(b,line){const L=parseFloat(line),R=+b.line,p0=+b.truePct/100;
  if(!isFinite(L)||!isFinite(R)||!(p0>0&&p0<1))return{truePct:+b.truePct,takeMax:+b.takeMax,breakevenMax:+b.breakevenMax,moved:false};
  const under=/under/i.test(b.bet),z=ninv(p0)+(under?1:-1)*(L-R)/(b.sd||SD_TOTAL),t=ncdf(z)*100,r=v=>Math.round(v*10)/10;
  return{truePct:r(t),takeMax:r(t-(+b.truePct-+b.takeMax)),breakevenMax:r(t-(+b.truePct-+b.breakevenMax)),moved:L!==R}}
-function preVerdict(b,line,q){if(String(line??'').trim()==='')return{label:'ENTER LINE',cls:'flat'};
- const A=atLine(b,line);return ModRecommendedBets.verdict(Object.assign({},b,A,{quoted:qv(q)}))}
+// A limit more than FILL_GAP cents under the ask is unlikely to fill, so the card says WAIT instead of suggesting it.
+const FILL_GAP=3;
+// Suggested limit: 1¢ above the current Robinhood bid, never above the paper take price (Muse's cap).
+// Without a bid typed it falls back to Muse's limitPlan() bid (take − 2).
+function suggest(b,line,q,bid){const A=atLine(b,line),p=ModRecommendedBets.limitPlan(Object.assign({},b,A,{quoted:qv(q)})),bd=parseFloat(qv(bid));
+ if(!isFinite(bd))return{A,p,lim:p.bid,fromBid:false,ok:true};
+ const lim=Math.round(Math.min(bd+1,A.takeMax)*2)/2,ask=parseFloat(qv(q)),gap=isFinite(ask)?ask-lim:NaN;
+ return{A,p,lim,fromBid:true,ok:lim>bd,gap,far:gap>FILL_GAP}}
+// Action: TAKE ASK when the ask is at or under the take price. Otherwise, with a bid typed, a SUGGESTED LIMIT of bid + 1¢
+// (or PASS when the bid is already at the take price). With no bid, Muse's verdict() as before.
+function preVerdict(b,line,q,bid){if(String(line??'').trim()==='')return{label:'ENTER LINE',cls:'flat'};
+ const{A,lim,fromBid,ok,far}=suggest(b,line,q,bid),ask=parseFloat(qv(q));
+ if(isFinite(ask)&&ask<=A.takeMax)return ModRecommendedBets.verdict(Object.assign({},b,A,{quoted:ask}));
+ if(fromBid&&ok&&far)return{label:'WAIT',cls:'flat',edge:null};
+ if(fromBid)return ok?{label:'LIMIT '+lim+'¢',cls:'flat',edge:A.breakevenMax-lim}:{label:'PASS',cls:'bad',edge:null};
+ return ModRecommendedBets.verdict(Object.assign({},b,A,{quoted:qv(q)}))}
+function planTxt(b,ln,q,bid){const{A,p,lim,fromBid,ok,far,gap}=suggest(b,ln,q,bid),ask=parseFloat(qv(q));
+ if(fromBid&&!(isFinite(ask)&&ask<=A.takeMax))return(ok&&far?`A limit at ${lim}¢ sits ${fx(gap)}¢ under the ${ask}¢ ask, too far to fill. Wait for the market to tighten or the ask to reach ${fx(A.takeMax)}¢.`
+  :ok?`Place a limit at ${lim}¢, 1¢ over the ${parseFloat(bid)}¢ bid (cap ${fx(A.takeMax)}¢). Edge at ${lim}¢: ${sg(A.breakevenMax-lim)}¢.`
+  :`The bid is already at or above the ${fx(A.takeMax)}¢ take price, so there's no room for a limit. Pass.`)+' Edge = breakeven − price.';
+ return p.instruction+' Edge = breakeven − price.'}
 // the model numbers under the inputs: one tidy row of stats
-function preTiles(b,line,q){const A=atLine(b,line),p=ModRecommendedBets.limitPlan(Object.assign({},b,A,{quoted:qv(q)}));
+function preTiles(b,line,q,bid){const{A,p,lim}=suggest(b,line,q,bid);p.edgeBid=A.breakevenMax-lim;
  const fmt=x=>x==null||!isFinite(x)?'—':(x>=0?'+':'−')+Math.abs(x).toFixed(1)+'¢',cl=x=>x==null||!isFinite(x)?'':x>=0?' pos':' neg';
  return `<span><small>True %${A.moved?' (your line)':''}</small><b>${fx(A.truePct)}%</b></span>
     <span><small>Take ≤</small><b>${fx(A.takeMax)}¢</b></span>
     <span><small>Breakeven ≤</small><b>${fx(A.breakevenMax)}¢</b></span>
-    <span><small>Limit bid</small><b>${p.bid}¢</b></span>
-    <span><small>Edge @ bid</small><b class="${cl(p.edgeBid)}">${fmt(p.edgeBid)}</b></span>
+    <span><small>Sugg. limit</small><b>${lim}¢</b></span>
+    <span><small>Edge @ limit</small><b class="${cl(p.edgeBid)}">${fmt(p.edgeBid)}</b></span>
     <span><small>Edge @ ask</small><b class="${cl(p.edgeAsk)}">${fmt(p.edgeAsk)}</b></span>`}
-const planTxt=(b,ln,q)=>ModRecommendedBets.limitPlan(Object.assign({},b,atLine(b,ln),{quoted:qv(q)})).instruction+' Edge = breakeven − price.';
 // pregame cards for one date: the listed Mod Recommended Bets with that date, matched to that day's scoreboard by team code
-function preCards(day,games){const L=(typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[],Q=quotes(),N=lines();
+function preCards(day,games){const L=(typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[],Q=quotes(),N=lines(),BD=bids();
  return L.filter(b=>String(b.date)===day).map(b=>{
   const[aw,hm]=String(b.game).split('@').map(s=>s.trim().toUpperCase());
   const g=(games||[]).find(g=>(g.a.abbr||'').toUpperCase()===aw&&(g.h.abbr||'').toUpperCase()===hm);
-  const q=Q[b.id]??'',ln=N[b.id]??'',v=preVerdict(b,ln,q);
+  const q=Q[b.id]??'',ln=N[b.id]??'',bd=BD[b.id]??'',v=preVerdict(b,ln,q,bd);
   const when=g?GL.status(g):b.date,ph=isFinite(+b.line)?b.line:(g&&g.o&&isFinite(+g.o.tot)?g.o.tot:'224.5');
   return `<article class="lpm-card lpm-pre" data-b="${esc(b.id)}">
    <div class="lpm-ph"><div><b class="lpm-game">${esc(b.game)}</b><small>${esc(when)} · ${esc(b.strategy)} · ${esc(b.reason)}</small></div><b class="lpm-side">${esc(b.bet)}${ln!==''?' '+esc(ln):''}</b></div>
    <div class="lpm-act">
-    <label class="lpm-in"><small>${esc(b.bet)} line</small><input type="number" inputmode="decimal" step="0.5" min="100" max="350" data-l="${esc(b.id)}" value="${esc(ln)}" placeholder="${esc(ph)}"></label>
-    <label class="lpm-in"><small>Robinhood ask</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-q="${esc(b.id)}" value="${esc(q)}" placeholder="49"><i>¢</i></span></label>
+    <label class="lpm-in lpm-main"><small>Robinhood line · ${esc(b.bet)}</small><input type="number" inputmode="decimal" step="0.5" min="100" max="350" data-l="${esc(b.id)}" value="${esc(ln)}" placeholder="${esc(ph)}"></label>
+    <label class="lpm-in lpm-sm"><small>Ask</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-q="${esc(b.id)}" value="${esc(q)}" placeholder="49"><i>¢</i></span></label>
+    <label class="lpm-in lpm-sm"><small>Bid</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-bb="${esc(b.id)}" value="${esc(bd)}" placeholder="46"><i>¢</i></span></label>
     <div class="lpm-do"><small>Action</small><b class="lpm-v ${v.cls}" data-v="${esc(b.id)}">${esc(v.label)}</b></div>
    </div>
-   <div class="lpm-stats lpm-calc">${preTiles(b,ln,q)}</div>
-   <p class="lpm-why" data-plan="${esc(b.id)}">${esc(planTxt(b,ln,q))}</p></article>`})}
+   <div class="lpm-stats lpm-calc">${preTiles(b,ln,q,bd)}</div>
+   <p class="lpm-why" data-plan="${esc(b.id)}">${esc(planTxt(b,ln,q,bd))}</p></article>`})}
 
 // ---------- dates ----------
 // The Mod box pages through dates (default today). Each page shows the chosen day and the day after.
@@ -158,10 +180,10 @@ function daySection(d,all,games,S,store){const list=dayGames(d,games),isT=d===to
  return{takes:live.reduce((t,o)=>t+o.snaps.filter(s=>s.take).length,0),pre:pre.length,games:n,live:live.length,
   html:`<div class="lpm-day" data-day="${esc(d)}">
   <h3 class="lpm-dh"><span>${esc(dayName(d))}</span><small>${esc(longDay(d))}</small><i>${n} game${n===1?'':'s'}${live.length?` · ${live.length} live`:''}</i></h3>
+  <h4 class="lpm-sec">Pregame · Strength of Teams &amp; Unidirectional Total <small>enter the Robinhood line and the current ask and bid</small></h4>
+  ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No listed Mod pregame bets for this date.</p>'}
   <h4 class="lpm-sec">Quarter Pace <small>every NBA game, checked at end of Q1 (7+ pts), halftime (5+) and end of Q3 (4+)</small></h4>
   ${qp}
-  <h4 class="lpm-sec">Pregame · Strength of Teams &amp; Unidirectional Total <small>enter the total line you're offered and the Robinhood ask</small></h4>
-  ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No listed Mod pregame bets for this date.</p>'}
   </div>`}}
 
 function render(all,games,S){const store=snaps(),d=curDay(),d2=shift(d,1);
@@ -185,15 +207,15 @@ function bind(el,rerender){RERENDER=rerender||null;
  el.addEventListener('click',e=>{if(e.target.closest('[data-back-suggested]')){const b=document.querySelector('#lpShow [data-v="picks"]');if(b)b.click();return}
   const n=e.target.closest('[data-mod-day]');if(n){const k=+n.dataset.modDay;setDay(k===0?today():shift(curDay(),k))}});
  el.addEventListener('change',e=>{const i=e.target.closest('input[data-mod-date]');if(i&&/^\d{4}-\d{2}-\d{2}$/.test(i.value))setDay(i.value)});
- el.addEventListener('input',e=>{const i=e.target.closest('input[data-q],input[data-l]');if(!i)return;
- const id=i.dataset.q||i.dataset.l;if(i.dataset.q)saveQuote(id,i.value);else saveLine(id,i.value);
+ el.addEventListener('input',e=>{const i=e.target.closest('input[data-q],input[data-l],input[data-bb]');if(!i)return;
+ const id=i.dataset.q||i.dataset.l||i.dataset.bb;if(i.dataset.q)saveQuote(id,i.value);else if(i.dataset.bb)saveBid(id,i.value);else saveLine(id,i.value);
  const b=((typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[]).find(b=>b.id===id);if(!b)return;
  const card=[...el.querySelectorAll('[data-b]')].find(c=>c.dataset.b===id);if(!card)return;
- const ln=card.querySelector('input[data-l]').value,q=card.querySelector('input[data-q]').value,v=preVerdict(b,ln,q);
- card.querySelector('.lpm-calc').innerHTML=preTiles(b,ln,q);const side=card.querySelector('.lpm-side');if(side)side.textContent=b.bet+(String(ln).trim()!==''?' '+ln:'');
- const pl=card.querySelector('[data-plan]');if(pl)pl.textContent=planTxt(b,ln,q);
+ const ln=card.querySelector('input[data-l]').value,q=card.querySelector('input[data-q]').value,bd=card.querySelector('input[data-bb]').value,v=preVerdict(b,ln,q,bd);
+ card.querySelector('.lpm-calc').innerHTML=preTiles(b,ln,q,bd);const side=card.querySelector('.lpm-side');if(side)side.textContent=b.bet+(String(ln).trim()!==''?' '+ln:'');
+ const pl=card.querySelector('[data-plan]');if(pl)pl.textContent=planTxt(b,ln,q,bd);
  const o=card.querySelector('[data-v]');if(o){o.textContent=v.label;o.className='lpm-v '+v.cls}})}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
-const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l]'));
+const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date]'));
 return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,TH}})();
 if(typeof module!=='undefined')module.exports={MODP};
