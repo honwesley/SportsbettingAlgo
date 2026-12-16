@@ -130,7 +130,7 @@ function render(){const s=S(),lgs=V.lg==='all'?ORDER:[V.lg];
 function sum(){const all=[...D.g.values()].filter(x=>!x.done),nP=all.reduce((n,x)=>n+(x.out?x.out.picks.length:0),0),ago=D.last?Math.round((Date.now()-D.last)/1000):null;
  $('lpSum').textContent=[all.length?`${all.length} live game${all.length>1?'s':''}`:'',all.length?`${nP} suggested line${nP===1?'':'s'}`:'','Live lines from DraftKings via ESPN',ago!=null?(ago<5?'updated just now':`updated ${ago<60?ago+' s':Math.round(ago/60)+' min'} ago`):''].filter(Boolean).join(' · ')}
 $('lpLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){V.lg=b.dataset.s;saveV();render()}});
-if(typeof MODP!=='undefined')MODP.bind($('lpOut'));
+if(typeof MODP!=='undefined')MODP.bind($('lpOut'),render);
 // the sticky league/toggle bar: league headings stick just under it
 {const bar=$('lpBar');if(bar&&typeof ResizeObserver!=='undefined')new ResizeObserver(()=>document.documentElement.style.setProperty('--lpb',bar.offsetHeight+'px')).observe(bar)}
 $('lpShow').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){lpUserChoseView=true;V.show=b.dataset.v;saveV();render()}});

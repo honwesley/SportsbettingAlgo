@@ -2,7 +2,9 @@
 // A third view next to "Suggested lines" and "Every line" that shows only the Mod strategies' bets:
 //   Live: Quarter Pace (js/core/quarter-pace.js) on every live NBA game, checked at the end of Q1, halftime and end of Q3.
 //         A break snapshot is kept for the rest of the day so a signal stays on screen after play resumes.
-//   Pregame: the listed Mod Recommended Bets (wesley-tests/mod-recommended-bets/model.js), today and later.
+//   Pregame: the listed Mod Recommended Bets (wesley-tests/mod-recommended-bets/model.js) for the chosen date.
+// Dates: prev / date / next / Today in the box. Each page shows the chosen day and the next day, with every NBA game
+// on the Quarter Pace list (upcoming, live with its break checks, final).
 // Paper only. Thresholds from strategies/quarter-pace.md and model/intra-game/quarter-break-check.js (7 / 5 / 4 pts);
 // price cap and fee from the lab's Model and Staking settings (SCAN.settings). No model logic changes here.
 const MODP=(()=>{
@@ -91,52 +93,107 @@ function atLine(b,line){const L=parseFloat(line),R=+b.line,p0=+b.truePct/100;
  return{truePct:r(t),takeMax:r(t-(+b.truePct-+b.takeMax)),breakevenMax:r(t-(+b.truePct-+b.breakevenMax)),moved:L!==R}}
 function preVerdict(b,line,q){if(String(line??'').trim()==='')return{label:'ENTER LINE',cls:'flat'};
  const A=atLine(b,line);return ModRecommendedBets.verdict(Object.assign({},b,A,{quoted:qv(q)}))}
+// the model numbers under the inputs: one tidy row of stats
 function preTiles(b,line,q){const A=atLine(b,line),p=ModRecommendedBets.limitPlan(Object.assign({},b,A,{quoted:qv(q)}));
- const fmt=x=>x==null||!isFinite(x)?'—':(x>=0?'+':'−')+Math.abs(x).toFixed(1)+'¢';
- return `<span><small>True %${A.moved?' at your line':''}</small><b>${fx(A.truePct)}%</b></span>
-    <span><small>Paper take ≤</small><b>${fx(A.takeMax)}¢</b></span>
+ const fmt=x=>x==null||!isFinite(x)?'—':(x>=0?'+':'−')+Math.abs(x).toFixed(1)+'¢',cl=x=>x==null||!isFinite(x)?'':x>=0?' pos':' neg';
+ return `<span><small>True %${A.moved?' (your line)':''}</small><b>${fx(A.truePct)}%</b></span>
+    <span><small>Take ≤</small><b>${fx(A.takeMax)}¢</b></span>
     <span><small>Breakeven ≤</small><b>${fx(A.breakevenMax)}¢</b></span>
     <span><small>Limit bid</small><b>${p.bid}¢</b></span>
-    <span><small>Edge bid / ask</small><b>${fmt(p.edgeBid)} / ${fmt(p.edgeAsk)}</b></span>`}
-function preCards(games){const L=(typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[],d=today(),Q=quotes(),N=lines();
- return L.filter(b=>String(b.date)>=d).sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(b=>{
+    <span><small>Edge @ bid</small><b class="${cl(p.edgeBid)}">${fmt(p.edgeBid)}</b></span>
+    <span><small>Edge @ ask</small><b class="${cl(p.edgeAsk)}">${fmt(p.edgeAsk)}</b></span>`}
+const planTxt=(b,ln,q)=>ModRecommendedBets.limitPlan(Object.assign({},b,atLine(b,ln),{quoted:qv(q)})).instruction+' Edge = breakeven − price.';
+// pregame cards for one date: the listed Mod Recommended Bets with that date, matched to that day's scoreboard by team code
+function preCards(day,games){const L=(typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[],Q=quotes(),N=lines();
+ return L.filter(b=>String(b.date)===day).map(b=>{
   const[aw,hm]=String(b.game).split('@').map(s=>s.trim().toUpperCase());
-  const g=(games.nba||[]).find(g=>(g.a.abbr||'').toUpperCase()===aw&&(g.h.abbr||'').toUpperCase()===hm);
+  const g=(games||[]).find(g=>(g.a.abbr||'').toUpperCase()===aw&&(g.h.abbr||'').toUpperCase()===hm);
   const q=Q[b.id]??'',ln=N[b.id]??'',v=preVerdict(b,ln,q);
-  const when=g?GL.status(g):b.date===d?'Today':b.date,ph=isFinite(+b.line)?b.line:(g&&g.o&&isFinite(+g.o.tot)?g.o.tot:'224.5');
+  const when=g?GL.status(g):b.date,ph=isFinite(+b.line)?b.line:(g&&g.o&&isFinite(+g.o.tot)?g.o.tot:'224.5');
   return `<article class="lpm-card lpm-pre" data-b="${esc(b.id)}">
    <div class="lpm-ph"><div><b class="lpm-game">${esc(b.game)}</b><small>${esc(when)} · ${esc(b.strategy)} · ${esc(b.reason)}</small></div><b class="lpm-side">${esc(b.bet)}${ln!==''?' '+esc(ln):''}</b></div>
-   <div class="lpm-tiles">
-    <span class="lpm-calc" style="display:contents">${preTiles(b,ln,q)}</span>
-    <label><small>${esc(b.bet)} line</small><input type="number" inputmode="decimal" step="0.5" min="100" max="350" data-l="${esc(b.id)}" value="${esc(ln)}" placeholder="${esc(ph)}"></label>
-    <label><small>Robinhood ask ¢</small><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-q="${esc(b.id)}" value="${esc(q)}" placeholder="49"></label>
-    <span><small>Action</small><b class="lpm-v ${v.cls}" data-v="${esc(b.id)}">${esc(v.label)}</b></span>
-   </div><p class="lpm-why" data-plan="${esc(b.id)}">${esc(ModRecommendedBets.limitPlan(Object.assign({},b,atLine(b,ln),{quoted:qv(q)})).instruction)} Edge = breakeven − price.</p></article>`})}
+   <div class="lpm-act">
+    <label class="lpm-in"><small>${esc(b.bet)} line</small><input type="number" inputmode="decimal" step="0.5" min="100" max="350" data-l="${esc(b.id)}" value="${esc(ln)}" placeholder="${esc(ph)}"></label>
+    <label class="lpm-in"><small>Robinhood ask</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-q="${esc(b.id)}" value="${esc(q)}" placeholder="49"><i>¢</i></span></label>
+    <div class="lpm-do"><small>Action</small><b class="lpm-v ${v.cls}" data-v="${esc(b.id)}">${esc(v.label)}</b></div>
+   </div>
+   <div class="lpm-stats lpm-calc">${preTiles(b,ln,q)}</div>
+   <p class="lpm-why" data-plan="${esc(b.id)}">${esc(planTxt(b,ln,q))}</p></article>`})}
 
-function render(all,games,S){const store=snaps();
- const L=all.filter(x=>x.sp==='nba').map(x=>qpGame(x,S,store));saveSnaps(store);
- L.sort((a,b)=>(b.snaps.some(s=>s.take)-a.snaps.some(s=>s.take))||(b.atBreak-a.atBreak)||(b.per-a.per));
- const takes=L.reduce((n,o)=>n+o.snaps.filter(s=>s.take).length,0),pre=preCards(games);
+// ---------- dates ----------
+// The Mod box pages through dates (default today). Each page shows the chosen day and the day after.
+// Today's games come from Live Picks' own scoreboard; any other day is fetched once from the same ESPN feed.
+let DAY=null,RERENDER=null;const DAYS={},LOADING={};
+const shift=(d,n)=>typeof GL.shiftDay==='function'?GL.shiftDay(d,n):(([y,m,dd])=>{const t=new Date(Date.UTC(y,m-1,dd+n));return t.toISOString().slice(0,10)})(d.split('-').map(Number));
+const curDay=()=>DAY||today();
+function setDay(d){DAY=d&&d!==today()?d:null;if(RERENDER)RERENDER()}
+function dayGames(d,games){if(d===today())return games.nba||[];
+ if(DAYS[d])return DAYS[d];
+ if(!LOADING[d]&&typeof GL.fetchDay==='function'){LOADING[d]=1;GL.fetchDay('nba',d).then(r=>{DAYS[d]=(r&&r.games)||[]}).catch(()=>{DAYS[d]=[]}).finally(()=>{delete LOADING[d];if(RERENDER&&DAYS[d])RERENDER()})}
+ return null}
+function dayName(d){const t=today();if(d===t)return'Today';if(d===shift(t,1))return'Tomorrow';if(d===shift(t,-1))return'Yesterday';
+ const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+const longDay=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})};
+
+// a scheduled or finished game on the Quarter Pace list (live ones use liveCard)
+function slateCard(g,d,store,S){const st=g.st||'pre',fin=st==='post',open=d===today();
+ const mine=open&&store.g[g.id]||{},sn=ORDER.filter(k=>mine[k]).map(k=>Object.assign({},mine[k],judge(mine[k],S)));
+ const tot=g.o&&isFinite(+g.o.tot)&&+g.o.tot>0?+g.o.tot:NaN,take=sn.some(s=>s.take);
+ const head=`<span class="lpm-teams"><span>${team(g.a)}<b>${fin?g.a.score??'':''}</b></span><span>${team(g.h)}<b>${fin?g.h.score??'':''}</b></span></span>
+   <span class="lpm-stat ${fin?'fin':'pre'}">${esc(GL.status(g))}</span>`;
+ const why=fin?(sn.length?'':'Final. No break signal was saved for this game.')
+  :`Checks at end of Q1 (7+), halftime (5+), end of Q3 (4+).${isFinite(tot)?` Pregame total <b>${fx(tot)}</b>.`:' No pregame total yet.'}`;
+ return `<article class="lpm-card lpm-slate${fin?' is-fin':''}${take?' is-take':''}">
+  ${open?`<button type="button" class="lp-gh lpm-gh" data-s="nba" data-id="${esc(g.id)}" aria-label="Open ${team(g.a)} at ${team(g.h)} in the lab">${head}<span class="lp-open">Open in lab ›</span></button>`:`<div class="lp-gh lpm-gh">${head}</div>`}
+  ${sn.map(s=>snapRow(s,S)).join('')}${why?`<p class="lpm-why">${why}</p>`:''}</article>`}
+
+function daySection(d,all,games,S,store){const list=dayGames(d,games),isT=d===today();
+ const live=isT?all.filter(x=>x.sp==='nba').map(x=>qpGame(x,S,store)):[];
+ const liveIds=new Set(live.map(o=>String(o.x.g.id)));
+ live.sort((a,b)=>(b.snaps.some(s=>s.take)-a.snaps.some(s=>s.take))||(b.atBreak-a.atBreak)||(b.per-a.per));
+ const rest=(list||[]).filter(g=>!liveIds.has(String(g.id))).sort((a,b)=>((a.st==='post')-(b.st==='post'))||String(a.t||'').localeCompare(String(b.t||'')));
+ const pre=preCards(d,list||[]),n=live.length+rest.length;
+ const qp=list===null&&!live.length?'<p class="lpm-empty">Loading the NBA schedule…</p>'
+  :n?`<div class="lpm-grid">${live.map(o=>liveCard(o,S)).join('')}${rest.map(g=>slateCard(g,d,store,S)).join('')}</div>`:'<p class="lpm-empty">No NBA games on this date.</p>';
+ return{takes:live.reduce((t,o)=>t+o.snaps.filter(s=>s.take).length,0),pre:pre.length,games:n,live:live.length,
+  html:`<div class="lpm-day" data-day="${esc(d)}">
+  <h3 class="lpm-dh"><span>${esc(dayName(d))}</span><small>${esc(longDay(d))}</small><i>${n} game${n===1?'':'s'}${live.length?` · ${live.length} live`:''}</i></h3>
+  <h4 class="lpm-sec">Quarter Pace <small>every NBA game, checked at end of Q1 (7+ pts), halftime (5+) and end of Q3 (4+)</small></h4>
+  ${qp}
+  <h4 class="lpm-sec">Pregame · Strength of Teams &amp; Unidirectional Total <small>enter the total line you're offered and the Robinhood ask</small></h4>
+  ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No listed Mod pregame bets for this date.</p>'}
+  </div>`}}
+
+function render(all,games,S){const store=snaps(),d=curDay(),d2=shift(d,1);
+ const A=daySection(d,all,games,S,store),B=daySection(d2,all,games,S,store);saveSnaps(store);
+ const takes=A.takes+B.takes,pre=A.pre+B.pre,t=today();
  return `<section class="lp-mod" aria-labelledby="lpmT">
-  <div class="lpm-head"><span class="lpm-badge">MOD</span><div class="lpm-ht"><h2 id="lpmT"><span class="lpm-star" aria-hidden="true">★</span>Mod picks</h2><p>Only the Mod strategies' bets, kept apart from the power score. Paper only: max price ${Math.round(S.maxP*100)}%, your ${Math.round(S.fee*100)}¢ fee included, ¼ Kelly.</p><button type="button" class="btn sm lpm-back" data-back-suggested>← Back to Suggested Lines</button></div>
-   <div class="lpm-counts"><span><b>${takes}</b><small>live take${takes===1?'':'s'}</small></span><span><b>${pre.length}</b><small>pregame</small></span></div></div>
-  <h3 class="lpm-sec">Live · Quarter Pace <small>NBA, checked at end of Q1 (7+ pts), halftime (5+) and end of Q3 (4+)</small></h3>
-  ${L.length?`<div class="lpm-grid">${L.map(o=>liveCard(o,S)).join('')}</div>`:'<p class="lpm-empty">No NBA games are live right now.</p>'}
-  <h3 class="lpm-sec">Pregame · Strength of Teams &amp; Unidirectional Total <small>enter the total line you're offered and the Robinhood price for a verdict</small></h3>
-  ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No listed Mod pregame bets for today or later.</p>'}
+  <div class="lpm-head"><span class="lpm-badge"><span class="lpm-bstar" aria-hidden="true">★</span>MOD</span><div class="lpm-ht"><h2 id="lpmT">Mod picks</h2><p>Only the Mod strategies' bets, kept apart from the power score. Paper only: max price ${Math.round(S.maxP*100)}%, your ${Math.round(S.fee*100)}¢ fee included, ¼ Kelly.</p><button type="button" class="btn sm lpm-back" data-back-suggested>← Back to Suggested Lines</button></div>
+   <div class="lpm-counts"><span><b>${takes}</b><small>live take${takes===1?'':'s'}</small></span><span><b>${pre}</b><small>pregame</small></span></div></div>
+  <nav class="lpm-dates" aria-label="Mod picks date">
+   <button type="button" class="lpm-dbtn" data-mod-day="-1" aria-label="Previous day">‹</button>
+   <input type="date" class="lpm-dpick" data-mod-date value="${esc(d)}" aria-label="Pick a date">
+   <span class="lpm-dlab">${esc(dayName(d))} &amp; ${esc(dayName(d2))}</span>
+   <button type="button" class="lpm-dbtn" data-mod-day="1" aria-label="Next day">›</button>
+   <button type="button" class="btn sm lpm-today" data-mod-day="0"${d===t?' disabled':''}>Today</button>
+  </nav>
+  ${A.html}${B.html}
   <p class="lpm-foot"><a href="test-model-mod-recommended.html">Mod Recommended Bets ›</a><a href="test-model-quarter-pace.html">Quarter Pace calculator ›</a><a href="strategies.html">Strategies ›</a></p>
  </section>`}
-// typing a line or price updates that card in place (no re-render, so the box keeps focus)
-function bind(el){el.addEventListener('click',e=>{if(e.target.closest('[data-back-suggested]')){const b=document.querySelector('#lpShow [data-v="picks"]');if(b)b.click()}});
+// typing a line or price updates that card in place (no re-render, so the box keeps focus). rerender: Live Picks' render()
+function bind(el,rerender){RERENDER=rerender||null;
+ el.addEventListener('click',e=>{if(e.target.closest('[data-back-suggested]')){const b=document.querySelector('#lpShow [data-v="picks"]');if(b)b.click();return}
+  const n=e.target.closest('[data-mod-day]');if(n){const k=+n.dataset.modDay;setDay(k===0?today():shift(curDay(),k))}});
+ el.addEventListener('change',e=>{const i=e.target.closest('input[data-mod-date]');if(i&&/^\d{4}-\d{2}-\d{2}$/.test(i.value))setDay(i.value)});
  el.addEventListener('input',e=>{const i=e.target.closest('input[data-q],input[data-l]');if(!i)return;
  const id=i.dataset.q||i.dataset.l;if(i.dataset.q)saveQuote(id,i.value);else saveLine(id,i.value);
  const b=((typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[]).find(b=>b.id===id);if(!b)return;
  const card=[...el.querySelectorAll('[data-b]')].find(c=>c.dataset.b===id);if(!card)return;
  const ln=card.querySelector('input[data-l]').value,q=card.querySelector('input[data-q]').value,v=preVerdict(b,ln,q);
  card.querySelector('.lpm-calc').innerHTML=preTiles(b,ln,q);const side=card.querySelector('.lpm-side');if(side)side.textContent=b.bet+(String(ln).trim()!==''?' '+ln:'');
- const pl=card.querySelector('[data-plan]');if(pl)pl.textContent=ModRecommendedBets.limitPlan(Object.assign({},b,atLine(b,ln),{quoted:qv(q)})).instruction+' Edge = breakeven − price.';
+ const pl=card.querySelector('[data-plan]');if(pl)pl.textContent=planTxt(b,ln,q);
  const o=card.querySelector('[data-v]');if(o){o.textContent=v.label;o.className='lpm-v '+v.cls}})}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
 const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l]'));
-return{isMod,render,bind,judge,typing,atLine,preVerdict,TH}})();
+return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,TH}})();
 if(typeof module!=='undefined')module.exports={MODP};

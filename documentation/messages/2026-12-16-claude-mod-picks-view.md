@@ -21,3 +21,10 @@ Wesley asked to type the actual total line next to the Robinhood price. Each pre
 
 ## Also (UI fit pass, same day)
 `css/23-fit.css`: full-width pages, smaller headings. Cards now use `overflow:clip` instead of `overflow:hidden` (the hidden version from 21-no-overlap.css stopped every sticky header and sidebar inside cards from sticking, and pushed the profile card headers down over their charts). League Standings now sits in a card.
+
+## Update: dated Mod picks and card cleanup (Claude, 2026-12-16)
+- Mod picks now pages through dates (prev / date / next / Today, default today). Each page shows the chosen day and the next day.
+- Quarter Pace lists every NBA game on those days: upcoming (pregame total, checks to come), live (break checks), final (saved snapshots).
+- Pregame cards show `LISTED_BETS` whose `date` equals that page's day, so future-dated bets you add appear on their own date.
+- Pregame card layout only: line + Robinhood ask + action on one row, model numbers (True %, take, breakeven, limit bid, edge at bid / ask) in one stat strip. Your `verdict()` / `limitPlan()` logic is unchanged.
+- test/mod-picks.test.js now expects your new labels (ENTER ASK, TAKE ASK).

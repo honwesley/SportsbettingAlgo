@@ -1,7 +1,7 @@
 // Live Picks "Mod picks" view (js/pages/picks-mod.js): mod-only, Quarter Pace at breaks, listed pregame Mod bets.
 const assert=require('assert');
 const mem={};global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v)}};
-global.GL={today:()=>'2026-12-16',name:t=>t.abbr,status:()=>'Halftime',
+global.GL={today:()=>'2026-12-16',shiftDay:(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10),fetchDay:()=>new Promise(()=>{}),name:t=>t.abbr,status:()=>'Halftime',
  amP:v=>{const x=+v;return !isFinite(x)||!x?NaN:x<0?-x/(-x+100):100/(x+100)}};
 global.QuarterPace=require('../js/core/quarter-pace.js');
 global.ModRecommendedBets=require('../wesley-tests/mod-recommended-bets/model.js');
@@ -35,8 +35,18 @@ assert.ok(/Under 236\.5/.test(h2)&&/Next check: <b>End of Q3/.test(h2),'kept sna
 // pregame: line + price both needed; True % moves with the line when the bet carries its reference line
 const B={bet:'Under',truePct:52,takeMax:48,breakevenMax:50,line:220};
 assert.strictEqual(MODP.preVerdict(B,'',47).label,'ENTER LINE');
-assert.strictEqual(MODP.preVerdict(B,'220','').label,'ENTER PRICE');
-assert.strictEqual(MODP.preVerdict(B,'220',47).label,'PAPER TAKE');
+assert.strictEqual(MODP.preVerdict(B,'220','').label,'ENTER ASK');
+assert.strictEqual(MODP.preVerdict(B,'220',47).label,'TAKE ASK');
 assert.ok(MODP.atLine(B,'223').truePct>52&&MODP.atLine({...B,bet:'Over'},'223').truePct<52,'better line for the side raises True %');
 assert.strictEqual(MODP.atLine({...B,line:undefined},'223').truePct,52,'no reference line: True % as listed');
+// dates: default today, each page shows the day and the next; other days list their own bets
+assert.ok(/data-day="2026-12-16"/.test(html)&&/data-day="2026-12-17"/.test(html),'today and tomorrow shown');
+assert.ok(/★<\/span>MOD/.test(html)&&!/lpm-star/.test(html),'star inside the MOD badge only');
+MODP.setDay('2026-12-20');const h3=MODP.render([],{nba:[]},S);
+assert.ok(/data-day="2026-12-20"/.test(h3)&&/data-day="2026-12-21"/.test(h3)&&!/MIA @ MEM/.test(h3),'other date: its own bets only');
+assert.ok(/Loading the NBA schedule/.test(h3),'future slate loads from the feed');
+MODP.setDay('2026-12-16');assert.strictEqual(MODP.curDay(),'2026-12-16');
+// every scheduled game is on the Quarter Pace list, not only live ones
+const h4=MODP.render([],{nba:[{id:'9',st:'pre',a:{abbr:'LAL'},h:{abbr:'MIN'},o:{tot:224.5}}]},S);
+assert.ok(/lpm-slate/.test(h4)&&/Pregame total <b>224\.5/.test(h4),'upcoming game listed for pace');
 console.log('mod-picks ok');
