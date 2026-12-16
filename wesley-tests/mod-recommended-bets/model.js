@@ -7,8 +7,10 @@
 // Strength true% from last-15-years closing totals (data only 2016-2026, 11 seasons;
 // 2026 partial in reality): top-top Under 53.5% n=1084, bottom-home-top Over 55.1% n=799,
 // top-home-bottom weak Over 52.2% n=732. Breakeven=true%-2, paper take=breakeven-2. Paper/discovery.
+// an empty price box is no price (Number('') is 0, which read as a take)
+function num(v){return String(v==null?'':v).trim()===''?NaN:Number(v);}
 function verdict(bet){
-  var q=Number(bet.quoted), take=Number(bet.takeMax), be=Number(bet.breakevenMax);
+  var q=num(bet.quoted), take=Number(bet.takeMax), be=Number(bet.breakevenMax);
   if(!isFinite(q)) return {label:'ENTER ASK',cls:'flat',edge:null};
   if(q<=take) return {label:'TAKE ASK',cls:'good',edge:be-q};
   if(q<=be) return {label:'LIMIT BID',cls:'flat',edge:be-q};
@@ -16,7 +18,7 @@ function verdict(bet){
 }
 // Limit-order overlay: suggested bid = paper take - 2c, floored. Edge = breakeven - price.
 function limitPlan(bet){
-  var ask=Number(bet.quoted),take=Number(bet.takeMax),be=Number(bet.breakevenMax),bid=Math.floor(take-2);
+  var ask=num(bet.quoted),take=Number(bet.takeMax),be=Number(bet.breakevenMax),bid=Math.floor(take-2);
   var edgeBid=be-bid,edgeAsk=isFinite(ask)?be-ask:null,action,instruction;
   if(!isFinite(ask)){action='LIMIT BID '+bid+'\u00a2';instruction='Set limit bid '+bid+'\u00a2 early. If no fill, recheck closing total before tipoff.';}
   else if(ask<=take){action='TAKE ASK';instruction='Ask qualifies. Optional limit bid '+bid+'\u00a2 for better fill; log actual fill only.';}

@@ -1,31 +1,47 @@
 #!/usr/bin/env node
-// Verify quarter breaks from recorder LiveOdds archive and log Quarter Pace snapshots.
+// Quarter Pace watcher: finds quarter breaks in the recorder's LiveOdds archive and logs a Quarter Pace snapshot at each one.
 // Usage:
-//   node model/intra-game/quarter-break-check.js          one check
-//   node model/intra-game/quarter-break-check.js --watch  poll every 30s, log each break once
-// Reads LiveOdds/YYYY-MM-DD.jsonl written by tools/record-picks.js. Paper only.
+//   node model/intra-game/quarter-break-check.js             one check of today (PT)
+//   node model/intra-game/quarter-break-check.js --watch     poll every 30s, log each break once (run-quarter-pace-watch.command)
+//   node model/intra-game/quarter-break-check.js --backfill  rebuild the dataset for every day in LiveOdds/ (plain and .gz)
+// Reads LiveOdds/YYYY-MM-DD.jsonl (today) and .jsonl.gz (finished days) written by tools/record-picks.js. Paper only.
+//
+// THE DATA (what the pace model trains and forward-tests on):
+//   model/intra-game/quarter-pace-data/YYYY-MM-DD.jsonl   one line per game per break (endQ1, halftime, endQ3)
+//                                                         plus one {type:"final"} line per game when it ends
+//   model/intra-game/forward-log-YYYY-MM-DD.md            the same breaks, human-readable
+//   model/intra-game/.quarter-pace-watch-YYYY-MM-DD.json  only "already logged" flags, not data (gitignored)
+//
+// A break is CLEAN only if the recorder saw it: a row at "End of ..."/"Halftime", or the next quarter's first row
+// came within 25 minutes of the quarter's last row (the recorder writes on every score/price change). If the recorder had a gap across the break,
+// the break is logged with clean:false and NO fair total or verdict, because the score would include later points.
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const { fairLiveTotal } = require('../../js/core/quarter-pace.js');
 const ROOT = path.join(__dirname, '..', '..');
+const LIVE = path.join(ROOT, 'LiveOdds');
+const DATA = path.join(__dirname, 'quarter-pace-data');
 const WATCH = process.argv.includes('--watch');
-const TEAMS = [
-  { key: 'SA@CLE', away: /Spurs|San Antonio/i, home: /Cavaliers|Cleveland/i, closing: 225.5 },
-  { key: 'DEN@POR', away: /Nuggets|Denver/i, home: /Trail Blazers|Portland/i, closing: 231.5 },
-];
+const BACKFILL = process.argv.includes('--backfill');
+const STAGES = [{ k: 1, stage: 'endQ1', threshold: 7 }, { k: 2, stage: 'halftime', threshold: 5 }, { k: 3, stage: 'endQ3', threshold: 4 }];
+const MAX_PRICE_PCT = 80;
+
 function ptDate() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 }
-function readRows(date) {
-  const file = path.join(ROOT, 'LiveOdds', date + '.jsonl');
-  if (!fs.existsSync(file)) return { file, rows: [] };
+function readDay(date) { // today's plain file and/or the packed .gz (a day can briefly have both after a restart)
   const rows = [];
-  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
-    if (!line.trim()) continue;
-    try { rows.push(JSON.parse(line)); } catch (_) {}
+  for (const f of [date + '.jsonl.gz', date + '.jsonl']) {
+    const p = path.join(LIVE, f);
+    if (!fs.existsSync(p)) continue;
+    let txt = '';
+    try { const b = fs.readFileSync(p); txt = (f.endsWith('.gz') ? zlib.gunzipSync(b) : b).toString(); } catch (e) { console.log('could not read ' + f + ': ' + e.message); continue; }
+    for (const line of txt.split('\n')) { if (!line.trim()) continue; try { rows.push(JSON.parse(line)); } catch (_) {} }
   }
-  return { file, rows };
+  rows.sort((a, b) => String(a.t).localeCompare(String(b.t)));
+  return rows;
 }
 function americanToPct(x) {
   const v = Number(x);
@@ -34,108 +50,134 @@ function americanToPct(x) {
 }
 const fmt = (x, d = 2) => Number.isFinite(Number(x)) ? Number(x).toFixed(d) : 'n/a';
 const signed = (x, d = 2) => Number.isFinite(Number(x)) ? (Number(x) >= 0 ? '+' : '') + Number(x).toFixed(d) : 'n/a';
-function statePath(date) { return path.join(__dirname, '.quarter-pace-watch-' + date + '.json'); }
+const round = (x, d = 2) => Number.isFinite(x) ? Math.round(x * 10 ** d) / 10 ** d : null;
+const statePath = date => path.join(__dirname, '.quarter-pace-watch-' + date + '.json');
 function loadState(date) { try { return JSON.parse(fs.readFileSync(statePath(date), 'utf8')); } catch (_) { return {}; } }
 function saveState(date, s) { fs.writeFileSync(statePath(date), JSON.stringify(s, null, 2) + '\n'); }
-function appendLog(date, text) {
-  fs.appendFileSync(path.join(__dirname, 'forward-log-' + date + '.md'), text);
-}
-function analyzeGame(spec, rows) {
-  const gameRows = spec.rows || rows.filter(r => r.sp === 'nba' && spec.away.test(r.away || '') && spec.home.test(r.home || ''));
-  if (!gameRows.length) return { spec, found: false };
-  const first = gameRows[0];
-  const latest = gameRows[gameRows.length - 1];
-  const closing = Number(first.pre && first.pre.tot) || spec.closing;
-  const spread = Number(first.pre && first.pre.sp_h);
-  const breaks = [];
-  const firstAtPeriod = p => gameRows.find(r => Number(r.per) >= p);
-  const halftime = gameRows.find(r => /halftime/i.test(r.clk || '')) || firstAtPeriod(3);
-  const candidates = [
-    { stage: 'endQ1', row: firstAtPeriod(2), threshold: 7 },
-    { stage: 'halftime', row: halftime, threshold: 5 },
-    { stage: 'endQ3', row: firstAtPeriod(4), threshold: 4 },
-  ];
-  let prevCum = 0;
+
+// every break of one game, from that game's rows in time order
+function analyzeGame(gameRows) {
+  const live = gameRows.filter(r => r.type !== 'final');
+  const fin = gameRows.find(r => r.type === 'final');
+  if (!live.length) return null;
+  const pre = (live.find(r => r.pre) || {}).pre || {};
+  const closing = Number(pre.tot), spread = Number(pre.sp_h);
+  const g = { gid: live[0].gid, key: live[0].away + ' @ ' + live[0].home, away: live[0].away, home: live[0].home, closing, spread, latest: live[live.length - 1], final: fin || null, breaks: [] };
+  let prevCum = 0, exact = true;
   const quarterTotals = [];
-  for (const c of candidates) {
-    if (!c.row) { breaks.push({ ...c, reached: false }); continue; }
-    const cum = Number(c.row.as) + Number(c.row.hs);
-    const qTotal = cum - prevCum;
+  for (const s of STAGES) {
+    // the recorder writes a row on every score or price change, so while it is running the last row of quarter k
+    // holds the score and the line at the break. A long silence across the break means it was not running.
+    const before = live.filter(r => Number(r.per) === s.k).pop();
+    const after = live.find(r => Number(r.per) > s.k);
+    const atBreak = !!before && /end of|halftime/i.test(before.clk || '');
+    if (!atBreak && !after) { g.breaks.push({ ...s, reached: false }); continue; }
+    const gapMin = before && after ? (Date.parse(after.t) - Date.parse(before.t)) / 6e4 : NaN;
+    const cumOf = r => Number(r.as) + Number(r.hs);
+    const clean = !!before && (atBreak || gapMin <= 25);
+    const row = clean ? before : after; // unclean: score already includes points from the next quarter
+    const cum = cumOf(row);
+    if (!clean) exact = false;
+    const qTotal = exact ? cum - prevCum : NaN;
     quarterTotals.push(qTotal);
     prevCum = cum;
-    const live = Number(c.row.tot);
-    let calc = null;
-    if (Number.isFinite(live)) {
-      calc = fairLiveTotal({
-        closingTotal: closing,
-        q1Total: quarterTotals[0], q2Total: quarterTotals[1], q3Total: quarterTotals[2],
-        margin: Math.abs(Number(c.row.hs) - Number(c.row.as)),
-        spreadHome: spread, liveTotal: live,
-      });
-    }
-    breaks.push({ ...c, reached: true, cum, qTotal, quarterTotals: quarterTotals.slice(), live, calc });
+    const b = { ...s, reached: true, clean, gapMin: round(gapMin, 1), row, cum, quarterTotals: quarterTotals.slice(), exact,
+      live: Number(row.tot), margin: Math.abs(Number(row.hs) - Number(row.as)), calc: null };
+    if (clean && Number.isFinite(b.live) && Number.isFinite(closing)) {
+      // a missed earlier break leaves the quarter split unknown; spread banked points evenly (pace carry is ~0 anyway)
+      const qs = exact ? quarterTotals : Array(s.k).fill(cum / s.k);
+      b.calc = fairLiveTotal({ closingTotal: closing, q1Total: qs[0], q2Total: qs[1], q3Total: qs[2], margin: b.margin, spreadHome: spread, liveTotal: b.live });
+      const side = b.calc.edgePoints >= s.threshold ? 'OVER' : b.calc.edgePoints <= -s.threshold ? 'UNDER' : 'PASS';
+      const price = side === 'OVER' ? americanToPct(row.ov) : side === 'UNDER' ? americanToPct(row.un) : NaN;
+      b.side = side;
+      b.verdict = side === 'PASS' ? 'PASS' : Number.isFinite(price) && price <= MAX_PRICE_PCT ? side + ' PAPER' : side + ' LEAN, PRICE FAIL';
+    } else b.verdict = clean ? 'NO LINE' : Number.isFinite(gapMin) ? 'MISSED (recorder gap ' + fmt(gapMin, 0) + ' min)' : 'MISSED (recorder was not running)';
+    g.breaks.push(b);
   }
-  return { spec, found: true, first, latest, closing, spread, breaks };
+  return g;
 }
-function render(date, result, state) {
-  const out = [];
-  out.push('QUARTER BREAK CHECK ' + date + ' ' + new Date().toISOString());
-  if (!result.found) { out.push(result.spec.key + ': not found in LiveOdds yet'); return out.join('\n'); }
-  const l = result.latest;
-  out.push(result.spec.key + ' latest: per=' + l.per + ' clk=' + (l.clk || '') + ' score=' + l.as + '-' + l.hs +
-    ' liveTot=' + (l.tot || 'n/a') + ' ov=' + (l.ov || 'n/a') + ' un=' + (l.un || 'n/a') +
-    ' closing=' + fmt(result.closing, 1) + ' spreadHome=' + fmt(result.spread, 1));
-  for (const b of result.breaks) {
+function dataRow(date, g, b) {
+  return { type: 'break', logged: new Date().toISOString(), date, gid: g.gid, game: g.key, stage: b.stage, clean: b.clean, gap_min: b.gapMin,
+    at: b.row.t, per: b.row.per, clk: b.row.clk, away_score: Number(b.row.as), home_score: Number(b.row.hs), banked: b.cum,
+    quarter_totals: b.exact ? b.quarterTotals : null, margin: b.margin, closing_total: Number.isFinite(g.closing) ? g.closing : null,
+    spread_home: Number.isFinite(g.spread) ? g.spread : null, live_total: Number.isFinite(b.live) ? b.live : null,
+    over_american: b.row.ov ?? null, under_american: b.row.un ?? null, over_pct: round(americanToPct(b.row.ov), 1), under_pct: round(americanToPct(b.row.un), 1),
+    fair_total: b.calc ? round(b.calc.fairTotal) : null, edge_points: b.calc ? round(b.calc.edgePoints) : null,
+    over_prob: b.calc ? round(b.calc.overProb, 4) : null, verdict: b.verdict, src: b.row.src || null };
+}
+function render(date, g) {
+  const out = [], l = g.latest;
+  out.push(g.key + ' latest: per=' + l.per + ' clk=' + (l.clk || '') + ' score=' + l.as + '-' + l.hs + ' liveTot=' + (l.tot || 'n/a') +
+    ' closing=' + fmt(g.closing, 1) + ' spreadHome=' + fmt(g.spread, 1) + (g.final ? ' FINAL ' + g.final.as + '-' + g.final.hs : ''));
+  for (const b of g.breaks) {
     if (!b.reached) { out.push('  ' + b.stage + ': not reached yet'); continue; }
-    const r = b.row;
-    out.push('  ' + b.stage + ': reached score=' + r.as + '-' + r.hs + ' cum=' + b.cum +
-      ' quarterTotals=' + b.quarterTotals.join('/') + ' liveTot=' + fmt(b.live, 1) +
-      ' ovPct=' + fmt(americanToPct(r.ov), 1) + ' unPct=' + fmt(americanToPct(r.un), 1));
-    if (b.calc) {
-      const side = b.calc.edgePoints >= b.threshold ? 'OVER' : b.calc.edgePoints <= -b.threshold ? 'UNDER' : 'PASS';
-      out.push('    fair=' + fmt(b.calc.fairTotal) + ' edge=' + signed(b.calc.edgePoints) +
-        ' overProb=' + fmt(100 * b.calc.overProb, 1) + '% underProb=' + fmt(100 * b.calc.underProb, 1) + '% verdict=' + side);
-      const key = result.spec.key + ':' + b.stage;
-      if (WATCH && !state[key]) {
-        appendLog(date, '\n### Auto-logged ' + new Date().toISOString() + ' — ' + result.spec.key + ' ' + b.stage + '\n' +
-          '- Score: ' + r.as + '-' + r.hs + '  Quarter totals: ' + b.quarterTotals.join('/') + '\n' +
-          '- Closing total: ' + fmt(result.closing, 1) + '  Live total: ' + fmt(b.live, 1) + '\n' +
-          '- Over/Under American: ' + (r.ov || 'n/a') + ' / ' + (r.un || 'n/a') + '\n' +
-          '- Fair total: ' + fmt(b.calc.fairTotal) + '  Edge points: ' + signed(b.calc.edgePoints) + '\n' +
-          '- Over prob: ' + fmt(100 * b.calc.overProb, 1) + '%  Under prob: ' + fmt(100 * b.calc.underProb, 1) + '%\n' +
-          '- Verdict: ' + side + ' (paper only; Robinhood price still needed)\n');
-        state[key] = true;
-        out.push('    logged to forward-log-' + date + '.md');
-      }
-    }
+    out.push('  ' + b.stage + ': ' + (b.clean ? 'clean' : 'NOT CLEAN') + ' score=' + b.row.as + '-' + b.row.hs + ' banked=' + b.cum +
+      (b.exact ? ' quarterTotals=' + b.quarterTotals.join('/') : '') + ' liveTot=' + fmt(b.live, 1) +
+      ' ovPct=' + fmt(americanToPct(b.row.ov), 1) + ' unPct=' + fmt(americanToPct(b.row.un), 1));
+    if (b.calc) out.push('    fair=' + fmt(b.calc.fairTotal) + ' edge=' + signed(b.calc.edgePoints) + ' overProb=' + fmt(100 * b.calc.overProb, 1) + '% verdict=' + b.verdict);
+    else out.push('    ' + b.verdict);
   }
   return out.join('\n');
 }
-function checkOnce() {
-  const date = ptDate();
-  const { file, rows } = readRows(date);
-  const state = loadState(date);
-  console.log('LiveOdds file: ' + file + ' rows=' + rows.length);
-  if (process.argv.includes('--tonight')) {
-    for (const spec of TEAMS) console.log(render(date, analyzeGame(spec, rows), state));
-  } else {
-    const byGame = new Map();
-    for (const r of rows.filter(x => x.sp === 'nba' && x.away && x.home)) {
-      const k = r.gid || (r.away + '@' + r.home);
-      if (!byGame.has(k)) byGame.set(k, []);
-      byGame.get(k).push(r);
-    }
-    if (!byGame.size) console.log('No NBA games in LiveOdds yet');
-    for (const gameRows of byGame.values()) {
-      const first = gameRows[0];
-      const spec = { key: first.away + ' @ ' + first.home, rows: gameRows, closing: Number(first.pre && first.pre.tot) };
-      console.log(render(date, analyzeGame(spec, rows), state));
-    }
-  }
-  if (WATCH) saveState(date, state);
+function mdEntry(g, b) {
+  const r = b.row;
+  return '\n### Auto-logged ' + new Date().toISOString() + ' — ' + g.key + ' ' + b.stage + (b.clean ? '' : ' (NOT CLEAN)') + '\n' +
+    '- Score: ' + r.as + '-' + r.hs + '  Banked: ' + b.cum + (b.exact ? '  Quarter totals: ' + b.quarterTotals.join('/') : '  Quarter split unknown (missed break)') + '\n' +
+    '- Closing total: ' + fmt(g.closing, 1) + '  Live total: ' + fmt(b.live, 1) + '\n' +
+    '- Over/Under American: ' + (r.ov || 'n/a') + ' / ' + (r.un || 'n/a') + '\n' +
+    (b.calc ? '- Fair total: ' + fmt(b.calc.fairTotal) + '  Edge points: ' + signed(b.calc.edgePoints) + '\n' +
+      '- Over prob: ' + fmt(100 * b.calc.overProb, 1) + '%  Under prob: ' + fmt(100 * b.calc.underProb, 1) + '%\n' : '') +
+    '- Verdict: ' + b.verdict + ' (paper only; check the Robinhood price)\n';
 }
-checkOnce();
-if (WATCH) {
-  console.log('\nWatching every 30s. Ctrl+C stops. Recorder must stay running in its own Terminal.');
-  setInterval(checkOnce, 30000);
+function nbaGames(rows) {
+  const byGame = new Map();
+  for (const r of rows.filter(x => x.sp === 'nba' && x.gid)) { if (!byGame.has(r.gid)) byGame.set(r.gid, []); byGame.get(r.gid).push(r); }
+  return [...byGame.values()].map(analyzeGame).filter(Boolean);
+}
+function checkOnce(date = ptDate(), { log = true } = {}) {
+  const rows = readDay(date), state = loadState(date), games = nbaGames(rows), add = [];
+  if (log) console.log('\nQUARTER BREAK CHECK ' + date + ' ' + new Date().toISOString() + '  LiveOdds rows=' + rows.length);
+  if (log && !games.length) console.log('No NBA games in LiveOdds yet');
+  for (const g of games) {
+    if (log) console.log(render(date, g));
+    for (const b of g.breaks) {
+      const key = g.gid + ':' + b.stage;
+      if (!b.reached || state[key]) continue;
+      state[key] = true; add.push(dataRow(date, g, b));
+      if (WATCH) fs.appendFileSync(path.join(__dirname, 'forward-log-' + date + '.md'), mdEntry(g, b));
+    }
+    if (g.final && !state[g.gid + ':final']) { state[g.gid + ':final'] = true;
+      add.push({ type: 'final', logged: new Date().toISOString(), date, gid: g.gid, game: g.key, away_score: g.final.as, home_score: g.final.hs, total: g.final.as + g.final.hs }); }
+  }
+  // stalled recorder: games in progress but nothing written for 10+ minutes
+  const liveNow = games.filter(g => !g.final), newest = rows.length ? Date.parse(rows[rows.length - 1].t) : NaN;
+  if (log && liveNow.length && Date.now() - newest > 10 * 6e4 && date === ptDate())
+    console.log('WARNING: recorder has written nothing for ' + Math.round((Date.now() - newest) / 6e4) + ' min while ' + liveNow.length +
+      ' NBA game(s) are unfinished. Check the recorder Terminal and that the Mac is awake (lid open, plugged in).');
+  if (add.length) { fs.mkdirSync(DATA, { recursive: true }); fs.appendFileSync(path.join(DATA, date + '.jsonl'), add.map(r => JSON.stringify(r)).join('\n') + '\n');
+    if (log) console.log('logged ' + add.length + ' row(s) to model/intra-game/quarter-pace-data/' + date + '.jsonl'); }
+  if (WATCH || BACKFILL) saveState(date, state);
+  return add;
+}
+
+if (BACKFILL) {
+  const days = [...new Set(fs.readdirSync(LIVE).map(n => (/^(\d{4}-\d{2}-\d{2})\.jsonl(\.gz)?$/.exec(n) || [])[1]).filter(Boolean))].sort();
+  for (const d of days) { // rebuild from scratch: drop that day's dataset and flags (forward-log .md files are left alone)
+    try { fs.unlinkSync(path.join(DATA, d + '.jsonl')); } catch (_) {}
+    try { fs.unlinkSync(statePath(d)); } catch (_) {}
+    const rows = checkOnce(d, { log: false });
+    const br = rows.filter(r => r.type === 'break');
+    console.log(d + ': ' + br.length + ' breaks (' + br.filter(r => r.clean).length + ' clean), ' + rows.filter(r => r.type === 'final').length + ' finals');
+  }
+} else {
+  checkOnce();
+  if (WATCH) {
+    console.log('\nWatching every 30s. Ctrl+C stops. Recorder must stay running in its own Terminal.');
+    let day = ptDate();
+    setInterval(() => {
+      const now = ptDate();
+      if (now !== day) { checkOnce(day, { log: false }); day = now; } // finish yesterday's late games (finals) before switching
+      try { checkOnce(); } catch (e) { console.log('check failed: ' + e.message); }
+    }, 30000);
+  }
 }

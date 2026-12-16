@@ -39,3 +39,16 @@ node model/intra-game/analyze-blowout.js
 ```
 Outputs `quarters.csv` + bucket table. Verdict per hypothesis in report;
 Confirmed only via threshold/live-price test later, paper only.
+
+## Quarter Pace recorder data (audited 2026-12-16)
+Two things run full time: the odds recorder (`run-live-odds-recorder.command` → `tools/record-picks.js`, writes
+`LiveOdds/YYYY-MM-DD.jsonl`, packed to `.jsonl.gz` after midnight PT) and the Quarter Pace watcher
+(`run-quarter-pace-watch.command` → `quarter-break-check.js --watch`, reads LiveOdds every 30s).
+- **The dataset:** `model/intra-game/quarter-pace-data/YYYY-MM-DD.jsonl`, one line per game per break (endQ1,
+  halftime, endQ3: score, banked points, quarter totals, live total and prices, closing total, spread, fair
+  total, edge, verdict, `clean` flag) plus a `final` line per game. Human log: `forward-log-YYYY-MM-DD.md`.
+- `.quarter-pace-watch-*.json` are only "already logged" flags (gitignored), not data.
+- Rebuild everything from the archive at any time: `node model/intra-game/quarter-break-check.js --backfill`.
+- A break counts only if the recorder was running across it (`clean:true`). Before the 2026-12-16 fix, a 63-minute
+  recorder gap during SA@CLE made the watcher log a fake halftime (fair 280.8, OVER at 100%); unclean breaks now get
+  no fair total or verdict. Model/forward test: `model/combined/` (see its README).

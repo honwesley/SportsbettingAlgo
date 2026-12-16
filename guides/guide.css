@@ -69,3 +69,12 @@ h1{font-size:clamp(28px,3.2vw,42px)}
 .sec>h3,.sec h3{font-size:18px}
 .fact b{font-size:24px}
 .facts{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+/* UI pass (2026-12-16): on phones the header is two short rows: Home / The Lab, then the guide tabs scrolling sideways */
+@media(max-width:600px){
+ .top{gap:8px;padding:8px 12px;flex-wrap:wrap!important}
+ .top .tabs{flex:1 1 100%;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 12px}
+ .top .tabs::-webkit-scrollbar{display:none}
+ .top .tabs a{flex:none}
+ .top .tabs{order:3}
+ .top .sa-premium-badge{order:2;margin-left:auto}
+}

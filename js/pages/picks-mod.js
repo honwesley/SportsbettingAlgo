@@ -105,7 +105,7 @@ function atLine(b,line){const L=parseFloat(line),R=+b.line,p0=+b.truePct/100;
  const under=/under/i.test(b.bet),z=ninv(p0)+(under?1:-1)*(L-R)/(b.sd||SD_TOTAL),t=ncdf(z)*100,r=v=>Math.round(v*10)/10;
  return{truePct:r(t),takeMax:r(t-(+b.truePct-+b.takeMax)),breakevenMax:r(t-(+b.truePct-+b.breakevenMax)),moved:L!==R}}
 // A limit more than FILL_GAP cents under the ask is unlikely to fill, so the card says WAIT instead of suggesting it.
-const FILL_GAP=3;
+const FILL_GAP=0.75;
 // Suggested limit: 1¢ above the current Robinhood bid, never above the paper take price (Muse's cap).
 // Without a bid typed it falls back to Muse's limitPlan() bid (take − 2).
 function suggest(b,line,q,bid){const A=atLine(b,line),p=ModRecommendedBets.limitPlan(Object.assign({},b,A,{quoted:qv(q)})),bd=parseFloat(qv(bid));
@@ -185,8 +185,8 @@ function dayGames(d,games){if(d===today())return games.nba||[];
  if(!LOADING[d]&&typeof GL.fetchDay==='function'){LOADING[d]=1;GL.fetchDay('nba',d).then(r=>{DAYS[d]=(r&&r.games)||[]}).catch(()=>{DAYS[d]=[]}).finally(()=>{delete LOADING[d];if(RERENDER&&DAYS[d])RERENDER()})}
  return null}
 function dayName(d){const t=today();if(d===t)return'Today';if(d===shift(t,1))return'Tomorrow';if(d===shift(t,-1))return'Yesterday';
- const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
-const longDay=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})};
+ const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd,12)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})}
+const longDay=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd,12)).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'})};
 
 // a scheduled or finished game on the Quarter Pace list (live ones use liveCard)
 function slateCard(g,d,store,S){const st=g.st||'pre',fin=st==='post',open=d===today();

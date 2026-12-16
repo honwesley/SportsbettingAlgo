@@ -18,3 +18,6 @@ data/
 
 # personal release plan spreadsheet (kept on this Mac, not published)
 Release plan*.xlsx
+
+# Quarter Pace watcher flags (which breaks were already logged; not data)
+model/intra-game/.quarter-pace-watch-*.json

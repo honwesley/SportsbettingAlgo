@@ -1,0 +1,45 @@
+/* 24-polish.css — site-wide UI pass (Claude, 2026-12-16). Loaded last. Layout and spacing only; no data or logic. */
+
+/* ---------- header: one tidy row on phones ---------- */
+@media(max-width:600px){
+ header.top,.top{flex-wrap:nowrap!important;gap:8px!important;padding-top:8px;padding-bottom:8px}
+ .top .brand{font-size:0;gap:0}
+ .top .brand svg{width:30px;height:30px}
+ .top .hnav{flex:1 1 auto;flex-wrap:nowrap;justify-content:flex-end;gap:6px!important;min-width:0}
+ .top .hnav>a,.top .hnav>button,.top .hnav .icon,.top .hnav .menu-btn{flex:none}
+ .top .hprof{min-height:36px;padding:3px!important;gap:0}
+ .top .hprof .mp-av{width:30px;height:30px}
+}
+@media(max-width:360px){.top .hnav{gap:4px!important}}
+
+/* ---------- game cards (Load a Game, home, calendar) ---------- */
+.gm{align-content:start}
+/* name row: the team name and record stay whole; the city gives way first */
+.gm-n{display:flex;align-items:baseline;min-width:0;overflow:hidden;text-overflow:clip}
+.gm-n>*{flex:none}
+.gm-n small{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm-n .gm-seed{align-self:center;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.gm-n .gm-cup{align-self:center;margin-right:4px}
+/* line rows: no stray "·" left alone at a line start; spacing does the separating */
+.gm-l>span[aria-hidden="true"]{display:none}
+.gm-l{gap:3px 12px;align-items:baseline}
+.gm-l .pre{margin-right:-4px}
+
+
+/* ---------- profile: 11 stat tiles in full rows (P&L takes two) ---------- */
+@media(min-width:1000px){.pf-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1240px){.pf-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* ---------- buttons the browser styled by default ---------- */
+[data-premium-lock],.sa-popup-closebtn{font:600 13px/1 var(--font-text);cursor:pointer}
+[data-premium-lock]{margin-left:8px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+[data-premium-lock]:hover{border-color:var(--bad);color:var(--bad)}
+
+/* ---------- tables: numbers line up, long tables scroll inside their card ---------- */
+td,th{font-variant-numeric:tabular-nums}
+/* phones: the header never breaks into two rows (premium.js allows wrapping; the lab keeps its scoreboard row) */
+@media(max-width:600px){
+ html body:not(.lab-page) header.top{flex-wrap:nowrap!important}
+ html body:not(.lab-page) header.top .hnav{flex-wrap:nowrap}
+ html body.sa-building header.top .brand span{display:none}
+}

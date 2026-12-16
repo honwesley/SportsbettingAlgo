@@ -1,0 +1,498 @@
+[
+ {
+  "id": "H-NBA-001",
+  "name": "Opening totals are soft: prior-weight correction (|c|>=1.5) points the right way",
+  "kind": "total",
+  "close": {
+   "n": 3616,
+   "win": 0.49529867256637167,
+   "lo": 0.47900223541915776,
+   "hi": 0.5115951097135856,
+   "roi110": -0.054429806918745015,
+   "roiRH": -0.047502552756977616,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 585,
+   "win": 0.505982905982906,
+   "lo": 0.46546779348546496,
+   "hi": 0.546498018480347,
+   "roi110": -0.034032634032634075,
+   "roiRH": -0.026955950032873075,
+   "clvN": 585,
+   "clv": 0.7111111111111111,
+   "clvLo": 0.4313937160992638,
+   "clvHi": 0.9908285061229585
+  },
+  "seasonsBeat": "2/11",
+  "verdict": "Real CLV vs open, no proven edge at the close: only bettable at/near the opener"
+ },
+ {
+  "id": "H-NBA-001b",
+  "name": "Literal reading: bet the direction the total moved (open to close), at the close",
+  "kind": "total",
+  "close": {
+   "n": 2649,
+   "win": 0.5115137787844469,
+   "lo": 0.49247803197593687,
+   "hi": 0.530549525592957,
+   "roi110": -0.023473695047874006,
+   "roiRH": -0.016319656183755856,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 0,
+   "win": null,
+   "lo": null,
+   "hi": null,
+   "roi110": null,
+   "roiRH": null,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "seasonsBeat": "1/4",
+  "verdict": "No edge found"
+ },
+ {
+  "id": "H-NBA-011",
+  "name": "Faster expected pace -> Over (|0.3*pace_dev|>=0.5)",
+  "kind": "total",
+  "close": {
+   "n": 7304,
+   "win": 0.49876779846659364,
+   "lo": 0.48730094204605906,
+   "hi": 0.5102346548871283,
+   "roi110": -0.04780693020013944,
+   "roiRH": -0.040831156795012195,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 1523,
+   "win": 0.5187130663164806,
+   "lo": 0.4936189590941524,
+   "hi": 0.5438071735388089,
+   "roi110": -0.009729600668537012,
+   "roiRH": -0.002474872468306526,
+   "clvN": 1523,
+   "clv": 0.4110308601444517,
+   "clvLo": 0.23847373872596386,
+   "clvHi": 0.5835879815629396
+  },
+  "seasonsBeat": "1/11",
+  "verdict": "Real CLV vs open, no proven edge at the close: only bettable at/near the opener"
+ },
+ {
+  "id": "H-NBA-012",
+  "name": "Efficient offenses -> Over (efficiency total 10+ pts off the line)",
+  "kind": "total",
+  "close": {
+   "n": 1333,
+   "win": 0.5078769692423106,
+   "lo": 0.48103853958380305,
+   "hi": 0.5347153989008182,
+   "roi110": -0.03041669508286168,
+   "roiRH": -0.023313520687864228,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 227,
+   "win": 0.6167400881057269,
+   "lo": 0.5534929425753705,
+   "hi": 0.6799872336360833,
+   "roi110": 0.17741289547456945,
+   "roiRH": 0.1860386309725516,
+   "clvN": 227,
+   "clv": 1.3700440528634361,
+   "clvLo": 0.9540558341258287,
+   "clvHi": 1.7860322716010435
+  },
+  "seasonsBeat": "4/11",
+  "verdict": "Real CLV vs open, no proven edge at the close: only bettable at/near the opener"
+ },
+ {
+  "id": "H-NBA-013",
+  "name": "Back-to-back team(s) -> Under",
+  "kind": "total",
+  "close": {
+   "n": 3538,
+   "win": 0.48501978518937255,
+   "lo": 0.46855135676596027,
+   "hi": 0.5014882136127848,
+   "roi110": -0.07405313736574336,
+   "roiRH": -0.06726964386659129,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 817,
+   "win": 0.5006119951040392,
+   "lo": 0.4663261607882395,
+   "hi": 0.5348978294198389,
+   "roi110": -0.04428619116501614,
+   "roiRH": -0.03728462479992475,
+   "clvN": 817,
+   "clv": 0.23623011015911874,
+   "clvLo": -0.019818027901207208,
+   "clvHi": 0.49227824821944466
+  },
+  "seasonsBeat": "0/11",
+  "verdict": "No edge found"
+ },
+ {
+  "id": "H-NBA-014",
+  "name": "Hot recent 3pt shooting regresses -> Under (|0.15*luck3_sum|>=0.5)",
+  "kind": "total",
+  "close": {
+   "n": 3593,
+   "win": 0.5179515725020873,
+   "lo": 0.5016128771172257,
+   "hi": 0.534290267886949,
+   "roi110": -0.011183361586924087,
+   "roiRH": -0.003939283649832006,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 724,
+   "win": 0.5013812154696132,
+   "lo": 0.46495994127011886,
+   "hi": 0.5378024896691076,
+   "roi110": -0.04281767955801105,
+   "roiRH": -0.035805354866128396,
+   "clvN": 724,
+   "clv": 0.2472375690607735,
+   "clvLo": 0.0035319439033721922,
+   "clvHi": 0.4909431942181748
+  },
+  "seasonsBeat": "5/11",
+  "verdict": "Weak CLV vs open, no edge at the close"
+ },
+ {
+  "id": "H-NBA-018",
+  "name": "Missing regulars -> Under (missing_sum>=1.67)  [box-score DNP: not known at the open]",
+  "kind": "total",
+  "close": {
+   "n": 599,
+   "win": 0.46410684474123537,
+   "lo": 0.4241684364992824,
+   "hi": 0.5040452529831884,
+   "roi110": -0.11397784185764154,
+   "roiRH": -0.10748683703608583,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 77,
+   "win": 0.4025974025974026,
+   "lo": 0.2930556345444847,
+   "hi": 0.5121391706503206,
+   "roi110": -0.23140495867768598,
+   "roiRH": -0.22577422577422576,
+   "clvN": 77,
+   "clv": 1.025974025974026,
+   "clvLo": 0.08181425742235526,
+   "clvHi": 1.9701337945256967
+  },
+  "seasonsBeat": "3/10",
+  "verdict": "LEAK: uses who actually sat (box score). Not usable at the open; at the close the market already has it"
+ },
+ {
+  "id": "H-NBA-019",
+  "name": "Tanking team(s) -> Over",
+  "kind": "total",
+  "close": {
+   "n": 1268,
+   "win": 0.527602523659306,
+   "lo": 0.5001233504789434,
+   "hi": 0.5550816968396687,
+   "roi110": 0.007241181531402311,
+   "roiRH": 0.014620237806357659,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 334,
+   "win": 0.562874251497006,
+   "lo": 0.5096766901992766,
+   "hi": 0.6160718127947353,
+   "roi110": 0.07457811649428416,
+   "roiRH": 0.0824504836480884,
+   "clvN": 334,
+   "clv": 0.6167664670658682,
+   "clvLo": 0.25634614008290724,
+   "clvHi": 0.9771867940488292
+  },
+  "seasonsBeat": "7/10",
+  "verdict": "Real CLV vs open, no proven edge at the close: only bettable at/near the opener"
+ },
+ {
+  "id": "H-NBA-023",
+  "name": "Extra rest in playoffs -> Over (both teams 2+ days rest)",
+  "kind": "total",
+  "close": {
+   "n": 334,
+   "win": 0.47604790419161674,
+   "lo": 0.42248625291091174,
+   "hi": 0.5296095554723217,
+   "roi110": -0.0911812738160044,
+   "roiRH": -0.08452326116996779,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 83,
+   "win": 0.43373493975903615,
+   "lo": 0.32711483322234536,
+   "hi": 0.540355046295727,
+   "roi110": -0.171960569550931,
+   "roiRH": -0.16589434661723826,
+   "clvN": 83,
+   "clv": -0.04819277108433735,
+   "clvLo": -0.5950438065958604,
+   "clvHi": 0.4986582644271857
+  },
+  "seasonsBeat": "2/10",
+  "verdict": "No edge found"
+ },
+ {
+  "id": "H-NBA-023s",
+  "name": "Registry version: playoff rest advantage covers (bet the more-rested team)",
+  "kind": "spread",
+  "close": {
+   "n": 100,
+   "win": 0.58,
+   "lo": 0.4832625325946559,
+   "hi": 0.676737467405344,
+   "roi110": 0.10727272727272727,
+   "roiRH": 0.11538461538461539,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 30,
+   "win": 0.5666666666666667,
+   "lo": 0.389341520656837,
+   "hi": 0.7439918126764963,
+   "roi110": 0.08181818181818178,
+   "roiRH": 0.08974358974358965,
+   "clvN": 30,
+   "clv": 0.13333333333333333,
+   "clvLo": -0.4809869121288153,
+   "clvHi": 0.7476535787954819
+  },
+  "seasonsBeat": "4/6",
+  "verdict": "No edge found"
+ },
+ {
+  "id": "H-NBA-108",
+  "name": "Team on 8+ game losing streak covers",
+  "kind": "spread",
+  "close": {
+   "n": 465,
+   "win": 0.5225806451612903,
+   "lo": 0.47718060196758993,
+   "hi": 0.5679806883549907,
+   "roi110": -0.0023460410557184807,
+   "roiRH": 0.004962779156327497,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 136,
+   "win": 0.6029411764705882,
+   "lo": 0.52070715766467,
+   "hi": 0.6851751952765064,
+   "roi110": 0.15106951871657756,
+   "roiRH": 0.15950226244343893,
+   "clvN": 136,
+   "clv": 0.014705882352941176,
+   "clvLo": -0.2702116239365715,
+   "clvHi": 0.29962338864245386
+  },
+  "seasonsBeat": "7/11",
+  "verdict": "No edge found"
+ },
+ {
+  "id": "H-NBA-109",
+  "name": "Fade a team on an 8+ game win streak",
+  "kind": "spread",
+  "close": {
+   "n": 359,
+   "win": 0.5292479108635098,
+   "lo": 0.477614055809924,
+   "hi": 0.5808817659170955,
+   "roi110": 0.010382375284882226,
+   "roiRH": 0.017784443968287943,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 106,
+   "win": 0.5377358490566038,
+   "lo": 0.44282131036264283,
+   "hi": 0.6326503877505647,
+   "roi110": 0.026586620926243518,
+   "roiRH": 0.034107402031930245,
+   "clvN": 106,
+   "clv": -0.02830188679245283,
+   "clvLo": -0.4603907168844895,
+   "clvHi": 0.40378694329958387
+  },
+  "seasonsBeat": "5/10",
+  "verdict": "No edge found"
+ },
+ {
+  "id": "H-NBA-110",
+  "name": "Altitude (DEN/UTA) with visitor on a back-to-back -> Over",
+  "kind": "total",
+  "close": {
+   "n": 157,
+   "win": 0.5031847133757962,
+   "lo": 0.42497378523916673,
+   "hi": 0.5813956415124256,
+   "roi110": -0.039374638100752785,
+   "roiRH": -0.032337089661930433,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 31,
+   "win": 0.5806451612903226,
+   "lo": 0.4069365056160647,
+   "hi": 0.7543538169645805,
+   "roi110": 0.10850439882697946,
+   "roiRH": 0.1166253101736972,
+   "clvN": 31,
+   "clv": -0.4838709677419355,
+   "clvLo": -1.6438534571142385,
+   "clvHi": 0.6761115216303675
+  },
+  "seasonsBeat": "4/10",
+  "verdict": "No edge found"
+ },
+ {
+  "id": "H-NBA-115",
+  "name": "Fitted totals correction (|c|>=2), walk-forward ridge",
+  "kind": "total",
+  "close": {
+   "n": 145,
+   "win": 0.496551724137931,
+   "lo": 0.41516908932806706,
+   "hi": 0.577934358947795,
+   "roi110": -0.052037617554858945,
+   "roiRH": -0.045092838196286546,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 145,
+   "win": 0.5379310344827586,
+   "lo": 0.45678098841605075,
+   "hi": 0.6190810805494664,
+   "roi110": 0.026959247648902805,
+   "roiRH": 0.03448275862068958,
+   "clvN": 145,
+   "clv": 1.1724137931034482,
+   "clvLo": 0.6957965734135784,
+   "clvHi": 1.6490310127933179
+  },
+  "seasonsBeat": "0/1",
+  "verdict": "Real CLV vs open, no proven edge at the close: only bettable at/near the opener"
+ },
+ {
+  "id": "H-NBA-115x",
+  "name": "Same, WITHOUT missing_sum (what you could know at the open)",
+  "kind": "total",
+  "close": {
+   "n": 143,
+   "win": 0.5384615384615384,
+   "lo": 0.4567526419167397,
+   "hi": 0.6201704350063372,
+   "roi110": 0.027972027972027972,
+   "roiRH": 0.035502958579881665,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 142,
+   "win": 0.5704225352112676,
+   "lo": 0.48900255701792517,
+   "hi": 0.6518425134046101,
+   "roi110": 0.08898847631242,
+   "roiRH": 0.09696641386782227,
+   "clvN": 142,
+   "clv": 1.176056338028169,
+   "clvLo": 0.708247138169328,
+   "clvHi": 1.64386553788701
+  },
+  "seasonsBeat": "1/1",
+  "verdict": "Real CLV vs open, no proven edge at the close: only bettable at/near the opener"
+ },
+ {
+  "id": "H-NBA-1153",
+  "name": "Fitted spread correction (|c|>=1), walk-forward ridge",
+  "kind": "spread",
+  "close": {
+   "n": 88,
+   "win": 0.5,
+   "lo": 0.3955316489857509,
+   "hi": 0.6044683510142491,
+   "roi110": -0.045454545454545456,
+   "roiRH": -0.03846153846153857,
+   "clvN": 0,
+   "clv": null,
+   "clvLo": null,
+   "clvHi": null
+  },
+  "open": {
+   "n": 83,
+   "win": 0.5783132530120482,
+   "lo": 0.47207190471163185,
+   "hi": 0.6845546013124645,
+   "roi110": 0.10405257393209197,
+   "roiRH": 0.11214087117701566,
+   "clvN": 83,
+   "clv": 1.1686746987951808,
+   "clvLo": 0.692542231883362,
+   "clvHi": 1.6448071657069998
+  },
+  "seasonsBeat": "0/2",
+  "verdict": "Real CLV vs open, no proven edge at the close: only bettable at/near the opener"
+ }
+]

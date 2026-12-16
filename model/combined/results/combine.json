@@ -1,0 +1,800 @@
+{
+ "stages": {
+  "pre": {
+   "closing total": {
+    "mae": 14.336347975882859,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "HYP (hypotheses ML)": {
+    "mae": 14.33618850344571,
+    "lean2": {
+     "n": 1000,
+     "win": 0.517,
+     "lo": 0.4860275965156077,
+     "hi": 0.5479724034843924,
+     "roi110": -0.013,
+     "roiRH": -0.0057692307692307696,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 214,
+     "win": 0.5373831775700935,
+     "lo": 0.4705792604102531,
+     "hi": 0.6041870947299338,
+     "roi110": 0.025913338997451154,
+     "roiRH": 0.0334291876347951,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "SOT (Strength of Teams)": {
+    "mae": 14.319016078770929,
+    "lean2": {
+     "n": 1644,
+     "win": 0.5498783454987834,
+     "lo": 0.5258289908587961,
+     "hi": 0.5739277001387708,
+     "roi110": 0.04976775049767747,
+     "roiRH": 0.05745835672842973,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 296,
+     "win": 0.5844594594594594,
+     "lo": 0.5283166538074598,
+     "hi": 0.640602265111459,
+     "roi110": 0.11578624078624081,
+     "roiRH": 0.12396049896049885,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "STACK (linear)": {
+    "mae": 14.337335376657663,
+    "lean2": {
+     "n": 1262,
+     "win": 0.5388272583201268,
+     "lo": 0.5113240734748133,
+     "hi": 0.5663304431654402,
+     "roi110": 0.02867022042933291,
+     "roiRH": 0.0362062660002438,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 132,
+     "win": 0.6136363636363636,
+     "lo": 0.53057046418665,
+     "hi": 0.6967022630860773,
+     "roi110": 0.17148760330578516,
+     "roiRH": 0.18006993006993005,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "NN (6-unit net)": {
+    "mae": 14.334428912100613,
+    "lean2": {
+     "n": 1303,
+     "win": 0.5341519570222564,
+     "lo": 0.5070663599776519,
+     "hi": 0.5612375540668608,
+     "roi110": 0.019744645224307557,
+     "roiRH": 0.027215301965877473,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 216,
+     "win": 0.5277777777777778,
+     "lo": 0.4612002052808826,
+     "hi": 0.594355350274673,
+     "roi110": 0.007575757575757528,
+     "roiRH": 0.01495726495726489,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   }
+  },
+  "q1": {
+   "closing total": {
+    "mae": 14.336347975882859,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "pace resets (banked + close share)": {
+    "mae": 12.546067506459949,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "Quarter Pace now (js/core)": {
+    "mae": 12.536920906007703,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "PACE refit": {
+    "mae": 12.531265306192715,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "HYP (hypotheses ML)": {
+    "mae": 14.33618850344571,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "SOT (Strength of Teams)": {
+    "mae": 14.319016078770929,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "STACK (linear)": {
+    "mae": 12.577438988925437,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "NN (6-unit net)": {
+    "mae": 12.594822446048298,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   }
+  },
+  "half": {
+   "closing total": {
+    "mae": 14.336347975882859,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "pace resets (banked + close share)": {
+    "mae": 10.618782299741602,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "Quarter Pace now (js/core)": {
+    "mae": 10.614114489125726,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "PACE refit": {
+    "mae": 10.600658074536415,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "HYP (hypotheses ML)": {
+    "mae": 14.33618850344571,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "SOT (Strength of Teams)": {
+    "mae": 14.319016078770929,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "STACK (linear)": {
+    "mae": 10.62978367264809,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "NN (6-unit net)": {
+    "mae": 10.648785980400534,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   }
+  },
+  "q3": {
+   "closing total": {
+    "mae": 14.336347975882859,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "pace resets (banked + close share)": {
+    "mae": 7.921740417743325,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "Quarter Pace now (js/core)": {
+    "mae": 7.81645791949292,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "PACE refit": {
+    "mae": 7.849531039416695,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "HYP (hypotheses ML)": {
+    "mae": 14.33618850344571,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "SOT (Strength of Teams)": {
+    "mae": 14.319016078770929,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "STACK (linear)": {
+    "mae": 7.883006287713498,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   },
+   "NN (6-unit net)": {
+    "mae": 7.904225407978155,
+    "lean2": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    },
+    "lean3": {
+     "n": 0,
+     "win": null,
+     "lo": null,
+     "hi": null,
+     "roi110": null,
+     "roiRH": null,
+     "clvN": 0,
+     "clv": null,
+     "clvLo": null,
+     "clvHi": null
+    }
+   }
+  }
+ },
+ "forward": {
+  "clean": 14,
+  "leanWins": 6,
+  "leanN": 14
+ }
+}

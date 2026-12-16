@@ -50,10 +50,11 @@ MODP.setDay('2026-12-16');assert.strictEqual(MODP.curDay(),'2026-12-16');
 const h4=MODP.render([],{nba:[{id:'9',st:'pre',a:{abbr:'LAL'},h:{abbr:'MIN'},o:{tot:224.5}}]},S);
 assert.ok(/lpm-slate/.test(h4)&&/Pregame total <b>224\.5/.test(h4),'upcoming game listed for pace');
 // current bid: suggested limit 1¢ over it, capped at the take price; an ask at/under take wins
-assert.strictEqual(MODP.preVerdict(B,'220','',45).label,'LIMIT 46¢');
-assert.strictEqual(MODP.preVerdict(B,'220',50,47.5).label,'LIMIT 48¢','capped at take 48');
+assert.strictEqual(MODP.preVerdict(B,'220','',45).label,'LIMIT 46¢','no ask typed: no fill check');
+assert.strictEqual(MODP.preVerdict(B,'220',48.5,47.5).label,'LIMIT 48¢','capped at take 48');
 assert.strictEqual(MODP.preVerdict(B,'220',52,40).label,'WAIT','limit 41 is 11¢ under the ask: never fills');
-assert.strictEqual(MODP.preVerdict(B,'220',50,46).label,'LIMIT 47¢','3¢ under the ask is close enough');
+assert.strictEqual(MODP.preVerdict(B,'220',50,46).label,'WAIT','3¢ under the ask: more than the 0.75¢ gap');
+assert.strictEqual(MODP.preVerdict(B,'220',48.5,47).label,'LIMIT 48¢','0.5¢ under the ask is close enough');
 assert.strictEqual(MODP.preVerdict(B,'220',52,48).label,'PASS');
 assert.strictEqual(MODP.preVerdict(B,'220',47,45).label,'TAKE ASK');
 assert.ok(/Robinhood line/.test(h4+html)&&/data-bb=/.test(html),'line is the main field, with a bid box');
