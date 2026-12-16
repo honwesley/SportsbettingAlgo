@@ -66,8 +66,8 @@
 .lpm-ph small{display:block;margin-top:3px;font:500 12px/1.4 var(--font-text);color:var(--mute)}
 .lpm-ph>div{min-width:0}
 .lpm-side{flex:none;white-space:nowrap;padding-right:2px;font:700 22px/1 var(--font-num);background:var(--mod-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lpm-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px;align-items:stretch}
-.lpm-tiles>span,.lpm-tiles>label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:8px 9px;border-radius:10px;background:var(--panel);border:1px solid var(--line);min-width:0}
+.lpm-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px;align-items:stretch}
+.lpm-tiles>span:not(.lpm-calc),.lpm-tiles>label,.lpm-calc>span{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:8px 9px;border-radius:10px;background:var(--panel);border:1px solid var(--line);min-width:0}
 .lpm-tiles small{font:600 10px/1.25 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 .lpm-tiles b{font:700 20px/1 var(--font-num)}
 .lpm-tiles .lpm-v{justify-self:start;align-self:flex-start;font-size:11px}

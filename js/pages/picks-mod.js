@@ -75,19 +75,37 @@ function liveCard(o,S){const{x}=o,g=x.g,r=x.r||{};
   ${why?`<p class="lpm-why">${why}</p>`:''}
  </article>`}
 
-// pregame: the listed Mod Recommended Bets, today and later, matched to the NBA scoreboard by team code
-function preCards(games){const L=(typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[],d=today(),Q=quotes();
+// pregame: the listed Mod Recommended Bets, today and later, matched to the NBA scoreboard by team code.
+// You type the total line you're actually being offered and the Robinhood price; the verdict needs both.
+// If the bet carries the line its True % was worked out at (b.line in model.js), True % is moved to your line
+// along a normal curve with the Strength of Teams total SD (18.09 pts, wesley-tests/strength-of-teams), and the
+// take/breakeven caps move with it (same cents below True % as listed). Without b.line, True % stays as listed.
+const LK='sa-mod-lines',SD_TOTAL=18.09;
+function lines(){try{return JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch(e){return{}}}
+function saveLine(id,v){const q=lines();if(String(v).trim()==='')delete q[id];else q[id]=v;try{localStorage.setItem(LK,JSON.stringify(q))}catch(e){}}
+const ncdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+const ninv=p=>{let lo=-8,hi=8;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(ncdf(m)<p)lo=m;else hi=m}return(lo+hi)/2};
+function atLine(b,line){const L=parseFloat(line),R=+b.line,p0=+b.truePct/100;
+ if(!isFinite(L)||!isFinite(R)||!(p0>0&&p0<1))return{truePct:+b.truePct,takeMax:+b.takeMax,breakevenMax:+b.breakevenMax,moved:false};
+ const under=/under/i.test(b.bet),z=ninv(p0)+(under?1:-1)*(L-R)/(b.sd||SD_TOTAL),t=ncdf(z)*100,r=v=>Math.round(v*10)/10;
+ return{truePct:r(t),takeMax:r(t-(+b.truePct-+b.takeMax)),breakevenMax:r(t-(+b.truePct-+b.breakevenMax)),moved:L!==R}}
+function preVerdict(b,line,q){if(String(line??'').trim()==='')return{label:'ENTER LINE',cls:'flat'};
+ const A=atLine(b,line);return ModRecommendedBets.verdict(Object.assign({},b,A,{quoted:qv(q)}))}
+function preTiles(b,line){const A=atLine(b,line);
+ return `<span><small>True %${A.moved?' at your line':''}</small><b>${fx(A.truePct)}%</b></span>
+    <span><small>Paper take ≤</small><b>${fx(A.takeMax)}¢</b></span>
+    <span><small>Breakeven ≤</small><b>${fx(A.breakevenMax)}¢</b></span>`}
+function preCards(games){const L=(typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[],d=today(),Q=quotes(),N=lines();
  return L.filter(b=>String(b.date)>=d).sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(b=>{
   const[aw,hm]=String(b.game).split('@').map(s=>s.trim().toUpperCase());
   const g=(games.nba||[]).find(g=>(g.a.abbr||'').toUpperCase()===aw&&(g.h.abbr||'').toUpperCase()===hm);
-  const q=Q[b.id]??'',v=ModRecommendedBets.verdict(Object.assign({},b,{quoted:qv(q)}));
-  const when=g?GL.status(g):b.date===d?'Today':b.date;
-  return `<article class="lpm-card lpm-pre">
-   <div class="lpm-ph"><div><b class="lpm-game">${esc(b.game)}</b><small>${esc(when)} · ${esc(b.strategy)} · ${esc(b.reason)}</small></div><b class="lpm-side">${esc(b.bet)}</b></div>
+  const q=Q[b.id]??'',ln=N[b.id]??'',v=preVerdict(b,ln,q);
+  const when=g?GL.status(g):b.date===d?'Today':b.date,ph=isFinite(+b.line)?b.line:(g&&g.o&&isFinite(+g.o.tot)?g.o.tot:'224.5');
+  return `<article class="lpm-card lpm-pre" data-b="${esc(b.id)}">
+   <div class="lpm-ph"><div><b class="lpm-game">${esc(b.game)}</b><small>${esc(when)} · ${esc(b.strategy)} · ${esc(b.reason)}</small></div><b class="lpm-side">${esc(b.bet)}${ln!==''?' '+esc(ln):''}</b></div>
    <div class="lpm-tiles">
-    <span><small>True %</small><b>${fx(b.truePct)}%</b></span>
-    <span><small>Paper take ≤</small><b>${esc(b.takeMax)}¢</b></span>
-    <span><small>Breakeven ≤</small><b>${esc(b.breakevenMax)}¢</b></span>
+    <span class="lpm-calc" style="display:contents">${preTiles(b,ln)}</span>
+    <label><small>${esc(b.bet)} line</small><input type="number" inputmode="decimal" step="0.5" min="100" max="350" data-l="${esc(b.id)}" value="${esc(ln)}" placeholder="${esc(ph)}"></label>
     <label><small>Robinhood ¢</small><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-q="${esc(b.id)}" value="${esc(q)}" placeholder="47"></label>
     <span><small>Verdict</small><b class="lpm-v ${v.cls}" data-v="${esc(b.id)}">${esc(v.label)}</b></span>
    </div></article>`})}
@@ -101,15 +119,19 @@ function render(all,games,S){const store=snaps();
    <div class="lpm-counts"><span><b>${takes}</b><small>live take${takes===1?'':'s'}</small></span><span><b>${pre.length}</b><small>pregame</small></span></div></div>
   <h3 class="lpm-sec">Live · Quarter Pace <small>NBA, checked at end of Q1 (7+ pts), halftime (5+) and end of Q3 (4+)</small></h3>
   ${L.length?`<div class="lpm-grid">${L.map(o=>liveCard(o,S)).join('')}</div>`:'<p class="lpm-empty">No NBA games are live right now.</p>'}
-  <h3 class="lpm-sec">Pregame · Strength of Teams &amp; Unidirectional Total <small>enter the Robinhood price for a verdict</small></h3>
+  <h3 class="lpm-sec">Pregame · Strength of Teams &amp; Unidirectional Total <small>enter the total line you're offered and the Robinhood price for a verdict</small></h3>
   ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No listed Mod pregame bets for today or later.</p>'}
   <p class="lpm-foot"><a href="test-model-mod-recommended.html">Mod Recommended Bets ›</a><a href="test-model-quarter-pace.html">Quarter Pace calculator ›</a><a href="strategies.html">Strategies ›</a></p>
  </section>`}
-// typing a price updates that card's verdict in place (no re-render, so the box keeps focus)
-function bind(el){el.addEventListener('input',e=>{const i=e.target.closest('input[data-q]');if(!i)return;saveQuote(i.dataset.q,i.value);
- const b=((typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[]).find(b=>b.id===i.dataset.q);if(!b)return;
- const v=ModRecommendedBets.verdict(Object.assign({},b,{quoted:qv(i.value)}));el.querySelectorAll('[data-v]').forEach(o=>{if(o.dataset.v===b.id){o.textContent=v.label;o.className='lpm-v '+v.cls}})})}
+// typing a line or price updates that card in place (no re-render, so the box keeps focus)
+function bind(el){el.addEventListener('input',e=>{const i=e.target.closest('input[data-q],input[data-l]');if(!i)return;
+ const id=i.dataset.q||i.dataset.l;if(i.dataset.q)saveQuote(id,i.value);else saveLine(id,i.value);
+ const b=((typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[]).find(b=>b.id===id);if(!b)return;
+ const card=[...el.querySelectorAll('[data-b]')].find(c=>c.dataset.b===id);if(!card)return;
+ const ln=card.querySelector('input[data-l]').value,q=card.querySelector('input[data-q]').value,v=preVerdict(b,ln,q);
+ card.querySelector('.lpm-calc').innerHTML=preTiles(b,ln);const side=card.querySelector('.lpm-side');if(side)side.textContent=b.bet+(String(ln).trim()!==''?' '+ln:'');
+ const o=card.querySelector('[data-v]');if(o){o.textContent=v.label;o.className='lpm-v '+v.cls}})}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
-const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q]'));
-return{isMod,render,bind,judge,typing,TH}})();
+const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l]'));
+return{isMod,render,bind,judge,typing,atLine,preVerdict,TH}})();
 if(typeof module!=='undefined')module.exports={MODP};

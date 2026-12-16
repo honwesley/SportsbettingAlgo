@@ -41,9 +41,11 @@ main.qp .qp-verdict{font-size:34px}
 .tm-hero h1,.tm-hero .tm-name{font-size:clamp(24px,2.6vw,34px)}
 
 /* ---------- 3. nothing cut off ---------- */
-/* profile: the card header used to stick under the top bar with a solid background, covering the top of the
-   Running P&L line, the first rows of the P&L table and the Streaks tiles. Plain flow now. */
-.pf-ch{position:static!important;margin-top:0!important;top:auto!important}
+/* sticky fix: 21-no-overlap.css gave these cards overflow:hidden, which turns each card into its own scroll box,
+   so every sticky header/sidebar inside them (Load a Game's league list and toolbar, the league headers, the profile
+   card headers) stopped sticking and instead sat --hh px down inside the card, covering the top of its content
+   (that is what cut off the Running P&L line). overflow:clip still clips but doesn't make a scroll box, so sticky works. */
+.gm,.go-card,.mt-card,.pf-card,.ld,.stat,.lp-g,.sd-c,.card,.panel{overflow:clip}
 .pf-plot{overflow:visible}
 /* wide tables scroll inside their card instead of pushing the page sideways */
 .pf-tw,.pf-t-wrap,.tbl-wrap{max-width:100%;overflow-x:auto}
@@ -56,3 +58,8 @@ main.qp .qp-verdict{font-size:34px}
  .pf-k.hero strong{font-size:28px}
  .tm-name{font-size:26px}
 }
+
+/* League Standings (home page and team pages) was the one section with no card around it, so with full-width pages its
+   heading bar and seasons list ran right against the page edge. Same box as Load a Game now. */
+.sd{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2vw,22px)}
+.sd .sd-h{background:var(--panel);margin-left:calc(-1*clamp(14px,2vw,22px));margin-right:calc(-1*clamp(14px,2vw,22px));padding-left:clamp(14px,2vw,22px);padding-right:clamp(14px,2vw,22px);border-radius:12px 12px 0 0}

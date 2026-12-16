@@ -27,9 +27,16 @@ const html=MODP.render([x],{nba:[{id:'2',a:{abbr:'MIA'},h:{abbr:'MEM'}}]},S);
 assert.ok(/Under 236\.5/.test(html),'under signal shown');
 assert.ok(/PAPER TAKE/.test(html),'take at halftime');
 assert.ok(/MIA @ MEM/.test(html),'pregame listed bet shown');
-assert.ok(/ENTER PRICE/.test(html),'no price typed: no verdict yet');
+assert.ok(/ENTER LINE/.test(html),'no line typed: no verdict yet');
 // the snapshot stays after the break ends
 const x2={...x,r:{state:'in',half:false,period:3,as:60,hs:58},lo:{live:{tot:240,ov:'-110',un:'-110'}}};
 const h2=MODP.render([x2],{nba:[]},S);
 assert.ok(/Under 236\.5/.test(h2)&&/Next check: <b>End of Q3/.test(h2),'kept snapshot, next check');
+// pregame: line + price both needed; True % moves with the line when the bet carries its reference line
+const B={bet:'Under',truePct:52,takeMax:48,breakevenMax:50,line:220};
+assert.strictEqual(MODP.preVerdict(B,'',47).label,'ENTER LINE');
+assert.strictEqual(MODP.preVerdict(B,'220','').label,'ENTER PRICE');
+assert.strictEqual(MODP.preVerdict(B,'220',47).label,'PAPER TAKE');
+assert.ok(MODP.atLine(B,'223').truePct>52&&MODP.atLine({...B,bet:'Over'},'223').truePct<52,'better line for the side raises True %');
+assert.strictEqual(MODP.atLine({...B,line:undefined},'223').truePct,52,'no reference line: True % as listed');
 console.log('mod-picks ok');
