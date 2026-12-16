@@ -17,6 +17,13 @@ function find(all,q){q=nrm(q);if(!q)return[];const ord=sp=>LG.findIndex(x=>x[0]=
  return all.map(t=>{const[d,l,n,a]=t.k;let s=a===q?0:d.startsWith(q)||l.startsWith(q)?1:(' '+d+' ').includes(' '+q)||n.startsWith(q)?2:d.includes(q)||a.startsWith(q)?3:9;return[s,t]})
   .filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||ord(x[1].sp)-ord(y[1].sp)||x[1].disp.localeCompare(y[1].disp)).slice(0,12).map(x=>x[1])}
 
+// NBA "whole league": both conferences in one table, by record (win %, then more wins, then fewer losses).
+// Each row keeps its conference and its place there (for the hover card); gb = games behind the league leader.
+const wl=r=>{const m=String(r.rec||'').match(/(\d+)\s*[-–]\s*(\d+)/);return m?[+m[1],+m[2]]:[0,0]};
+function wholeLeague(confs){const all=[];(confs||[]).forEach(c=>(c.rows||[]).forEach((r,i)=>{const[w,l]=wl(r);all.push({r,c,i,w,l,p:w+l?w/(w+l):0})}));
+ all.sort((a,b)=>b.p-a.p||b.w-a.w||a.l-b.l||String(a.r.disp).localeCompare(String(b.r.disp)));const t=all[0];
+ all.forEach(x=>{x.gb=t?((t.w-x.w)+(x.l-t.l))/2:0});return all}
+const WK='sa-sd-nba-whole',wGet=()=>{try{return localStorage.getItem(WK)==='1'}catch(e){return false}},wSet=v=>{try{localStorage.setItem(WK,v?'1':'0')}catch(e){}};
 // ---- the hover card: a team row grows to show its logo, full name, record and splits ----
 const CL={x:'Clinched playoffs',y:'Clinched division',z:'Clinched top seed',w:'Clinched wild card',e:'Eliminated','*':'Clinched top seed'};
 // numbers come back from the cache as null where ESPN had none (JSON turns NaN into null), and isFinite(null) is true
@@ -46,19 +53,21 @@ function gameLine(sp,id,el){if(!el||el.dataset.done)return;el.dataset.done='1';
   el.innerHTML=a+b||'<span>No games left this season.</span>'}).catch(()=>{el.textContent=''})}
 
 function mount(root,o={}){
- const S={sp:o.sp&&LG.some(x=>x[0]===o.sp)?o.sp:'nfl',view:'st',run:0,hl:o.hl?String(o.hl):null,sel:-1,res:[],back:0};
+ const S={sp:o.sp&&LG.some(x=>x[0]===o.sp)?o.sp:'nfl',view:'st',whole:wGet(),run:0,hl:o.hl?String(o.hl):null,sel:-1,res:[],back:0};
  // the season as how many back from this one (0, 1 or 2), so switching leagues keeps "last season"
  if(o.season){const b=SNOW(S.sp)-(+o.season);if(b>0&&b<=2)S.back=b}
  const yr=()=>SNOW(S.sp)-S.back,sea=()=>S.back?yr():undefined;
  root.innerHTML=`<div class="sd-h"><h2>League Standings</h2>
   <div class="sd-find">${ICON}<input type="search" placeholder="Find any team: NFL, NBA, NHL, MLB, CFB, CBB" autocomplete="off" spellcheck="false" aria-label="Find a team in any league" aria-expanded="false" role="combobox" aria-autocomplete="list"><div class="sd-res" role="listbox" hidden></div></div>
   <nav class="sd-lg" aria-label="Standings league">${LG.map(([k,n])=>`<button type="button" data-s="${k}" aria-pressed="${k===S.sp}">${n}</button>`).join('')}</nav></div>
-  <div class="sd-body"><nav class="sd-side" aria-label="Season"></nav><div class="sd-main"><div class="pf-seg sd-vw" role="group" aria-label="View" hidden></div><p class="cap sd-msg" aria-live="polite"></p><div class="sd-grid"></div></div></div>`;
- const q=s=>root.querySelector(s),vw=q('.sd-vw'),msg=q('.sd-msg'),out=q('.sd-grid'),inp=q('.sd-find input'),box=q('.sd-res'),nav=q('.sd-lg'),side=q('.sd-side');
+  <div class="sd-body"><nav class="sd-side" aria-label="Season"></nav><div class="sd-main"><div class="sd-bar"><div class="pf-seg sd-vw" role="group" aria-label="View" hidden></div><div class="pf-seg sd-lay" role="group" aria-label="Group NBA standings" hidden></div></div><p class="cap sd-msg" aria-live="polite"></p><div class="sd-grid"></div></div></div>`;
+ const q=s=>root.querySelector(s),vw=q('.sd-vw'),lay=q('.sd-lay'),msg=q('.sd-msg'),out=q('.sd-grid'),inp=q('.sd-find input'),box=q('.sd-res'),nav=q('.sd-lg'),side=q('.sd-side');
  const sideHTML=()=>{const now=SNOW(S.sp),nm=S.sp==='f1'?'F1':GL.NAME[S.sp]||S.sp.toUpperCase();side.innerHTML=`<p class="sd-st">${esc(nm)} seasons</p>`+[0,1,2].map(b=>`<button type="button" data-b="${b}" aria-pressed="${b===S.back}"><b>${esc(SLAB(S.sp,now-b))}</b><span>${b?'Final standings':'This season'}</span></button>`).join('')+'<div class="sd-jump" hidden></div>'};
  // the views a league has: standings, college rankings, the playoff bracket
  const VIEWS=sp=>[['st','Standings'],...(sp==='cbb'||sp==='cfb')&&typeof RK!=='undefined'?[['rk','Rankings']]:[],...typeof PO!=='undefined'&&PO.SUPPORTED.includes(sp)?[['po','Playoff bracket']]:[]];
- const vwHTML=()=>{const V=VIEWS(S.sp);if(!V.some(v=>v[0]===S.view))S.view='st';vw.hidden=V.length<2;vw.innerHTML=V.map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${k===S.view}">${t}</button>`).join('')};
+ const vwHTML=()=>{const V=VIEWS(S.sp);if(!V.some(v=>v[0]===S.view))S.view='st';vw.hidden=V.length<2;vw.innerHTML=V.map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${k===S.view}">${t}</button>`).join('');
+  // NBA standings: by conference, or the whole league in one table by record
+  lay.hidden=!(S.sp==='nba'&&S.view==='st');lay.innerHTML=[[0,'By conference'],[1,'Whole league']].map(([k,t])=>`<button type="button" data-w="${k}" aria-pressed="${!!k===S.whole}"${k?' title="All 30 teams in one table, ranked by record"':''}>${t}</button>`).join('')};
  // college: a list of the conferences under the seasons, to jump straight to one
  const jumpHTML=confs=>{const j=side.querySelector('.sd-jump');if(!j)return;const on=(S.sp==='cbb'||S.sp==='cfb')&&confs&&confs.length>1;j.hidden=!on;
   j.innerHTML=on?`<p class="sd-st">Jump to a conference</p>${confs.map((c,i)=>`<button type="button" data-ci="${i}">${esc(c.name.replace(/ Conference$/,''))}</button>`).join('')}`:''};
@@ -77,8 +86,13 @@ function mount(root,o={}){
   const mine=r=>!!(o.mine&&o.mine({abbr:r.abbr,loc:r.loc,name:r.name},sp));
   // the highlighted team's conference first, so it's on screen
   const list=S.hl?[...confs].sort((a,b)=>(b.rows.some(r=>r.id===S.hl)?1:0)-(a.rows.some(r=>r.id===S.hl)?1:0)):confs;jumpHTML(list);
-  out.innerHTML=list.map((c,ci)=>`<div class="sd-c" data-ci="${ci}" style="--i:${Math.min(ci,8)}"><h3>${esc(c.name)}</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">${h[0]}</th><th scope="col">${h[1]}</th></tr></thead><tbody>${c.rows.map((r,i)=>{const rk=col?ap.get(r.id):null,cmp=col?!!rk:!!r.comp,hex=GL.teamHex({loc:r.loc,name:r.name,abbr:r.abbr},sp,null),me=S.hl&&r.id===S.hl;
-   return `<tr class="sd-row ${mine(r)?'me ':''}${cmp?'cmp ':''}${me?'hl':''}" style="--tc:${esc(hex||'var(--mark)')}" data-id="${esc(r.id)}"${me?' aria-current="true"':''}><td>${i+1}</td><td><span class="sd-tn"><i class="sd-sw" style="background:${esc(hex||'var(--line)')}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${rk?`<b class="cg-rk">${rk}</b>`:''}${r.id?`<a class="sd-nm" href="${esc(GL.teamUrl(sp,r.id,season))}" title="${esc(r.disp)}: ${esc(label)} schedule">${esc(col?r.loc||r.disp:r.disp)}</a>`:`<span class="sd-nm">${esc(col?r.loc||r.disp:r.disp)}</span>`}${cmp?`<em class="c2c" title="${col?`Comp: AP #${rk}`:`Comp: top 4 by record in the ${esc(c.name)}${i>=4?' (tied with 4th)':''}`}">C</em>`:''}</span></td><td>${esc(r.rec)}</td><td>${esc(sp==='mlb'?(r.gb==='-'||r.gb===''||r.gb==='0'?'—':r.gb):sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`+safeCard(r,sp,c,i,rk,hex,season)}).join('')}</tbody></table></div>`).join('')}
+  const W=sp==='nba'&&S.whole?wholeLeague(confs):null;
+  if(W){jumpHTML(null);msg.innerHTML=msg.innerHTML.replace(/ in \d+ conferences?/,', both conferences in one table by record (win %). GB = games behind the league leader');
+   out.innerHTML=`<div class="sd-c sd-whole" style="--i:0"><h3>NBA · Whole league</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">W-L</th><th scope="col">GB</th></tr></thead><tbody>${W.map((x,k)=>row(x.r,x.c,x.i,k,x.gb)).join('')}</tbody></table></div>`;return}
+  out.innerHTML=list.map((c,ci)=>`<div class="sd-c" data-ci="${ci}" style="--i:${Math.min(ci,8)}"><h3>${esc(c.name)}</h3><table><thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">${h[0]}</th><th scope="col">${h[1]}</th></tr></thead><tbody>${c.rows.map((r,i)=>row(r,c,i,i)).join('')}</tbody></table></div>`).join('')
+  // one team row and its hover card; i = place in its conference, n = place in this table, gb set only in the whole-league table
+  function row(r,c,i,n,gb){const whole=gb!=null,rk=col?ap.get(r.id):null,cmp=col?!!rk:!!r.comp,hex=GL.teamHex({loc:r.loc,name:r.name,abbr:r.abbr},sp,null),me=S.hl&&r.id===S.hl;
+   return `<tr class="sd-row ${mine(r)?'me ':''}${cmp?'cmp ':''}${me?'hl':''}" style="--tc:${esc(hex||'var(--mark)')}" data-id="${esc(r.id)}"${me?' aria-current="true"':''}><td>${n+1}</td><td><span class="sd-tn"><i class="sd-sw" style="background:${esc(hex||'var(--line)')}"></i>${mine(r)?'<b class="gm-star">★</b>':''}${rk?`<b class="cg-rk">${rk}</b>`:''}${r.id?`<a class="sd-nm" href="${esc(GL.teamUrl(sp,r.id,season))}" title="${esc(r.disp)}: ${esc(label)} schedule">${esc(col?r.loc||r.disp:r.disp)}</a>`:`<span class="sd-nm">${esc(col?r.loc||r.disp:r.disp)}</span>`}${cmp?`<em class="c2c" title="${col?`Comp: AP #${rk}`:`Comp: top 4 by record in the ${esc(c.name)}${i>=4?' (tied with 4th)':''}`}">C</em>`:''}${whole?`<em class="sd-cf" title="${esc(c.name)} Conference">${esc(String(c.name).charAt(0))}</em>`:''}</span></td><td>${esc(r.rec)}</td><td>${esc(whole?(gb?String(gb):'—'):sp==='mlb'?(r.gb==='-'||r.gb===''||r.gb==='0'?'—':r.gb):sp==='nhl'?(isFinite(r.pts)?String(r.pts):''):sp==='nba'||sp==='nfl'?r.conf:r.strk)}</td></tr>`+safeCard(r,sp,c,i,rk,hex,season)}}
  // F1: drivers and constructors with their hover cards (js/core/f1.js)
  async function loadF1(run,season,label){if(typeof F1==='undefined'){msg.textContent='F1 standings aren\'t on this page.';out.innerHTML='';return}
   let s;try{s=await F1.standings(season)}catch(e){if(run===S.run){msg.textContent="Couldn't reach ESPN for F1 standings. Try again in a minute.";out.innerHTML=''}return}
@@ -99,6 +113,7 @@ function mount(root,o={}){
    msg.innerHTML=p?`<b class="sd-sl">${esc(label)}${season?' final':''}</b> ${esc(p.name)}${p.when?`, ${esc(p.when)}`:''}. From ESPN. Click a team for its ${esc(label)} schedule.`:'No rankings from ESPN for this season.';
    out.innerHTML=`<div class="sd-rk">${P.length>1?`<div class="pf-seg sd-polls" role="group" aria-label="Poll">${P.map(x=>`<button type="button" data-p="${esc(x.type)}" aria-pressed="${x.type===S.poll}">${esc(x.short)}</button>`).join('')}</div>`:''}${RK.html(p,{teamUrl:id=>GL.teamUrl(sp,id,season)})}</div>`};
   draw();out.onclick=e=>{const b=e.target.closest('.sd-polls button[data-p]');if(b){S.poll=b.dataset.p;draw()}}}
+ lay.addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b||!!+b.dataset.w===S.whole)return;S.whole=!!+b.dataset.w;wSet(S.whole);load()});
  vw.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b&&b.dataset.v!==S.view){S.view=b.dataset.v;out.onclick=null;load()}});
  side.addEventListener('click',e=>{const b=e.target.closest('.sd-jump button[data-ci]');if(!b)return;const c=out.querySelector(`.sd-c[data-ci="${b.dataset.ci}"]`);if(!c)return;
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;c.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});c.classList.remove('sd-flash');void c.offsetWidth;c.classList.add('sd-flash')});
@@ -129,5 +144,5 @@ function mount(root,o={}){
 
  if(o.lazy&&'IntersectionObserver'in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();load()}},{rootMargin:'400px'});io.observe(root)}else load();
  sideHTML();return{load,setLeague,setSeason}}
-return{mount,find,LG,card}})();
+return{mount,find,LG,card,wholeLeague}})();
 if(typeof module!=='undefined')module.exports={SDW};
