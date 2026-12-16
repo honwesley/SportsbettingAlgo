@@ -9,8 +9,9 @@ const FORMAT='sports-algo-mod-log',VERSION=1,KEY='sa-mod-log';
 const STRATS={
  'strength-of-teams':{name:'Strength of Teams',doc:'strategies/strength-of-teams.md',kind:'pregame'},
  'unidirectional-total':{name:'Unidirectional Total (H-NBA-115)',doc:'strategies/unidirectional-total.md',kind:'pregame'},
- 'quarter-pace':{name:'Quarter Pace',doc:'strategies/quarter-pace.md',kind:'live'}};
-const slugOf=s=>{s=String(s||'').toLowerCase();return /strength/.test(s)?'strength-of-teams':/unidirect|h-nba-115/.test(s)?'unidirectional-total':/quarter|pace/.test(s)?'quarter-pace':s.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'other'};
+ 'quarter-pace':{name:'Quarter Pace',doc:'strategies/quarter-pace.md',kind:'live'},
+ 'line-move':{name:'Line Move',doc:'strategies/line-move.md',kind:'pregame'}};
+const slugOf=s=>{s=String(s||'').toLowerCase();return /strength/.test(s)?'strength-of-teams':/unidirect|h-nba-115/.test(s)?'unidirectional-total':/quarter|pace/.test(s)?'quarter-pace':/line.?move/.test(s)?'line-move':s.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'other'};
 const r2=v=>Math.round(v*100)/100;
 function all(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
 function saveAll(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}

@@ -153,15 +153,90 @@ function preTiles(b,line,q,bid){const{A,p,lim}=suggest(b,line,q,bid);p.edgeBid=A
     <span><small>Sugg. limit</small><b>${lim}¢</b></span>
     <span><small>Edge @ limit</small><b class="${cl(p.edgeBid)}">${fmt(p.edgeBid)}</b></span>
     <span><small>Edge @ ask</small><b class="${cl(p.edgeAsk)}">${fmt(p.edgeAsk)}</b></span>`}
+// ---------- Strength of Teams, found automatically (wesley-tests/strength-of-teams/model.js) ----------
+// Tiers from the NBA standings by win % (min 10 games): top = ranks 1–8, middle 9–22, bottom 23–30. A game's combo is
+// home tier _ away tier. Every combo gets a direction (the historical actual − closing total: + = Over, − = Under) for the
+// straddle / inside methods; the three priced combos (PRICE_CAPS) also get a full pregame card, like Muse's listed bets.
+// Ranks are today's standings, so a future date uses today's tiers.
+const SOT=()=>typeof StrengthOfTeamsModel!=='undefined'?StrengthOfTeamsModel:null;
+const PRICED={top_top:['top_top_under','Under','Top vs top Under'],bottom_top:['bottom_home_top_over','Over','Bottom home vs top Over'],top_bottom:['top_home_bottom_over','Over','Weak top-home Over lean']};
+const TIERNAME={top:'Top',middle:'Middle',bottom:'Bottom'};
+let RANKS=null,RANK_TRY=false;
+function tierMap(rows){const ok=rows.filter(r=>r.abbr&&isFinite(r.pct)&&(!isFinite(r.gp)||r.gp>=10)).sort((a,b)=>b.pct-a.pct);
+ const m=new Map();ok.forEach((r,i)=>{const k=i+1;m.set(String(r.abbr).toUpperCase(),{rank:k,tier:k<=8?'top':k<=22?'middle':'bottom',pct:r.pct,rec:r.rec})});return m}
+function ranks(){if(RANKS||RANK_TRY||typeof GL.standingsFull!=='function')return RANKS;RANK_TRY=true;
+ GL.standingsFull('nba').then(c=>{const rows=(c||[]).flatMap(x=>x.rows||[]);if(rows.length>=20){RANKS=tierMap(rows);if(RERENDER)RERENDER()}}).catch(()=>{});return RANKS}
+const setRanks=rows=>{RANKS=tierMap(rows)};
+function sotGame(g){const R=ranks(),M=SOT();if(!R||!M)return null;const h=R.get(String(g.h.abbr||'').toUpperCase()),a=R.get(String(g.a.abbr||'').toUpperCase());
+ if(!h||!a)return{g,h,a,combo:null};const combo=h.tier+'_'+a.tier,row=(M.TIER_COMBOS||[]).find(c=>c.combo===combo)||{},P=PRICED[combo];
+ const d=+row.total_diff_mean,line=g.o&&isFinite(+g.o.tot)&&+g.o.tot>0?+g.o.tot:NaN;
+ return{g,h,a,combo,row,dir:isFinite(d)?(d>=0?'Over':'Under'):'',shift:d,line,fair:isFinite(line)&&isFinite(d)?line+d:NaN,priced:P?Object.assign({key:P[0],side:P[1],label:P[2]},M.PRICE_CAPS[P[0]]):null}}
+// an auto bet in the same shape as a listed one, so the card, sizing and log treat it the same
+const AUTO={};
+function autoBet(s,day){const g=s.g,p=s.priced,game=(g.a.abbr||'')+' @ '+(g.h.abbr||'');
+ const b={id:'auto-'+day+'-'+String(g.a.abbr).toLowerCase()+'-'+String(g.h.abbr).toLowerCase()+'-'+p.side.toLowerCase(),date:day,game,bet:p.side,line:isFinite(s.line)?s.line:undefined,
+  strategy:'Strength of Teams',classification:'Pregame strategy',reason:p.label+' · auto (#'+s.h.rank+' home vs #'+s.a.rank+')',truePct:p.truePct,takeMax:p.takeMax,breakevenMax:p.breakevenMax,auto:true};
+ AUTO[b.id]=b;return b}
+const allBets=()=>[...((typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[]),...Object.values(AUTO)];
+// every game's direction, one row each
+function dirTable(day,games){const M=SOT();if(!M)return'';const R=ranks();
+ if(!R)return'<p class="lpm-empty">Loading NBA standings for the tiers…</p>';
+ const L=(games||[]).map(sotGame).filter(Boolean);if(!L.length)return'';
+ const sg2=v=>isFinite(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2):'—';
+ return `<div class="lpm-dir"><table><thead><tr><th>Game</th><th>Tiers (home v away)</th><th>Direction</th><th>Hist. shift</th><th>Line → hist. fair</th><th>Over rate</th><th>n</th><th></th></tr></thead><tbody>
+ ${L.map(s=>{const g=s.g;if(!s.combo)return`<tr class="na"><td><b>${esc(g.a.abbr)} @ ${esc(g.h.abbr)}</b></td><td colspan="7">Not ranked yet (under 10 games or missing from the standings)</td></tr>`;
+  const r=s.row;return`<tr class="${s.priced?'pr':''}"><td><b>${esc(g.a.abbr)} @ ${esc(g.h.abbr)}</b></td>
+  <td>${TIERNAME[s.h.tier]} <small>#${s.h.rank}</small> v ${TIERNAME[s.a.tier]} <small>#${s.a.rank}</small></td>
+  <td><b class="lpm-dirv ${s.dir==='Over'?'ov':'un'}">${esc(s.dir)}</b></td><td>${sg2(s.shift)} pts</td>
+  <td>${isFinite(s.line)?fx(s.line)+' → '+fx(s.fair):'—'}</td><td>${isFinite(+r.over_rate)?(r.over_rate*100).toFixed(1)+'%':'—'}</td><td>${(+r.n||0).toLocaleString()}</td>
+  <td>${s.priced?`<span class="lpm-pr">Priced · ${esc(s.priced.side)} ${fx(s.priced.truePct)}%</span>`:'<span class="lpm-info">Direction only</span>'}</td></tr>`}).join('')}
+ </tbody></table><p class="lpm-why">Direction = the historical average of actual − closing total for that home/away tier combo (2016–2026). Priced combos have a tested True % and get a card above; the rest are lean-only, for straddle / inside sizing. Tiers use today's standings.</p></div>`}
+// ---------- Line Move (line-move-picks.json, written by tools/line-move-picks.js) ----------
+// Predicts how far the total moves from the opener before tipoff. A bet when |predicted move| ≥ the leg-1 threshold;
+// the direction also feeds the straddle / middle. Paper only; fills go to Logs/mod/line-move.json.
+let LMV=null,LM_TRY=0;
+function lineMove(){if(!LMV&&Date.now()-LM_TRY>120000&&typeof fetch==='function'){LM_TRY=Date.now();
+ fetch('line-move-picks.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.games)){LMV=j;if(RERENDER)RERENDER()}}).catch(()=>{})}return LMV}
+const ptDay=t=>{try{return typeof ptKey==='function'?ptKey(t):new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})}catch(e){return String(t).slice(0,10)}};
+const lmId=(x,day)=>'lm-'+day+'-'+String(x.gid||x.game).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+function lmSection(day){const J=lineMove();if(!J)return'<p class="lpm-empty">No Line Move file yet (run <code>node tools/line-move-picks.js</code>).</p>';
+ const th=J.thresholds||{},L=(J.games||[]).filter(x=>ptDay(x.kickoff)===day).sort((a,b)=>(b.bet-a.bet)||Math.abs(b.predicted_move)-Math.abs(a.predicted_move));
+ if(!L.length)return'<p class="lpm-empty">No Line Move games for this date.</p>';
+ const card=x=>{const id=lmId(x,day),dir=x.direction==='over'?'Over':'Under',mv=+x.predicted_move;
+  return `<article class="lpm-card lpm-pre lpm-lm${x.bet?' is-bet':''}" data-lm="${esc(id)}">
+   <div class="lpm-ph"><div><b class="lpm-game">${esc(x.game)}</b><small>${esc(new Date(x.kickoff).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}))} PT · Line Move</small></div><b class="lpm-side">${esc(dir)}</b></div>
+   <div class="lpm-stats lpm-lmstats"><span><small>Opener</small><b>${fx(x.open_total)}</b></span><span><small>Now</small><b>${fx(x.now_total)}</b></span><span><small>Predicted move</small><b class="${mv>=0?'pos':'neg'}">${sg(mv,2)}</b></span><span><small>Target</small><b>${fx(+x.open_total+mv)}</b></span><span><small>Moved so far</small><b>${sg(+x.moved_so_far||0)}</b></span><span><small>Bet when</small><b>|move| ≥ ${fx(th.leg1||1.5)}</b></span></div>
+   <p class="lpm-why"><b>${esc(x.action||'')}</b></p>
+   ${x.bet&&hasLog()?`<div class="lpm-log" data-lmrow="${esc(id)}"><span class="lpm-logt">Log your fill</span>
+    <label><small>Line</small><input type="number" inputmode="decimal" step="0.5" data-lml placeholder="${esc(x.now_total)}"></label>
+    <label><small>Fill</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-fp placeholder=""><i>¢</i></span></label>
+    <label><small>Contracts</small><input type="number" inputmode="numeric" step="1" min="1" data-fn></label>
+    <button type="button" class="btn sm lpm-logbtn" data-lmlog="${esc(id)}">Log fill</button><span class="lpm-logmsg" role="status"></span></div>
+    <div data-loglist="${esc(id)}">${logged('line-move',id)}</div>`:''}</article>`};
+ const bets=L.filter(x=>x.bet),rest=L.filter(x=>!x.bet);LMREG[day]=L;
+ return `${bets.length?`<div class="lpm-grid">${bets.map(card).join('')}</div>`:'<p class="lpm-empty">No Line Move bets for this date (no predicted move reaches the threshold).</p>'}
+  ${rest.length?`<div class="lpm-dir lpm-lmrest"><table><thead><tr><th>Game</th><th>Opener</th><th>Now</th><th>Predicted move</th><th>Direction</th><th>Action</th></tr></thead><tbody>${rest.map(x=>`<tr><td><b>${esc(x.game)}</b></td><td>${fx(x.open_total)}</td><td>${fx(x.now_total)}</td><td>${sg(+x.predicted_move,2)}</td><td><b class="lpm-dirv ${x.direction==='over'?'ov':'un'}">${x.direction==='over'?'Over':'Under'}</b></td><td>${esc(x.action||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <p class="lpm-why">Generated ${J.generated?esc(new Date(J.generated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'—'} · paper only · rerun <code>node tools/line-move-picks.js</code> for fresh lines.</p>`}
+const LMREG={};
+function logLM(el,id){let x=null,day='';for(const[d,L]of Object.entries(LMREG)){const f=L.find(y=>lmId(y,d)===id);if(f){x=f;day=d}}if(!x)return;
+ const card=[...el.querySelectorAll('[data-lm]')].find(c=>c.dataset.lm===id),row=card.querySelector('[data-lmrow]'),msg=row.querySelector('.lpm-logmsg');
+ const pr=parseFloat(row.querySelector('[data-fp]').value),n=parseInt(row.querySelector('[data-fn]').value,10),ln=parseFloat(row.querySelector('[data-lml]').value)||+x.now_total;
+ if(!(pr>0&&pr<100)){msg.textContent='Enter your fill price.';return}if(!(n>0)){msg.textContent='Enter how many contracts filled.';return}
+ MODLOG.add('line-move',{ref:id,date:day,game:x.game,game_id:x.gid||null,strategy:'Line Move',hypothesis:'Predicted move '+sg(+x.predicted_move,2)+' from '+fx(x.open_total),side:x.direction==='over'?'Over':'Under',line:ln,
+  order:'fill',price:pr,contracts:n,fee:Math.round(LS.fee*100),open_total:+x.open_total,now_total:+x.now_total,predicted_move:+x.predicted_move,kelly:LS.kelly,bankroll:LS.bank}).then(r=>{
+  card.querySelector('[data-loglist]').innerHTML=logged('line-move',id);row.querySelectorAll('input').forEach(i=>i.value='');
+  msg.textContent=r.saved?'Saved to Logs/mod/line-move.json':'Saved in this browser. Connect your Logs folder (profile button) or use ↓ to download the file.'})}
 // pregame cards for one date: the listed Mod Recommended Bets with that date, matched to that day's scoreboard by team code
-function preCards(day,games){const L=(typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[],Q=quotes(),N=lines(),BD=bids();
- return L.filter(b=>String(b.date)===day).map(b=>{
+function preCards(day,games){const L0=(typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[],Q=quotes(),N=lines(),BD=bids();
+ const listed=L0.filter(b=>String(b.date)===day),have=new Set(listed.map(b=>String(b.game).replace(/\s+/g,'').toUpperCase()));
+ const auto=(games||[]).map(sotGame).filter(x=>x&&x.priced).filter(x=>!have.has(((x.g.a.abbr||'')+'@'+(x.g.h.abbr||'')).toUpperCase())).map(x=>autoBet(x,day));
+ return[...listed,...auto].map(b=>{
   const[aw,hm]=String(b.game).split('@').map(s=>s.trim().toUpperCase());
   const g=(games||[]).find(g=>(g.a.abbr||'').toUpperCase()===aw&&(g.h.abbr||'').toUpperCase()===hm);
   const q=Q[b.id]??'',ln=N[b.id]??'',bd=BD[b.id]??'',v=preVerdict(b,ln,q,bd);
   const when=g?GL.status(g):b.date,ph=isFinite(+b.line)?b.line:(g&&g.o&&isFinite(+g.o.tot)?g.o.tot:'224.5');
   return `<article class="lpm-card lpm-pre" data-b="${esc(b.id)}"${g?` data-gid="${esc(g.id)}"`:''}>
-   <div class="lpm-ph"><div><b class="lpm-game">${esc(b.game)}</b><small>${esc(when)} · ${esc(b.strategy)} · ${esc(b.reason)}</small></div><b class="lpm-side">${esc(b.bet)}${ln!==''?' '+esc(ln):''}</b></div>
+   <div class="lpm-ph"><div><b class="lpm-game">${esc(b.game)}${b.auto?' <i class="lpm-auto">Auto</i>':''}</b><small>${esc(when)} · ${esc(b.strategy)} · ${esc(b.reason)}</small></div><b class="lpm-side">${esc(b.bet)}${ln!==''?' '+esc(ln):''}</b></div>
    <div class="lpm-act">
     <label class="lpm-in lpm-main"><small>Robinhood line · ${esc(b.bet)}</small><input type="number" inputmode="decimal" step="0.5" min="100" max="350" data-l="${esc(b.id)}" value="${esc(ln)}" placeholder="${esc(ph)}"></label>
     <label class="lpm-in lpm-sm"><small>Ask</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-q="${esc(b.id)}" value="${esc(q)}" placeholder="49"><i>¢</i></span></label>
@@ -212,7 +287,11 @@ function daySection(d,all,games,S,store){const list=dayGames(d,games),isT=d===to
   html:`<div class="lpm-day" data-day="${esc(d)}">
   <h3 class="lpm-dh"><span>${esc(dayName(d))}</span><small>${esc(longDay(d))}</small><i>${n} game${n===1?'':'s'}${live.length?` · ${live.length} live`:''}</i></h3>
   <h4 class="lpm-sec">Pregame · Strength of Teams &amp; Unidirectional Total <small>enter the Robinhood line and the current ask and bid</small></h4>
-  ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No listed Mod pregame bets for this date.</p>'}
+  ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No Mod pregame bets for this date (listed or auto).</p>'}
+  <h4 class="lpm-sec">Line Move <small>predicted move of the total from the opener before tipoff</small></h4>
+  ${lmSection(d)}
+  <h4 class="lpm-sec">Direction · every game <small>Strength of Teams lean by tier combo, for the straddle and inside methods</small></h4>
+  ${dirTable(d,list||[])||'<p class="lpm-empty">No NBA games on this date.</p>'}
   <h4 class="lpm-sec">Quarter Pace <small>every NBA game, checked at end of Q1 (7+ pts), halftime (5+) and end of Q3 (4+)</small></h4>
   ${qp}
   </div>`}}
@@ -248,11 +327,12 @@ function bind(el,rerender){RERENDER=rerender||null;
   const dl=e.target.closest('[data-logdl]');if(dl){MODLOG.download(dl.dataset.logdl);return}
   const un=e.target.closest('[data-unlog]');if(un){const[slug,id]=un.dataset.unlog.split('|');if(confirmRemove())MODLOG.remove(slug,id).finally(()=>RERENDER&&RERENDER());return}
   const pl=e.target.closest('[data-prelog]');if(pl){logPre(el,pl.dataset.prelog);return}
+  const lm=e.target.closest('[data-lmlog]');if(lm){logLM(el,lm.dataset.lmlog);return}
   const ql=e.target.closest('[data-qplog]');if(ql){logQP(ql)}});
  el.addEventListener('change',e=>{const i=e.target.closest('input[data-mod-date]');if(i&&/^\d{4}-\d{2}-\d{2}$/.test(i.value))setDay(i.value)});
  el.addEventListener('input',e=>{const i=e.target.closest('input[data-q],input[data-l],input[data-bb]');if(!i)return;
  const id=i.dataset.q||i.dataset.l||i.dataset.bb;if(i.dataset.q)saveQuote(id,i.value);else if(i.dataset.bb)saveBid(id,i.value);else saveLine(id,i.value);
- const b=((typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[]).find(b=>b.id===id);if(!b)return;
+ const b=allBets().find(b=>b.id===id);if(!b)return;
  const card=[...el.querySelectorAll('[data-b]')].find(c=>c.dataset.b===id);if(!card)return;
  const ln=card.querySelector('input[data-l]').value,q=card.querySelector('input[data-q]').value,bd=card.querySelector('input[data-bb]').value,v=preVerdict(b,ln,q,bd);
  card.querySelector('.lpm-calc').innerHTML=preTiles(b,ln,q,bd);const side=card.querySelector('.lpm-side');if(side)side.textContent=b.bet+(String(ln).trim()!==''?' '+ln:'');
@@ -261,7 +341,7 @@ function bind(el,rerender){RERENDER=rerender||null;
  const o=card.querySelector('[data-v]');if(o){o.textContent=v.label;o.className='lpm-v '+v.cls}
  const lr=card.querySelector('[data-logrow]');if(lr){const f=preFill(b,ln,q,bd);lr.querySelector('[data-fp]').placeholder=isFinite(f.pr)?f.pr:'';lr.querySelector('[data-fn]').placeholder=f.n}})}
 const confirmRemove=()=>{try{return window.confirm('Remove this fill from the strategy log?')}catch(e){return true}};
-function logPre(el,id){const b=((typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[]).find(b=>b.id===id);
+function logPre(el,id){const b=allBets().find(b=>b.id===id);
  const card=[...el.querySelectorAll('[data-b]')].find(c=>c.dataset.b===id);if(!b||!card)return;
  const ln=card.querySelector('input[data-l]').value,q=card.querySelector('input[data-q]').value,bd=card.querySelector('input[data-bb]').value;
  const row=card.querySelector('[data-logrow]'),msg=row.querySelector('.lpm-logmsg'),f=preFill(b,ln,q,bd);
@@ -281,6 +361,6 @@ function logQP(btn){const x=QPREG[btn.dataset.qplog];if(!x)return;const{s,g}=x,z
   stage:s.stage,side:s.side,line:s.live,order:'take ask',price:Math.round(s.price*1000)/10,contracts:z.n,fee:Math.round(LS.fee*100),model_pct:Math.round(s.mp*1000)/10,
   fair_total:s.fair,closing_total:s.closing,edge_pts:Math.round(s.edge*10)/10,kelly:LS.kelly,bankroll:LS.bank}).finally(()=>RERENDER&&RERENDER())}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
-const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date],input[data-fp],input[data-fn]'));
-return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,TH}})();
+const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date],input[data-fp],input[data-fn],input[data-lml]'));
+return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH}})();
 if(typeof module!=='undefined')module.exports={MODP};

@@ -76,3 +76,18 @@ console.log('mod-picks ok');
 const h5=MODP.render([],{nba:[{id:'2',st:'pre',a:{abbr:'MIA'},h:{abbr:'MEM'}}]},S);
 assert.ok(/data-prelog=/.test(h5)&&/Strategy logs/.test(h5),'log row and strip');
 console.log('mod-picks logs ok');
+// Strength of Teams found automatically: tiers from standings, a priced combo gets an Auto card, every game a direction
+global.StrengthOfTeamsModel=require('../wesley-tests/strength-of-teams/model.js');
+const T=Array.from({length:30},(_,i)=>({abbr:'T'+i,pct:1-i/30,gp:26}));T[2].abbr='HOU';T[29].abbr='MIL';T[0].abbr='SA';T[1].abbr='OKC';
+MODP.setRanks(T);
+const tg=MODP.sotGame({a:{abbr:'MIL'},h:{abbr:'HOU'},o:{tot:228.5}});
+assert.strictEqual(tg.combo,'top_bottom');assert.strictEqual(tg.priced.side,'Over');assert.strictEqual(tg.dir,'Over');
+assert.strictEqual(MODP.sotGame({a:{abbr:'SA'},h:{abbr:'OKC'},o:{tot:230}}).priced.side,'Under','top vs top Under');
+assert.strictEqual(MODP.sotGame({a:{abbr:'T10'},h:{abbr:'T12'},o:{tot:230}}).priced,null,'middle v middle: direction only');
+const h6=MODP.render([],{nba:[{id:'50',st:'pre',a:{abbr:'MIL'},h:{abbr:'HOU'},o:{tot:228.5}}]},S);
+assert.ok(/MIL @ HOU <i class="lpm-auto">Auto/.test(h6),'auto card for the Bucks game');
+assert.ok(/Direction · every game/.test(h6)&&/lpm-dirv ov/.test(h6),'direction table');
+console.log('mod-picks auto ok');
+// Line Move section renders (no file in node: shows the run hint)
+assert.ok(/Line Move/.test(MODP.render([],{nba:[]},S)),'line move section');
+console.log('mod-picks line move ok');
