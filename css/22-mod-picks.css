@@ -83,3 +83,5 @@
  .lpm-snap .lpm-v{grid-column:1/-1;justify-self:start}
  .lpm-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.lpm-head h2{display:flex;align-items:center;gap:8px}
+.lpm-star{font-size:.62em;line-height:1;color:#ff4d8a;-webkit-text-fill-color:#ff4d8a;filter:drop-shadow(0 0 6px rgba(255,46,99,.6))}

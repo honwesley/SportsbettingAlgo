@@ -142,3 +142,11 @@ Paper only. Wesley supplies live Robinhood total and Over/Under contract prices 
 - Fair total: 228.02  Edge points: -2.48
 - Over prob: 38.9%  Under prob: 61.1%
 - Verdict: PASS (paper only; Robinhood price still needed)
+
+### Auto-logged 2026-12-16T04:46:02.423Z — DEN@POR endQ1
+- Score: 24-26  Quarter totals: 50
+- Closing total: 234.5  Live total: 225.5
+- Over/Under American: -115 / -113
+- Fair total: 223.58  Edge points: -1.92
+- Over prob: 44.9%  Under prob: 55.1%
+- Verdict: PASS (paper only; Robinhood price still needed)

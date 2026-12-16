@@ -115,7 +115,7 @@ function render(all,games,S){const store=snaps();
  L.sort((a,b)=>(b.snaps.some(s=>s.take)-a.snaps.some(s=>s.take))||(b.atBreak-a.atBreak)||(b.per-a.per));
  const takes=L.reduce((n,o)=>n+o.snaps.filter(s=>s.take).length,0),pre=preCards(games);
  return `<section class="lp-mod" aria-labelledby="lpmT">
-  <div class="lpm-head"><span class="lpm-badge">MOD</span><div class="lpm-ht"><h2 id="lpmT">Mod picks</h2><p>Only the Mod strategies' bets, kept apart from the power score. Paper only: max price ${Math.round(S.maxP*100)}%, your ${Math.round(S.fee*100)}¢ fee included, ¼ Kelly.</p></div>
+  <div class="lpm-head"><span class="lpm-badge">MOD</span><div class="lpm-ht"><h2 id="lpmT"><span class="lpm-star" aria-hidden="true">★</span>Mod picks</h2><p>Only the Mod strategies' bets, kept apart from the power score. Paper only: max price ${Math.round(S.maxP*100)}%, your ${Math.round(S.fee*100)}¢ fee included, ¼ Kelly.</p></div>
    <div class="lpm-counts"><span><b>${takes}</b><small>live take${takes===1?'':'s'}</small></span><span><b>${pre.length}</b><small>pregame</small></span></div></div>
   <h3 class="lpm-sec">Live · Quarter Pace <small>NBA, checked at end of Q1 (7+ pts), halftime (5+) and end of Q3 (4+)</small></h3>
   ${L.length?`<div class="lpm-grid">${L.map(o=>liveCard(o,S)).join('')}</div>`:'<p class="lpm-empty">No NBA games are live right now.</p>'}

@@ -63,3 +63,18 @@ main.qp .qp-verdict{font-size:34px}
    heading bar and seasons list ran right against the page edge. Same box as Load a Game now. */
 .sd{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2vw,22px)}
 .sd .sd-h{background:var(--panel);margin-left:calc(-1*clamp(14px,2vw,22px));margin-right:calc(-1*clamp(14px,2vw,22px));padding-left:clamp(14px,2vw,22px);padding-right:clamp(14px,2vw,22px);border-radius:12px 12px 0 0}
+
+/* Live Picks: the league tabs and the Suggested / Every line / Mod picks and power toggles share one bar that stays
+   under the top bar while you scroll; the league headings stick just under it (--lpb = the bar's height, set by picks.js). */
+.lp-bar{position:sticky;top:var(--hh,62px);z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;
+ margin:12px calc(-1*clamp(14px,2vw,22px)) 0;padding:8px clamp(14px,2vw,22px);background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 8px 10px -8px rgba(0,0,0,.45)}
+.lp-bar .lp-lgs{margin-top:0}
+.lp-lg h2{top:calc(var(--hh,62px) + var(--lpb,52px))}
+.lp-is-mod .lp-bar .bk-tools #lpMin{display:none!important}
+@media(max-width:720px){
+ .lp-bar{gap:6px;padding-top:6px;padding-bottom:6px}
+ .lp-bar .pf-seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+ .lp-bar .pf-seg::-webkit-scrollbar{display:none}
+ .lp-bar .pf-seg button{flex:none}
+ .lp-bar .bk-tools{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+}
