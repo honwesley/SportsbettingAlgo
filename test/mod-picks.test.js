@@ -75,6 +75,10 @@ console.log('mod-picks ok');
 // with logs loaded the cards carry a log row and the strategy strip
 const h5=MODP.render([],{nba:[{id:'2',st:'pre',a:{abbr:'MIA'},h:{abbr:'MEM'}}]},S);
 assert.ok(/data-prelog=/.test(h5)&&/Strategy logs/.test(h5),'log row and strip');
+// running P&L per strategy: the settled win (+$7.20) draws a line, open bets don't
+assert.deepStrictEqual(MODP.pnlPts([{result:'win',pnl:7.2,settled_at:'2'},{result:null,pnl:null},{result:'loss',pnl:-3,settled_at:'3'}]),[0,7.2,4.2]);
+assert.ok(/class="lpm-pc up"/.test(h5)&&/\+\$7\.20/.test(h5),'strength of teams chart up $7.20');
+assert.ok((h5.match(/class="lpm-pcard"/g)||[]).length===Object.keys(MODLOG.STRATS).length,'one chart per strategy');
 console.log('mod-picks logs ok');
 // Strength of Teams found automatically: tiers from standings, a priced combo gets an Auto card, every game a direction
 global.StrengthOfTeamsModel=require('../wesley-tests/strength-of-teams/model.js');

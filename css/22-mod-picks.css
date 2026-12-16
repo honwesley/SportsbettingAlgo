@@ -187,3 +187,22 @@ h4.lpm-sec{font-size:18px}
 .lpm-dir .lpm-why{white-space:normal}
 .lpm-dir td{text-align:left}
 .lpm-lm.is-bet{border-color:var(--mod-b)}.lpm-lmstats b.pos{color:#ff7a9a}.lpm-lmstats b.neg{color:#a78bfa}.lpm-lmrest{margin-top:10px}
+
+/* per-strategy running P&L */
+.lpm-logs{display:block}
+.lpm-pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:6px}
+.lpm-pcard{padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid color-mix(in srgb,var(--mod-a) 35%,var(--line));display:grid;gap:6px;min-width:0}
+.lpm-pch{display:flex;align-items:center;gap:8px;font:600 13px var(--font-text)}
+.lpm-pch b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lpm-pv{font:700 14px var(--font-num);font-variant-numeric:tabular-nums}
+.lpm-pv.up{color:var(--good)}.lpm-pv.dn{color:var(--bad)}
+.lpm-pcard>i{font:500 12px var(--font-text);font-style:normal;color:var(--mute);font-variant-numeric:tabular-nums}
+.lpm-pc{width:100%;height:84px;display:block}
+.lpm-pc .z{stroke:var(--line);stroke-dasharray:3 3}
+.lpm-pc .l{fill:none;stroke:var(--mod-b);stroke-width:2;stroke-linejoin:round}
+.lpm-pc .a{fill:color-mix(in srgb,var(--mod-b) 12%,transparent);stroke:none}
+.lpm-pc.up .l{stroke:var(--good)}.lpm-pc.up .a{fill:color-mix(in srgb,var(--good) 12%,transparent)}
+.lpm-pc.dn .l{stroke:var(--bad)}.lpm-pc.dn .a{fill:color-mix(in srgb,var(--bad) 12%,transparent)}
+.lpm-pc circle{fill:var(--panel);stroke:currentColor;stroke-width:1.5;color:var(--mod-b)}
+.lpm-pc.up circle{color:var(--good)}.lpm-pc.dn circle{color:var(--bad)}
+.lpm-pc text{font:500 11px var(--font-text);fill:var(--mute)}

@@ -12,8 +12,10 @@
 //   games_of_the_day also alert on any pick on a Game of the Day
 //   min_minutes_between_texts  the list is texted when it changes, at most this often (minutes)
 //   max_in_text     how many lines one text lists (the rest are on Live Picks)
+//   mod_only        true (default, Wesley 2026-12-16): alert only on Mod signals (tools/mod-signals.js: Strength of
+//                   Teams and Line Move). No alerts for other games' picks or for Quarter Pace. false = the old alerts.
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),{execFile}=require('child_process');
-const DEF={mac:true,text_to:'',min_minutes_between_texts:1,max_in_text:12,phone:true,ntfy_topic:'',ntfy_server:'https://ntfy.sh',min_power:8,followed_games:true,games_of_the_day:true,leagues:['NBA']}; // NBA only for now (Wesley 2026-12-14); set leagues:null in Logs/alerts.json for all
+const DEF={mac:true,text_to:'',min_minutes_between_texts:1,max_in_text:12,phone:true,ntfy_topic:'',ntfy_server:'https://ntfy.sh',min_power:8,followed_games:true,games_of_the_day:true,leagues:['NBA'],mod_only:true}; // NBA only for now (Wesley 2026-12-14); set leagues:null in Logs/alerts.json for all
 function config(file){let c={},fresh=false;try{c=JSON.parse(fs.readFileSync(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw new Error(`Can't read ${file}: ${e.message}`);fresh=true}
  c=Object.assign({},DEF,c);if(!c.ntfy_topic){c.ntfy_topic='sports-algo-'+crypto.randomBytes(8).toString('hex');fresh=true}
  if(fresh){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(c,null,2)+'\n')}
@@ -87,4 +89,10 @@ async function test(c){const t='Sports Algo test alert',b='Alerts are working. N
 // save a setting into Logs/alerts.json
 function set(file,patch){const{c}=config(file);const n=Object.assign(c,patch);fs.writeFileSync(file,JSON.stringify(n,null,2)+'\n');return n}
 const setup=c=>`Phone alerts: install the free "ntfy" app (App Store or Google Play), tap +, and subscribe to this topic:\n\n    ${c.ntfy_topic}\n\n(server ${c.ntfy_server}). Keep the name private: anyone who has it can read your alerts.`;
-module.exports={board,boardText,BS,textOf,block,config,set,pick,words,send,test,setup,mac,text,textOK,phone,DEF};
+// Mod signals (tools/mod-signals.js): each one on every channel that's on; several at once go out as one message
+async function mod(c,L){if(!L.length)return 0;
+ if(c.text_to)await text(c.text_to,L.map(x=>`${x.title}\n${x.body}`).join('\n—\n')+`\n${SITE}`);
+ if(L.length<=2){for(const x of L){if(c.mac)await mac(x.title,x.body);if(c.phone&&c.ntfy_topic)await phone(c,x.title,x.body,4,SITE)}return L.length}
+ const t=`${L.length} new Mod picks`;if(c.mac)await mac(t,L.map(x=>x.title.replace('Mod pick · ','')).join(' · '));
+ if(c.phone&&c.ntfy_topic)await phone(c,t,L.map(x=>x.title.replace('Mod pick · ','')).join('\n'),4,SITE);return L.length}
+module.exports={mod,board,boardText,BS,textOf,block,config,set,pick,words,send,test,setup,mac,text,textOK,phone,DEF};

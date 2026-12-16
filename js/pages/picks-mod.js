@@ -297,9 +297,19 @@ function daySection(d,all,games,S,store){const list=dayGames(d,games),isT=d===to
   </div>`}}
 
 let PULLED=false;
+// one running P&L chart per Mod strategy (settled bets in the order they settled), like Profile's Running P&L
+function pnlPts(L){const D=L.filter(e=>e.result&&isFinite(e.pnl)&&e.pnl!==null).sort((x,y)=>String(x.settled_at||x.logged_at).localeCompare(String(y.settled_at||y.logged_at)));
+ let c=0;return[0,...D.map(e=>c=Math.round((c+e.pnl)*100)/100)]}
+function pnlSvg(P){const W=300,H=84,px=4,py=8;if(P.length<2)return`<svg class="lpm-pc" viewBox="0 0 ${W} ${H}" role="img" aria-label="No settled bets yet"><line x1="${px}" x2="${W-px}" y1="${H/2}" y2="${H/2}" class="z"/><text x="${W/2}" y="${H/2-8}" text-anchor="middle">No settled bets yet</text></svg>`;
+ const lo=Math.min(0,...P),hi=Math.max(0,...P),sp=hi-lo||1,X=i=>px+i*(W-2*px)/(P.length-1),Y=v=>py+(hi-v)*(H-2*py)/sp,
+  d=P.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(''),last=P[P.length-1],k=last>=0?'up':'dn';
+ return`<svg class="lpm-pc ${k}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Running P&L ${last>=0?'+':'−'}${money(Math.abs(last))} over ${P.length-1} settled bets">
+  <line x1="${px}" x2="${W-px}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" class="z"/><path d="${d}L${X(P.length-1).toFixed(1)} ${Y(0).toFixed(1)}L${px} ${Y(0).toFixed(1)}Z" class="a"/><path d="${d}" class="l"/>
+  ${P.map((v,i)=>i?`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6"><title>Bet ${i}: ${v>=0?'+':'−'}${money(Math.abs(v))}</title></circle>`:'').join('')}</svg>`}
 function logStrip(){if(!hasLog())return'';
- return `<div class="lpm-logs"><span class="lpm-logt">Strategy logs</span>${Object.entries(MODLOG.STRATS).map(([slug,st])=>{const m=MODLOG.summary(MODLOG.list(slug));
-  return `<span class="lpm-lg"><b>${esc(st.name.replace(/ \(.*\)$/,''))}</b><i>${m.wins}–${m.losses}${m.pushes?'–'+m.pushes:''}${m.open?` · ${m.open} open`:''} · ${money(m.staked)} in${m.wins+m.losses?` · ${m.profit>=0?'+':'−'}${money(Math.abs(m.profit))}`:''}</i><button type="button" class="lpm-dl" data-logdl="${esc(slug)}" title="Download ${esc(slug)}.json for Logs/mod/">↓</button></span>`}).join('')}</div>`}
+ return `<div class="lpm-logs"><span class="lpm-logt">Strategy logs · running P&amp;L</span><div class="lpm-pgrid">${Object.entries(MODLOG.STRATS).map(([slug,st])=>{const L=MODLOG.list(slug),m=MODLOG.summary(L),P=pnlPts(L),pr=P[P.length-1],roi=m.staked&&m.wins+m.losses?pr/L.filter(e=>e.result).reduce((t,e)=>t+e.cost,0):null;
+  return `<div class="lpm-pcard"><div class="lpm-pch"><b>${esc(st.name.replace(/ \(.*\)$/,''))}</b><span class="lpm-pv ${pr>0?'up':pr<0?'dn':''}">${pr>=0?'+':'−'}${money(Math.abs(pr))}</span><button type="button" class="lpm-dl" data-logdl="${esc(slug)}" title="Download ${esc(slug)}.json for Logs/mod/">↓</button></div>
+   ${pnlSvg(P)}<i>${m.wins}–${m.losses}${m.pushes?'–'+m.pushes:''}${m.open?` · ${m.open} open`:''} · ${money(m.staked)} in${roi!==null?` · ROI ${roi>=0?'+':'−'}${Math.abs(roi*100).toFixed(1)}%`:''}</i></div>`}).join('')}</div></div>`}
 function render(all,games,S){LS=S||LS;const store=snaps(),d=curDay(),d2=shift(d,1);
  if(hasLog()){if(!PULLED){PULLED=true;MODLOG.pull().then(ok=>{if(ok&&RERENDER)RERENDER()}).catch(()=>{})}
   if(MODLOG.settleTotals([...(games.nba||[]),...Object.values(DAYS).flat()])&&RERENDER)setTimeout(RERENDER,0)}
@@ -362,5 +372,5 @@ function logQP(btn){const x=QPREG[btn.dataset.qplog];if(!x)return;const{s,g}=x,z
   fair_total:s.fair,closing_total:s.closing,edge_pts:Math.round(s.edge*10)/10,kelly:LS.kelly,bankroll:LS.bank}).finally(()=>RERENDER&&RERENDER())}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
 const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date],input[data-fp],input[data-fn],input[data-lml]'));
-return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH}})();
+return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH,pnlPts}})();
 if(typeof module!=='undefined')module.exports={MODP};
