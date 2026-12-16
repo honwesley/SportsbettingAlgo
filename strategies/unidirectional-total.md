@@ -1,5 +1,7 @@
 # Unidirectional Total — H-NBA-115 Mean Shift
 
+**Classification: Pregame strategy.**
+
 Low-frequency, win-first NBA totals strategy. Paper only.
 
 ## The idea in plain words

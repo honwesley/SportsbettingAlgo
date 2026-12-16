@@ -1,5 +1,7 @@
 # Quarter Pace
 
+**Classification: Live strategy.**
+
 Paper only. Quarter Pace is a live NBA totals strategy that compares the market's implied remaining scoring pace with the model's expected remaining scoring pace.
 
 ## Core idea

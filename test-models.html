@@ -27,6 +27,10 @@
 // Edge is the current best estimate from Wesley-run checks / forward tests.
 // It is not a proven ROI claim; paper only until fresh forward data proves it.
 const TEST_MODELS=[
+ {id:'mod-recommended-bets',name:'Mod Recommended Bets',folder:'wesley-tests/mod-recommended-bets',
+  page:'test-model-mod-recommended.html',tag:'MOD ONLY',edgeClass:'flat',
+  edge:'Listed Mod paper bets · enter quoted price for PAPER TAKE / WATCH / PASS',
+  desc:'Separate from Gold recommended bets. The listed bets are the Mod paper bets from Strength of Teams (pregame), Unidirectional Total (pregame), and Quarter Pace (live), with Gold-fee price caps.'},
  {id:'bet-outside-totals',name:'The Straddle',folder:'wesley-tests/bet-outside-totals',
   page:'test-model-bet-outside.html',tag:'FORWARD TEST',edgeClass:'bad',
   edge:'No edge found · best forward edge −2.6pts after Gold fees (PASS every X)',

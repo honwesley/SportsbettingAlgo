@@ -1,5 +1,7 @@
 # Strength of Teams
 
+**Classification: Pregame strategy.**
+
 Plain takeaway: the misprice only shows up when a **top team** is involved.
 
 ## Misprice scenarios
