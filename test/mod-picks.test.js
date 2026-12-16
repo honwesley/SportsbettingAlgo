@@ -76,6 +76,9 @@ MODLOG.add('strength-of-teams',{id:'t2',ref:'b2',game:'A @ B',game_id:'8',side:'
 const T2=MODLOG.list('strength-of-teams').find(e=>e.id==='t2');assert.strictEqual(T2.cost,7.56);assert.strictEqual(T2.fee,0.4);
 MODLOG.settleTotals([{id:'8',st:'post',a:{score:100},h:{score:100}}]);assert.strictEqual(MODLOG.list('strength-of-teams').find(e=>e.id==='t2').pnl,7.44);
 MODLOG.remove('strength-of-teams','t2');
+// suggested limit reads "47¢, N": the price and the quarter-Kelly contracts at that price
+{const hh=MODP.render([],{nba:[]},{bank:1000,kelly:.25,fee:.02,maxP:.8});const m=/Sugg\. limit<\/small><b>([\d.]+)¢, (\d+)<\/b>/.exec(hh);
+ assert.ok(m&&+m[2]===MODP.size(.535,+m[1]/100,{bank:1000,kelly:.25,fee:.02}).n,'limit shows contracts');}
 console.log('mod-picks ok');
 // with logs loaded the cards carry a log row and the strategy strip
 const h5=MODP.render([],{nba:[{id:'2',st:'pre',a:{abbr:'MIA'},h:{abbr:'MEM'}}]},S);

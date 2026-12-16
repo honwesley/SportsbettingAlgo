@@ -158,7 +158,7 @@ function preTiles(b,line,q,bid){const{A,p,lim}=suggest(b,line,q,bid);p.edgeBid=A
  return `<span><small>True %${A.moved?' (your line)':''}</small><b>${fx(A.truePct)}%</b></span>
     <span><small>Take ≤</small><b>${fx(A.takeMax)}¢</b></span>
     <span><small>Breakeven ≤</small><b>${fx(A.breakevenMax)}¢</b></span>
-    <span><small>Sugg. limit</small><b>${lim}¢</b></span>
+    <span><small>Sugg. limit</small><b>${lim}¢${(n=>n?`, ${n}`:'')(isFinite(lim)?size(A.truePct/100,lim/100).n:0)}</b></span>
     <span><small>Edge @ limit</small><b class="${cl(p.edgeBid)}">${fmt(p.edgeBid)}</b></span>
     <span><small>Edge @ ask</small><b class="${cl(p.edgeAsk)}">${fmt(p.edgeAsk)}</b></span>`}
 // ---------- Strength of Teams, found automatically (wesley-tests/strength-of-teams/model.js) ----------
