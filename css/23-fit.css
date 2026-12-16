@@ -1,0 +1,58 @@
+/* 23-fit.css — site-wide fit pass (Wesley 2026-12-16).
+   1. Pages use the whole window width instead of a narrow centered column.
+   2. Headings, big numbers and hero text are smaller.
+   3. Nothing gets cut off: profile card headers no longer stick over their own chart or table.
+   Loaded last (styles.css), so it wins ties. Page-local <style> blocks are beaten with a "main." prefix. */
+:root{--page-pad:clamp(12px,1.6vw,28px)}
+
+/* ---------- 1. full width ---------- */
+.hm,.pf,.tm,.bk,.f1p,main.mr,main.qp,main.bs-page,main.bs-page.wide,main.bl,.band{width:100%;max-width:none;box-sizing:border-box;padding-left:var(--page-pad);padding-right:var(--page-pad)}
+.band{padding-left:var(--gut);padding-right:var(--gut)}
+.f1p-sec>.f1p-ch{max-width:none}
+.pf-sync .sy-box{max-width:none}
+.rk-t,.rk-o{max-width:none}
+/* building-site card grids spread across the row */
+.bs-grid,.tm-grid,.info-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+
+/* ---------- 2. smaller type ---------- */
+h1{font-size:26px}
+.hm-title h1{font-size:clamp(30px,3.2vw,46px)}
+.hm-hero h1{font-size:clamp(26px,2.6vw,36px)}
+.hm-hero .lead{font-size:14.5px}
+.ld-head h2,.go h2,.sd-h h2,.tm-bar h2,.lpm-head h2,.wk-big{font-size:24px}
+.ld-grp h3 .lgt,.lp-lg h2 .lgt{font-size:24px}
+.bk-head h1,.bs-page>h1,.bs-head h1,.bl>h1,main.mr h1,main.qp h1{font-size:clamp(24px,2.4vw,32px)}
+.pf-name{font-size:clamp(24px,2.4vw,32px)}
+.pf-k.hero strong{font-size:34px}
+.pf-sk strong{font-size:24px}
+.tm-name{font-size:clamp(26px,2.8vw,38px)}
+.tm-big b{font-size:clamp(26px,2.6vw,36px)}
+.f1p-num{font-size:clamp(34px,3.6vw,52px)}
+.bs-big,.bl .big{font-size:34px}
+.ro .big{font-size:34px}
+.sb-pts{font-size:32px}
+.mi{font-size:24px}
+.pick b{font-size:clamp(22px,2vw,30px)}
+/* lab stat tiles: size the number to the tile so "50.0%" and "114–114" never get cut to "50.…" */
+.stat strong{font-size:clamp(17px,min(36cqh,21cqw),34px);text-overflow:clip}
+.ps-tcw b{font-size:28px}
+.pf-ch h2,.pf-card h2{font-size:22px}
+main.qp .qp-verdict{font-size:34px}
+.tm-hero h1,.tm-hero .tm-name{font-size:clamp(24px,2.6vw,34px)}
+
+/* ---------- 3. nothing cut off ---------- */
+/* profile: the card header used to stick under the top bar with a solid background, covering the top of the
+   Running P&L line, the first rows of the P&L table and the Streaks tiles. Plain flow now. */
+.pf-ch{position:static!important;margin-top:0!important;top:auto!important}
+.pf-plot{overflow:visible}
+/* wide tables scroll inside their card instead of pushing the page sideways */
+.pf-tw,.pf-t-wrap,.tbl-wrap{max-width:100%;overflow-x:auto}
+/* the CFP bracket scrolls sideways inside its card on small screens */
+.bk-out{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+@media(max-width:720px){
+ h1{font-size:22px}
+ .hm-title h1{font-size:30px}
+ .pf-k.hero strong{font-size:28px}
+ .tm-name{font-size:26px}
+}
