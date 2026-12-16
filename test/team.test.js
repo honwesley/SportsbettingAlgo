@@ -37,3 +37,12 @@ assert.deepStrictEqual(SDW.find(all,'den').map(t=>t.abbr),['DEN','GS']);
 assert.deepStrictEqual(SDW.find(all,'gs').map(t=>t.abbr),['GS']);
 assert.deepStrictEqual(SDW.find(all,'').length,0);
 process.stdout.write('Team tests passed\n');
+
+// NBA whole league: both conferences in one table, by win %, then wins, then fewer losses; GB from the leader
+{const assert=require('assert');const R=(disp,rec)=>({disp,rec});
+ const W=SDW.wholeLeague([{name:'Eastern',rows:[R('Celtics','20-5'),R('Knicks','18-7'),R('Wizards','5-20')]},{name:'Western',rows:[R('Thunder','21-4'),R('Lakers','18-6'),R('Jazz','5-21')]}]);
+ assert.deepStrictEqual(W.map(x=>x.r.disp),['Thunder','Celtics','Lakers','Knicks','Wizards','Jazz']);
+ assert.deepStrictEqual(W.map(x=>x.gb),[0,1,2.5,3,16,16.5]);
+ assert.strictEqual(W[1].c.name,'Eastern');assert.strictEqual(W[3].i,1);// keeps its conference and place there
+ assert.deepStrictEqual(SDW.wholeLeague([{name:'E',rows:[R('A','10-10'),R('B','9-9'),R('C','0-0')]}]).map(x=>x.r.disp),['A','B','C']);// same win %: more wins first
+ console.log('Whole league tests passed')}

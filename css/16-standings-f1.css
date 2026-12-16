@@ -163,8 +163,11 @@ tr.qp-a td,tr.qp-h td,tr.qp-a th,tr.qp-h th{color:inherit}
 .ld-date{margin-left:0}
 .ld-bar .cal-tog,.ld-bar .ld-clock,.ld-bar .ld-date{flex:none}
 /* ---------- League Standings: views (Standings / Rankings / Playoff bracket), conference jump list ---------- */
-.sd-vw{margin:0 0 8px}
-.sd-vw[hidden]{display:none}
+.sd-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.sd-bar:not(:has(.pf-seg:not([hidden]))){display:none}
+.sd-vw[hidden],.sd-lay[hidden]{display:none}
+/* NBA whole league: one table of all 30 teams; a small E/W tag says each team's conference */
+.sd-cf{margin-left:6px;padding:0 5px;border:1px solid var(--line);border-radius:5px;font:600 10.5px/16px var(--font-text);font-style:normal;color:var(--mute)}
 .sd-jump{display:flex;flex-direction:column;gap:1px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);max-height:46vh;overflow:auto}
 .sd-jump[hidden]{display:none}
 .sd-side .sd-jump button{flex-direction:row;padding:5px 12px;font:600 13px/1.2 var(--font-text);color:var(--mute)}

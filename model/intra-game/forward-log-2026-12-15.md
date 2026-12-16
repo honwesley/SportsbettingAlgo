@@ -4,7 +4,7 @@ Paper only. Wesley supplies live Robinhood total and Over/Under contract prices 
 
 ## Games
 
-- SA @ CLE, tip 5:00pm PT, closing/listed total 225.5 unless Wesley corrects it.
+- SA @ CLE, tip 5:00pm PT, recorder archive pregame total 223.5, spread home +3.5. Earlier listed total was 225.5; use archive 223.5 for Quarter Pace unless Wesley corrects it.
 - DEN @ POR, tip 8:00pm PT, closing/listed total 231.5 unless Wesley corrects it.
 
 ## Needed from Wesley at each break
@@ -110,7 +110,35 @@ Paper only. Wesley supplies live Robinhood total and Over/Under contract prices 
 - Verdict: 
 - Paper bet: 
 
+## Archive gap
+
+- Wesley had to close the Mac at about 5:46pm PT on 2026-12-15, after SA@CLE Q1 was about 34-34 with live total 230.5 and archive closing total 223.5. Recorder/watcher stop when lid closes, so later breaks may be missed unless Wesley sends phone screenshots/numbers or restarts recorder/watcher.
+
 ## Finals
 
 - SA @ CLE final total: 
 - DEN @ POR final total: 
+
+### Auto-logged 2026-12-16T01:45:18.922Z — SA@CLE endQ1
+- Score: 34-34  Quarter totals: 68
+- Closing total: 223.5  Live total: 230.5
+- Over/Under American: -118 / -110
+- Fair total: 234.15  Edge points: +3.65
+- Over prob: 59.7%  Under prob: 40.3%
+- Verdict: PASS (paper only; Robinhood price still needed)
+
+### Auto-logged 2026-12-16T03:04:02.103Z — SA@CLE halftime
+- Score: 84-87  Quarter totals: 68/103
+- Closing total: 223.5  Live total: 228.5
+- Over/Under American: -117 / -111
+- Fair total: 280.77  Edge points: +52.27
+- Over prob: 100.0%  Under prob: 0.0%
+- Verdict: OVER (paper only; Robinhood price still needed)
+
+### Auto-logged 2026-12-16T03:09:32.109Z — SA@CLE endQ3
+- Score: 89-87  Quarter totals: 68/103/5
+- Closing total: 223.5  Live total: 230.5
+- Over/Under American: -111 / -117
+- Fair total: 228.02  Edge points: -2.48
+- Over prob: 38.9%  Under prob: 61.1%
+- Verdict: PASS (paper only; Robinhood price still needed)
