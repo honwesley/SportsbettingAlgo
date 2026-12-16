@@ -98,9 +98,12 @@ function gameCard(x,s){const{sp,g}=x,r=x.r||{},o=x.out,ph=GL.phase(g,sp),a=nameO
    ${GL.evTag(g,sp)}${GL.isFollowed(sp,g.id)?'<em class="lp-fol" title="You follow this game">★</em>':''}
    <span class="lp-open">Open in lab ›</span></button>
   ${body}</article>`}
+let lpAutoModDone=false,lpUserChoseView=false;
 function render(){const s=S(),lgs=V.lg==='all'?ORDER:[V.lg];
- // Mod picks (mod tier only): the Mod strategies' bets in their own box, nothing else
+ // Mod picks (mod tier only): entering Live Picks as Mod auto-opens Mod picks once per page load.
+ // Clicking Suggested lines / Every line after that sticks until the next entry to Live Picks.
  const mod=typeof MODP!=='undefined'&&MODP.isMod(),mb=document.querySelector('#lpShow [data-v="mod"]');if(mb)mb.hidden=!mod;
+ if(mod&&!lpAutoModDone&&!lpUserChoseView){V.show='mod';lpAutoModDone=true}
  if(V.show==='mod'&&!mod)V.show='picks';
  const card=$('lpOut').closest('.bk-card');if(card)card.classList.toggle('lp-is-mod',V.show==='mod');
  if(V.show==='mod'){document.querySelectorAll('#lpShow button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='mod'));
@@ -130,7 +133,7 @@ $('lpLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]'
 if(typeof MODP!=='undefined')MODP.bind($('lpOut'));
 // the sticky league/toggle bar: league headings stick just under it
 {const bar=$('lpBar');if(bar&&typeof ResizeObserver!=='undefined')new ResizeObserver(()=>document.documentElement.style.setProperty('--lpb',bar.offsetHeight+'px')).observe(bar)}
-$('lpShow').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){V.show=b.dataset.v;saveV();render()}});
+$('lpShow').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){lpUserChoseView=true;V.show=b.dataset.v;saveV();render()}});
 $('lpMin').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){V.min=+b.dataset.m;saveV();render()}});
 $('lpOut').addEventListener('click',e=>{const b=e.target.closest('.lp-gh');if(!b)return;const g=(D.games[b.dataset.s]||[]).find(x=>String(x.id)===b.dataset.id);if(!g)return;
  const op=b.querySelector('.lp-open');if(op)op.textContent='Opening…';writeS({sport:b.dataset.s});GL.sendToLab(b.dataset.s,g)});

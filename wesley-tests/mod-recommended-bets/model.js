@@ -9,17 +9,27 @@
 // top-home-bottom weak Over 52.2% n=732. Breakeven=true%-2, paper take=breakeven-2. Paper/discovery.
 function verdict(bet){
   var q=Number(bet.quoted), take=Number(bet.takeMax), be=Number(bet.breakevenMax);
-  if(!isFinite(q)) return {label:'ENTER PRICE',cls:'flat',edge:null};
-  if(q<=take) return {label:'PAPER TAKE',cls:'good',edge:be-q};
-  if(q<=be) return {label:'WATCH',cls:'flat',edge:be-q};
+  if(!isFinite(q)) return {label:'ENTER ASK',cls:'flat',edge:null};
+  if(q<=take) return {label:'TAKE ASK',cls:'good',edge:be-q};
+  if(q<=be) return {label:'LIMIT BID',cls:'flat',edge:be-q};
   return {label:'PASS',cls:'bad',edge:be-q};
 }
+// Limit-order overlay: suggested bid = paper take - 2c, floored. Edge = breakeven - price.
+function limitPlan(bet){
+  var ask=Number(bet.quoted),take=Number(bet.takeMax),be=Number(bet.breakevenMax),bid=Math.floor(take-2);
+  var edgeBid=be-bid,edgeAsk=isFinite(ask)?be-ask:null,action,instruction;
+  if(!isFinite(ask)){action='LIMIT BID '+bid+'\u00a2';instruction='Set limit bid '+bid+'\u00a2 early. If no fill, recheck closing total before tipoff.';}
+  else if(ask<=take){action='TAKE ASK';instruction='Ask qualifies. Optional limit bid '+bid+'\u00a2 for better fill; log actual fill only.';}
+  else if(ask<=be){action='LIMIT BID '+bid+'\u00a2';instruction='Ask above paper take. Bid '+bid+'\u00a2 only; recheck before tipoff.';}
+  else{action='PASS';instruction='Need ask \u2264 '+take+'\u00a2. Limit bid '+bid+'\u00a2 only if line still qualifies.';}
+  return {bid:bid,edgeBid:edgeBid,edgeAsk:edgeAsk,action:action,instruction:instruction};
+}
 var LISTED_BETS=[
- {id:'2026-12-16-mia-mem-under',date:'2026-12-16',game:'MIA @ MEM',bet:'Under',strategy:'Strength of Teams',classification:'Pregame strategy',reason:'Top vs top Under',truePct:53.5,takeMax:49.5,breakevenMax:51.5,quoted:''},
- {id:'2026-12-16-lal-min-under',date:'2026-12-16',game:'LAL @ MIN',bet:'Under',strategy:'Strength of Teams',classification:'Pregame strategy',reason:'Top vs top Under',truePct:53.5,takeMax:49.5,breakevenMax:51.5,quoted:''},
- {id:'2026-12-16-was-bos-over',date:'2026-12-16',game:'WAS @ BOS',bet:'Over',strategy:'Strength of Teams',classification:'Pregame strategy',reason:'Weak top-home Over lean',truePct:52.2,takeMax:48.2,breakevenMax:50.2,quoted:''}
+ {id:'2026-12-16-mia-mem-under',date:'2026-12-16',game:'MIA @ MEM',bet:'Under',line:228.5,strategy:'Strength of Teams',classification:'Pregame strategy',reason:'Top vs top Under',truePct:53.5,takeMax:49.5,breakevenMax:51.5,quoted:''},
+ {id:'2026-12-16-lal-min-under',date:'2026-12-16',game:'LAL @ MIN',bet:'Under',line:224.5,strategy:'Strength of Teams',classification:'Pregame strategy',reason:'Top vs top Under',truePct:53.5,takeMax:49.5,breakevenMax:51.5,quoted:''},
+ {id:'2026-12-16-was-bos-over',date:'2026-12-16',game:'WAS @ BOS',bet:'Over',line:218.5,strategy:'Strength of Teams',classification:'Pregame strategy',reason:'Weak top-home Over lean',truePct:52.2,takeMax:48.2,breakevenMax:50.2,quoted:''}
 ];
-var api={verdict:verdict,LISTED_BETS:LISTED_BETS};
+var api={verdict:verdict,limitPlan:limitPlan,LISTED_BETS:LISTED_BETS};
 root.ModRecommendedBets=api;
 if(typeof module!=='undefined'&&module.exports) module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

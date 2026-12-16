@@ -52,6 +52,8 @@ const STRATEGIES=[
   desc:'Pregame strategy. Misprice only with a top team: top vs top Under (-1.83 vs closing), bottom home vs top Over (+2.58), top vs bottom Over lean (+2.05). Everything else fair. Draft, paper only.'},
  {id:'unidirectional-total',name:'Unidirectional Total',file:'strategies/unidirectional-total.md',tag:'PREGAME STRATEGY',
   desc:'Pregame strategy. Low-frequency, win-first: H-NBA-115 correction shifts the total one direction, single leg only when |correction| >= 2. Straddle / In-Range alone create no edge.'},
+ {id:'limit-order',name:'Limit Order',file:'strategies/limit-order.md',tag:'PREGAME STRATEGY',
+  desc:'Pregame strategy. Execution overlay: bid paper take -2c early, log actual fills only, recheck closing total before tipoff. Edge = breakeven - price paid.'},
  {id:'readme',name:'Strategies Index & Rules',file:'strategies/README.md',tag:'RULES',
   desc:'Paper only, low frequency, 90/10 win-first, max price 80%, quarter-Kelly, Gold fees, hypothesis-first (D-024).'},
 ];

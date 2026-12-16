@@ -91,10 +91,13 @@ function atLine(b,line){const L=parseFloat(line),R=+b.line,p0=+b.truePct/100;
  return{truePct:r(t),takeMax:r(t-(+b.truePct-+b.takeMax)),breakevenMax:r(t-(+b.truePct-+b.breakevenMax)),moved:L!==R}}
 function preVerdict(b,line,q){if(String(line??'').trim()==='')return{label:'ENTER LINE',cls:'flat'};
  const A=atLine(b,line);return ModRecommendedBets.verdict(Object.assign({},b,A,{quoted:qv(q)}))}
-function preTiles(b,line){const A=atLine(b,line);
+function preTiles(b,line,q){const A=atLine(b,line),p=ModRecommendedBets.limitPlan(Object.assign({},b,A,{quoted:qv(q)}));
+ const fmt=x=>x==null||!isFinite(x)?'—':(x>=0?'+':'−')+Math.abs(x).toFixed(1)+'¢';
  return `<span><small>True %${A.moved?' at your line':''}</small><b>${fx(A.truePct)}%</b></span>
     <span><small>Paper take ≤</small><b>${fx(A.takeMax)}¢</b></span>
-    <span><small>Breakeven ≤</small><b>${fx(A.breakevenMax)}¢</b></span>`}
+    <span><small>Breakeven ≤</small><b>${fx(A.breakevenMax)}¢</b></span>
+    <span><small>Limit bid</small><b>${p.bid}¢</b></span>
+    <span><small>Edge bid / ask</small><b>${fmt(p.edgeBid)} / ${fmt(p.edgeAsk)}</b></span>`}
 function preCards(games){const L=(typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[],d=today(),Q=quotes(),N=lines();
  return L.filter(b=>String(b.date)>=d).sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(b=>{
   const[aw,hm]=String(b.game).split('@').map(s=>s.trim().toUpperCase());
@@ -104,18 +107,18 @@ function preCards(games){const L=(typeof ModRecommendedBets!=='undefined'&&ModRe
   return `<article class="lpm-card lpm-pre" data-b="${esc(b.id)}">
    <div class="lpm-ph"><div><b class="lpm-game">${esc(b.game)}</b><small>${esc(when)} · ${esc(b.strategy)} · ${esc(b.reason)}</small></div><b class="lpm-side">${esc(b.bet)}${ln!==''?' '+esc(ln):''}</b></div>
    <div class="lpm-tiles">
-    <span class="lpm-calc" style="display:contents">${preTiles(b,ln)}</span>
+    <span class="lpm-calc" style="display:contents">${preTiles(b,ln,q)}</span>
     <label><small>${esc(b.bet)} line</small><input type="number" inputmode="decimal" step="0.5" min="100" max="350" data-l="${esc(b.id)}" value="${esc(ln)}" placeholder="${esc(ph)}"></label>
-    <label><small>Robinhood ¢</small><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-q="${esc(b.id)}" value="${esc(q)}" placeholder="47"></label>
-    <span><small>Verdict</small><b class="lpm-v ${v.cls}" data-v="${esc(b.id)}">${esc(v.label)}</b></span>
-   </div></article>`})}
+    <label><small>Robinhood ask ¢</small><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-q="${esc(b.id)}" value="${esc(q)}" placeholder="49"></label>
+    <span><small>Action</small><b class="lpm-v ${v.cls}" data-v="${esc(b.id)}">${esc(v.label)}</b></span>
+   </div><p class="lpm-why" data-plan="${esc(b.id)}">${esc(ModRecommendedBets.limitPlan(Object.assign({},b,atLine(b,ln),{quoted:qv(q)})).instruction)} Edge = breakeven − price.</p></article>`})}
 
 function render(all,games,S){const store=snaps();
  const L=all.filter(x=>x.sp==='nba').map(x=>qpGame(x,S,store));saveSnaps(store);
  L.sort((a,b)=>(b.snaps.some(s=>s.take)-a.snaps.some(s=>s.take))||(b.atBreak-a.atBreak)||(b.per-a.per));
  const takes=L.reduce((n,o)=>n+o.snaps.filter(s=>s.take).length,0),pre=preCards(games);
  return `<section class="lp-mod" aria-labelledby="lpmT">
-  <div class="lpm-head"><span class="lpm-badge">MOD</span><div class="lpm-ht"><h2 id="lpmT"><span class="lpm-star" aria-hidden="true">★</span>Mod picks</h2><p>Only the Mod strategies' bets, kept apart from the power score. Paper only: max price ${Math.round(S.maxP*100)}%, your ${Math.round(S.fee*100)}¢ fee included, ¼ Kelly.</p></div>
+  <div class="lpm-head"><span class="lpm-badge">MOD</span><div class="lpm-ht"><h2 id="lpmT"><span class="lpm-star" aria-hidden="true">★</span>Mod picks</h2><p>Only the Mod strategies' bets, kept apart from the power score. Paper only: max price ${Math.round(S.maxP*100)}%, your ${Math.round(S.fee*100)}¢ fee included, ¼ Kelly.</p><button type="button" class="btn sm lpm-back" data-back-suggested>← Back to Suggested Lines</button></div>
    <div class="lpm-counts"><span><b>${takes}</b><small>live take${takes===1?'':'s'}</small></span><span><b>${pre.length}</b><small>pregame</small></span></div></div>
   <h3 class="lpm-sec">Live · Quarter Pace <small>NBA, checked at end of Q1 (7+ pts), halftime (5+) and end of Q3 (4+)</small></h3>
   ${L.length?`<div class="lpm-grid">${L.map(o=>liveCard(o,S)).join('')}</div>`:'<p class="lpm-empty">No NBA games are live right now.</p>'}
@@ -124,12 +127,14 @@ function render(all,games,S){const store=snaps();
   <p class="lpm-foot"><a href="test-model-mod-recommended.html">Mod Recommended Bets ›</a><a href="test-model-quarter-pace.html">Quarter Pace calculator ›</a><a href="strategies.html">Strategies ›</a></p>
  </section>`}
 // typing a line or price updates that card in place (no re-render, so the box keeps focus)
-function bind(el){el.addEventListener('input',e=>{const i=e.target.closest('input[data-q],input[data-l]');if(!i)return;
+function bind(el){el.addEventListener('click',e=>{if(e.target.closest('[data-back-suggested]')){const b=document.querySelector('#lpShow [data-v="picks"]');if(b)b.click()}});
+ el.addEventListener('input',e=>{const i=e.target.closest('input[data-q],input[data-l]');if(!i)return;
  const id=i.dataset.q||i.dataset.l;if(i.dataset.q)saveQuote(id,i.value);else saveLine(id,i.value);
  const b=((typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[]).find(b=>b.id===id);if(!b)return;
  const card=[...el.querySelectorAll('[data-b]')].find(c=>c.dataset.b===id);if(!card)return;
  const ln=card.querySelector('input[data-l]').value,q=card.querySelector('input[data-q]').value,v=preVerdict(b,ln,q);
- card.querySelector('.lpm-calc').innerHTML=preTiles(b,ln);const side=card.querySelector('.lpm-side');if(side)side.textContent=b.bet+(String(ln).trim()!==''?' '+ln:'');
+ card.querySelector('.lpm-calc').innerHTML=preTiles(b,ln,q);const side=card.querySelector('.lpm-side');if(side)side.textContent=b.bet+(String(ln).trim()!==''?' '+ln:'');
+ const pl=card.querySelector('[data-plan]');if(pl)pl.textContent=ModRecommendedBets.limitPlan(Object.assign({},b,atLine(b,ln),{quoted:qv(q)})).instruction+' Edge = breakeven − price.';
  const o=card.querySelector('[data-v]');if(o){o.textContent=v.label;o.className='lpm-v '+v.cls}})}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
 const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l]'));

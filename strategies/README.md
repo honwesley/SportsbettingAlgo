@@ -10,6 +10,7 @@ Betting/trading strategies for Sports Algo. Paper only until a strategy proves e
 
 - [Unidirectional Total (H-NBA-115 mean shift)](unidirectional-total.md) — **Pregame strategy.** Low-frequency, win-first NBA totals: use the fitted correction to shift the total in one direction, bet a single leg (or shifted alternate) only when the correction is large. The Straddle / In-Range structures alone create no edge.
 - [Strength of Teams](strength-of-teams.md) — **Pregame strategy.** Misprice only with a top team: top vs top Under (-1.83 vs closing), bottom home vs top Over (+2.58), top vs bottom Over lean (+2.05); everything else fair. H-NBA-1174/1175, draft, paper only.
+- [Limit Order](limit-order.md) — **Pregame strategy.** Execution overlay: bid paper take -2c early at opening total, log actual fills only, recheck closing total before tipoff if no fill. Edge = breakeven - price paid.
 
 ## Rules for every strategy here
 
