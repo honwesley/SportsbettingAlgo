@@ -96,3 +96,17 @@ sample, alternate prices/fees unknown).
 - **H-NBA-1175 bottom home vs top Over**: n=799, diff +2.58, Over 55.1%. Excl 2026 n=780 mean +2.37, 9/10 seasons positive.
 - Per-season script: `node wesley-tests/strength-of-teams/per-season-stability.js`
 - Tiny reports: `model/backtesting/results/hypotheses/H-NBA-1174.md`, `H-NBA-1175.md`. Registry now 1,175, both status draft. D-024: discovery only, forward/paper confirmation required before any model use.
+
+## True % / caps update 2026-12-15 (last-15-years closing totals)
+
+Wesley ran `node wesley-tests/strength-of-teams/last-15-years.js`. Data only
+2016-2026 (11 seasons), so "last 15 years" = all available; 2026 is partial
+in reality despite script labeling it complete. Gold fees: breakeven=true%-2,
+paper take=breakeven-2.
+
+- Top vs top Under: 53.5% (580/1,084, 7 pushes), diff -1.83; take <=49.5c, breakeven <=51.5c.
+- Bottom home vs top Over: 55.1% (440/799, 5 pushes), diff +2.58; take <=51.1c, breakeven <=53.1c.
+- Top home vs bottom weak Over: 52.2% (382/732, 5 pushes), diff +1.47; take <=48.2c, breakeven <=50.2c.
+
+Replaces last-5-season true% (52.0 / 55.9 / 51.4) in Mod Recommended Bets,
+Strength page/model, Test Models edge label, and strategy doc. Paper/discovery only.

@@ -42,3 +42,15 @@ walk-forward ridge folds, final coefficients.
 
 Paper only. Spread/total are market inputs, so this is not standalone edge
 proof; see `ANALYSIS.md`.
+
+## True % / price caps (2026-12-15)
+
+Last-15-years closing totals via `last-15-years.js` (Wesley-run); data only
+2016-2026 (11 seasons), 2026 partial in reality. Gold fees:
+breakeven quoted = true% - 2, paper take = breakeven - 2.
+
+- Top vs top Under: 53.5%, n=1,084, diff -1.83; take <=49.5c, breakeven <=51.5c.
+- Bottom home vs top Over: 55.1%, n=799, diff +2.58; take <=51.1c, breakeven <=53.1c.
+- Top home vs bottom weak Over: 52.2%, n=732, diff +1.47; take <=48.2c, breakeven <=50.2c.
+
+Exported as `StrengthOfTeamsModel.PRICE_CAPS` in `model.js`. Discovery, paper only.
