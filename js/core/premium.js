@@ -486,7 +486,7 @@
     'nhl.html':['silver','League guides'],
     'betting.html':['gold','Sports Betting Guide'], 'videos.html':['gold','YouTube Videos'],
     'picks.html':['gold','Live Picks'], 'model.html':['gold','Model'],
-    'test-models.html':['mod','Test Models (mod only)'], 'test-model-bet-outside.html':['mod','The Straddle (mod only)'],
+    'test-models.html':['mod','Test Models (mod only)'], 'test-model-bet-outside.html':['mod','The Straddle (mod only)'], 'test-model-quarter-pace.html':['mod','Quarter Pace (mod only)'],
     'strategies.html':['mod','Strategies (mod only)'], 'information.html':['mod','Information (mod only)'],
     'game.html':['silver','Live game model'] };
   function applyPageGate() {
