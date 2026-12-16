@@ -61,4 +61,17 @@ assert.ok(/Robinhood line/.test(h4+html)&&/data-bb=/.test(html),'line is the mai
 const z=MODP.size(.535,.49,{bank:1000,kelly:.25,fee:.02});assert.strictEqual(z.n,25);assert.strictEqual(z.usd,12.75);
 assert.strictEqual(MODP.size(.5,.49,{bank:1000,kelly:.25,fee:.02}).n,0,'no edge after fee: no bet');
 assert.ok(/Bet <b>\$/.test(html),'take at halftime shows a bet size');
+// strategy logs: one per strategy, a fill settles from the final total
+global.MODLOG=require('../js/core/mod-log.js').MODLOG;
+assert.strictEqual(MODLOG.slugOf('Strength of Teams'),'strength-of-teams');
+assert.strictEqual(MODLOG.slugOf('Unidirectional Total'),'unidirectional-total');
+MODLOG.add('strength-of-teams',{id:'t1',ref:'b',game:'MIA @ MEM',game_id:'7',side:'Under',line:228.5,price:50,contracts:15,fee:2});
+assert.strictEqual(MODLOG.list('strength-of-teams')[0].cost,7.8);assert.strictEqual(MODLOG.list('quarter-pace').length,0,'kept apart');
+assert.strictEqual(MODLOG.settleTotals([{id:'7',st:'post',a:{score:110},h:{score:112}}]),1);
+const L1=MODLOG.list('strength-of-teams')[0];assert.strictEqual(L1.result,'win');assert.strictEqual(L1.pnl,7.2);
+assert.strictEqual(MODLOG.file('strength-of-teams',MODLOG.list('strength-of-teams')).summary.profit,7.2);
 console.log('mod-picks ok');
+// with logs loaded the cards carry a log row and the strategy strip
+const h5=MODP.render([],{nba:[{id:'2',st:'pre',a:{abbr:'MIA'},h:{abbr:'MEM'}}]},S);
+assert.ok(/data-prelog=/.test(h5)&&/Strategy logs/.test(h5),'log row and strip');
+console.log('mod-picks logs ok');
