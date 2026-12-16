@@ -20,6 +20,15 @@ const MODEL = JSON.parse(fs.readFileSync(path.join(ROOT, 'model/combined/models/
 const LEG1 = 1.5, MIDDLE = 2;
 const num = v => { const x = Number(String(v ?? '').replace('−', '-')); return v == null || v === '' || !isFinite(x) ? null : x; };
 
+// which hypothesis each input belongs to, for the per-game breakdown on the Mod card
+const LABELS = { eff_total_gap: 'Efficiency vs opener (H-NBA-012)', b2b_count: 'Back-to-backs (H-NBA-013)', ou10_sum: 'Recent O/U form (H-NBA-001/115)',
+  luck3_sum: 'Hot 3pt shooting (H-NBA-014)', open_total: 'Opening total level', pace_dev: 'Pace (H-NBA-011)', alt_game: 'Altitude (H-NBA-110)',
+  tank_sum: 'Tanking (H-NBA-019)', ftr_sum_z: 'Free-throw rate (H-NBA-001/115)' };
+function factors(x, open) { // points each factor adds to the predicted move; the opening-total term is centred so the intercept is folded in
+  return Object.entries(MODEL.weights).map(([k, w]) => ({ key: k, label: LABELS[k] || k,
+    points: Math.round((k === 'open_total' ? w * open + MODEL.intercept : w * (Number(x[k]) || 0)) * 100) / 100 }))
+    .sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
+}
 function predict(x, open) { // x: feature row (eff_total_gap already vs the opener, because the opener is the line used)
   let y = MODEL.intercept;
   for (const [k, w] of Object.entries(MODEL.weights)) y += w * (k === 'open_total' ? open : (Number(x[k]) || 0));
@@ -36,7 +45,7 @@ function run({ dry = false } = {}) {
     const move = predict(p.x, open), dir = move > 0 ? 'over' : 'under', s = Math.sign(move), movedYourWay = s * (cur - open);
     const g = { gid: String(p.row.gid), game: p.game.away_team + ' @ ' + p.game.home_team, kickoff: p.game.kickoff_utc,
       open_total: open, open_seen: p.row.t, now_total: cur, now_seen: now ? now.t : p.row.t,
-      predicted_move: Math.round(move * 100) / 100, direction: dir, moved_so_far: Math.round((cur - open) * 10) / 10 };
+      predicted_move: Math.round(move * 100) / 100, factors: factors(p.x, open), direction: dir, moved_so_far: Math.round((cur - open) * 10) / 10 };
     if (Math.abs(move) < LEG1) g.action = 'PASS (predicted move under ' + LEG1 + ' pts)';
     else if (movedYourWay >= MIDDLE) g.action = 'MIDDLE OPTION: line moved ' + movedYourWay.toFixed(1) + ' your way. Leg 1 ' + dir + ' ' + open +
       ' (if taken) + leg 2 ' + (dir === 'over' ? 'under' : 'over') + ' ' + cur + ' = window ' + Math.min(open, cur) + '-' + Math.max(open, cur);
@@ -54,4 +63,4 @@ function run({ dry = false } = {}) {
   return out;
 }
 if (require.main === module) run({ dry: process.argv.includes('--dry-run') });
-module.exports = { predict, run };
+module.exports = { predict, factors, run };

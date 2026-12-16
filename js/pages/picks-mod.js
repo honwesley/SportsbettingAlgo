@@ -215,11 +215,16 @@ function lmSection(day){const J=lineMove();if(!J)return'<p class="lpm-empty">No 
    <div class="lpm-ph"><div><b class="lpm-game">${esc(x.game)}</b><small>${esc(new Date(x.kickoff).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}))} PT · ${tipS('Line Move')}</small></div><b class="lpm-side">${esc(dir)}</b></div>
    <div class="lpm-stats lpm-lmstats"><span><small>Opener</small><b>${fx(x.open_total)}</b></span><span><small>Now</small><b>${fx(x.now_total)}</b></span><span><small>Predicted move</small><b class="${mv>=0?'pos':'neg'}">${sg(mv,2)}</b></span><span><small>Target</small><b>${fx(+x.open_total+mv)}</b></span><span><small>Moved so far</small><b>${sg(+x.moved_so_far||0)}</b></span><span><small>Bet when</small><b>|move| ≥ ${fx(th.leg1||1.5)}</b></span></div>
    <p class="lpm-why"><b>${esc(x.action||'')}</b></p>
+   ${lmFactors(x)}
    ${x.bet&&hasLog()?`<div class="lpm-logbar"><button type="button" class="lpm-pick" data-pick="lm|${esc(id)}">✎ Log fill</button><div data-loglist="${esc(id)}">${logged('line-move',id)}</div></div>`:''}</article>`};
  const bets=L.filter(x=>x.bet),rest=L.filter(x=>!x.bet);LMREG[day]=L;
  return `${bets.length?`<div class="lpm-grid">${bets.map(card).join('')}</div>`:'<p class="lpm-empty">No Line Move bets for this date (no predicted move reaches the threshold).</p>'}
   ${rest.length?`<div class="lpm-dir lpm-lmrest"><table><thead><tr><th>Game</th><th>Opener</th><th>Now</th><th>Predicted move</th><th>Direction</th><th>Action</th></tr></thead><tbody>${rest.map(x=>`<tr><td><b>${esc(x.game)}</b></td><td>${fx(x.open_total)}</td><td>${fx(x.now_total)}</td><td>${sg(+x.predicted_move,2)}</td><td><b class="lpm-dirv ${x.direction==='over'?'ov':'un'}">${x.direction==='over'?'Over':'Under'}</b></td><td>${esc(x.action||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
   <p class="lpm-why">Generated ${J.generated?esc(new Date(J.generated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'—'} · paper only · rerun <code>node tools/line-move-picks.js</code> for fresh lines.</p>`}
+// which hypotheses push the predicted move: top 4 by size, the rest behind "all factors" (points add up to the predicted move)
+function lmFactors(x){const F=(Array.isArray(x.factors)?x.factors:[]).filter(f=>f&&isFinite(+f.points)).slice().sort((a,b)=>Math.abs(b.points)-Math.abs(a.points));if(!F.length)return'';
+ const row=f=>`<li><b class="${+f.points>0?'pos':+f.points<0?'neg':''}">${sg(+f.points,2)}</b><span>${esc(f.label||f.key)}</span></li>`;
+ return `<div class="lpm-fx"><span class="lpm-logt">Why it moves</span><ul>${F.slice(0,4).map(row).join('')}</ul>${F.length>4?`<details><summary>all factors (${F.length})</summary><ul>${F.slice(4).map(row).join('')}</ul></details>`:''}</div>`}
 const LMREG={};
 function logLM(el,id){let x=null,day='';for(const[d,L]of Object.entries(LMREG)){const f=L.find(y=>lmId(y,d)===id);if(f){x=f;day=d}}if(!x)return;
  const card=[...el.querySelectorAll('[data-lm]')].find(c=>c.dataset.lm===id),row=el.querySelector('[data-lpanel]'),msg=row.querySelector('.lpm-logmsg');
@@ -454,5 +459,5 @@ function logQP(btn){const x=QPREG[btn.dataset.qplog];if(!x)return;const{s,g}=x,z
   fair_total:s.fair,closing_total:s.closing,edge_pts:Math.round(s.edge*10)/10,kelly:LS.kelly,bankroll:LS.bank}).finally(()=>RERENDER&&RERENDER())}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
 const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date],input[data-fp],input[data-fn],input[data-lml],input[data-ftc]'));
-return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH,pnlPts,gkey}})();
+return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH,pnlPts,gkey,lmFactors}})();
 if(typeof module!=='undefined')module.exports={MODP};

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T10:49:42.978Z",
+ "generated": "2026-12-16T11:07:49.504Z",
  "strategy": "Line Move",
  "paperOnly": true,
  "model": "model/combined/models/line-move.json",
@@ -84,6 +84,53 @@
    "now_total": 218.5,
    "now_seen": "2026-12-16T09:40:33.465Z",
    "predicted_move": -1.11,
+   "factors": [
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": -0.49
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": -0.32
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": -0.28
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": -0.07
+    },
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": 0.07
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": -0.01
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "under",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -98,6 +145,53 @@
    "now_total": 213.5,
    "now_seen": "2026-12-16T09:40:33.465Z",
    "predicted_move": -0.18,
+   "factors": [
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": 0.6
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": -0.5
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": -0.31
+    },
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": 0.13
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": -0.1
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": -0.01
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "under",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -112,6 +206,53 @@
    "now_total": 216.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": 0.15,
+   "factors": [
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": 0.7
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": -0.39
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": -0.25
+    },
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": 0.15
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": -0.05
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": -0.01
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "over",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -126,6 +267,53 @@
    "now_total": 232.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": -0.2,
+   "factors": [
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": -0.52
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": 0.32
+    },
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": -0.21
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": 0.16
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": 0.04
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "under",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -140,6 +328,53 @@
    "now_total": 217.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": 0.33,
+   "factors": [
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": 1.3
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": -0.54
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": -0.36
+    },
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": -0.05
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": -0.02
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "over",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -154,6 +389,53 @@
    "now_total": 225.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": -0.18,
+   "factors": [
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": 0.16
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": -0.16
+    },
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": -0.11
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": -0.08
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": 0.01
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "under",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -168,6 +450,53 @@
    "now_total": 218.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": 0.99,
+   "factors": [
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": 0.76
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": 0.66
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": -0.32
+    },
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": -0.08
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": -0.03
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "over",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -182,6 +511,53 @@
    "now_total": 235.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": 0.64,
+   "factors": [
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": -0.37
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": 0.35
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": 0.27
+    },
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": 0.25
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": 0.15
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "over",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -196,6 +572,53 @@
    "now_total": 229.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": 0.16,
+   "factors": [
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": -0.92
+    },
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": 0.77
+    },
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": 0.16
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": 0.09
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": 0.06
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "over",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -210,6 +633,53 @@
    "now_total": 223.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": 0.65,
+   "factors": [
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": 0.51
+    },
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": 0.17
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": -0.15
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": 0.09
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": 0.02
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "over",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -224,6 +694,53 @@
    "now_total": 226.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": -0.23,
+   "factors": [
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": -0.13
+    },
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": -0.09
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": -0.04
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": 0.03
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": 0.01
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": -0.01
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "under",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -238,6 +755,53 @@
    "now_total": 228.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": 0.49,
+   "factors": [
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": 0.81
+    },
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": -0.27
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": -0.04
+    },
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": -0.04
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": 0.02
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "over",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",
@@ -252,6 +816,53 @@
    "now_total": 225.5,
    "now_seen": "2026-12-16T09:40:33.466Z",
    "predicted_move": 0.27,
+   "factors": [
+    {
+     "key": "eff_total_gap",
+     "label": "Efficiency vs opener (H-NBA-012)",
+     "points": 0.48
+    },
+    {
+     "key": "ou10_sum",
+     "label": "Recent O/U form (H-NBA-001/115)",
+     "points": -0.18
+    },
+    {
+     "key": "open_total",
+     "label": "Opening total level",
+     "points": -0.08
+    },
+    {
+     "key": "pace_dev",
+     "label": "Pace (H-NBA-011)",
+     "points": 0.05
+    },
+    {
+     "key": "luck3_sum",
+     "label": "Hot 3pt shooting (H-NBA-014)",
+     "points": -0.01
+    },
+    {
+     "key": "ftr_sum_z",
+     "label": "Free-throw rate (H-NBA-001/115)",
+     "points": 0.01
+    },
+    {
+     "key": "b2b_count",
+     "label": "Back-to-backs (H-NBA-013)",
+     "points": 0
+    },
+    {
+     "key": "alt_game",
+     "label": "Altitude (H-NBA-110)",
+     "points": 0
+    },
+    {
+     "key": "tank_sum",
+     "label": "Tanking (H-NBA-019)",
+     "points": 0
+    }
+   ],
    "direction": "over",
    "moved_so_far": 0,
    "action": "PASS (predicted move under 1.5 pts)",

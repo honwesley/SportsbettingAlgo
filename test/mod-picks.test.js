@@ -106,4 +106,6 @@ console.log('mod-picks auto ok');
 assert.ok(/Line Move/.test(MODP.render([],{nba:[]},S)),'line move section');
 assert.ok(/Combined Net/.test(MODP.render([],{nba:[]},S)),'combined net section');
 assert.ok(/class="lpm-tip"[^>]*data-tip="Pregame\. Predicts how far/.test(MODP.render([],{nba:[]},S)),'Line Move brief on hover');
+const fx=MODP.lmFactors({factors:[{label:'A',points:.1},{label:'Eff',points:.84},{label:'C',points:-.3},{label:'D',points:.2},{label:'E',points:.05}]});
+assert.ok(/<b class="pos">\+0\.84<\/b><span>Eff/.test(fx)&&/all factors \(5\)/.test(fx)&&fx.indexOf('Eff')<fx.indexOf('>C<'),'factors: biggest first, rest behind a toggle');
 console.log('mod-picks line move ok');

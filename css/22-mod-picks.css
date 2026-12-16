@@ -269,3 +269,12 @@ h4.lpm-sec{font-size:18px}
 .lpm-lpc small{font:600 9.5px/1.2 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
 .lpm-lpc small i{font-style:normal;text-transform:none;letter-spacing:0;font-weight:500}
 .lpm-lpc input{width:100%;box-sizing:border-box;height:30px;padding:0 6px;border-radius:8px;border:1px solid color-mix(in srgb,var(--mod-b) 40%,var(--line));background:var(--bg);color:var(--ink);font:700 13px var(--font-num)}
+
+/* Line Move: hypothesis breakdown */
+.lpm-fx{margin-top:8px;display:grid;gap:4px}
+.lpm-fx ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.lpm-fx li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:baseline;font:500 12.5px/1.35 var(--font-text)}
+.lpm-fx li b{font:700 12.5px var(--font-num);font-variant-numeric:tabular-nums;text-align:right;color:var(--mute)}
+.lpm-fx li b.pos{color:var(--good)}.lpm-fx li b.neg{color:var(--bad)}
+.lpm-fx summary{cursor:pointer;font:600 11.5px var(--font-text);color:var(--mod-b);margin:2px 0}
+.lpm-fx details ul{margin-top:2px}
