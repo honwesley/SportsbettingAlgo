@@ -1,6 +1,6 @@
 # Muse's 13 hypotheses, re-tested one at a time
 
-Run 2026-12-16T10:12Z by `model/combined/hypotheses-13.js`. 13232 completed NBA games 2016-17 to 2026-27; opening lines only from 2023-24 on.
+Run 2026-12-16T10:43Z by `model/combined/hypotheses-13.js`. 13232 completed NBA games 2016-17 to 2026-27; opening lines only from 2023-24 on.
 
 Breakeven: 52.4% at -110, 52.0% for a 50c Robinhood Gold contract (2c fees). ROI columns are per bet at those prices.
 

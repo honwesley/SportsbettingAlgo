@@ -1,6 +1,6 @@
 # Line Move: direction and size of the opener-to-close total move
 
-Run 2026-12-16T10:33Z by `model/combined/line-move.js`. 2512 NBA games graded walk-forward (2025-01-01 to 2026-12-14); every month predicted by a model fit only on earlier games. Out-of-sample correlation between predicted and actual move: 0.202.
+Run 2026-12-16T10:43Z by `model/combined/line-move.js`. 2512 NBA games graded walk-forward (2025-01-01 to 2026-12-14); every month predicted by a model fit only on earlier games. Out-of-sample correlation between predicted and actual move: 0.202.
 
 ## Does it call the direction?
 
