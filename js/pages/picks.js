@@ -55,7 +55,7 @@ async function load(){if(D.busy)return;D.busy=true;const day=GL.today();
   const [sum,od]=await Promise.all([
    fetch(GL.SUMMARY(sp)+encodeURIComponent(g.id),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
    GL.odds(sp,g.id).catch(()=>null)]);
-  if(sum){const r=LV.parse(sum,sp);if(r)x.r=r}
+  if(sum){const r=LV.parse(sum,sp);if(r)x.r=r;if(sp==='nba'&&typeof QP!=='undefined')try{x.qp=QP.parse(sum,'nba')||x.qp}catch(e){}}
   if(od)x.lo=od;x.at=Date.now();D.g.set(k,x)});
  D.last=Date.now();D.busy=false;compute();render()}
 function compute(){const s=S();for(const x of D.g.values()){x.out=null;const live=x.lo&&x.lo.live;
@@ -99,6 +99,12 @@ function gameCard(x,s){const{sp,g}=x,r=x.r||{},o=x.out,ph=GL.phase(g,sp),a=nameO
    <span class="lp-open">Open in lab ›</span></button>
   ${body}</article>`}
 function render(){const s=S(),lgs=V.lg==='all'?ORDER:[V.lg];
+ // Mod picks (mod tier only): the Mod strategies' bets in their own box, nothing else
+ const mod=typeof MODP!=='undefined'&&MODP.isMod(),mb=document.querySelector('#lpShow [data-v="mod"]');if(mb)mb.hidden=!mod;
+ if(V.show==='mod'&&!mod)V.show='picks';
+ const card=$('lpOut').closest('.bk-card');if(card)card.classList.toggle('lp-is-mod',V.show==='mod');
+ if(V.show==='mod'){document.querySelectorAll('#lpShow button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='mod'));
+  if(!MODP.typing($('lpOut')))$('lpOut').innerHTML=MODP.render([...D.g.values()].filter(x=>!x.done),D.games,s);sum();return}
  document.querySelectorAll('#lpLg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===V.lg));
  document.querySelectorAll('#lpShow button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V.show));
  document.querySelectorAll('#lpMin button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===V.min));
@@ -121,6 +127,7 @@ function render(){const s=S(),lgs=V.lg==='all'?ORDER:[V.lg];
 function sum(){const all=[...D.g.values()].filter(x=>!x.done),nP=all.reduce((n,x)=>n+(x.out?x.out.picks.length:0),0),ago=D.last?Math.round((Date.now()-D.last)/1000):null;
  $('lpSum').textContent=[all.length?`${all.length} live game${all.length>1?'s':''}`:'',all.length?`${nP} suggested line${nP===1?'':'s'}`:'','Live lines from DraftKings via ESPN',ago!=null?(ago<5?'updated just now':`updated ${ago<60?ago+' s':Math.round(ago/60)+' min'} ago`):''].filter(Boolean).join(' · ')}
 $('lpLg').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b){V.lg=b.dataset.s;saveV();render()}});
+if(typeof MODP!=='undefined')MODP.bind($('lpOut'));
 $('lpShow').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){V.show=b.dataset.v;saveV();render()}});
 $('lpMin').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b){V.min=+b.dataset.m;saveV();render()}});
 $('lpOut').addEventListener('click',e=>{const b=e.target.closest('.lp-gh');if(!b)return;const g=(D.games[b.dataset.s]||[]).find(x=>String(x.id)===b.dataset.id);if(!g)return;
