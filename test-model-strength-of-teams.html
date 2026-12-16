@@ -2,41 +2,21 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strength of Teams · Sports Algo Building Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
-<style>
-body.sa-building{background:#041614}
-.bl{max-width:1180px;margin:0 auto;padding:14px 16px 40px}
-.bl h1{font-family:'Barlow Condensed',sans-serif;font-size:34px;margin:4px 0 2px}
-.bl .sub{opacity:.75;margin:0 0 14px;font-size:13px}
-.grid{display:grid;grid-template-columns:300px 1fr 300px;gap:12px;align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.card{border:1px solid rgba(45,212,191,.35);border-radius:12px;padding:12px;background:rgba(45,212,191,.05)}
-.card h2{font-size:15px;margin:0 0 10px;letter-spacing:.04em}
-label{display:block;font-size:12px;opacity:.85;margin:10px 0 2px}
-label b{float:right;color:#2dd4bf}
-input[type=range]{width:100%;accent-color:#2dd4bf}
-select,input[type=number]{width:100%;padding:6px;border-radius:8px}
-.big{font-size:30px;font-weight:800;color:#2dd4bf;line-height:1.1}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.tile{border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px;text-align:center}
-.tile b{display:block;font-size:19px}.tile span{font-size:11px;opacity:.7}
-.bar{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0}
-.bar i{display:block;height:14px;background:#2dd4bf;border-radius:4px;min-width:2px}
-.bar em{width:44px;font-style:normal;opacity:.8}.bar u{text-decoration:none;opacity:.8}
-table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.1);text-align:right}
-td:first-child,th:first-child{text-align:left}
-.note{font-size:12px;opacity:.75;line-height:1.45}
-svg{width:100%;height:auto;display:block}
-</style></head>
+<link rel="stylesheet" href="css/building.css?v=20261215c">
+</head>
 <body class="home sa-building">
 <header class="top" id="top">
   <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
   <div class="hnav"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="test-models.html"><b>Test Model</b></a></div>
 </header>
 <main class="bl">
-<p class="sub" style="margin:0">TEST MODEL · MOD ONLY · PAPER ONLY</p>
+<p class="eyebrow">TEST MODEL · MOD ONLY · PAPER ONLY</p>
 <h1>Strength of Teams</h1>
 <p class="sub">Top / middle / bottom (under) tiers by pregame rank (1–8 / 9–22 / 23–30, ≥10 games, no leakage): all 9 ordered home-vs-away combos below, plus the blowout ridge regression (top-8 vs bottom-8, n=1,531) for totals, margin, 2H scoring, starter minutes.</p>
 <div class="grid">

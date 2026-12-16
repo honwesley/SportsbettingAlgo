@@ -1,0 +1,116 @@
+/* building.css — Building Site skin (Claude 1, 2026-12-15)
+   Loaded LAST on the Building Site pages only (test-models.html, test-model-*.html,
+   strategies.html, robinhood-fees/). Not imported by styles.css, so the main site is untouched.
+   Goal: the Building Site looks like the main site (v7 tokens from 00-tokens.css: --panel, --line,
+   --ink, --mute, --bg, --font-num, radii), while the teal Mod header/background that
+   js/core/premium.js paints on body.sa-building stays exactly as it is.
+   Color roles, same as the main site: --mark (yellow) = selected / primary action,
+   --ev (teal) = model output + accents, --good / --bad = win / loss. */
+
+/* ---------- shared frame ---------- */
+body.sa-building{font-family:var(--font-text)}
+/* header logo + menu icon keep their own size even when a page has svg{width:100%} */
+body.sa-building header.top .brand svg{width:26px;height:26px;flex:0 0 26px}
+body.sa-building header.top .menu-btn svg{width:18px;height:18px}
+body.sa-building header.top .brand span{font-family:var(--font-num);font-weight:700;font-size:24px;letter-spacing:.01em}
+
+/* page shell = main site .bk; list pages keep a readable column */
+.bs-page{width:100%;max-width:1180px;margin:0 auto;padding:clamp(16px,2.4vw,32px) clamp(12px,1.6vw,28px) 48px;box-sizing:border-box}
+.bs-page.wide{max-width:1320px}
+.bs-eyebrow{margin:0 0 6px;font:700 11px/1.2 var(--font-text);letter-spacing:.12em;text-transform:uppercase;color:var(--ev)}
+.bs-page>h1,.bs-head h1{display:flex;align-items:center;gap:10px;margin:0;font:700 clamp(30px,4vw,42px)/1.05 var(--font-num);color:var(--ink)}
+.bs-head h1 svg{color:var(--ev);flex:0 0 auto}
+.bs-sub{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--mute);max-width:110ch}
+.bs-sub b{color:var(--ink)}
+.bs-head{margin-bottom:18px}
+body.sa-building code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 5px;border-radius:var(--r-xs)}
+
+/* panel = main site .bk-card */
+.bs-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,1.6vw,18px);min-width:0;box-sizing:border-box}
+.bs-panel>h2,.bs-h2{margin:0 0 10px;font:700 20px/1.15 var(--font-num);letter-spacing:.01em;color:var(--ink)}
+.bs-panel>h2 .n,.bs-h2 .n{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:color-mix(in srgb,var(--ev) 18%,transparent);color:var(--ev);font:700 13px/1 var(--font-text);vertical-align:2px}
+
+/* tag pill (FORWARD TEST, ML REGRESSION ...) */
+.bs-tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:var(--r-pill);border:1px solid color-mix(in srgb,var(--ev) 45%,var(--line));color:var(--ev);font:700 10.5px/1 var(--font-text);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+
+/* clickable tile = main site .bk-b.go */
+.bs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:12px}
+.bs-tile{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:var(--r-lg);background:var(--bg);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+a.bs-tile:hover{border-color:var(--mute);box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translateY(-1px)}
+.bs-tile .bs-tt{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bs-tile b{font:700 24px/1.1 var(--font-num)}
+.bs-tile p{margin:0;font-size:13.5px;line-height:1.5;color:var(--mute)}
+.bs-tile .path{font-size:12px;color:var(--mute)}
+.bs-tile .path code{background:none;padding:0}
+.bs-tile .go{margin-top:auto;padding-top:4px;font:600 13px var(--font-text);color:var(--ev)}
+
+/* form bits (labels like the main site's stat labels) */
+.bs-lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0 2px;font:600 11px/1.3 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.bs-lab b{font:700 17px/1 var(--font-num);letter-spacing:0;color:var(--ev)}
+:where(body.sa-building) input[type=range]{accent-color:var(--ev)}
+:where(body.sa-building) input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;margin:0 6px 0 0;accent-color:var(--ev);vertical-align:-3px}
+
+/* KPI tiles + tables (main site .md-dl / .md-t look) */
+.bs-big{font:700 44px/1 var(--font-num);color:var(--ev);margin:2px 0 4px}
+.bs-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.bs-tiles .tile{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:9px 10px}
+.bs-tiles .tile span{display:block;font:600 10.5px/1.3 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.bs-tiles .tile b{display:block;margin-top:3px;font:700 24px/1.1 var(--font-num);color:var(--ink)}
+.bs-note{font-size:12.5px;line-height:1.5;color:var(--mute);margin:8px 0 0}
+.bs-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.bs-table th{padding:7px 6px;text-align:right;font:600 10.5px/1.2 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+.bs-table td{padding:6px;text-align:right;border-bottom:1px solid var(--line);color:var(--ink)}
+.bs-table tr:last-child td{border-bottom:0}
+.bs-table td:first-child,.bs-table th:first-child{text-align:left}
+.bs-table tbody tr:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.bs-scroll{overflow-x:auto}
+
+@media(max-width:640px){.bs-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.bs-big{font-size:36px}}
+
+/* ---------- regression test-model pages (.bl: Strength of Teams, Team Scoring) ----------
+   Class names are the ones Muse's page scripts write (.card .tiles .tile .big .bar .note), restyled. */
+.bl{width:100%;max-width:1320px;margin:0 auto;padding:clamp(16px,2.4vw,28px) clamp(12px,1.6vw,28px) 48px;box-sizing:border-box}
+.bl .eyebrow{margin:0 0 6px;font:700 11px/1.2 var(--font-text);letter-spacing:.12em;text-transform:uppercase;color:var(--ev)}
+.bl>h1{margin:0;font:700 clamp(30px,4vw,42px)/1.05 var(--font-num)}
+.bl>.sub{margin:6px 0 18px;font-size:13.5px;line-height:1.5;color:var(--mute);max-width:120ch}
+.bl .grid{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr) minmax(280px,340px);gap:12px;align-items:start}
+@media(max-width:1000px){.bl .grid{grid-template-columns:1fr}}
+.bl .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.bl .card h2{margin:0 0 10px;font:700 20px/1.15 var(--font-num);letter-spacing:.01em}
+.bl .card h2+label{margin-top:4px}
+.bl label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0 0;font:600 11px/1.3 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.bl label b{font:700 17px/1 var(--font-num);letter-spacing:0;color:var(--ev)}
+.bl input[type=range]{width:100%;min-height:30px;accent-color:var(--ev)}
+.bl select{margin-top:4px}
+.bl .big{font:700 46px/1 var(--font-num);color:var(--ev);margin:2px 0 4px}
+.bl .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.bl .tile{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 8px;text-align:center}
+.bl .tile b{display:block;font:700 26px/1.1 var(--font-num);color:var(--ink)}
+.bl .tile span{display:block;margin-top:2px;font:600 10.5px/1.3 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.bl .bar{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:5px 0;font-variant-numeric:tabular-nums}
+.bl .bar i{display:block;height:12px;background:var(--ev);border-radius:var(--r-xs);min-width:2px}
+.bl .bar em{width:44px;font-style:normal;color:var(--mute)}.bl .bar u{text-decoration:none;color:var(--ink)}
+.bl table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.bl th{padding:7px 6px;text-align:right;font:600 10.5px/1.2 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+.bl td{padding:6px;text-align:right;border-bottom:1px solid var(--line)}
+.bl td:first-child,.bl th:first-child{text-align:left}
+.bl tbody tr:hover td,.bl tr:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.bl .note{font-size:12.5px;line-height:1.5;color:var(--mute);margin:10px 0 0}
+.bl .card svg{width:100%;height:auto;display:block;color:var(--mute)}
+@media(max-width:640px){.bl .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* edge / note chip on Test Models + Information tiles (Muse's tm-edge good/bad/flat) */
+.bs-edge{align-self:flex-start;display:inline-flex;align-items:center;min-height:24px;padding:3px 10px;border-radius:var(--r-pill);font:600 12.5px/1.35 var(--font-text);border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
+.bs-edge.good{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,var(--line));background:color-mix(in srgb,var(--good) 9%,transparent)}
+.bs-edge.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.bs-edge.flat{color:light-dark(var(--yellow-deep),var(--mark));border-color:color-mix(in srgb,var(--mark) 40%,var(--line));background:color-mix(in srgb,var(--mark) 8%,transparent)}
+
+/* ---------- type clean-up (Wesley: "make sure all the fonts are better") ----------
+   Only two families on the Building Site, same as the main site: Inter for text, Barlow Condensed for
+   headings and numbers. Buttons inherit (no Arial), the MOD badge uses Inter (its teal colors untouched),
+   and Inter weights stop at 700 (the loaded face), so nothing is faux-bolded. */
+:where(body.sa-building) button,:where(body.sa-building) input,:where(body.sa-building) select,:where(body.sa-building) textarea{font-family:inherit}
+body.sa-building .sa-premium-badge{font-family:var(--font-text);font-weight:700;letter-spacing:.06em}
+body.sa-building{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+body.sa-building .bs-table,body.sa-building table,body.sa-building .bs-tiles,body.sa-building .stats,body.sa-building .gtiles{font-variant-numeric:tabular-nums}
+body.sa-building svg text{font-family:var(--font-text)}

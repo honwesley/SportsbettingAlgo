@@ -2,32 +2,21 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Team Scoring · Sports Algo Building Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
-<style>
-body.sa-building{background:#041614}.bl{max-width:1080px;margin:0 auto;padding:14px 16px 40px}
-.bl h1{font-family:'Barlow Condensed',sans-serif;font-size:34px;margin:4px 0 2px}
-.bl .sub{opacity:.75;margin:0 0 14px;font-size:13px}
-.grid{display:grid;grid-template-columns:300px 1fr 300px;gap:12px;align-items:start}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
-.card{border:1px solid rgba(45,212,191,.35);border-radius:12px;padding:12px;background:rgba(45,212,191,.05)}
-.card h2{font-size:15px;margin:0 0 10px}label{display:block;font-size:12px;opacity:.85;margin:10px 0 2px}
-label b{float:right;color:#2dd4bf}input[type=range]{width:100%;accent-color:#2dd4bf}
-.big{font-size:30px;font-weight:800;color:#2dd4bf;line-height:1.1}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.tile{border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px;text-align:center}
-.tile b{display:block;font-size:19px}.tile span{font-size:11px;opacity:.7}
-table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.1);text-align:right}
-td:first-child,th:first-child{text-align:left}.note{font-size:12px;opacity:.75;line-height:1.45}
-svg{width:100%;height:auto;display:block}
-</style></head>
+<link rel="stylesheet" href="css/building.css?v=20261215c">
+</head>
 <body class="home sa-building">
 <header class="top" id="top">
   <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
   <div class="hnav"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="test-models.html"><b>Test Model</b></a></div>
 </header>
 <main class="bl">
-<p class="sub" style="margin:0">TEST MODEL · MOD ONLY · PAPER ONLY</p>
+<p class="eyebrow">TEST MODEL · MOD ONLY · PAPER ONLY</p>
 <h1>Team Scoring</h1>
 <p class="sub">Season-to-date avg points scored (PPG) / allowed (PAPG), pregame, ≥10 games, no leakage, vs listed total. Possessions not in games.csv — pace proxy only. n=11,520.</p>
 <div class="grid">
@@ -71,7 +60,7 @@ function render(){
   .map(t=>`<div class="tile"><b>${t[1]}</b><span>${t[0]}</span></div>`).join('');
  let pts='';for(let x=-50;x<=50;x+=2){const y=Math.exp(-((x-r.modelDiff)**2)/(2*18*18));
   pts+=`${320+x*6},${180-y*150} `;}
- $('dist').innerHTML=`<polyline points="${pts}" fill="none" stroke="#2dd4bf" stroke-width="2"/><line x1="320" y1="10" x2="320" y2="185" stroke="rgba(255,255,255,.35)"/><text x="326" y="20" fill="currentColor" font-size="11">closing</text>`;
+ $('dist').innerHTML=`<polyline points="${pts}" fill="none" stroke="#2dd4bf" stroke-width="2"/><line x1="320" y1="10" x2="320" y2="185" stroke="currentColor" stroke-opacity=".45"/><text x="326" y="20" fill="currentColor" font-size="11">closing</text>`;
 }
 ids.forEach(i=>$(i).addEventListener('input',render));render();
 </script>

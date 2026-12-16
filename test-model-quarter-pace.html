@@ -2,39 +2,50 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quarter Pace · Sports Algo Building Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
 <style>
-.qp{max-width:1180px;margin:0 auto;padding:22px 14px 42px}
-.qp h1{font-family:'Barlow Condensed',sans-serif;font-size:34px;line-height:1.05;margin:6px 0 3px}
-.qp .sub{opacity:.75;margin:0 0 14px;font-size:13px}
-.qp-grid{display:grid;grid-template-columns:320px 1fr;gap:12px;align-items:start}
-.qp-card{border:1px solid rgba(20,184,166,.42);border-radius:14px;padding:14px;background:rgba(20,184,166,.05);box-sizing:border-box}
-.qp-card h2{font-size:16px;margin:0 0 10px}
-.qp label{display:block;font-size:12px;opacity:.78;margin:9px 0 4px}
-.qp input{width:100%;box-sizing:border-box;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.22);color:inherit;font:inherit}
-.qp-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.qp-verdict{font-family:'Barlow Condensed',sans-serif;font-size:42px;line-height:1;margin:2px 0 6px}
-.qp-edge{font-size:18px;font-weight:800}
-.qp-good{color:#7CFC9A}.qp-bad{color:#ff9a9a}.qp-flat{color:#ffd60a}
-.qp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}
-.qp-tile{border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:10px;min-width:0}
-.qp-tile span{display:block;font-size:11px;opacity:.68;text-transform:uppercase;letter-spacing:.06em}
-.qp-tile b{display:block;font-size:20px;margin-top:3px;white-space:nowrap}
+/* Quarter Pace, restyled to the main-site look (Claude 1, 12/15; v7 tokens, see css/building.css). Class names kept: the page script sets them. */
+.qp{width:100%;max-width:1180px;margin:0 auto;padding:clamp(16px,2.4vw,28px) clamp(12px,1.6vw,28px) 48px;box-sizing:border-box}
+.qp .eyebrow{margin:0 0 6px;font:700 11px/1.2 var(--font-text);letter-spacing:.12em;text-transform:uppercase;color:var(--ev)}
+.qp h1{margin:0;font:700 clamp(30px,4vw,42px)/1.05 var(--font-num)}
+.qp .sub{margin:6px 0 18px;font-size:13.5px;line-height:1.5;color:var(--mute);max-width:110ch}
+.qp-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px;align-items:start}
+.qp-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-sizing:border-box;min-width:0}
+.qp-card h2{margin:0 0 10px;font:700 20px/1.15 var(--font-num);letter-spacing:.01em}
+.qp-card h2:not(:first-child){margin-top:16px}
+.qp label{display:block;margin:12px 0 4px;font:600 11px/1.3 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.qp input{width:100%;box-sizing:border-box;min-height:40px;padding:7px 10px;border-radius:var(--r);border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px/1 var(--font-num)}
+.qp input::placeholder{font:500 13px var(--font-text);color:var(--mute)}
+.qp-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:end}
+.qp-verdict{font:700 48px/1 var(--font-num);margin:2px 0 6px}
+.qp-edge{font:700 22px/1.2 var(--font-num)}
+.qp-good{color:var(--good)}.qp-bad{color:var(--bad)}.qp-flat{color:light-dark(var(--yellow-deep),var(--mark))}
+.qp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.qp-tile{background:var(--bg);border:1px solid var(--line);border-radius:var(--r-lg);padding:9px 10px;min-width:0}
+.qp-tile span{display:block;font:600 10.5px/1.3 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.qp-tile b{display:block;margin-top:3px;font:700 24px/1.1 var(--font-num);white-space:nowrap;color:var(--ink)}
 .qp-barwrap{margin:14px 0 6px}
-.qp-bar{height:18px;border-radius:999px;background:rgba(255,255,255,.10);position:relative;overflow:hidden}
-.qp-fill{height:100%;border-radius:999px;background:#14b8a6;transition:width .2s}
-.qp-scale{display:flex;justify-content:space-between;font-size:11px;opacity:.68;margin-top:4px}
-.qp-list{margin:8px 0 0;padding-left:18px;line-height:1.45;font-size:13px}
-.qp-note{font-size:12px;opacity:.72;line-height:1.45}
-@media(max-width:820px){.qp-grid{grid-template-columns:1fr}.qp-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.qp-verdict{font-size:36px}}
-</style></head>
+.qp-bar{height:12px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ink) 12%,transparent);position:relative;overflow:hidden}
+.qp-fill{height:100%;border-radius:var(--r-pill);background:var(--ev);transition:width .2s}
+.qp-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:5px}
+.qp-scale #probText{color:var(--ink);font-weight:600}
+.qp-list{margin:8px 0 0;padding-left:18px;line-height:1.55;font-size:13.5px}.qp-list li::marker{color:var(--mute)}
+.qp-note{font-size:12.5px;line-height:1.5;color:var(--mute)}
+@media(max-width:820px){.qp-grid{grid-template-columns:1fr}.qp-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.qp-verdict{font-size:40px}}
+</style>
+<link rel="stylesheet" href="css/building.css?v=20261215c"></head>
 <body class="home sa-building">
 <header class="top" id="top">
   <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
   <div class="hnav"><a class="mlink" href="test-models.html">Test Models</a></div>
 </header>
 <main class="qp">
+<p class="eyebrow">Test Model · Live fair total · Paper only</p>
 <h1>Quarter Pace</h1>
 <p class="sub">Live fair total = banked points + expected remaining points. Quarter pace is primary; half pace is aggregate only. Paper only until recorder live prices prove edge.</p>
 <div class="qp-grid">

@@ -2,10 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Straddle · Sports Algo Building Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css?v=20261215e">
 <style>
-.tm{--gold:#ffd60a;--green:#2ecc71;--red:#ff5a52;--blue:#5aa0ff;--line:rgba(150,150,175,.32);--surf:rgba(150,150,175,.07);--surf2:rgba(150,150,175,.12);
+.tm{--gold:var(--mark);--green:var(--good);--red:var(--bad);--blue:var(--home);--surf:var(--panel);--surf2:var(--bg);
  max-width:980px;margin:0 auto;padding:28px 18px 72px;box-sizing:border-box}
 .tm *{box-sizing:border-box;min-width:0}
 .eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
@@ -228,7 +232,51 @@ input[type=range]{height:18px}.xticks button{font-size:9.5px;padding:2px 4px}
 .logitem{padding:5px 7px;font-size:10px}
 }
 @media(max-width:1023px){.tm{font-size:12px}.tm h1{font-size:26px}.stepcard,.graphcard,.out{padding:9px}}
-</style></head>
+/* ---- main-site skin (Claude 1, 2026-12-15): v7 tokens + Barlow numbers; layout and sizes above unchanged ---- */
+.tm .eyebrow{color:var(--ev)}
+.tm h1,.tm .verdict,.tm .xbig .xv,.tm .leg .line{font-family:var(--font-num);font-weight:700}
+.tm .shead h2,.tm .graphcard h3{font-family:var(--font-num);font-weight:700;letter-spacing:.01em}
+.tm .sub,.tm .shead p,.tm .vsub,.tm .note,.tm .unit{color:var(--mute);opacity:1}
+.tm .sub b{color:var(--ink)}
+.stepcard,.graphcard,.out{background:var(--panel);border-color:var(--line)}
+.out{border-width:2px}.out.take{border-color:var(--good)}.out.watch{border-color:var(--mark)}.out.pass{border-color:var(--bad)}
+.verdict.watch,.xbig .xv span,.xbig .xo b,.xticks button.on,.gtile.ev b{color:light-dark(var(--yellow-deep),var(--mark))}
+.snum{background:color-mix(in srgb,var(--ev) 18%,transparent);color:var(--ev);font-weight:700}
+.gcard,.stat,.gtile,.logitem,.leg{background:var(--bg);border-color:var(--line)}
+.gcard.on{border-color:var(--mark);background:color-mix(in srgb,var(--mark) 9%,var(--bg))}
+.gcard:hover{border-color:var(--mute)}
+.gtop .tot,.fair{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.fields label,.stat .k,.gtile span,.evhero span,.leg .lab{color:var(--mute);opacity:1;font-weight:600;letter-spacing:.05em}
+.fields input,.fields select{background:var(--bg);border:1px solid var(--line);font-weight:600}
+.stat .v,.gtile b,.evhero b,.xbig .xo b{font-family:var(--font-num);font-weight:700}
+.step input{font-family:var(--font-num);font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.step button{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.step button:hover{border-color:var(--mute)}
+.seg button{background:var(--bg);border:1px solid var(--line);font-family:var(--font-text);font-weight:700;color:var(--ink)}
+.seg button:hover{border-color:var(--mute)}
+.seg button.on{border-color:var(--mark);background:color-mix(in srgb,var(--mark) 12%,var(--bg))}
+
+.tm input[type=range]{accent-color:var(--mark)}
+.track{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.split{border-color:var(--line)}.split .so{background:color-mix(in srgb,var(--good) 38%,transparent)}.split .su{background:color-mix(in srgb,var(--home) 38%,transparent)}
+.legend span{border-color:var(--line);background:var(--bg)}
+.biglog{background:var(--mark);color:var(--gray-950);font-weight:700}
+.biglog.done{background:var(--good);color:var(--gray-950)}
+.tools button{background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.tools button:hover{border-color:var(--mute)}
+.evhero{border-width:1px;background:var(--bg)}
+.evhero.pos{border-color:color-mix(in srgb,var(--good) 60%,var(--line));background:color-mix(in srgb,var(--good) 10%,var(--bg))}
+.evhero.neg{border-color:color-mix(in srgb,var(--bad) 60%,var(--line));background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+:focus-visible{outline-color:var(--mark)}
+/* type: Inter tops out at 700 (the weight the site loads); 800/900/650 were being faux-bolded */
+.tm b,.tm .eyebrow,.glogo,.split div,.xticks button.on,.gteam b,.gcustom b{font-weight:700}.legend span,.fair,.gtop{font-weight:600}
+/* Barlow Condensed reads ~25% smaller than Inter at the same px: matching sizes for the compact desktop pass */
+@media(min-width:1024px){.tm>h1{font-size:28px}.shead h2{font-size:15px}.graphcard h3{font-size:16px}.verdict{font-size:34px}.xbig .xv{font-size:28px}.xbig .xo b{font-size:18px}.leg .line{font-size:22px}.step input{font-size:20px}.evhero b{font-size:24px}.stat .v{font-size:17px}.gtile b{font-size:17px}}
+/* readability floor: no text under 10px on the compact desktop pass */
+@media(min-width:1024px){.tm>.eyebrow,.stat .k,.gtile span,.evhero span,.gtop,.leg .lab,.fields label{font-size:10px}.shead p,.gtile small,.unit,.legend span,.xticks button,.split div,.evhero small,.vsub,.gtop .tot,.fair{font-size:10.5px}.logitem{font-size:11px}}
+</style>
+<link rel="stylesheet" href="css/building.css?v=20261215c">
+</head>
 <body class="home sa-building">
 <header class="top" id="top">
   <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>

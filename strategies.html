@@ -2,34 +2,47 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strategies · Sports Algo Building Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
 <style>
-.st{max-width:900px;margin:0 auto;padding:14px 14px 40px}
-.st>h1{font-family:'Barlow Condensed',sans-serif;font-size:30px;margin:4px 0 2px}
-.st .sub{opacity:.75;margin:0 0 12px;font-size:13px}
-.st-card{border:1px solid rgba(20,184,166,.4);border-radius:12px;margin:8px 0;background:rgba(20,184,166,.05);overflow:hidden}
-.st-card:hover,.st-card.open{border-color:#14b8a6}
-.st-head{display:block;width:100%;padding:12px 14px;color:inherit;background:none;border:0;cursor:pointer;text-align:left;font:inherit}
-.st-head b{font-size:18px}.st-head .desc{display:block;opacity:.75;margin-top:3px;font-size:13px;line-height:1.4}
-.st-head .file{display:block;opacity:.6;margin-top:3px;font-size:12px}
-.st-tag{float:right;color:#14b8a6;font-weight:700;font-size:11px;letter-spacing:.08em;margin-left:10px}
-.st-chev{display:inline-block;transition:transform .2s;margin-left:8px;color:#14b8a6}
+/* Strategies accordion, restyled to the main-site look (building.css tokens). Behavior unchanged. */
+.st-list{display:grid;gap:10px}
+.st-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .15s}
+.st-card:hover{border-color:var(--mute)}
+.st-card.open{border-color:color-mix(in srgb,var(--ev) 55%,var(--line))}
+.st-head{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:start;width:100%;padding:14px 18px;color:var(--ink);background:none;border:0;cursor:pointer;text-align:left;font:inherit;min-height:0}
+.st-head b{grid-column:1;font:700 24px/1.1 var(--font-num)}
+.st-head .desc{grid-column:1;color:var(--mute);font-size:13.5px;line-height:1.5}
+.st-head .file{grid-column:1;color:var(--mute);font-size:12px}
+.st-head .file code{background:none;padding:0}
+.st-tag{grid-column:2;grid-row:1;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:var(--r-pill);border:1px solid color-mix(in srgb,var(--ev) 45%,var(--line));color:var(--ev);font:700 10.5px/1 var(--font-text);letter-spacing:.08em;white-space:nowrap}
+.st-chev{display:inline-block;transition:transform .2s;color:var(--ev)}
 .st-card.open .st-chev{transform:rotate(180deg)}
-.st-body{display:none;border-top:1px solid rgba(20,184,166,.25);padding:4px 16px 14px;line-height:1.5;font-size:14px}
+.st-body{display:none;border-top:1px solid var(--line);padding:6px 22px 18px;line-height:1.6;font-size:14px;color:var(--ink)}
 .st-card.open .st-body{display:block}
-.st-body h1{font-size:24px;margin:12px 0 6px}.st-body h2{font-size:17px;margin:14px 0 5px}.st-body li{margin:3px 0}.st-body p{margin:6px 0}
-.st-body code{background:rgba(255,255,255,.1);padding:1px 5px;border-radius:5px}
-</style></head>
+.st-body h1{font:700 30px/1.1 var(--font-num);margin:14px 0 6px}
+.st-body h2{font:700 20px/1.2 var(--font-num);margin:18px 0 6px;color:var(--ev)}
+.st-body p{margin:6px 0}.st-body ul{margin:6px 0;padding-left:20px}.st-body li{margin:4px 0}.st-body li::marker{color:var(--mute)}
+.st-body b{color:var(--ink)}
+</style>
+<link rel="stylesheet" href="css/building.css?v=20261215c">
+</head>
 <body class="home sa-building">
 <header class="top" id="top">
   <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
   <div class="hnav"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="test-models.html">Test Model</a><a class="mlink" href="strategies.html"><b>Strategies</b></a></div>
 </header>
-<main class="st">
-<h1>Strategies</h1>
-<p class="sub">Mod only. Docs from <code>strategies/</code>. Paper only until a strategy proves edge on fresh forward data.</p>
-<div id="stList"></div>
+<main class="bs-page">
+<div class="bs-head">
+<p class="bs-eyebrow">Building Site · Mod only</p>
+<h1><svg viewBox="0 0 20 20" width="30" height="30" aria-hidden="true"><path d="M4 2.5h8.5L16 6v11.5H4zM12 2.5V6.5h4M7 10h6M7 13.5h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Strategies</h1>
+<p class="bs-sub">Mod only. Docs from <code>strategies/</code>. Paper only until a strategy proves edge on fresh forward data.</p>
+</div>
+<div class="st-list" id="stList"></div>
 </main>
 <script>
 const STRATEGIES=[

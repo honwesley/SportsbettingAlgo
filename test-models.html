@@ -2,30 +2,25 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test Models · Sports Algo Building Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
-<style>
-.tm{max-width:900px;margin:0 auto;padding:28px 16px 48px}
-.tm h1{font-family:'Barlow Condensed',sans-serif;font-size:36px;line-height:1.05;margin:8px 0 4px}
-.tm .sub{opacity:.75;margin:0 0 16px;font-size:14px}
-.tm-card{display:block;border:1px solid rgba(255,214,10,.35);border-radius:14px;padding:14px 16px;margin:10px 0;color:inherit;text-decoration:none;background:rgba(255,214,10,.04)}
-.tm-card:hover{border-color:#ffd60a}
-.tm-card b{font-size:21px}.tm-card span{display:block;opacity:.78;margin-top:4px;line-height:1.4}
-.tm-tag{float:right;color:#ffd60a;font-weight:700;font-size:12px;letter-spacing:.08em;margin-left:12px}
-.tm-edge{display:inline-block!important;opacity:1!important;margin-top:9px!important;padding:5px 9px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.3!important;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
-.tm-edge.good{color:#7CFC9A;border-color:rgba(124,252,154,.45);background:rgba(124,252,154,.09)}
-.tm-edge.bad{color:#ff9a9a;border-color:rgba(255,154,154,.42);background:rgba(255,154,154,.08)}
-.tm-edge.flat{color:#ffd60a;border-color:rgba(255,214,10,.42);background:rgba(255,214,10,.08)}
-</style></head>
+<link rel="stylesheet" href="css/building.css?v=20261215c"></head>
 <body class="home sa-building">
 <header class="top" id="top">
   <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
   <div class="hnav"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="test-models.html"><b>Test Model</b></a></div>
 </header>
-<main class="tm">
-<h1>Test Models</h1>
-<p class="sub">Wesley's forward-test models from <code>wesley-tests/</code>. Paper only — plug in real prices, log the result, see if it should be profitable.</p>
-<div id="tmList"></div>
+<main class="bs-page">
+<div class="bs-head">
+<p class="bs-eyebrow">Building Site · Mod only</p>
+<h1><svg viewBox="0 0 20 20" width="30" height="30" aria-hidden="true"><path d="M7.5 2.5h5M8.5 2.5v5L3.8 15.2a1.5 1.5 0 0 0 1.3 2.3h9.8a1.5 1.5 0 0 0 1.3-2.3L11.5 7.5v-5M5.6 12h8.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Test Models</h1>
+<p class="bs-sub">Wesley's forward-test models from <code>wesley-tests/</code>. Paper only — plug in real prices, log the result, see if it should be profitable.</p>
+</div>
+<div class="bs-list" id="tmList"></div>
 </main>
 <script>
 // Extensible registry: add one entry per model under wesley-tests/.
@@ -54,7 +49,7 @@ const TEST_MODELS=[
   desc:'Season-to-date PPG/PAPG (pregame, no leakage) expected total vs listed. n=11,520: corr(gap, actual-closing) -0.014, directional ~50% - market already prices scoring averages. Possessions not in games.csv, pace proxy only.'},
 ];
 document.getElementById('tmList').innerHTML=TEST_MODELS.map(m=>
- `<a class="tm-card" data-tier="mod" data-tier-label="${m.name} (mod only)" href="${m.page}"><span class="tm-tag">${m.tag}</span><b>${m.name}</b><span>${m.desc}</span><span class="tm-edge ${m.edgeClass}">Edge: ${m.edge}</span><span><code>${m.folder}/</code></span></a>`).join('');
+ `<a class="bs-tile tm-card" data-tier="mod" data-tier-label="${m.name} (mod only)" href="${m.page}"><span class="bs-tt"><b>${m.name}</b><span class="bs-tag">${m.tag}</span></span><p>${m.desc}</p><span class="bs-edge ${m.edgeClass}">Edge: ${m.edge}</span><span class="path"><code>${m.folder}/</code></span><span class="go">Open →</span></a>`).join('');
 </script>
 <script src="js/core/premium.js"></script><script src="js/shared/building-menu.js"></script>
 </body></html>
