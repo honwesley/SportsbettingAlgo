@@ -1,0 +1,190 @@
+{
+ "generated": "2026-12-16T10:49:44.528Z",
+ "strategy": "Combined Net",
+ "paperOnly": true,
+ "model": "model/combined/models/combined-net.json",
+ "threshold": 2,
+ "backtest": {
+  "lean2": {
+   "n": 2845,
+   "win": 0.524,
+   "roi": 0.009
+  },
+  "lean3": {
+   "n": 1164,
+   "win": 0.524,
+   "roi": 0.008
+  }
+ },
+ "games": [
+  {
+   "gid": "401910117",
+   "game": "WSH @ BOS",
+   "kickoff": "2026-12-17T00:00Z",
+   "total": 218.5,
+   "spread_home": -12.5,
+   "lean": 1.48,
+   "model_total": 220,
+   "side": null,
+   "bet": false,
+   "tiers": "top vs bottom",
+   "action": "PASS (lean under 2 pts)"
+  },
+  {
+   "gid": "401910118",
+   "game": "LAC @ CHA",
+   "kickoff": "2026-12-17T00:00Z",
+   "total": 213.5,
+   "spread_home": -3.5,
+   "lean": 0.7,
+   "model_total": 214.2,
+   "side": null,
+   "bet": false,
+   "tiers": "bottom vs bottom",
+   "action": "PASS (lean under 2 pts)"
+  },
+  {
+   "gid": "401910119",
+   "game": "PHX @ DET",
+   "kickoff": "2026-12-17T00:00Z",
+   "total": 216.5,
+   "spread_home": -4.5,
+   "lean": 0.83,
+   "model_total": 217.3,
+   "side": null,
+   "bet": false,
+   "tiers": "middle vs middle",
+   "action": "PASS (lean under 2 pts)"
+  },
+  {
+   "gid": "401910120",
+   "game": "GS @ IND",
+   "kickoff": "2026-12-17T00:00Z",
+   "total": 232.5,
+   "spread_home": -1.5,
+   "lean": 0.45,
+   "model_total": 232.9,
+   "side": null,
+   "bet": false,
+   "tiers": "middle vs middle",
+   "action": "PASS (lean under 2 pts)"
+  },
+  {
+   "gid": "401910121",
+   "game": "CLE @ ORL",
+   "kickoff": "2026-12-17T00:00Z",
+   "total": 217.5,
+   "spread_home": -3.5,
+   "lean": 1.1,
+   "model_total": 218.6,
+   "side": null,
+   "bet": false,
+   "tiers": "middle vs middle",
+   "action": "PASS (lean under 2 pts)"
+  },
+  {
+   "gid": "401910122",
+   "game": "DAL @ BKN",
+   "kickoff": "2026-12-17T00:30Z",
+   "total": 225.5,
+   "spread_home": 3.5,
+   "lean": -1.05,
+   "model_total": 224.4,
+   "side": null,
+   "bet": false,
+   "tiers": "bottom vs middle",
+   "action": "PASS (lean under 2 pts)"
+  },
+  {
+   "gid": "401910123",
+   "game": "SA @ TOR",
+   "kickoff": "2026-12-17T00:30Z",
+   "total": 218.5,
+   "spread_home": 1.5,
+   "lean": -0.64,
+   "model_total": 217.9,
+   "side": null,
+   "bet": false,
+   "tiers": "middle vs top",
+   "action": "PASS (lean under 2 pts)"
+  },
+  {
+   "gid": "401910124",
+   "game": "UTAH @ CHI",
+   "kickoff": "2026-12-17T01:00Z",
+   "total": 235.5,
+   "spread_home": -1.5,
+   "lean": -1.93,
+   "model_total": 233.6,
+   "side": null,
+   "bet": false,
+   "tiers": "middle vs bottom",
+   "action": "PASS (lean under 2 pts)"
+  },
+  {
+   "gid": "401910125",
+   "game": "MIA @ MEM",
+   "kickoff": "2026-12-17T01:00Z",
+   "total": 229.5,
+   "spread_home": 1.5,
+   "lean": -3.11,
+   "model_total": 226.4,
+   "side": "under",
+   "bet": true,
+   "tiers": "top vs top",
+   "action": "UNDER 229.5 (lean -3.1)"
+  },
+  {
+   "gid": "401910126",
+   "game": "NY @ NO",
+   "kickoff": "2026-12-17T01:00Z",
+   "total": 223.5,
+   "spread_home": 6.5,
+   "lean": -0.23,
+   "model_total": 223.3,
+   "side": null,
+   "bet": false,
+   "tiers": "bottom vs middle",
+   "action": "PASS (lean under 2 pts)"
+  },
+  {
+   "gid": "401910127",
+   "game": "SAC @ OKC",
+   "kickoff": "2026-12-17T01:00Z",
+   "total": 226.5,
+   "spread_home": -14.5,
+   "lean": 1.74,
+   "model_total": 228.2,
+   "side": null,
+   "bet": false,
+   "tiers": "middle vs bottom",
+   "action": "PASS (lean under 2 pts)"
+  },
+  {
+   "gid": "401910128",
+   "game": "MIL @ HOU",
+   "kickoff": "2026-12-17T01:30Z",
+   "total": 228.5,
+   "spread_home": -14.5,
+   "lean": 2.13,
+   "model_total": 230.6,
+   "side": "over",
+   "bet": true,
+   "tiers": "top vs bottom",
+   "action": "OVER 228.5 (lean +2.1)"
+  },
+  {
+   "gid": "401910129",
+   "game": "LAL @ MIN",
+   "kickoff": "2026-12-17T02:30Z",
+   "total": 225.5,
+   "spread_home": -2.5,
+   "lean": -3.09,
+   "model_total": 222.4,
+   "side": "under",
+   "bet": true,
+   "tiers": "top vs top",
+   "action": "UNDER 225.5 (lean -3.1)"
+  }
+ ]
+}

@@ -160,7 +160,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  // alerts: Mod signals only (alerts.json mod_only, default true); the old pick alerts and list texts only with mod_only:false
  const MODONLY=!!(alerts&&alerts.mod_only!==false);let alerted=0;
  if(alerts&&MODONLY){try{const MS=require('./mod-signals.js');let rows=[];try{rows=(await GL.standingsFull('nba')||[]).flatMap(c=>c.rows||[])}catch(e){}
-   const sig=MS.signals({day,games:games.nba||[],rows,lineMove:MS.readLineMove()}),F2=MS.fresh(sig,path.join(path.dirname(FILE),'mod','alerts-sent.json'));
+   const sig=MS.signals({day,games:games.nba||[],rows,lineMove:MS.readLineMove(),combinedNet:MS.readCombinedNet()}),F2=MS.fresh(sig,path.join(path.dirname(FILE),'mod','alerts-sent.json'));
    if(F2.list.length){alerted=await AL.mod(alerts,F2.list);F2.mark();for(const x of F2.list)log('mod signal: '+x.title)}}catch(e){log('mod alert failed: '+e.message)}}
  else if(alerts&&fresh.length){try{alerted=await AL.send(alerts,fresh)}catch(e){log('alert failed: '+e.message)}}
  // games that are over (or no longer on the scoreboard as live) leave the list
@@ -180,7 +180,7 @@ async function main(){boot();const PB=G('PB');
   console.log(`Mac notification: ${r.mac===null?'off':r.mac?'sent':process.platform==='darwin'?'failed (check System Settings → Notifications → Script Editor)':'only on a Mac'}
 Text to ${alerts.text_to||'(no number set: --text-to 5551234567)'}: ${r.text===null?'off':r.text===true?'sent (check your phone)':'failed: '+r.text+(/not allowed|-1743/i.test(String(r.text))?' (allow Terminal to control Messages: System Settings → Privacy & Security → Automation)':'')}
 Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
- const how=alerts&&alerts.mod_only!==false?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', Mod signals only (Strength of Teams, Line Move)':alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
+ const how=alerts&&alerts.mod_only!==false?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', Mod signals only (Strength of Teams, Line Move, Combined Net)':alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
  console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\nSnapshots: '+(SNAPS?SNAPDIR+' (every live game, for model work)':'off')+'\nLive odds: '+(LIVEODDS?LO.file('YYYY-MM-DD').replace(/YYYY-MM-DD\.jsonl$/,'')+' (live spread, total and moneyline; earlier days compressed to .jsonl.gz)':'off')+'\nGame archive: '+(ARCHIVE?GA.root+' (one gzipped ESPN feed per final)':'off')+'\n');
  if(PREGAME)console.log('Pregame lines: recording '+PGS.map(s=>s.toUpperCase()).join(', ')+' line changes in PregameOdds/\n');
  let lastLine='',lastAt=0;

@@ -24,15 +24,32 @@ const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v 
 // pregame context computed in time order (record/rank/tier, streaks, rest).
 const FEATS9 = ['pace_dev', 'eff_total_gap', 'b2b_count', 'luck3_sum', 'ou10_sum', 'ftr_sum_z', 'alt_game', 'missing_sum', 'tank_sum'];
 const PRIORS = { pace_dev: 0.3, eff_total_gap: 0.05, b2b_count: -0.4, luck3_sum: -0.15, ou10_sum: -0.05, ftr_sum_z: 0.2, alt_game: 0.3, missing_sum: -0.3, tank_sum: 0.5 };
-function loadGames() {
+// pregame context for one game from the running state (records, streaks, last game time). Used for history and upcoming games.
+function context(st, s, H, A, kickoff) {
+  const key = t => s + '|' + t;
+  const table = [...st.rec.entries()].filter(([k, r]) => k.startsWith(s + '|') && r.w + r.l >= 10)
+    .map(([k, r]) => [k.split('|')[1], r.w / (r.w + r.l)]).sort((a, b) => b[1] - a[1]);
+  const rank = t => { const j = table.findIndex(x => x[0] === t); return j < 0 ? NaN : j + 1; };
+  const wp = t => { const r = st.rec.get(key(t)); return r && r.w + r.l ? r.w / (r.w + r.l) : NaN; };
+  const gp = t => { const r = st.rec.get(key(t)); return r ? r.w + r.l : 0; };
+  const tier = r => !ok(r) ? '' : r <= 8 ? 'top' : r >= 23 ? 'bottom' : 'middle';
+  const rest = t => { const l = st.last.get(t); return l == null ? 7 : Math.min(7, Math.round((Date.parse(kickoff) - l) / 864e5) - 1); };
+  const c = { rankH: rank(H), rankA: rank(A), wpH: wp(H), wpA: wp(A), gpH: gp(H), gpA: gp(A),
+    streakH: st.streak.get(key(H)) || 0, streakA: st.streak.get(key(A)) || 0, restH: rest(H), restA: rest(A) };
+  c.tierH = tier(c.rankH); c.tierA = tier(c.rankA);
+  return c;
+}
+function loadGames({ betfairOpens = false } = {}) {
   const feats = new Map(readCsv(P('data/features/nba.csv')).map(r => [r.game_id, r]));
   const opens = new Map();
   for (const o of readCsv(P('data/clean/nba/open_lines.csv'))) {
-    if (/betfair/i.test(o.book) || opens.has(o.game_id)) continue;
+    // Betfair Sportsbook is the only opener source for most of 2023-24; it is used only when asked (Line Move)
+    const bf = /betfair/i.test(o.book);
+    if ((bf && !betfairOpens) || (opens.has(o.game_id) && !opens.get(o.game_id).bf)) continue;
     const to = num(o.total_open), tc = num(o.total_close), so = num(o.spread_open), sc = num(o.spread_close);
     const tOk = ok(to) && ok(tc) && Math.abs(to - tc) <= 10 && to >= 150;
     const sOk = ok(so) && ok(sc) && Math.abs(so - sc) <= 8;
-    if (tOk || sOk) opens.set(o.game_id, { to: tOk ? to : NaN, tc: tOk ? tc : NaN, so: sOk ? so : NaN, sc: sOk ? sc : NaN });
+    if (tOk || sOk) opens.set(o.game_id, { bf, to: tOk ? to : NaN, tc: tOk ? tc : NaN, so: sOk ? so : NaN, sc: sOk ? sc : NaN });
   }
   const quarters = new Map(readCsv(P('model/intra-game/quarters.csv')).map(r => [r.game_id, r]));
   const all = readCsv(P('data/clean/nba/games.csv')).filter(g => g.completed === 'true')
@@ -44,24 +61,15 @@ function loadGames() {
     while (i < all.length && all[i].kickoff_utc.slice(0, 10) === t0) batch.push(all[i++]);
     for (const g of batch) {
       const s = +g.season, H = g.home_team, A = g.away_team;
-      // pregame standings rank among teams with 10+ games this season
-      const table = [...rec.entries()].filter(([k, r]) => k.startsWith(s + '|') && r.w + r.l >= 10)
-        .map(([k, r]) => [k.split('|')[1], r.w / (r.w + r.l)]).sort((a, b) => b[1] - a[1]);
-      const rank = t => { const j = table.findIndex(x => x[0] === t); return j < 0 ? NaN : j + 1; };
-      const wp = t => { const r = rec.get(key(s, t)); return r && r.w + r.l ? r.w / (r.w + r.l) : NaN; };
-      const gp = t => { const r = rec.get(key(s, t)); return r ? r.w + r.l : 0; };
-      const tier = r => !ok(r) ? '' : r <= 8 ? 'top' : r >= 23 ? 'bottom' : 'middle';
-      const rest = t => { const l = last.get(t); return l == null ? 7 : Math.min(7, Math.round((Date.parse(g.kickoff_utc) - l) / 864e5) - 1); };
+      const C = context({ rec, streak, last }, s, H, A, g.kickoff_utc);
       const f = feats.get(g.game_id) || {}, o = opens.get(g.game_id) || {}, q = quarters.get(g.game_id);
       const row = {
         id: g.game_id, season: s, date: g.kickoff_utc, home: H, away: A, post: g.season_type === 'postseason' ? 1 : 0,
         close: num(g.total_line), spread: num(g.spread_home), total: num(g.total_points), margin: num(g.margin_home),
         open: o.to, openClose: o.tc, sOpen: o.so, sClose: o.sc,
-        rankH: rank(H), rankA: rank(A), wpH: wp(H), wpA: wp(A), gpH: gp(H), gpA: gp(A),
-        streakH: streak.get(key(s, H)) || 0, streakA: streak.get(key(s, A)) || 0, restH: rest(H), restA: rest(A),
+        ...C,
         x: {}, q: null,
       };
-      row.tierH = tier(row.rankH); row.tierA = tier(row.rankA);
       for (const k of [...FEATS9, 'alt_b2b', 'rest_diff', 'missing_diff', 'tank_diff', 'b2b_home', 'b2b_away', 'early_season', 'net_gap', 'form_gap'])
         row.x[k] = ok(num(f[k])) ? num(f[k]) : 0;
       if (q) row.q = [1, 2, 3, 4].map(n => num(q['home_q' + n]) + num(q['away_q' + n]))
@@ -80,6 +88,7 @@ function loadGames() {
       }
     }
   }
+  out.state = { rec, streak, last };
   return out;
 }
 
@@ -131,6 +140,11 @@ function mlp(X, y, { hidden = 6, l2 = 1e-3, epochs = 400, lr = 0.01, seed = 7, v
   return { predict: r => ym + ys * fwd(r.map((v, j) => (v - S.mu[j]) / S.sg[j])).o, json: () => ({ S, W1, b1, W2, b2, ym, ys }) };
 }
 
+// run a saved net (mlp(...).json()) on one raw input row; works in Node and the browser
+function mlpPredict(j, r) { const z = r.map((v, i) => (v - j.S.mu[i]) / j.S.sg[i]);
+  const h = j.W1.map((w, k) => Math.tanh(j.b1[k] + w.reduce((s, x, i) => s + x * z[i], 0)));
+  return j.ym + j.ys * (j.b2 + h.reduce((s, x, k) => s + x * j.W2[k], 0)); }
+
 // ---------- betting math ----------
 // Robinhood Gold event contract at price p (0-1): commission min(ceil¢(0.05p(1-p)), 1¢) + 1¢ exchange
 function rhFee(p) { return Math.min(Math.ceil(0.05 * p * (1 - p) * 100 - 1e-9) / 100, 0.01) + 0.01; }
@@ -146,4 +160,4 @@ function summarize(results, { clv = [] } = {}) { // results: array of 1/0, clv: 
 const pct = v => ok(v) ? (100 * v).toFixed(1) + '%' : '-';
 const f2 = v => ok(v) ? (v >= 0 ? '+' : '') + v.toFixed(2) : '-';
 
-module.exports = { ROOT, P, readCsv, num, ok, mean, sd, FEATS9, PRIORS, loadGames, ridge, mlp, solve, standardizer, rhFee, grade, summarize, pct, f2 };
+module.exports = { mlpPredict, context, ROOT, P, readCsv, num, ok, mean, sd, FEATS9, PRIORS, loadGames, ridge, mlp, solve, standardizer, rhFee, grade, summarize, pct, f2 };

@@ -206,3 +206,54 @@ h4.lpm-sec{font-size:18px}
 .lpm-pc circle{fill:var(--panel);stroke:currentColor;stroke-width:1.5;color:var(--mod-b)}
 .lpm-pc.up circle{color:var(--good)}.lpm-pc.dn circle{color:var(--bad)}
 .lpm-pc text{font:500 11px var(--font-text);fill:var(--mute)}
+
+/* left section menu + a bounded content column (desktop) */
+.lpm-body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+.lpm-col{min-width:0;max-width:1240px}
+.lpm-nav{position:sticky;top:calc(var(--hh,62px) + var(--lpb,52px) + 68px);display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:var(--panel);border:1px solid color-mix(in srgb,var(--mod-a) 35%,var(--line));max-height:calc(100vh - var(--hh,62px) - var(--lpb,52px) - 80px);overflow:auto}
+.lpm-nav b{margin:10px 8px 4px;font:700 10.5px/1.2 var(--font-text);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.lpm-nav b:first-child{margin-top:2px}
+.lpm-nav a{padding:6px 8px;border-radius:8px;font:600 13px/1.25 var(--font-text);color:var(--ink);text-decoration:none}
+.lpm-nav a:hover{background:color-mix(in srgb,var(--mod-b) 14%,transparent);color:var(--mod-b)}
+.lpm-col .lpm-sec,.lpm-col .lpm-day,.lpm-col .lpm-logs{scroll-margin-top:calc(var(--hh,62px) + var(--lpb,52px) + 76px)}
+@media(max-width:900px){.lpm-body{grid-template-columns:minmax(0,1fr)}.lpm-nav{position:static;flex-direction:row;flex-wrap:wrap}}
+/* compact cards */
+.lpm-col .lpm-grid,.lpm-day .lpm-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+.lpm-pre{padding:10px}
+.lpm-game{font-size:19px}
+.lpm-side{font-size:17px}
+.lpm-ph small{font-size:11.5px;margin-top:2px}
+.lpm-act{margin-top:8px;gap:6px}
+.lpm-act input{height:34px;font-size:16px}
+.lpm-main input{height:38px;font-size:19px}
+.lpm-act .lpm-do .lpm-v{height:30px}
+.lpm-stats{margin-top:8px}
+.lpm-stats>span{padding:6px 8px;gap:3px}
+.lpm-stats b{font-size:14px}
+.lpm-act small,.lpm-stats small{font-size:9.5px}
+.lpm-pre .lpm-why{padding-top:8px;font-size:12px;line-height:1.4}
+.lpm-size{font-size:12.5px}.lpm-size b{font-size:17px}
+.lpm-log{margin-top:8px;padding-top:8px}
+.lpm-log input{height:32px}
+.lpm-main small{overflow:hidden;text-overflow:ellipsis}
+
+/* log-fill panel at the bottom of the left menu; cards keep a small button */
+.lpm-logbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.lpm-logbar>div{flex:1;min-width:0}
+.lpm-logbar .lpm-logged{margin:0}
+.lpm-pick{height:26px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--mod-b) 45%,var(--line));background:none;color:var(--ink);font:600 12px var(--font-text);cursor:pointer;white-space:nowrap}
+.lpm-pick:hover{border-color:var(--mod-b);color:var(--mod-b)}
+.lpm-card.is-sel{border-color:var(--mod-b);box-shadow:0 0 0 1px var(--mod-b)}
+.lpm-card.is-sel .lpm-pick{background:var(--mod-grad);color:#fff;border-color:transparent}
+.lpm-lpanel{display:grid;gap:6px;margin-top:10px;padding:10px 8px 4px;border-top:1px solid color-mix(in srgb,var(--mod-a) 35%,var(--line))}
+.lpm-lpanel .lpm-logt{margin:0}
+.lpm-lpe{margin:0;font:500 12px/1.4 var(--font-text);color:var(--mute)}
+.lpm-lpg{font:700 14px/1.2 var(--font-num)}
+.lpm-lps{margin-top:-4px;font:500 11.5px var(--font-text);color:var(--mute)}
+.lpm-lpf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lpm-lpf label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lpm-lpf small{font:600 9.5px/1.2 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.lpm-lpf input{width:100%;box-sizing:border-box;height:30px;padding:0 6px;border-radius:8px;border:1px solid color-mix(in srgb,var(--mod-b) 40%,var(--line));background:var(--bg);color:var(--ink);font:700 13px var(--font-num)}
+.lpm-lpb{display:flex;align-items:center;gap:6px}.lpm-lpb .lpm-logbtn{flex:1}
+.lpm-lpanel .lpm-logmsg{font:500 11.5px/1.35 var(--font-text);color:var(--mute)}
+.lpm-lpanel .lpm-logged li{font-size:11.5px}

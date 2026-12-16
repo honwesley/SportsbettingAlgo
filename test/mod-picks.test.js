@@ -74,7 +74,7 @@ assert.strictEqual(MODLOG.file('strength-of-teams',MODLOG.list('strength-of-team
 console.log('mod-picks ok');
 // with logs loaded the cards carry a log row and the strategy strip
 const h5=MODP.render([],{nba:[{id:'2',st:'pre',a:{abbr:'MIA'},h:{abbr:'MEM'}}]},S);
-assert.ok(/data-prelog=/.test(h5)&&/Strategy logs/.test(h5),'log row and strip');
+assert.ok(/data-pick="pre\|/.test(h5)&&/Strategy logs/.test(h5)&&/data-lpanel/.test(h5)&&!/data-logrow/.test(h5),'card has a small Log fill button; the form is the menu panel');
 // running P&L per strategy: the settled win (+$7.20) draws a line, open bets don't
 assert.deepStrictEqual(MODP.pnlPts([{result:'win',pnl:7.2,settled_at:'2'},{result:null,pnl:null},{result:'loss',pnl:-3,settled_at:'3'}]),[0,7.2,4.2]);
 assert.ok(/class="lpm-pc up"/.test(h5)&&/\+\$7\.20/.test(h5),'strength of teams chart up $7.20');
@@ -89,9 +89,15 @@ assert.strictEqual(tg.combo,'top_bottom');assert.strictEqual(tg.priced.side,'Ove
 assert.strictEqual(MODP.sotGame({a:{abbr:'SA'},h:{abbr:'OKC'},o:{tot:230}}).priced.side,'Under','top vs top Under');
 assert.strictEqual(MODP.sotGame({a:{abbr:'T10'},h:{abbr:'T12'},o:{tot:230}}).priced,null,'middle v middle: direction only');
 const h6=MODP.render([],{nba:[{id:'50',st:'pre',a:{abbr:'MIL'},h:{abbr:'HOU'},o:{tot:228.5}}]},S);
-assert.ok(/MIL @ HOU <i class="lpm-auto">Auto/.test(h6),'auto card for the Bucks game');
+assert.ok(/<b class="lpm-game">MIL @ HOU<\/b>/.test(h6)&&!/lpm-auto/.test(h6),'auto card for the Bucks game, no separate Auto tag');
+// WAS @ BOS on Muse's list and WSH @ BOS on ESPN are one game: one card, keeping the listed id
+const h7=MODP.render([],{nba:[{id:'60',st:'pre',a:{abbr:'WSH'},h:{abbr:'BOS'},o:{tot:218.5}}]},S);
+assert.strictEqual((h7.match(/<b class="lpm-game">(WAS|WSH) @ BOS/g)||[]).length,1,'WAS/WSH: one card');
+assert.ok(/data-b="2026-12-16-was-bos-over"/.test(h7),'listed id kept');
+assert.ok(/class="lpm-nav"/.test(h7)&&/data-jump="lpm-2026-12-16-cn"/.test(h7),'section menu');
 assert.ok(/Direction · every game/.test(h6)&&/lpm-dirv ov/.test(h6),'direction table');
 console.log('mod-picks auto ok');
 // Line Move section renders (no file in node: shows the run hint)
 assert.ok(/Line Move/.test(MODP.render([],{nba:[]},S)),'line move section');
+assert.ok(/Combined Net/.test(MODP.render([],{nba:[]},S)),'combined net section');
 console.log('mod-picks line move ok');

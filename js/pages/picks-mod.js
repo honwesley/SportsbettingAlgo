@@ -138,12 +138,9 @@ function logged(slug,ref){if(!hasLog())return'';const L=MODLOG.list(slug).filter
 function preFill(b,ln,q,bd){const v=preVerdict(b,ln,q,bd),take=/^TAKE/.test(v.label),lim=(/LIMIT (\d+(?:\.\d+)?)/.exec(v.label)||[])[1];
  const pr=take?parseFloat(qv(q)):lim?+lim:parseFloat(qv(q)),A=String(ln).trim()?atLine(b,ln):null,z=A&&isFinite(pr)?size(A.truePct/100,pr/100):{n:0};
  return{pr,n:z.n||'',order:take?'take ask':lim?'limit':'fill'}}
-function logRow(b,ln,q,bd){if(!hasLog())return'';const f=preFill(b,ln,q,bd);
- return `<div class="lpm-log" data-logrow="${esc(b.id)}"><span class="lpm-logt">Log your fill</span>
-  <label><small>Fill</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-fp placeholder="${isFinite(f.pr)?f.pr:''}"><i>¢</i></span></label>
-  <label><small>Contracts</small><input type="number" inputmode="numeric" step="1" min="1" data-fn placeholder="${f.n}"></label>
-  <button type="button" class="btn sm lpm-logbtn" data-prelog="${esc(b.id)}">Log fill</button>
-  <span class="lpm-logmsg" role="status"></span></div><div data-loglist="${esc(b.id)}">${logged(MODLOG.slugOf(b.strategy),b.id)}</div>`}
+// the card keeps only a small "Log fill" button and its fills; the form itself is the panel at the bottom of the left menu
+function logRow(b,ln,q,bd){if(!hasLog())return'';
+ return `<div class="lpm-logbar"><button type="button" class="lpm-pick" data-pick="pre|${esc(b.id)}">✎ Log fill</button><div data-loglist="${esc(b.id)}">${logged(MODLOG.slugOf(b.strategy),b.id)}</div></div>`}
 // the model numbers under the inputs: one tidy row of stats
 function preTiles(b,line,q,bid){const{A,p,lim}=suggest(b,line,q,bid);p.edgeBid=A.breakevenMax-lim;
  const fmt=x=>x==null||!isFinite(x)?'—':(x>=0?'+':'−')+Math.abs(x).toFixed(1)+'¢',cl=x=>x==null||!isFinite(x)?'':x>=0?' pos':' neg';
@@ -203,42 +200,76 @@ function lmSection(day){const J=lineMove();if(!J)return'<p class="lpm-empty">No 
  const th=J.thresholds||{},L=(J.games||[]).filter(x=>ptDay(x.kickoff)===day).sort((a,b)=>(b.bet-a.bet)||Math.abs(b.predicted_move)-Math.abs(a.predicted_move));
  if(!L.length)return'<p class="lpm-empty">No Line Move games for this date.</p>';
  const card=x=>{const id=lmId(x,day),dir=x.direction==='over'?'Over':'Under',mv=+x.predicted_move;
-  return `<article class="lpm-card lpm-pre lpm-lm${x.bet?' is-bet':''}" data-lm="${esc(id)}">
+  return `<article class="lpm-card lpm-pre lpm-lm${x.bet?' is-bet':''}${SEL&&SEL.id===id?' is-sel':''}" data-lm="${esc(id)}">
    <div class="lpm-ph"><div><b class="lpm-game">${esc(x.game)}</b><small>${esc(new Date(x.kickoff).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}))} PT · Line Move</small></div><b class="lpm-side">${esc(dir)}</b></div>
    <div class="lpm-stats lpm-lmstats"><span><small>Opener</small><b>${fx(x.open_total)}</b></span><span><small>Now</small><b>${fx(x.now_total)}</b></span><span><small>Predicted move</small><b class="${mv>=0?'pos':'neg'}">${sg(mv,2)}</b></span><span><small>Target</small><b>${fx(+x.open_total+mv)}</b></span><span><small>Moved so far</small><b>${sg(+x.moved_so_far||0)}</b></span><span><small>Bet when</small><b>|move| ≥ ${fx(th.leg1||1.5)}</b></span></div>
    <p class="lpm-why"><b>${esc(x.action||'')}</b></p>
-   ${x.bet&&hasLog()?`<div class="lpm-log" data-lmrow="${esc(id)}"><span class="lpm-logt">Log your fill</span>
-    <label><small>Line</small><input type="number" inputmode="decimal" step="0.5" data-lml placeholder="${esc(x.now_total)}"></label>
-    <label><small>Fill</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-fp placeholder=""><i>¢</i></span></label>
-    <label><small>Contracts</small><input type="number" inputmode="numeric" step="1" min="1" data-fn></label>
-    <button type="button" class="btn sm lpm-logbtn" data-lmlog="${esc(id)}">Log fill</button><span class="lpm-logmsg" role="status"></span></div>
-    <div data-loglist="${esc(id)}">${logged('line-move',id)}</div>`:''}</article>`};
+   ${x.bet&&hasLog()?`<div class="lpm-logbar"><button type="button" class="lpm-pick" data-pick="lm|${esc(id)}">✎ Log fill</button><div data-loglist="${esc(id)}">${logged('line-move',id)}</div></div>`:''}</article>`};
  const bets=L.filter(x=>x.bet),rest=L.filter(x=>!x.bet);LMREG[day]=L;
  return `${bets.length?`<div class="lpm-grid">${bets.map(card).join('')}</div>`:'<p class="lpm-empty">No Line Move bets for this date (no predicted move reaches the threshold).</p>'}
   ${rest.length?`<div class="lpm-dir lpm-lmrest"><table><thead><tr><th>Game</th><th>Opener</th><th>Now</th><th>Predicted move</th><th>Direction</th><th>Action</th></tr></thead><tbody>${rest.map(x=>`<tr><td><b>${esc(x.game)}</b></td><td>${fx(x.open_total)}</td><td>${fx(x.now_total)}</td><td>${sg(+x.predicted_move,2)}</td><td><b class="lpm-dirv ${x.direction==='over'?'ov':'un'}">${x.direction==='over'?'Over':'Under'}</b></td><td>${esc(x.action||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
   <p class="lpm-why">Generated ${J.generated?esc(new Date(J.generated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'—'} · paper only · rerun <code>node tools/line-move-picks.js</code> for fresh lines.</p>`}
 const LMREG={};
 function logLM(el,id){let x=null,day='';for(const[d,L]of Object.entries(LMREG)){const f=L.find(y=>lmId(y,d)===id);if(f){x=f;day=d}}if(!x)return;
- const card=[...el.querySelectorAll('[data-lm]')].find(c=>c.dataset.lm===id),row=card.querySelector('[data-lmrow]'),msg=row.querySelector('.lpm-logmsg');
+ const card=[...el.querySelectorAll('[data-lm]')].find(c=>c.dataset.lm===id),row=el.querySelector('[data-lpanel]'),msg=row.querySelector('.lpm-logmsg');
  const pr=parseFloat(row.querySelector('[data-fp]').value),n=parseInt(row.querySelector('[data-fn]').value,10),ln=parseFloat(row.querySelector('[data-lml]').value)||+x.now_total;
  if(!(pr>0&&pr<100)){msg.textContent='Enter your fill price.';return}if(!(n>0)){msg.textContent='Enter how many contracts filled.';return}
  MODLOG.add('line-move',{ref:id,date:day,game:x.game,game_id:x.gid||null,strategy:'Line Move',hypothesis:'Predicted move '+sg(+x.predicted_move,2)+' from '+fx(x.open_total),side:x.direction==='over'?'Over':'Under',line:ln,
   order:'fill',price:pr,contracts:n,fee:Math.round(LS.fee*100),open_total:+x.open_total,now_total:+x.now_total,predicted_move:+x.predicted_move,kelly:LS.kelly,bankroll:LS.bank}).then(r=>{
-  card.querySelector('[data-loglist]').innerHTML=logged('line-move',id);row.querySelectorAll('input').forEach(i=>i.value='');
+  card.querySelector('[data-loglist]').innerHTML=logged('line-move',id);row.querySelector('[data-plist]').innerHTML=logged('line-move',id);row.querySelectorAll('[data-fp],[data-fn]').forEach(i=>i.value='');
   msg.textContent=r.saved?'Saved to Logs/mod/line-move.json':'Saved in this browser. Connect your Logs folder (profile button) or use ↓ to download the file.'})}
+// ---- Combined Net (combined-net-picks.json from node tools/combined-net-picks.js) ----
+// One net over every hypothesis factor plus Strength of Teams context. lean = model total − line (+ = Over); a bet when |lean| ≥ threshold.
+let CNV=null,CN_TRY=0;const CNREG={};
+function combinedNet(){if(!CNV&&Date.now()-CN_TRY>120000&&typeof fetch==='function'){CN_TRY=Date.now();
+ fetch('combined-net-picks.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.games)){CNV=j;if(RERENDER)RERENDER()}}).catch(()=>{})}return CNV}
+const cnId=(x,day)=>'cn-'+day+'-'+String(x.gid||x.game).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+function cnSection(day){const J=combinedNet();if(!J)return'<p class="lpm-empty">No Combined Net file yet (run <code>node tools/combined-net-picks.js</code>).</p>';
+ const th=+J.threshold||2,L=(J.games||[]).filter(x=>ptDay(x.kickoff)===day).sort((a,b)=>(b.bet-a.bet)||Math.abs(b.lean)-Math.abs(a.lean));
+ if(!L.length)return'<p class="lpm-empty">No Combined Net games for this date.</p>';
+ const bt=J.backtest&&J.backtest.lean2,side=x=>x.side?(x.side==='over'?'Over':'Under'):(+x.lean>=0?'Over':'Under');
+ const card=x=>{const id=cnId(x,day),ln=+x.lean;
+  return `<article class="lpm-card lpm-pre lpm-lm lpm-cn${x.bet?' is-bet':''}${SEL&&SEL.id===id?' is-sel':''}" data-cn="${esc(id)}">
+   <div class="lpm-ph"><div><b class="lpm-game">${esc(x.game)}</b><small>${esc(new Date(x.kickoff).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}))} PT · Combined Net${x.tiers?' · '+esc(x.tiers):''}</small></div><b class="lpm-side">${esc(side(x))} ${fx(x.total)}</b></div>
+   <div class="lpm-stats lpm-lmstats"><span><small>Line</small><b>${fx(x.total)}</b></span><span><small>Model total</small><b>${fx(x.model_total)}</b></span><span><small>Lean</small><b class="${ln>=0?'pos':'neg'}">${sg(ln,2)}</b></span><span><small>Home spread</small><b>${sg(+x.spread_home)}</b></span><span><small>Bet when</small><b>|lean| ≥ ${fx(th)}</b></span>${bt?`<span><small>Backtest</small><b>${(bt.win*100).toFixed(1)}% · n ${bt.n}</b></span>`:''}</div>
+   <p class="lpm-why"><b>${esc(x.action||'')}</b></p>
+   ${x.bet&&hasLog()?`<div class="lpm-logbar"><button type="button" class="lpm-pick" data-pick="cn|${esc(id)}">✎ Log fill</button><div data-loglist="${esc(id)}">${logged('combined-net',id)}</div></div>`:''}</article>`};
+ const bets=L.filter(x=>x.bet),rest=L.filter(x=>!x.bet);CNREG[day]=L;
+ return `${bets.length?`<div class="lpm-grid">${bets.map(card).join('')}</div>`:`<p class="lpm-empty">No Combined Net bets for this date (no lean reaches ${fx(th)} pts).</p>`}
+  ${rest.length?`<div class="lpm-dir lpm-lmrest"><table><thead><tr><th>Game</th><th>Line</th><th>Model total</th><th>Lean</th><th>Direction</th><th>Action</th></tr></thead><tbody>${rest.map(x=>`<tr><td><b>${esc(x.game)}</b></td><td>${fx(x.total)}</td><td>${fx(x.model_total)}</td><td>${sg(+x.lean,2)}</td><td><b class="lpm-dirv ${+x.lean>=0?'ov':'un'}">${+x.lean>=0?'Over':'Under'}</b></td><td>${esc(x.action||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <p class="lpm-why">Generated ${J.generated?esc(new Date(J.generated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'—'} · paper only${bt?` · backtest at |lean| ≥ 2: ${(bt.win*100).toFixed(1)}% wins, ROI ${(bt.roi*100).toFixed(1)}% over ${bt.n} games`:''} · rerun <code>node tools/combined-net-picks.js</code> for fresh lines.</p>`}
+function logCN(el,id){let x=null,day='';for(const[d,L]of Object.entries(CNREG)){const f=L.find(y=>cnId(y,d)===id);if(f){x=f;day=d}}if(!x)return;
+ const card=[...el.querySelectorAll('[data-cn]')].find(c=>c.dataset.cn===id),row=el.querySelector('[data-lpanel]'),msg=row.querySelector('.lpm-logmsg');
+ const pr=parseFloat(row.querySelector('[data-fp]').value),n=parseInt(row.querySelector('[data-fn]').value,10),ln=parseFloat(row.querySelector('[data-lml]').value)||+x.total;
+ if(!(pr>0&&pr<100)){msg.textContent='Enter your fill price.';return}if(!(n>0)){msg.textContent='Enter how many contracts filled.';return}
+ MODLOG.add('combined-net',{ref:id,date:day,game:x.game,game_id:x.gid||null,strategy:'Combined Net',hypothesis:'Model total '+fx(x.model_total)+', lean '+sg(+x.lean,2),side:(x.side||(+x.lean>=0?'over':'under'))==='over'?'Over':'Under',line:ln,
+  order:'fill',price:pr,contracts:n,fee:Math.round(LS.fee*100),model_total:+x.model_total,lean:+x.lean,kelly:LS.kelly,bankroll:LS.bank}).then(r=>{
+  card.querySelector('[data-loglist]').innerHTML=logged('combined-net',id);row.querySelector('[data-plist]').innerHTML=logged('combined-net',id);row.querySelectorAll('[data-fp],[data-fn]').forEach(i=>i.value='');
+  msg.textContent=r.saved?'Saved to Logs/mod/combined-net.json':'Saved in this browser. Connect your Logs folder (profile button) or use ↓ to download the file.'})}
 // pregame cards for one date: the listed Mod Recommended Bets with that date, matched to that day's scoreboard by team code
+// ESPN and Muse's list spell some teams differently (WAS/WSH, GS/GSW, NY/NYK ...): compare on one code
+const TEAM_ALIAS={WAS:'WSH',GSW:'GS',NYK:'NY',SAS:'SA',NOP:'NO',UTAH:'UTA',PHO:'PHX',BRK:'BKN',CHO:'CHA'};
+const tc=c=>{c=String(c||'').trim().toUpperCase();return TEAM_ALIAS[c]||c};
+const gkey=(a,h)=>tc(a)+'@'+tc(h);
+// every qualifying game gets one card, built from the scoreboard (Strength of Teams priced combos).
+// A bet on Muse's list for the same game and side keeps its id (so its saved line, prices and fills stay) but reads like the rest;
+// listed bets with no scoreboard match (e.g. other strategies) are added the same way.
 function preCards(day,games){const L0=(typeof ModRecommendedBets!=='undefined'&&ModRecommendedBets.LISTED_BETS)||[],Q=quotes(),N=lines(),BD=bids();
- const listed=L0.filter(b=>String(b.date)===day),have=new Set(listed.map(b=>String(b.game).replace(/\s+/g,'').toUpperCase()));
- const auto=(games||[]).map(sotGame).filter(x=>x&&x.priced).filter(x=>!have.has(((x.g.a.abbr||'')+'@'+(x.g.h.abbr||'')).toUpperCase())).map(x=>autoBet(x,day));
- return[...listed,...auto].map(b=>{
-  const[aw,hm]=String(b.game).split('@').map(s=>s.trim().toUpperCase());
-  const g=(games||[]).find(g=>(g.a.abbr||'').toUpperCase()===aw&&(g.h.abbr||'').toUpperCase()===hm);
+ const listed=L0.filter(b=>String(b.date)===day),byGame=new Map();
+ for(const b of listed){const[aw,hm]=String(b.game).split('@');byGame.set(gkey(aw,hm),b)}
+ const out=[],used=new Set();
+ for(const x of(games||[]).map(sotGame).filter(x=>x&&x.priced)){const k=gkey(x.g.a.abbr,x.g.h.abbr),L=byGame.get(k);
+  if(L&&String(L.bet).toLowerCase()===String(x.priced.side).toLowerCase()){used.add(L);out.push(Object.assign({},L,{game:x.g.a.abbr+' @ '+x.g.h.abbr}))}else out.push(autoBet(x,day))}
+ for(const b of listed)if(!used.has(b)&&!out.some(o=>gkey(...String(o.game).split('@'))===gkey(...String(b.game).split('@'))&&String(o.bet).toLowerCase()===String(b.bet).toLowerCase()))out.push(b);
+ return out.map(b=>{
+  const[aw,hm]=String(b.game).split('@').map(tc);
+  const g=(games||[]).find(g=>tc(g.a.abbr)===aw&&tc(g.h.abbr)===hm);
   const q=Q[b.id]??'',ln=N[b.id]??'',bd=BD[b.id]??'',v=preVerdict(b,ln,q,bd);
   const when=g?GL.status(g):b.date,ph=isFinite(+b.line)?b.line:(g&&g.o&&isFinite(+g.o.tot)?g.o.tot:'224.5');
-  return `<article class="lpm-card lpm-pre" data-b="${esc(b.id)}"${g?` data-gid="${esc(g.id)}"`:''}>
-   <div class="lpm-ph"><div><b class="lpm-game">${esc(b.game)}${b.auto?' <i class="lpm-auto">Auto</i>':''}</b><small>${esc(when)} · ${esc(b.strategy)} · ${esc(b.reason)}</small></div><b class="lpm-side">${esc(b.bet)}${ln!==''?' '+esc(ln):''}</b></div>
+  return `<article class="lpm-card lpm-pre${SEL&&SEL.id===b.id?' is-sel':''}" data-b="${esc(b.id)}"${g?` data-gid="${esc(g.id)}"`:''}>
+   <div class="lpm-ph"><div><b class="lpm-game">${esc(b.game)}</b><small>${esc(when)} · ${esc(b.strategy)} · ${esc(b.reason)}</small></div><b class="lpm-side">${esc(b.bet)}${ln!==''?' '+esc(ln):''}</b></div>
    <div class="lpm-act">
-    <label class="lpm-in lpm-main"><small>Robinhood line · ${esc(b.bet)}</small><input type="number" inputmode="decimal" step="0.5" min="100" max="350" data-l="${esc(b.id)}" value="${esc(ln)}" placeholder="${esc(ph)}"></label>
+    <label class="lpm-in lpm-main"><small>Robinhood line</small><input type="number" inputmode="decimal" step="0.5" min="100" max="350" data-l="${esc(b.id)}" value="${esc(ln)}" placeholder="${esc(ph)}"></label>
     <label class="lpm-in lpm-sm"><small>Ask</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-q="${esc(b.id)}" value="${esc(q)}" placeholder="49"><i>¢</i></span></label>
     <label class="lpm-in lpm-sm"><small>Bid</small><span class="lpm-u"><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-bb="${esc(b.id)}" value="${esc(bd)}" placeholder="46"><i>¢</i></span></label>
     <div class="lpm-do"><small>Action</small><b class="lpm-v ${v.cls}" data-v="${esc(b.id)}">${esc(v.label)}</b></div>
@@ -284,18 +315,45 @@ function daySection(d,all,games,S,store){const list=dayGames(d,games),isT=d===to
  const qp=list===null&&!live.length?'<p class="lpm-empty">Loading the NBA schedule…</p>'
   :n?`<div class="lpm-grid">${live.map(o=>liveCard(o,S)).join('')}${rest.map(g=>slateCard(g,d,store,S)).join('')}</div>`:'<p class="lpm-empty">No NBA games on this date.</p>';
  return{takes:live.reduce((t,o)=>t+o.snaps.filter(s=>s.take).length,0),pre:pre.length,games:n,live:live.length,
-  html:`<div class="lpm-day" data-day="${esc(d)}">
+  html:`<div class="lpm-day" data-day="${esc(d)}" id="lpm-${esc(d)}">
   <h3 class="lpm-dh"><span>${esc(dayName(d))}</span><small>${esc(longDay(d))}</small><i>${n} game${n===1?'':'s'}${live.length?` · ${live.length} live`:''}</i></h3>
-  <h4 class="lpm-sec">Pregame · Strength of Teams &amp; Unidirectional Total <small>enter the Robinhood line and the current ask and bid</small></h4>
-  ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No Mod pregame bets for this date (listed or auto).</p>'}
-  <h4 class="lpm-sec">Line Move <small>predicted move of the total from the opener before tipoff</small></h4>
+  <h4 class="lpm-sec" id="lpm-${esc(d)}-pre">Pregame · Strength of Teams &amp; Unidirectional Total <small>enter the Robinhood line and the current ask and bid</small></h4>
+  ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No Mod pregame bets for this date.</p>'}
+  <h4 class="lpm-sec" id="lpm-${esc(d)}-lm">Line Move <small>predicted move of the total from the opener before tipoff</small></h4>
   ${lmSection(d)}
-  <h4 class="lpm-sec">Direction · every game <small>Strength of Teams lean by tier combo, for the straddle and inside methods</small></h4>
+  <h4 class="lpm-sec" id="lpm-${esc(d)}-cn">Combined Net <small>one neural net over every hypothesis factor plus Strength of Teams; bet when the model total is 2+ pts off the line</small></h4>
+  ${cnSection(d)}
+  <h4 class="lpm-sec" id="lpm-${esc(d)}-dir">Direction · every game <small>Strength of Teams lean by tier combo, for the straddle and inside methods</small></h4>
   ${dirTable(d,list||[])||'<p class="lpm-empty">No NBA games on this date.</p>'}
-  <h4 class="lpm-sec">Quarter Pace <small>every NBA game, checked at end of Q1 (7+ pts), halftime (5+) and end of Q3 (4+)</small></h4>
+  <h4 class="lpm-sec" id="lpm-${esc(d)}-qp">Quarter Pace <small>every NBA game, checked at end of Q1 (7+ pts), halftime (5+) and end of Q3 (4+)</small></h4>
   ${qp}
   </div>`}}
 
+// ---- log-fill panel (bottom of the left menu) ----
+// SEL = the card picked with its "Log fill" button: {k:'pre'|'lm'|'cn', id}
+let SEL=null;
+function selInfo(el){if(!SEL)return null;const{k,id}=SEL;
+ if(k==='pre'){const b=allBets().find(b=>b.id===id);if(!b)return null;const card=el&&[...el.querySelectorAll('[data-b]')].find(c=>c.dataset.b===id);
+  const ln=card?card.querySelector('input[data-l]').value:(lines()[id]??''),q=card?card.querySelector('input[data-q]').value:(quotes()[id]??''),bd=card?card.querySelector('input[data-bb]').value:(bids()[id]??''),f=preFill(b,ln,q,bd);
+  return{k,id,game:b.game,strat:b.strategy,side:b.bet,line:ln||(isFinite(+b.line)?b.line:''),pr:isFinite(f.pr)?f.pr:'',n:f.n||'',slug:MODLOG.slugOf(b.strategy),btn:'data-prelog'}}
+ const REG=k==='lm'?LMREG:CNREG,idf=k==='lm'?lmId:cnId;for(const[d,L]of Object.entries(REG)){const x=L.find(y=>idf(y,d)===id);if(!x)continue;
+  return k==='lm'?{k,id,game:x.game,strat:'Line Move',side:x.direction==='over'?'Over':'Under',line:x.now_total,pr:'',n:'',slug:'line-move',btn:'data-lmlog'}
+   :{k,id,game:x.game,strat:'Combined Net',side:(x.side||(+x.lean>=0?'over':'under'))==='over'?'Over':'Under',line:x.total,pr:'',n:'',slug:'combined-net',btn:'data-cnlog'}}
+ return null}
+function panelHtml(el){const P=selInfo(el);
+ if(!P)return`<div class="lpm-lpanel" data-lpanel><span class="lpm-logt">Log a fill</span><p class="lpm-lpe">Press <b>✎ Log fill</b> on a card to log it here.</p></div>`;
+ return`<div class="lpm-lpanel is-on" data-lpanel><span class="lpm-logt">Log a fill</span>
+  <b class="lpm-lpg">${esc(P.game)} · ${esc(P.side)}</b><small class="lpm-lps">${esc(P.strat)}</small>
+  <div class="lpm-lpf"><label><small>Line</small><input type="number" inputmode="decimal" step="0.5" data-lml value="${esc(P.line)}"></label>
+  <label><small>Fill ¢</small><input type="number" inputmode="decimal" step="0.5" min="1" max="99" data-fp value="${esc(P.pr)}"></label>
+  <label><small>Contracts</small><input type="number" inputmode="numeric" step="1" min="1" data-fn value="${esc(P.n)}"></label></div>
+  <div class="lpm-lpb"><button type="button" class="btn sm lpm-logbtn" ${P.btn}="${esc(P.id)}">Log fill</button><button type="button" class="lpm-x" data-pick="" aria-label="Close">×</button></div>
+  <span class="lpm-logmsg" role="status"></span><div data-plist>${logged(P.slug,P.id)}</div></div>`}
+function pick(el,v){SEL=v?{k:v.split('|')[0],id:v.slice(v.indexOf('|')+1)}:null;
+ const old=el.querySelector('[data-lpanel]');if(old)old.outerHTML=panelHtml(el);
+ el.querySelectorAll('.lpm-card.is-sel').forEach(c=>c.classList.remove('is-sel'));
+ if(SEL){const c=[...el.querySelectorAll('[data-b],[data-lm],[data-cn]')].find(c=>(c.dataset.b||c.dataset.lm||c.dataset.cn)===SEL.id);if(c)c.classList.add('is-sel');
+  const f=el.querySelector('[data-lpanel] [data-fp]');if(f)try{f.focus({preventScroll:true})}catch(e){}}}
 let PULLED=false;
 // one running P&L chart per Mod strategy (settled bets in the order they settled), like Profile's Running P&L
 function pnlPts(L){const D=L.filter(e=>e.result&&isFinite(e.pnl)&&e.pnl!==null).sort((x,y)=>String(x.settled_at||x.logged_at).localeCompare(String(y.settled_at||y.logged_at)));
@@ -307,7 +365,7 @@ function pnlSvg(P){const W=300,H=84,px=4,py=8;if(P.length<2)return`<svg class="l
   <line x1="${px}" x2="${W-px}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" class="z"/><path d="${d}L${X(P.length-1).toFixed(1)} ${Y(0).toFixed(1)}L${px} ${Y(0).toFixed(1)}Z" class="a"/><path d="${d}" class="l"/>
   ${P.map((v,i)=>i?`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6"><title>Bet ${i}: ${v>=0?'+':'−'}${money(Math.abs(v))}</title></circle>`:'').join('')}</svg>`}
 function logStrip(){if(!hasLog())return'';
- return `<div class="lpm-logs"><span class="lpm-logt">Strategy logs · running P&amp;L</span><div class="lpm-pgrid">${Object.entries(MODLOG.STRATS).map(([slug,st])=>{const L=MODLOG.list(slug),m=MODLOG.summary(L),P=pnlPts(L),pr=P[P.length-1],roi=m.staked&&m.wins+m.losses?pr/L.filter(e=>e.result).reduce((t,e)=>t+e.cost,0):null;
+ return `<div class="lpm-logs" id="lpm-pnl"><span class="lpm-logt">Strategy logs · running P&amp;L</span><div class="lpm-pgrid">${Object.entries(MODLOG.STRATS).map(([slug,st])=>{const L=MODLOG.list(slug),m=MODLOG.summary(L),P=pnlPts(L),pr=P[P.length-1],roi=m.staked&&m.wins+m.losses?pr/L.filter(e=>e.result).reduce((t,e)=>t+e.cost,0):null;
   return `<div class="lpm-pcard"><div class="lpm-pch"><b>${esc(st.name.replace(/ \(.*\)$/,''))}</b><span class="lpm-pv ${pr>0?'up':pr<0?'dn':''}">${pr>=0?'+':'−'}${money(Math.abs(pr))}</span><button type="button" class="lpm-dl" data-logdl="${esc(slug)}" title="Download ${esc(slug)}.json for Logs/mod/">↓</button></div>
    ${pnlSvg(P)}<i>${m.wins}–${m.losses}${m.pushes?'–'+m.pushes:''}${m.open?` · ${m.open} open`:''} · ${money(m.staked)} in${roi!==null?` · ROI ${roi>=0?'+':'−'}${Math.abs(roi*100).toFixed(1)}%`:''}</i></div>`}).join('')}</div></div>`}
 function render(all,games,S){LS=S||LS;const store=snaps(),d=curDay(),d2=shift(d,1);
@@ -325,19 +383,26 @@ function render(all,games,S){LS=S||LS;const store=snaps(),d=curDay(),d2=shift(d,
    <button type="button" class="lpm-dbtn" data-mod-day="1" aria-label="Next day">›</button>
    <button type="button" class="btn sm lpm-today" data-mod-day="0"${d===t?' disabled':''}>Today</button>
   </nav>
+  <div class="lpm-body">
+  <nav class="lpm-nav" aria-label="Mod picks sections">${hasLog()?'<a href="#lpm-pnl" data-jump="lpm-pnl">Strategy P&amp;L</a>':''}${[d,d2].map(x=>`<b>${esc(dayName(x))}</b>${[['pre','Pregame'],['lm','Line Move'],['cn','Combined Net'],['dir','Direction'],['qp','Quarter Pace']].map(([k,t])=>`<a href="#lpm-${esc(x)}-${k}" data-jump="lpm-${esc(x)}-${k}">${t}</a>`).join('')}`).join('')}${hasLog()?panelHtml(null):''}</nav>
+  <div class="lpm-col">
   ${logStrip()}
   ${A.html}${B.html}
   <p class="lpm-foot"><a href="test-model-mod-recommended.html">Mod Recommended Bets ›</a><a href="test-model-quarter-pace.html">Quarter Pace calculator ›</a><a href="strategies.html">Strategies ›</a></p>
+  </div></div>
  </section>`}
 // typing a line or price updates that card in place (no re-render, so the box keeps focus). rerender: Live Picks' render()
 function bind(el,rerender){RERENDER=rerender||null;
  el.addEventListener('click',e=>{if(e.target.closest('[data-back-suggested]')){const b=document.querySelector('#lpShow [data-v="picks"]');if(b)b.click();return}
+  const j=e.target.closest('[data-jump]');if(j){e.preventDefault();const t=document.getElementById(j.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
   const n=e.target.closest('[data-mod-day]');if(n){const k=+n.dataset.modDay;setDay(k===0?today():shift(curDay(),k));return}
   if(!hasLog())return;
   const dl=e.target.closest('[data-logdl]');if(dl){MODLOG.download(dl.dataset.logdl);return}
   const un=e.target.closest('[data-unlog]');if(un){const[slug,id]=un.dataset.unlog.split('|');if(confirmRemove())MODLOG.remove(slug,id).finally(()=>RERENDER&&RERENDER());return}
+  const pk=e.target.closest('[data-pick]');if(pk){pick(el,pk.dataset.pick);return}
   const pl=e.target.closest('[data-prelog]');if(pl){logPre(el,pl.dataset.prelog);return}
   const lm=e.target.closest('[data-lmlog]');if(lm){logLM(el,lm.dataset.lmlog);return}
+  const cn=e.target.closest('[data-cnlog]');if(cn){logCN(el,cn.dataset.cnlog);return}
   const ql=e.target.closest('[data-qplog]');if(ql){logQP(ql)}});
  el.addEventListener('change',e=>{const i=e.target.closest('input[data-mod-date]');if(i&&/^\d{4}-\d{2}-\d{2}$/.test(i.value))setDay(i.value)});
  el.addEventListener('input',e=>{const i=e.target.closest('input[data-q],input[data-l],input[data-bb]');if(!i)return;
@@ -349,12 +414,12 @@ function bind(el,rerender){RERENDER=rerender||null;
  const pl=card.querySelector('[data-plan]');if(pl)pl.textContent=planTxt(b,ln,q,bd);
  const sz=card.querySelector('[data-size]');if(sz)sz.innerHTML=preSize(b,ln,q,bd);
  const o=card.querySelector('[data-v]');if(o){o.textContent=v.label;o.className='lpm-v '+v.cls}
- const lr=card.querySelector('[data-logrow]');if(lr){const f=preFill(b,ln,q,bd);lr.querySelector('[data-fp]').placeholder=isFinite(f.pr)?f.pr:'';lr.querySelector('[data-fn]').placeholder=f.n}})}
+ if(SEL&&SEL.k==='pre'&&SEL.id===id){const P=el.querySelector('[data-lpanel]');if(P){const f=preFill(b,ln,q,bd);P.querySelector('[data-lml]').value=ln;P.querySelector('[data-fp]').value=isFinite(f.pr)?f.pr:'';P.querySelector('[data-fn]').value=f.n||''}}})}
 const confirmRemove=()=>{try{return window.confirm('Remove this fill from the strategy log?')}catch(e){return true}};
 function logPre(el,id){const b=allBets().find(b=>b.id===id);
  const card=[...el.querySelectorAll('[data-b]')].find(c=>c.dataset.b===id);if(!b||!card)return;
- const ln=card.querySelector('input[data-l]').value,q=card.querySelector('input[data-q]').value,bd=card.querySelector('input[data-bb]').value;
- const row=card.querySelector('[data-logrow]'),msg=row.querySelector('.lpm-logmsg'),f=preFill(b,ln,q,bd);
+ const row=el.querySelector('[data-lpanel]'),pl=row.querySelector('[data-lml]'),q=card.querySelector('input[data-q]').value,bd=card.querySelector('input[data-bb]').value;
+ const ln=pl&&pl.value.trim()?pl.value:card.querySelector('input[data-l]').value,msg=row.querySelector('.lpm-logmsg'),f=preFill(b,ln,q,bd);
  const pr=parseFloat(row.querySelector('[data-fp]').value)||f.pr,A=String(ln).trim()?atLine(b,ln):null;
  if(!A){msg.textContent='Enter the Robinhood line first.';return}if(!(pr>0&&pr<100)){msg.textContent='Enter your fill price.';return}
  const z=size(A.truePct/100,pr/100),n=parseInt(row.querySelector('[data-fn]').value,10)||z.n;if(!(n>0)){msg.textContent='Enter how many contracts filled.';return}
@@ -363,7 +428,7 @@ function logPre(el,id){const b=allBets().find(b=>b.id===id);
   order:isFinite(ask)&&pr>=ask?'take ask':'limit',price:pr,contracts:n,fee:Math.round(LS.fee*100),ask:isFinite(ask)?ask:null,bid:parseFloat(qv(bd))||null,
   true_pct:A.truePct,take_max:A.takeMax,breakeven_max:A.breakevenMax,edge_cents:Math.round((A.breakevenMax-pr)*10)/10,
   kelly:LS.kelly,bankroll:LS.bank,suggested_contracts:z.n||0}).then(r=>{
-  card.querySelector('[data-loglist]').innerHTML=logged(slug,b.id);row.querySelector('[data-fp]').value='';row.querySelector('[data-fn]').value='';
+  card.querySelector('[data-loglist]').innerHTML=logged(slug,b.id);row.querySelector('[data-plist]').innerHTML=logged(slug,b.id);row.querySelector('[data-fp]').value='';row.querySelector('[data-fn]').value='';
   msg.textContent=r.saved?`Saved to Logs/mod/${slug}.json`:'Saved in this browser. Connect your Logs folder (profile button) or use ↓ to download the file.';
   if(RERENDER)setTimeout(RERENDER,1500)})}
 function logQP(btn){const x=QPREG[btn.dataset.qplog];if(!x)return;const{s,g}=x,z=size(s.mp,s.price);if(!z.n)return;btn.disabled=true;
@@ -372,5 +437,5 @@ function logQP(btn){const x=QPREG[btn.dataset.qplog];if(!x)return;const{s,g}=x,z
   fair_total:s.fair,closing_total:s.closing,edge_pts:Math.round(s.edge*10)/10,kelly:LS.kelly,bankroll:LS.bank}).finally(()=>RERENDER&&RERENDER())}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
 const typing=el=>!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date],input[data-fp],input[data-fn],input[data-lml]'));
-return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH,pnlPts}})();
+return{isMod,render,bind,judge,typing,atLine,preVerdict,setDay,curDay,size,tierMap,setRanks,sotGame,TH,pnlPts,gkey}})();
 if(typeof module!=='undefined')module.exports={MODP};

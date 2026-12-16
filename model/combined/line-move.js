@@ -6,6 +6,7 @@
 // Model: ridge on the six movement hypotheses' factors (pace, efficiency vs the opener, back-to-backs, 3pt luck,
 // O/U form, FT rate, altitude, tanking) + the opening total. missing_sum is left out: it comes from the box score
 // and is not known at the open (it is 0 for upcoming games anyway). Target = closing total - opening total.
+// Openers exist only from 2023-24 on (Betfair Sportsbook for most of 2023-24, then ESPN BET / DraftKings); none before.
 // Walk-forward by month: every month is predicted by a model fit only on games before it (500+ games needed).
 //
 // The plan being graded, per game with |predicted move| >= T:
@@ -19,7 +20,7 @@ const L = require('./lib.js'), { ok, mean, pct, f2 } = L;
 const FEATS = L.FEATS9.filter(k => k !== 'missing_sum');
 const NAMES = [...FEATS, 'open_total'];
 const xOf = r => [...FEATS.map(k => k === 'eff_total_gap' ? r.x[k] + r.close - r.open : r.x[k]), r.open];
-const G = L.loadGames().filter(r => ok(r.open) && ok(r.openClose) && ok(r.total)).sort((a, b) => a.date.localeCompare(b.date));
+const G = L.loadGames({ betfairOpens: true }).filter(r => ok(r.open) && ok(r.openClose) && ok(r.total)).sort((a, b) => a.date.localeCompare(b.date));
 const LAMBDA = 30, MIN_TRAIN = 500, LEG = 0.52;
 
 // walk-forward by calendar month
@@ -55,6 +56,12 @@ for (const t of [0, 0.5, 1, 1.5, 2]) {
   for (const N of [0, 1, 2, 3]) tier.plans[N] = plan(rows, N);
   out.tiers.push(tier);
 }
+md.push('', '## Season by season (predicted move 1.5+ pts / 1+ pts)', '', '| Season | Games graded | 1.5+: games, moved your way, against, hold ROI | 1+: games, moved your way, against, hold ROI |', '|---|---|---|---|');
+out.seasons = {};
+for (const S of [...new Set(T.map(r => r.season))].sort()) { const rs = T.filter(r => r.season === S), cell = t => { const q = rs.filter(r => Math.abs(pred.get(r.id)) >= t), mv = q.map(r => Math.sign(pred.get(r.id)) * (r.openClose - r.open)), p = plan(q, 0);
+  return { n: q.length, toward: mv.filter(v => v > 0).length / (q.length || 1), against: mv.filter(v => v < 0).length / (q.length || 1), hold: p.roi }; };
+  const a = cell(1.5), b = cell(1); out.seasons[S] = { n: rs.length, t15: a, t1: b };
+  md.push(`| ${S}-${String(S + 1).slice(2)} | ${rs.length} | ${a.n}, ${pct(a.toward)}, ${pct(a.against)}, ${pct(a.hold)} | ${b.n}, ${pct(b.toward)}, ${pct(b.against)}, ${pct(b.hold)} |`); }
 md.push('', '## Bet early, middle later: money per game', '',
   'Leg 1 at the opener in the predicted direction. "Middle at N" = also take the other side at the close, but only once the line moved N+ points your way. Each leg costs 52c all-in and pays $1. "Hold" = leg 1 only.', '',
   '| Predicted move | Games | Leg 1 win % (at opener) | Plan | Hedged games | Middles hit | Middle rate when hedged | $ per game | ROI on money staked |', '|---|---|---|---|---|---|---|---|---|');
