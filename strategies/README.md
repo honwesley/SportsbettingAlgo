@@ -4,6 +4,7 @@ Betting/trading strategies for Sports Algo. Paper only until a strategy proves e
 
 ## Index
 
+- [Quarter Pace](quarter-pace.md) — live fair total from banked points plus reset remaining pace; quarter pace primary, half pace aggregate only; check end Q1/halftime/end Q3, paper only until recorder live prices prove edge.
 - [Unidirectional Total (H-NBA-115 mean shift)](unidirectional-total.md) — low-frequency, win-first NBA totals: use the fitted correction to shift the total in one direction, bet a single leg (or shifted alternate) only when the correction is large. The Straddle / In-Range structures alone create no edge.
 - [Strength of Teams](strength-of-teams.md) — misprice only with a top team: top vs top Under (-1.83 vs closing), bottom home vs top Over (+2.58), top vs bottom Over lean (+2.05); everything else fair. H-NBA-1174/1175, draft, paper only.
 
