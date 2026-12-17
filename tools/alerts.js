@@ -37,6 +37,12 @@ function text(to,msg){return new Promise(res=>{if(process.platform!=='darwin')re
   'try','set acct to 1st account whose service type = iMessage','send msg to participant toWho of acct',
   'on error','set svc to 1st service whose service type = iMessage','send msg to buddy toWho of svc','end try','end tell','end run'];
  execFile('osascript',[...S.flatMap(l=>['-e',l]),to,msg],{timeout:20000},(e,out,err)=>res(e?String(err||e.message).trim().replace(/^.*execution error: /,''):true))})}
+// a file (the nightly newsletter PDF) as an iMessage attachment. Resolves to true, or the error text.
+function textFile(to,file){return new Promise(res=>{if(process.platform!=='darwin')return res('only on a Mac');
+ const S=['on run argv','set toWho to item 1 of argv','set f to POSIX file (item 2 of argv)','tell application "Messages"',
+  'try','set acct to 1st account whose service type = iMessage','send f to participant toWho of acct',
+  'on error','set svc to 1st service whose service type = iMessage','send f to buddy toWho of svc','end try','end tell','end run'];
+ execFile('osascript',[...S.flatMap(l=>['-e',l]),to,file],{timeout:30000},(e,out,err)=>res(e?String(err||e.message).trim().replace(/^.*execution error: /,''):true))})}
 const textOK=v=>v===true;
 async function phone(c,title,body,prio,click){try{const r=await fetch(c.ntfy_server.replace(/\/+$/,'')+'/',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({topic:c.ntfy_topic,title,message:body,priority:prio,tags:['chart_with_upwards_trend'],click})});return r.ok}catch(e){return false}}
@@ -95,4 +101,4 @@ async function mod(c,L){if(!L.length)return 0;
  if(L.length<=2){for(const x of L){if(c.mac)await mac(x.title,x.body);if(c.phone&&c.ntfy_topic)await phone(c,x.title,x.body,4,SITE)}return L.length}
  const t=`${L.length} new Mod picks`;if(c.mac)await mac(t,L.map(x=>x.title.replace('Mod pick · ','')).join(' · '));
  if(c.phone&&c.ntfy_topic)await phone(c,t,L.map(x=>x.title.replace('Mod pick · ','')).join('\n'),4,SITE);return L.length}
-module.exports={mod,board,boardText,BS,textOf,block,config,set,pick,words,send,test,setup,mac,text,textOK,phone,DEF};
+module.exports={textFile,mod,board,boardText,BS,textOf,block,config,set,pick,words,send,test,setup,mac,text,textOK,phone,DEF};
