@@ -105,8 +105,8 @@ const ladderOf=b=>{const m=String(b&&b.id).match(/^(qp-[a-z]+-\d+-[A-Za-z0-9]+-[
 const ANALYSTS=[
  {letter:'A',name:'Line Move',key:'Pregame. Takes the side the total should move from the opener (1.5+ points). Real lines: 53.5% (n=655).'},
  {letter:'B',name:'Strength of Teams',key:'Pregame. Tier matchups by record, incl. the straddle and inside combos. Real lines: 53.1% (n=2,225).'},
- {letter:'C',name:'Q3 Blowout Under',key:'Live, end of Q3. A 20+ point blowout with a slow Q3: the Under. No real-line record yet, so tracked at $0.'},
- {letter:'D',name:'Reset-Line Gap',key:'Live, at each quarter break (Quarter Pace). Live total vs banked points plus the close\'s pace. Real 5-8, so tracked at $0.'}];
+ {letter:'C',name:'Q3 Blowout Under',key:'Live, end of Q3. A 20+ blowout with a slow Q3: the Under. Real Kalshi prices: 9-11, ROI -18%. Tracked at $0.'},
+ {letter:'D',name:'Reset-Line Gap',key:'Live, each quarter break (Quarter Pace). Real Kalshi prices: only after Q3 is ahead, not proven. Tracked at $0.'}];
 const OFFDESK={name:'Combined Net',key:'Not an analyst: backs picks at 52.4% (n=2,845), under the 0.5 bar.'};
 // a model name as an analyst: "A · Line Move"; Combined Net by name; Muse's listed combos are Strength of Teams
 const analystOfModel=m=>{if(m==='Combined Net')return'Combined Net';const a=ANALYSTS.find(x=>x.name===m||(m==='Quarter Pace'&&x.letter==='D'))||(/Line Move/.test(m)?ANALYSTS[0]:ANALYSTS[1]);return`${a.letter} · ${a.name}`};

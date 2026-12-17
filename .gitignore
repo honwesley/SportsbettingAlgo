@@ -21,3 +21,6 @@ Release plan*.xlsx
 
 # Quarter Pace watcher flags (which breaks were already logged; not data)
 model/intra-game/.quarter-pace-watch-*.json
+
+# Kalshi 1-minute price history (re-downloadable with node model/intra-game/kalshi-history.js; tens of MB)
+model/intra-game/kalshi-history/
