@@ -26,12 +26,14 @@
 .an-tbl td.e{text-align:right;font-weight:700;color:var(--good,#22c55e)}
 .an-row{display:flex;flex-wrap:wrap;gap:6px}
 .an-chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);color:var(--mute)}
+.an-chip.desk{border-color:rgba(34,197,94,.6);color:var(--good,#22c55e)}.an-chip.watch{border-color:rgba(234,179,8,.6);color:#eab308}.an-chip.short{border-color:rgba(239,68,68,.6);color:var(--bad,#ef4444)}
 .an-chip.paper{border-color:rgba(123,47,247,.55);color:var(--ink)}
 .an-note{margin:0;font-size:12px;line-height:1.45;color:var(--mute)}
 .an-paper{display:flex;gap:16px;align-items:baseline;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 .an-paper b{font:700 16px/1 var(--font-num);color:var(--ink)}.an-paper .pos{color:var(--good,#22c55e)}.an-paper .neg{color:var(--bad,#ef4444)}
 .an-out{margin-top:22px}.an-out h2{margin:0 0 8px;font:700 20px/1.15 var(--font-num);color:var(--ink)}
 .an-out ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.an-out li{display:flex;gap:12px;padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.an-dim{opacity:.92}.an-proxy td{color:var(--mute)!important}
 .an-out li b{color:var(--ink);min-width:190px}.an-out li .x{margin-left:auto;color:var(--bad,#ef4444);font-weight:700;white-space:nowrap}
 </style></head>
 <body class="home sa-building">
@@ -43,11 +45,11 @@
 <div class="bs-head">
 <p class="bs-eyebrow">Building Site · Mod only</p>
 <h1>Analysts</h1>
-<p class="bs-sub">Each analyst is one Mod model. When an analyst calls a line, it "backs" it in the nightly newsletter. An analyst is on the desk only if its tested win rate beats the break-even price by <b>more than 0.5 points</b>.</p>
+<p class="bs-sub">Each analyst is one Mod model. When an analyst calls a line, it "backs" it in the nightly newsletter. The headline edge is always from <b>real book lines</b>; stand-in tests are marked. Each card's chip says whether the real record clears <b>0.5 points</b> yet.</p>
 </div>
-<div class="an-rule"><span><b>Edge</b> = tested win % − 52% (break-even buying at 50¢ plus the 2¢ fee)</span><span>Tested = seasons the model never saw while it was built, unless the card says otherwise</span><span>Paper = what the Mod paper log has recorded since 12-16</span></div>
+<div class="an-rule"><span><b>Edge</b> = tested win % − 52%, in points (52% is break-even buying at 50¢ plus the 2¢ fee). 57.3% → +5.3</span><span>Headline = real book lines only (held out or walk-forward). Stand-in tests are marked and never the headline</span><span>Paper = what the Mod paper log has recorded since 12-16</span></div>
 <div class="an-grid" id="anList"></div>
-<section class="an-out"><h2>Not on the desk (edge 0.5 or less)</h2><ul id="anOut"></ul></section>
+<section class="an-out"><h2>Not on the desk: edge 0.5 or less</h2><ul id="anOut"></ul></section>
 </main>
 <script src="js/pages/analysts.js"></script>
 <script src="js/core/premium.js"></script><script src="js/shared/building-menu.js"></script>
