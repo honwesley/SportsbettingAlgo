@@ -27,6 +27,17 @@ const WATCH = process.argv.includes('--watch');
 const BACKFILL = process.argv.includes('--backfill');
 const STAGES = [{ k: 1, stage: 'endQ1', threshold: 7 }, { k: 2, stage: 'halftime', threshold: 5 }, { k: 3, stage: 'endQ3', threshold: 4 }];
 const MAX_PRICE_PCT = 80;
+// The live total in the ESPN/DraftKings feed can sit unchanged for minutes while points go up (2026-12-16: GS@IND held
+// 227.5 through 18+ points). A line that has not moved while STALE_PTS points were scored is treated as stale: no call.
+const STALE_PTS = 10;
+// Calibration: on the first 55 clean recorded breaks the calculator's raw Over probability scored worse than a coin
+// (Brier 0.265 vs 0.250), so it is shrunk hard toward 50% until a few hundred breaks can fit the real slope.
+const SHRINK = 0.3, PROB_MIN = 0.35, PROB_MAX = 0.65, FEE_PCT = 2;
+const calibrate = p => Math.min(PROB_MAX, Math.max(PROB_MIN, 0.5 + SHRINK * (p - 0.5)));
+function secondsLeft(clk) { // "1:20 - 3rd" -> 80, "27.4 - 3rd" -> 27.4, "End of 3rd"/"Halftime" -> 0
+  const c = String(clk || ''); if (/end of|halftime/i.test(c)) return 0;
+  const m = /^(\d+):(\d+)/.exec(c); if (m) return 60 * +m[1] + +m[2];
+  const x = parseFloat(c); return Number.isFinite(x) ? x : NaN; }
 
 function ptDate() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -70,27 +81,37 @@ function analyzeGame(gameRows) {
     // holds the score and the line at the break. A long silence across the break means it was not running.
     const before = live.filter(r => Number(r.per) === s.k).pop();
     const after = live.find(r => Number(r.per) > s.k);
-    const atBreak = !!before && /end of|halftime/i.test(before.clk || '');
-    if (!atBreak && !after) { g.breaks.push({ ...s, reached: false }); continue; }
-    const gapMin = before && after ? (Date.parse(after.t) - Date.parse(before.t)) / 6e4 : NaN;
+    // wait for the next quarter's first row, so the break's LAST (settled) line is used, not the first one posted
+    if (!after) { g.breaks.push({ ...s, reached: false }); continue; }
+    const gapMin = before ? (Date.parse(after.t) - Date.parse(before.t)) / 6e4 : NaN;
     const cumOf = r => Number(r.as) + Number(r.hs);
-    const clean = !!before && (atBreak || gapMin <= 25);
+    // clean = the quarter's last row is at the very end of the quarter (<= 30 s left) and the recorder kept running
+    const clean = !!before && secondsLeft(before.clk) <= 30 && gapMin <= 25;
     const row = clean ? before : after; // unclean: score already includes points from the next quarter
     const cum = cumOf(row);
     if (!clean) exact = false;
     const qTotal = exact ? cum - prevCum : NaN;
     quarterTotals.push(qTotal);
     prevCum = cum;
+    // how long the line has been frozen: walk back while total and prices are unchanged
+    const idx = live.indexOf(row); let j = idx;
+    while (j > 0 && live[j - 1].tot === row.tot && live[j - 1].ov === row.ov && live[j - 1].un === row.un) j--;
+    const lineAgeMin = (Date.parse(row.t) - Date.parse(live[j].t)) / 6e4, ptsSinceLine = cum - cumOf(live[j]);
     const b = { ...s, reached: true, clean, gapMin: round(gapMin, 1), row, cum, quarterTotals: quarterTotals.slice(), exact,
-      live: Number(row.tot), margin: Math.abs(Number(row.hs) - Number(row.as)), calc: null };
+      live: Number(row.tot), margin: Math.abs(Number(row.hs) - Number(row.as)), calc: null,
+      lineAgeMin: round(lineAgeMin, 1), ptsSinceLine, stale: ptsSinceLine >= STALE_PTS };
     if (clean && Number.isFinite(b.live) && Number.isFinite(closing)) {
       // a missed earlier break leaves the quarter split unknown; spread banked points evenly (pace carry is ~0 anyway)
       const qs = exact ? quarterTotals : Array(s.k).fill(cum / s.k);
       b.calc = fairLiveTotal({ closingTotal: closing, q1Total: qs[0], q2Total: qs[1], q3Total: qs[2], margin: b.margin, spreadHome: spread, liveTotal: b.live });
+      b.overProb = calibrate(b.calc.overProb);
       const side = b.calc.edgePoints >= s.threshold ? 'OVER' : b.calc.edgePoints <= -s.threshold ? 'UNDER' : 'PASS';
       const price = side === 'OVER' ? americanToPct(row.ov) : side === 'UNDER' ? americanToPct(row.un) : NaN;
+      const pSide = side === 'OVER' ? b.overProb : 1 - b.overProb;
       b.side = side;
-      b.verdict = side === 'PASS' ? 'PASS' : Number.isFinite(price) && price <= MAX_PRICE_PCT ? side + ' PAPER' : side + ' LEAN, PRICE FAIL';
+      b.verdict = side === 'PASS' ? 'PASS' : b.stale ? side + ' LEAN, STALE LINE' :
+        !(Number.isFinite(price) && price <= MAX_PRICE_PCT) ? side + ' LEAN, PRICE FAIL' :
+        100 * pSide < price + FEE_PCT ? side + ' LEAN, NO EDGE AT PRICE' : side + ' PAPER';
     } else b.verdict = clean ? 'NO LINE' : Number.isFinite(gapMin) ? 'MISSED (recorder gap ' + fmt(gapMin, 0) + ' min)' : 'MISSED (recorder was not running)';
     g.breaks.push(b);
   }
@@ -103,7 +124,8 @@ function dataRow(date, g, b) {
     spread_home: Number.isFinite(g.spread) ? g.spread : null, live_total: Number.isFinite(b.live) ? b.live : null,
     over_american: b.row.ov ?? null, under_american: b.row.un ?? null, over_pct: round(americanToPct(b.row.ov), 1), under_pct: round(americanToPct(b.row.un), 1),
     fair_total: b.calc ? round(b.calc.fairTotal) : null, edge_points: b.calc ? round(b.calc.edgePoints) : null,
-    over_prob: b.calc ? round(b.calc.overProb, 4) : null, verdict: b.verdict, src: b.row.src || null };
+    over_prob: b.calc ? round(b.overProb, 4) : null, raw_over_prob: b.calc ? round(b.calc.overProb, 4) : null,
+    line_age_min: b.lineAgeMin, pts_since_line_move: b.ptsSinceLine, stale_line: b.stale, verdict: b.verdict, src: b.row.src || null };
 }
 function render(date, g) {
   const out = [], l = g.latest;
@@ -114,7 +136,7 @@ function render(date, g) {
     out.push('  ' + b.stage + ': ' + (b.clean ? 'clean' : 'NOT CLEAN') + ' score=' + b.row.as + '-' + b.row.hs + ' banked=' + b.cum +
       (b.exact ? ' quarterTotals=' + b.quarterTotals.join('/') : '') + ' liveTot=' + fmt(b.live, 1) +
       ' ovPct=' + fmt(americanToPct(b.row.ov), 1) + ' unPct=' + fmt(americanToPct(b.row.un), 1));
-    if (b.calc) out.push('    fair=' + fmt(b.calc.fairTotal) + ' edge=' + signed(b.calc.edgePoints) + ' overProb=' + fmt(100 * b.calc.overProb, 1) + '% verdict=' + b.verdict);
+    if (b.calc) out.push('    fair=' + fmt(b.calc.fairTotal) + ' edge=' + signed(b.calc.edgePoints) + ' overProb=' + fmt(100 * b.overProb, 1) + '% (raw ' + fmt(100 * b.calc.overProb, 0) + '%) line unchanged ' + fmt(b.lineAgeMin, 1) + ' min/' + b.ptsSinceLine + ' pts verdict=' + b.verdict);
     else out.push('    ' + b.verdict);
   }
   return out.join('\n');
@@ -126,7 +148,7 @@ function mdEntry(g, b) {
     '- Closing total: ' + fmt(g.closing, 1) + '  Live total: ' + fmt(b.live, 1) + '\n' +
     '- Over/Under American: ' + (r.ov || 'n/a') + ' / ' + (r.un || 'n/a') + '\n' +
     (b.calc ? '- Fair total: ' + fmt(b.calc.fairTotal) + '  Edge points: ' + signed(b.calc.edgePoints) + '\n' +
-      '- Over prob: ' + fmt(100 * b.calc.overProb, 1) + '%  Under prob: ' + fmt(100 * b.calc.underProb, 1) + '%\n' : '') +
+      '- Over prob (calibrated): ' + fmt(100 * b.overProb, 1) + '%  raw: ' + fmt(100 * b.calc.overProb, 1) + '%  line unchanged for ' + b.ptsSinceLine + ' pts\n' : '') +
     '- Verdict: ' + b.verdict + ' (paper only; check the Robinhood price)\n';
 }
 function nbaGames(rows) {
