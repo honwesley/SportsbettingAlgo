@@ -35,11 +35,13 @@ function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fi
    strategy:'Quarter Pace',pre:false,fin:fin.get(String(r.gid))||null})}
  return out}
 // the latest DraftKings total for a game today: {L, over, under} as no-vig chances
-function pregameLine(day,gid,dir=PGDIR){let last=null;for(const r of lines(path.join(dir,day+'.jsonl')))if(r.sp==='nba'&&String(r.gid)===String(gid)&&isFinite(+r.tot))last=r;
+// (before the tip only, when the tip is known)
+function pregameLine(day,gid,dir=PGDIR,tip=null){const T=Date.parse(tip);let last=null;for(const r of lines(path.join(dir,day+'.jsonl')))if(r.sp==='nba'&&String(r.gid)===String(gid)&&isFinite(+r.tot)&&!(isFinite(T)&&Date.parse(r.t)>=T))last=r;
  if(!last)return null;const o=amP(last.ov),u=amP(last.un);if(!isFinite(o)||!isFinite(u))return null;return{L:+last.tot,over:o/(o+u),under:u/(o+u),at:last.t,src:last.src||'DraftKings'}}
-// the pregame Mod signals as paper picks (only signals with a game id and a DraftKings total today)
+// the pregame Mod signals as paper picks: only before the tip (a signal for a game that started is never logged),
+// with a game id and a DraftKings total today
 function signalCalls(day,sigs,dir=PGDIR,now=Date.now()){const out=[],seen=new Set();
- for(const s of sigs||[]){const k=s.pick;if(!k||!k.gid)continue;const pg=pregameLine(day,k.gid,dir);if(!pg)continue;
+ for(const s of sigs||[]){const k=s.pick;if(!k||!k.gid||!k.tip||!(now<Date.parse(k.tip)))continue;const pg=pregameLine(day,k.gid,dir,k.tip);if(!pg)continue;
   const side=k.side==='over'?'o':'u',id=`mod-nba-${k.gid}-${String(s.strategy).toLowerCase().replace(/[^a-z]+/g,'')}-${side}`;if(seen.has(id))continue;seen.add(id);
   const[away,home]=String(k.game).split(/\s*@\s*/);
   out.push({id,day,at:new Date(now).toISOString(),gid:k.gid,gt:k.tip,away:away||'Away',home:home||'Home',side,L:pg.L,price:side==='o'?pg.over:pg.under,prob:k.prob,
@@ -57,5 +59,5 @@ function add(PB,BT,calls,fee=.02,list=PB.load()){const have=new Set(list.map(b=>
 // a Mod paper pick (the only kind a Mod account's paper file keeps)
 const modPick=b=>/^(qp|mod)-/.test(String(b&&b.id));
 // when the paper file went Mod-only (the power-score picks were cleared): a browser drops what it holds from before it
-const RESET='2026-12-17T03:47:21.673Z';
+const RESET='2026-12-17T04:05:00.000Z'; // 03:47 the power-score picks; 04:05 pregame picks wrongly logged after tip
 module.exports={RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};

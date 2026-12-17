@@ -29,7 +29,10 @@ fs.mkdirSync(path.join(dir,'pg'));fs.writeFileSync(path.join(dir,'pg','2026-12-1
 const sig=[{strategy:'Strength of Teams',pick:{gid:'9',game:'MIL @ HOU',side:'under',line:228.5,prob:.535,tip:'2026-12-18T01:00Z'}},
  {strategy:'Line Move',pick:{gid:'9',game:'MIL @ HOU',side:'over',line:229,prob:NaN,tip:'2026-12-18T01:00Z'}},{strategy:'Line Move',pick:{gid:'77',game:'A @ B',side:'over',line:220,prob:NaN}}];
 const sc=MP.signalCalls('2026-12-17',sig,path.join(dir,'pg'),Date.parse('2026-12-17T09:30:00Z'));
-assert.strictEqual(sc.length,2,'no DraftKings total for game 77: not logged yet');assert.strictEqual(sc[0].L,229);
+assert.strictEqual(sc.length,2,'no DraftKings total for game 77: not logged yet');
+assert.strictEqual(MP.signalCalls('2026-12-17',sig,path.join(dir,'pg'),Date.parse('2026-12-18T01:05:00Z')).length,0,'after the tip: never logged');
+assert.strictEqual(MP.signalCalls('2026-12-17',[{strategy:'Combined Net',pick:{gid:'9',game:'MIL @ HOU',side:'over',line:229,prob:NaN,tip:null}}],path.join(dir,'pg'),Date.parse('2026-12-17T09:30:00Z')).length,0,'no tip time: not logged');
+assert.strictEqual(MP.pregameLine('2026-12-17','9',path.join(dir,'pg'),'2026-12-17T08:30:00Z').L,228.5,'the last line before the tip');assert.strictEqual(sc[0].L,229);
 assert.ok(Math.abs(sc[0].price-(105/205)/((105/205)+(115/215)))<1e-9,'under, no vig');assert.deepStrictEqual(sc.map(c=>c.id),['mod-nba-9-strengthofteams-u','mod-nba-9-linemove-o']);
 P.save([]);MP.add(P,B,sc,.02);const lm=P.load().find(b=>b.id==='mod-nba-9-linemove-o');assert.strictEqual(lm.stake,2,'no win chance: flat 2% of $100');assert.strictEqual(lm.pre,true);
 // the nightly alert: one line per pick

@@ -166,7 +166,7 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
    sig=MS.signals({day,games:games.nba||[],rows,lineMove:MS.readLineMove(),combinedNet:MS.readCombinedNet()})}catch(e){log('mod signals failed: '+e.message)}}
  // Mod account: tonight's Quarter Pace paper calls (yesterday's too, for games past midnight) and the pregame Mod signals
  if(MOD){try{const yd=new Date(Date.parse(day+'T12:00:00Z')-864e5).toISOString().slice(0,10);
-   const n=MP.add(PB,BT,[...MP.qpCalls(yd),...MP.qpCalls(day),...MP.signalCalls(day,sig)],isFinite(+S.fee)?+S.fee:.02);
+   const n=MP.add(PB,BT,[...MP.qpCalls(yd),...MP.qpCalls(day),...MP.signalCalls(day,sig.filter(x=>x.pick&&(games.nba||[]).some(g=>g.st==='pre'&&String(g.id)===String(x.pick.gid))))],isFinite(+S.fee)?+S.fee:.02);
    if(n){added+=n;for(const b of PB.load().slice(0,n))log(`mod paper: ${b.away} @ ${b.home} ${b.label} · ${String(b.notes).split(' · ')[0]}`)}}catch(e){log('mod paper failed: '+e.message)}}
  if(JSON.stringify(PB.load())!==before){
   // the browser may have saved in the meantime: merge once more just before writing
