@@ -60,12 +60,12 @@ function pdfDoc(day,yd,G,price,results){const{PDF}=require('./pdf-lite.js'),d=ne
  let y=table(p,96,cols,G.map(c=>[{t:c.game,bold:true},`${c.side}${c.line!=null?' '+c.line:''}`,c.models.join(' + '),price(c)]),{empty:'No pregame Mod picks for today yet.'});
  p.text(40,y+22,'Price: the take-ask cap where the model has one, else DraftKings\' no-vig price for the latest line. Check the live ask on Mod picks.',{size:8,color:SUB,max:532});
  // page 2
- p=d.page();const R=results,w=R.filter(b=>b.res==='win').length,l=R.filter(b=>b.res==='loss').length,pu=R.filter(b=>b.res==='push').length,open=R.filter(b=>!b.res).length,pnl=R.reduce((s,b)=>s+(+b.pnl||0),0),staked=R.reduce((s,b)=>s+(+b.stake||0),0);
- head(p,`Yesterday · ${dayName(yd)}`,`Mod paper results · ¼ Kelly from $100 · ${w}-${l}${pu?'-'+pu:''}${open?` · ${open} open`:''} · ${pnl>=0?'+':''}${money(pnl)} on ${money(staked)} staked`);
+ p=d.page();const BK=require('./mod-paper.js').BANK,R=results,w=R.filter(b=>b.res==='win').length,l=R.filter(b=>b.res==='loss').length,pu=R.filter(b=>b.res==='push').length,open=R.filter(b=>!b.res).length,pnl=R.reduce((s,b)=>s+(+b.pnl||0),0),staked=R.reduce((s,b)=>s+(+b.stake||0),0);
+ head(p,`Yesterday · ${dayName(yd)}`,`Mod paper results · ¼ Kelly from ${money(BK).replace('.00','')} · ${w}-${l}${pu?'-'+pu:''}${open?` · ${open} open`:''} · ${pnl>=0?'+':''}${money(pnl)} on ${money(staked)} staked`);
  const cols2=[['GAME',44,98],['BET',146,70],['MODELS',220,176],['PRICE',398,38,'right'],['STAKE',440,44,'right'],['RESULT',494,40],['P&L',528,40,'right']];
  y=table(p,96,cols2,R.map(b=>{const g=b.res==='win'?'#14804a':b.res==='loss'?'#c62a47':SUB;
   return[{t:`${b.away} @ ${b.home}`,bold:true},b.label,require('./mod-paper.js').modelsLabel(b),c1(+b.cost),money(+b.stake||0),{t:b.res?b.res[0].toUpperCase()+b.res.slice(1):'Open',color:g,bold:true},{t:b.res?(b.pnl>0?'+':'')+money(+b.pnl||0):'—',color:g}]}),{empty:'No Mod paper picks yesterday.'});
- y+=10;p.rect(36,y,540,30,'#f1ecfb');p.text(44,y+19,`Bankroll  $100.00 to ${money(100+pnl)}`,{size:11,bold:true,color:INK}).text(568,y+19,`${pnl>=0?'+':''}${money(pnl)}  (${staked?((pnl/staked)*100).toFixed(1):'0.0'}% ROI)`,{size:11,bold:true,color:pnl>=0?'#14804a':'#c62a47',align:'right'});
+ y+=10;p.rect(36,y,540,30,'#f1ecfb');p.text(44,y+19,`Bankroll  ${money(BK)} to ${money(BK+pnl)}`,{size:11,bold:true,color:INK}).text(568,y+19,`${pnl>=0?'+':''}${money(pnl)}  (${staked?((pnl/staked)*100).toFixed(1):'0.0'}% ROI)`,{size:11,bold:true,color:pnl>=0?'#14804a':'#c62a47',align:'right'});
  return d}
 async function main(){R.boot();const GL=vm.runInThisContext('GL'),ptKey=vm.runInThisContext('ptKey'),ptShift=vm.runInThisContext('ptShift');
  const{c}=AL.config(ALERTS);if(c.nightly===false&&!FORCE){console.log('The nightly Mod alert is off ("nightly": false in Logs/alerts.json).');return}

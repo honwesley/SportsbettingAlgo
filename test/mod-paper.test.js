@@ -59,4 +59,5 @@ assert.ok(NP.compose('2026-12-17',[],[],'file:///x/2026-12-17.pdf').body.endsWit
  const x=+t.match(/startxref\n(\d+)/)[1];assert.ok(t.slice(x).startsWith('xref'),'xref offset');}
 assert.strictEqual(MP.modelsLabel({id:'qp-nba-401910120-endQ3-u',notes:'Quarter Pace · end of Q3 · x'}),'Quarter Pace · end Q3');assert.strictEqual(MP.modelsLabel({id:'qp-nba-1-halftime-o',notes:'Quarter Pace · halftime'}),'Quarter Pace · halftime');
 assert.strictEqual(MP.modelsLabel({id:'mod-nba-1-u',notes:'Strength of Teams + Combined Net · x'}),'Strength of Teams + Combined Net');
+P.setBank(500);assert.strictEqual(P.BANK,500);P.save([]);MP.add(P,B,sc,.02);assert.strictEqual(P.load().find(b=>b.id==='mod-nba-9-o').stake,10,'Mod: flat 2% of $500');P.setBank(0);assert.strictEqual(P.BANK,100);
 console.log('mod paper ok');

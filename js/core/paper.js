@@ -1,10 +1,13 @@
 // Sports Algo: paper picks. Every line Live Picks suggests is recorded once, the first time it shows up, as a
-// hypothetical bet at that moment's price: ¼ Kelly from a $100 bankroll that starts over each day (Pacific).
+// hypothetical bet at that moment's price: ¼ Kelly from a $100 bankroll ($500 on a Mod account) that starts over each day (Pacific).
 // They settle from the final score like real bets and live apart from them: this browser keeps them under
 // 'sa-paper', and they save into their own file, sports-algo-paper.json (same format as the bet file).
 // Needs bets.js (BT) and tz.js (ptKey).
 const PB=(()=>{
-const KEY='sa-paper',FILE='sports-algo-paper.json',BANK=100,KF=.25;
+const KEY='sa-paper',FILE='sports-algo-paper.json',KF=.25;
+// the day's starting bankroll: $100, or $500 on a Mod account (Wesley 2026-12-17; the recorder sets it with setBank)
+let BANKSET=0;const setBank=n=>{BANKSET=+n>0?+n:0};
+const bankNow=()=>{if(BANKSET)return BANKSET;try{if(typeof Premium!=='undefined'&&Premium.realTier()==='mod')return 500}catch(e){}return 100};
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
 const save=list=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}tell()};
 const tell=()=>{try{window.dispatchEvent(new CustomEvent('sa-paper'))}catch(e){}};
@@ -16,7 +19,7 @@ const shown=L=>L.filter(b=>!b.drop);
 function day(k,list=load()){const L=list.filter(b=>dayOf(b)===k&&!b.drop),done=L.filter(b=>b.res),open=L.filter(b=>!b.res);
  const pnl=done.reduce((s,b)=>s+(+b.pnl||0),0),risk=open.reduce((s,b)=>s+(+b.stake||0),0);
  return{day:k,n:L.length,open:open.length,w:done.filter(b=>b.res==='win').length,l:done.filter(b=>b.res==='loss').length,p:done.filter(b=>b.res==='push').length,
-  pnl,risk,bank:BANK+pnl,cash:Math.max(0,BANK+pnl-risk),start:BANK,gain:pnl/BANK}}
+  pnl,risk,bank:bankNow()+pnl,cash:Math.max(0,bankNow()+pnl-risk),start:bankNow(),gain:pnl/bankNow()}}
 // "Started $100 → ended $511.00 (+411.0%)": the day's bankroll at the start and now ("now" while picks are still open or it's today)
 function dayLine(D,isToday){const g=D.gain*100,s=(g>0?'+':g<0?'−':'')+Math.abs(g).toFixed(1)+'%';return{start:`$${D.start}`,end:`$${D.bank.toFixed(2)}`,word:D.open||isToday?'now':'ended',pct:s,cls:g>0?'pos':g<0?'neg':''}}
 // "Knicks 54, Hornets 50 · 3rd qtr 4:12": the score and where the game is
@@ -60,7 +63,7 @@ const lateOf=b=>{if(b.sp==='mma'||b.sp==='mlb')return false;const c=SPORTS[b.sp]
  const last=c.lab[c.per-1];return(m[1]===last||m[1]==='OT')&&(+m[2])*60+(+m[3])<60};
 function replay(list){const out=new Map(),days=new Map();for(const b of list){const k=dayOf(b);if(!days.has(k))days.set(k,[]);days.get(k).push(b)}
  for(const L of days.values()){L.sort((x,y)=>String(x.at).localeCompare(String(y.at)));const done=[];
-  for(const b of L){const t=String(b.at),settled=done.filter(z=>z.res&&String(z.setAt||z.mod||'')<=t),bank=BANK+settled.reduce((s,z)=>s+(+z.pnl||0),0);
+  for(const b of L){const t=String(b.at),settled=done.filter(z=>z.res&&String(z.setAt||z.mod||'')<=t),bank=bankNow()+settled.reduce((s,z)=>s+(+z.pnl||0),0);
    const risk=done.filter(z=>!z.res||String(z.setAt||z.mod||'')>t).reduce((s,z)=>s+(+z.stake||0),0);out.set(b.id,{bank,cash:Math.max(0,bank-risk)});done.push(b)}}
  return out}
 function guardFix(list,now=new Date().toISOString(),G={maxEdge:.25,flipMs:5*60e3}){
@@ -74,7 +77,7 @@ function guardFix(list,now=new Date().toISOString(),G={maxEdge:.25,flipMs:5*60e3
  for(const b of L)if(why.has(b.id)){b.drop=why.get(b.id);b.res='void';b.pnl=0;b.notes=`Removed by the stale-feed rules: ${b.drop}`;b.rev=1;b.mod=now}
  // replay the kept picks day by day, in order: stakes first, then each result at the new stake
  const keep=L.filter(b=>!b.drop).sort((x,y)=>String(x.at).localeCompare(String(y.at))),days=new Map();for(const b of keep){const k=dayOf(b);if(!days.has(k))days.set(k,[]);days.get(k).push(b)}
- for(const D of days.values()){const done=[];for(const b of D){const t=String(b.at),bank=BANK+done.filter(z=>z.res&&String(z.setAt||z.mod||'')<=t).reduce((s,z)=>s+(+z.pnl||0),0);
+ for(const D of days.values()){const done=[];for(const b of D){const t=String(b.at),bank=bankNow()+done.filter(z=>z.res&&String(z.setAt||z.mod||'')<=t).reduce((s,z)=>s+(+z.pnl||0),0);
    const risk=done.filter(z=>!z.res||String(z.setAt||z.mod||'')>t).reduce((s,z)=>s+(+z.stake||0),0),cash=Math.max(0,bank-risk);
    const st=Math.round(Math.min(cash,Math.max(0,bank*(share.get(b.id)||0)))*100)/100;
    if(Math.abs(st-(+b.stake||0))>.004){b.stake=st;if(b.res)b.pnl=+BT.pnl(b.res,st,b.cost).toFixed(2);b.rev=1;b.mod=now}done.push(b)}}
@@ -86,7 +89,7 @@ const mySettings=()=>{try{if(typeof SCAN==='undefined'||typeof localStorage==='u
 const myFollows=()=>{try{if(typeof GL==='undefined'||typeof window==='undefined')return null;return GL.followed().map(f=>f.k)}catch(e){return null}};
 // My Teams, so the nightly text (tools/daily-digest.js) knows them
 const myTeamsNow=()=>{try{if(typeof window==='undefined')return null;const v=JSON.parse(localStorage.getItem('sa-myteams')||'null');return Array.isArray(v)?v:null}catch(e){return null}};
-const toFile=(list,settings,follow,teams)=>{const st=settings||mySettings(),fo=myFollows()||follow||null,mt=myTeamsNow()||teams||null;return Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',reset_at:(()=>{try{return localStorage.getItem('sa-paper-reset')||undefined}catch(e){return undefined}})(),paper:{bankroll_per_day:BANK,kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'},settings:st||undefined,follow:fo||undefined,my_teams:mt||undefined})};
+const toFile=(list,settings,follow,teams)=>{const st=settings||mySettings(),fo=myFollows()||follow||null,mt=myTeamsNow()||teams||null;return Object.assign(BT.toFile(list,[],{name:BT.profile().name}),{kind:'paper',reset_at:(()=>{try{return localStorage.getItem('sa-paper-reset')||undefined}catch(e){return undefined}})(),paper:{bankroll_per_day:bankNow(),kelly_fraction:KF,resets:'every day at midnight Pacific',note:'Hypothetical bets: every line Live Picks suggested, at the price when it first showed up'},settings:st||undefined,follow:fo||undefined,my_teams:mt||undefined})};
 // two copies of the same pick (this browser, the file, the recorder): keep the one recorded first, at its price,
 // and take a result from whichever copy has one. A rewritten copy (higher rev: the stale-feed rules applied after the
 // fact, with stakes replayed) wins over older ones, and a pick taken out (drop) stays out whatever the other copy says.
@@ -123,5 +126,5 @@ async function forget(){F.h=null;F.st='none';try{await idb.set('paperFile',null)
 function download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(toFile(load()),null,2)+'\n'],{type:'application/json'}));a.download=FILE;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 // follow or unfollow a game on any page: save, so the recorder knows (only if the file is connected and allowed)
 if(typeof window!=='undefined'){let t=null;const later=()=>{clearTimeout(t);t=setTimeout(()=>autosave(),2000)};window.addEventListener('sa-follow',later);window.addEventListener('sa-myteams',later)}
-return{dayLine,shown,guardFix,stateOf,mergePaper,mySettings,KEY,FILE,BANK,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf}})();
+return Object.defineProperty({setBank,dayLine,shown,guardFix,stateOf,mergePaper,mySettings,KEY,FILE,KF,load,save,day,today,record,settleGame,sweep,toFile,take,autosave,saveNow,forget,download,canFile,F,idOf},'BANK',{get:bankNow,enumerable:true})})();
 if(typeof module!=='undefined')module.exports={PB};

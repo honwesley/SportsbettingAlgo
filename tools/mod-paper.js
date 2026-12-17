@@ -5,12 +5,12 @@
 //   pregame Mod signals (tools/mod-signals.js): Strength of Teams (straddle / inside combos), Muse's listed bets,
 //     Line Move (line direction), Combined Net, and any Mod model added there later. Logged once, the first time
 //     the signal shows up, at that moment's DraftKings total (PregameOdds/<day>.jsonl), no-vig price plus the fee.
-// Stakes: ¼ Kelly from the day's $100 (paper.js); a model with no win chance (Line Move, Combined Net) bets a flat 2%.
+// Stakes: ¼ Kelly from the day's $500 (BANK; paper.js PB.setBank); a model with no win chance (Line Move, Combined Net) bets a flat 2%.
 // Each pick has its own id, so a pass that sees it again changes nothing.
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const QPDIR=path.join(ROOT,'model','intra-game','quarter-pace-data'),PGDIR=path.join(ROOT,'PregameOdds');
-const FLAT=.02;
+const FLAT=.02,BANK=500; // a Mod account's paper bankroll each day (Wesley 2026-12-17)
 // a Mod account: the bet file's unlock is Wesley's (premium.js: a legacy unlock named Wesley Hon is mod) or says mod
 function isMod(logsDir){try{const o=JSON.parse(fs.readFileSync(path.join(logsDir,'sports-algo-bets.json'),'utf8'));
   if(String(o.premiumTier||o.tier||'').toLowerCase()==='mod')return true;
@@ -74,4 +74,4 @@ const RESET='2026-12-17T04:05:00.000Z'; // 03:47 the power-score picks; 04:05 pr
 // how a pick's models read in lists: "Strength of Teams + Combined Net", or "Quarter Pace · end Q3" (the break it was taken at)
 const QPAT={endQ1:'end Q1',halftime:'halftime',endQ3:'end Q3'};
 const modelsLabel=b=>{const t=tagsOf(b).join(' + ')||'—',m=String(b&&b.id).match(/^qp-[a-z]+-\d+-([A-Za-z0-9]+)-[ou]$/);return m?`${t} · ${QPAT[m[1]]||m[1]}`:t};
-module.exports={modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
+module.exports={BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
