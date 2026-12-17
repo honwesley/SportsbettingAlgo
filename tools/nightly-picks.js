@@ -3,7 +3,7 @@
 // (and the ntfy phone push, when "phone" is on in Logs/alerts.json): a newsletter of the day's pregame Mod picks, one line
 // per pick, each backed by the Mod models that call it:
 // Strength of Teams (straddle / inside combos), Muse's listed bets, Line Move (line direction), Combined Net, and any
-// Mod model added to tools/mod-signals.js later. It also goes by iMessage to text_to in Logs/alerts.json, with the PDF
+// Mod model added to tools/mod-signals.js later. It also goes to your Telegram bot (tools/telegram.js), or without one by iMessage to text_to in Logs/alerts.json, with the PDF
 // attached (the only text sent; "newsletter_text": false stops it). Quarter Pace calls are live, so they aren't in it.
 // Line Move and Combined Net only show up once their files (line-move-picks.json, combined-net-picks.json) have the day.
 //
@@ -89,8 +89,12 @@ async function main(){R.boot();const GL=vm.runInThisContext('GL'),ptKey=vm.runIn
  let ok=false;if(c.mac){let r=false;
   if(TN&&pdf&&process.platform==='darwin')r=await new Promise(res=>require('child_process').execFile(TN,['-title',m.title,'-message',m.body.replace(/\nPDF: .*$/,'\nClick to open the PDF'),'-open','file://'+encodeURI(pdf),'-sound','Glass'],e=>res(!e)));
   if(!r)r=await AL.mac(m.title,m.body);console.log(r?'Mac notification sent.':'Mac notification not sent.');ok=ok||r}
- // the newsletter by iMessage to text_to (the only text that goes out; "newsletter_text": false turns it off), the PDF attached
- if(c.text_to&&c.newsletter_text!==false){const r=await AL.text(c.text_to,m.title+'\n'+m.body.replace(/\nPDF: .*$/,pdf?'\nPDF attached.':''));
+ // Telegram (tools/telegram.js, Logs/telegram.json): the newsletter and the PDF from your bot. Once it's set up, no iMessage.
+ const TG=require('./telegram.js'),tg=TG.config();
+ if(tg){const t=await TG.send(tg,m.title+'\n'+m.body.replace(/\nPDF: .*$/,''));console.log(t===true?'Sent to Telegram.':'Telegram message not sent: '+t);ok=ok||t===true;
+  if(pdf){const f=await TG.sendFile(tg,pdf,`Mod picks · ${dayName(day)} · page 2: yesterday's results`);console.log(f===true?'PDF sent to Telegram.':'Telegram PDF not sent: '+f)}}
+ // else the newsletter by iMessage to text_to (the only text that goes out; "newsletter_text": false turns it off), the PDF attached
+ else if(c.text_to&&c.newsletter_text!==false){const r=await AL.text(c.text_to,m.title+'\n'+m.body.replace(/\nPDF: .*$/,pdf?'\nPDF attached.':''));
   console.log(r===true?`Texted ${c.text_to}.`:`Text not sent: ${r}${/not allowed|-1743/i.test(String(r))?' (allow Terminal to control Messages: System Settings → Privacy & Security → Automation)':''}`);ok=ok||r===true;
   if(r===true&&pdf){const f=await AL.textFile(c.text_to,pdf);console.log(f===true?'PDF sent by iMessage.':`PDF not sent by iMessage: ${f}`)}}
  if(c.phone&&c.ntfy_topic){const r=await AL.phone(c,m.title,m.body,3,SITE);console.log(r?'Sent to ntfy.':'ntfy push failed.');ok=ok||r}
