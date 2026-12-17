@@ -5,12 +5,14 @@
 //   pregame Mod signals (tools/mod-signals.js): Strength of Teams (straddle / inside combos), Muse's listed bets,
 //     Line Move (line direction), Combined Net, and any Mod model added there later. Logged once, the first time
 //     the signal shows up, at that moment's DraftKings total (PregameOdds/<day>.jsonl), no-vig price plus the fee.
-// Stakes: ¼ Kelly from the day's $500 (BANK; paper.js PB.setBank); a model with no win chance (Line Move, Combined Net) bets a flat 2%.
+// Stakes: ¼ Kelly from the day's $1,500 (BANK; paper.js PB.setBank) on a real-line win chance. Quarter Pace (main line, ladder)
+// and the Q3 blowout Under have no real-line edge yet (their chances come from a stand-in curve; real breaks went 5-8), so
+// they are tracked at $0 (track:true) until a real record clears break-even.; a model with no win chance (Line Move, Combined Net) bets a flat 2%.
 // Each pick has its own id, so a pass that sees it again changes nothing.
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const QPDIR=path.join(ROOT,'model','intra-game','quarter-pace-data'),PGDIR=path.join(ROOT,'PregameOdds');
-const FLAT=.02,BANK=500; // a Mod account's paper bankroll each day (Wesley 2026-12-17)
+const FLAT=.02,BANK=1500; // a Mod account's paper bankroll each day (Wesley 2026-12-17: $1,500)
 // a Mod account: the bet file's unlock is Wesley's (premium.js: a legacy unlock named Wesley Hon is mod) or says mod
 function isMod(logsDir){try{const o=JSON.parse(fs.readFileSync(path.join(logsDir,'sports-algo-bets.json'),'utf8'));
   if(String(o.premiumTier||o.tier||'').toLowerCase()==='mod')return true;
@@ -33,14 +35,14 @@ function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fi
   out.push({id,day,at:r.at||r.logged,gid:String(r.gid),away:away||'Away',home:home||'Home',side,L,price:pct,prob:isFinite(+r.over_prob)?(side==='o'?+r.over_prob:1-r.over_prob):NaN,
    state:`${away} ${r.away_score}–${r.home_score} ${home} (${+r.away_score + +r.home_score}) · ${STAGE[r.stage]||r.clk||r.stage}`,
    notes:`Quarter Pace · ${STAGE[r.stage]||r.stage} · fair total ${r.fair_total} vs ${L} (${r.edge_points>0?'+':''}${r.edge_points}) · ${r.src||'live'} price`,
-   strategy:'Quarter Pace',pre:false,fin:fin.get(String(r.gid))||null})}
+   strategy:'Quarter Pace',track:true,pre:false,fin:fin.get(String(r.gid))||null})}
  // Q3 blowout Under (Wesley 2026-12-17): its own signal, kept apart from Quarter Pace (ids qpb-…). No win chance, so a flat
  // 2% stake; a stale line is no bet
  for(const r of rows){const q=r.type==='break'&&r.signal_q3_blowout;if(!q||q.stale_line)continue;const L=+q.line,pct=+q.price_pct/100;if(!isFinite(L)||!(pct>0&&pct<1))continue;
   const side=q.side==='over'?'o':'u',id=`qpb-nba-${r.gid}-${r.stage}-${side}`;if(seen.has(id))continue;seen.add(id);const[away,home]=String(r.game||'').split(' @ ');
   out.push({id,day,at:r.at||r.logged,gid:String(r.gid),away:away||'Away',home:home||'Home',side,L,price:pct,prob:NaN,
    state:`${away} ${r.away_score}–${r.home_score} ${home} (${+r.away_score + +r.home_score}) · ${STAGE[r.stage]||r.clk||r.stage}`,
-   notes:`Q3 Blowout Under · ${STAGE[r.stage]||r.stage}${q.note?' · '+q.note:''}`,strategy:'Q3 Blowout Under',pre:false,fin:fin.get(String(r.gid))||null})}
+   notes:`Q3 Blowout Under · ${STAGE[r.stage]||r.stage}${q.note?' · '+q.note:''}`,strategy:'Q3 Blowout Under',track:true,pre:false,fin:fin.get(String(r.gid))||null})}
  // the ladder (Wesley 2026-12-17: a call spread over several Kalshi alternate totals): each leg its own paper pick at
  // the model's stake (stake_pct of the bankroll, one joint ¼ Kelly across the legs, at most 5% a break)
  for(const r of rows){if(r.type!=='break'||!('raw_over_prob' in r)||!r.clean||!Array.isArray(r.ladder_paper))continue;const[away,home]=String(r.game||'').split(' @ ');
@@ -49,7 +51,7 @@ function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fi
    out.push({id,day,at:r.at||r.logged,gid:String(r.gid),away:away||'Away',home:home||'Home',side,L,price:ask,fee:isFinite(cost)&&cost>ask?cost-ask:undefined,prob:+g.prob,stakePct:+g.stake_pct,
     state:`${away} ${r.away_score}–${r.home_score} ${home} (${+r.away_score + +r.home_score}) · ${STAGE[r.stage]||r.clk||r.stage}`,
     notes:`Quarter Pace · ${STAGE[r.stage]||r.stage} · ladder leg ${g.side} ${L} at ${g.ask}¢ (Kalshi) · ${(+g.stake_pct).toFixed(2)}% of bankroll`,
-    strategy:'Quarter Pace',pre:false,fin:fin.get(String(r.gid))||null})}}
+    strategy:'Quarter Pace',track:true,pre:false,fin:fin.get(String(r.gid))||null})}}
  return out}
 // the latest DraftKings total for a game today: {L, over, under} as no-vig chances
 // (before the tip only, when the tip is known)
@@ -80,14 +82,17 @@ function add(PB,BT,calls,fee=.02,list=PB.load()){const have=new Set(list.map(b=>
   const b={id:c.id,at:c.at,mod:c.at,sp:'nba',gid:c.gid,gt:c.gt||null,away:c.away,home:c.home,label:`${c.side==='o'?'Over':'Under'} ${c.L}`,rule,listed:price,cost,
    mp:isFinite(c.prob)?r4(c.prob):NaN,fair:null,edge:isFinite(c.prob)?r4(c.prob-cost):NaN,power:null,stake:0,mdl:true,src:'paper',mode:'book',ct:null,state:c.state,pre:!!c.pre,notes:c.notes};
   if(c.stakePct!=null){const D=PB.day(c.day,list);b.stake=Math.round(Math.min(D.cash,Math.max(0,D.bank*c.stakePct/100))*100)/100}else b.stake=stakeOf(PB,list,c.day,c.prob,cost);// whole contracts only (Wesley 2026-12-17): the stake is what that many cost; none at that stake: no bet
-  {const q=Math.floor(b.stake/cost+1e-9);if(q<1)continue;b.qty=q;b.stake=Math.round(q*cost*100)/100}
+  if(c.track){b.stake=0;b.qty=0;b.notes+=' · tracked at $0: no real-line edge yet'}
+  else{const q=Math.floor(b.stake/cost+1e-9);if(q<1)continue;b.qty=q;b.stake=Math.round(q*cost*100)/100}
   list.unshift(b);have.add(b.id);n++;
   if(c.fin){const r=BT.outcome(rule,c.fin.as,c.fin.hs);if(r){BT.settle(b,r,c.fin);b.auto=true}}}
  if(n||tagged)PB.save(list);return n}
 // a Mod paper pick (the only kind a Mod account's paper file keeps). A pregame one logged at or after its tip is not
 // (an earlier version logged some): the recorder drops those from the file on every pass
 const lateMod=b=>/^mod-/.test(String(b.id))&&!!b.gt&&isFinite(Date.parse(b.gt))&&!(Date.parse(b.at)<Date.parse(b.gt));
-const modPick=b=>/^(qp|qpb|mod)-/.test(String(b&&b.id))&&!lateMod(b);
+// a main-line Quarter Pace call rated over 65% came from the watcher before it was calibrated (12-17): not a pick
+const oldQP=b=>/^qp-[a-z]+-\d+-[A-Za-z0-9]+-[ou]$/.test(String(b.id))&&+b.mp>0.651;
+const modPick=b=>/^(qp|qpb|mod)-/.test(String(b&&b.id))&&!lateMod(b)&&!oldQP(b);
 // when the paper file went Mod-only (the power-score picks were cleared): a browser drops what it holds from before it
 const RESET='2026-12-17T09:30:00.000Z'; // the last cleanup: a browser drops paper picks it holds from before this (paper.js take)
 // how a pick's models read in lists: "Strength of Teams + Combined Net", or "Quarter Pace · end Q3" (the break it was taken at)

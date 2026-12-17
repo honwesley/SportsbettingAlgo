@@ -9,18 +9,18 @@ fs.writeFileSync(path.join(dir,'sports-algo-bets.json'),JSON.stringify({premiumN
 // Quarter Pace: only OVER/UNDER PAPER rows, once each, settled from the final row
 w('2026-12-16.jsonl',[
  {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'halftime',at:'2026-12-17T01:00:00Z',live_total:226.5,over_pct:52,under_pct:50,over_prob:.5,verdict:'PASS'},
- {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'endQ3',at:'2026-12-17T01:30:00Z',away_score:80,home_score:90,clk:'End of 3rd',live_total:227.5,over_pct:48,under_pct:53.5,over_prob:.2425,fair_total:220,edge_points:-7.5,raw_over_prob:.1,verdict:'UNDER PAPER'},
- {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'endQ3',at:'2026-12-17T01:30:00Z',live_total:227.5,over_pct:48,under_pct:53.5,over_prob:.2425,raw_over_prob:.1,verdict:'UNDER PAPER'},
- {type:'break',date:'2026-12-16',gid:'2',game:'Suns @ Pistons',stage:'endQ3',at:'2026-12-17T01:40:00Z',live_total:220.5,over_pct:52.6,under_pct:49,over_prob:.7465,raw_over_prob:.9,verdict:'OVER PAPER'},
+ {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'endQ3',at:'2026-12-17T01:30:00Z',away_score:80,home_score:90,clk:'End of 3rd',live_total:227.5,over_pct:48,under_pct:53.5,over_prob:.4,fair_total:220,edge_points:-7.5,raw_over_prob:.1,verdict:'UNDER PAPER'},
+ {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'endQ3',at:'2026-12-17T01:30:00Z',live_total:227.5,over_pct:48,under_pct:53.5,over_prob:.4,raw_over_prob:.1,verdict:'UNDER PAPER'},
+ {type:'break',date:'2026-12-16',gid:'2',game:'Suns @ Pistons',stage:'endQ3',at:'2026-12-17T01:40:00Z',live_total:220.5,over_pct:52.6,under_pct:49,over_prob:.62,raw_over_prob:.9,verdict:'OVER PAPER'},
  {type:'break',date:'2026-12-16',gid:'3',game:'Old @ Row',stage:'endQ3',at:'2026-12-17T01:45:00Z',live_total:220.5,over_pct:52.6,under_pct:49,over_prob:.9,verdict:'OVER PAPER'},
  {type:'final',gid:'1',game:'Warriors @ Pacers',away_score:110,home_score:125,total:235}]);
 const q=MP.qpCalls('2026-12-16',dir);assert.strictEqual(q.length,2,'two paper calls, the PASS and the repeat left out');
-assert.deepStrictEqual([q[0].id,q[0].side,q[0].L,q[0].price],['qp-nba-1-endQ3-u','u',227.5,.535]);assert.ok(Math.abs(q[0].prob-.7575)<1e-9);assert.deepStrictEqual(q[0].fin,{as:110,hs:125});
+assert.deepStrictEqual([q[0].id,q[0].side,q[0].L,q[0].price],['qp-nba-1-endQ3-u','u',227.5,.535]);assert.ok(Math.abs(q[0].prob-.6)<1e-9);assert.deepStrictEqual(q[0].fin,{as:110,hs:125});
 P.save([]);assert.strictEqual(MP.add(P,B,q,.02),2);assert.strictEqual(MP.add(P,B,q,.02),0,'a second pass adds nothing');
 const L=P.load(),u=L.find(b=>b.id==='qp-nba-1-endQ3-u'),o=L.find(b=>b.id==='qp-nba-2-endQ3-o');
-assert.strictEqual(u.label,'Under 227.5');assert.strictEqual(u.listed,.54,'whole cents');assert.strictEqual(u.cost,.56);assert.strictEqual(u.res,'loss','235 is over 227.5');assert.ok(u.stake>0&&u.stake<100);
+assert.strictEqual(u.label,'Under 227.5');assert.strictEqual(u.listed,.54,'whole cents');assert.strictEqual(u.cost,.56);assert.strictEqual(u.res,'loss','235 is over 227.5');assert.strictEqual(u.stake,0,'Quarter Pace: tracked at $0 (no real-line edge yet)');assert.ok(/tracked at \$0/.test(u.notes));
 // ¼ Kelly: (p - c) / (1 - c) / 4 of the $100
-{const kel=100*((.7575-.56)/(1-.56))*.25;assert.strictEqual(u.qty,Math.floor(kel/.56),'whole contracts');assert.strictEqual(u.stake,Math.round(u.qty*.56*100)/100)}assert.ok(!o.res,'no final yet: open');
+assert.ok(!o.res,'no final yet: open');
 assert.ok(!MP.modPick({id:'mod-nba-1-combinednet-u',at:'2026-12-17T03:51:52Z',gt:'2026-12-17T02:30Z'})&&MP.modPick({id:'mod-nba-1-combinednet-u',at:'2026-12-17T01:00:00Z',gt:'2026-12-17T02:30Z'}),'pregame pick logged after the tip is dropped');
 assert.ok(L.every(MP.modPick)&&!MP.modPick({id:'p-nba-401910115-yysy24'}),'power-score ids are not Mod picks');
 // the file: power-score picks out, Mod ones in, and it reads back
@@ -69,7 +69,7 @@ P.setBank(500);assert.strictEqual(P.BANK,500);P.save([]);MP.add(P,B,sc,.02);{con
  {type:'final',gid:'8',game:'Heat @ Hawks',away_score:110,home_score:114,total:224}].map(x=>JSON.stringify(x)).join('\n')+'\n');
  const lq=MP.qpCalls('2026-12-18',d2);assert.deepStrictEqual(lq.map(c=>c.id),['qp-nba-8-endQ3-u-k226.5','qp-nba-8-endQ3-u-k222.5'],'clean breaks only');
  P.setBank(500);P.save([]);MP.add(P,B,lq,.02);const LL=P.load(),k1=LL.find(b=>b.id==='qp-nba-8-endQ3-u-k226.5'),k2=LL.find(b=>b.id==='qp-nba-8-endQ3-u-k222.5');
- assert.strictEqual(k1.qty,17,'1.5% of $500 at 42c: 17 whole contracts');assert.strictEqual(k1.stake,7.14);assert.strictEqual(k1.cost,.42);assert.strictEqual(k1.res,'win','224 under 226.5');assert.strictEqual(k2.res,'loss');
+ assert.strictEqual(k1.stake,0,'ladder legs tracked at $0 too');assert.strictEqual(k1.cost,.42);assert.strictEqual(k1.res,'win','224 under 226.5');assert.strictEqual(k2.res,'loss');
  assert.strictEqual(MP.ladderOf(k1),'qp-nba-8-endQ3-u');assert.strictEqual(MP.modelsLabel(k1),'Quarter Pace · end Q3 · ladder');
  const t=NP.pdfDoc('2026-12-19','2026-12-18',[],()=>'',LL).bytes().toString('latin1');assert.ok(t.includes('(Under ladder)')&&t.includes('(1-1)')&&t.includes('(Kalshi alternate total)'),'ladder grouped');P.setBank(0)}
 // Q3 blowout Under: its own signal, flat 2%, not when the line is stale
@@ -77,5 +77,6 @@ P.setBank(500);assert.strictEqual(P.BANK,500);P.save([]);MP.add(P,B,sc,.02);{con
  {type:'break',date:'2026-12-18',gid:'4',game:'Nets @ Celtics',stage:'endQ3',clean:true,at:'2026-12-19T02:00:00Z',away_score:60,home_score:85,raw_over_prob:.5,verdict:'PASS',signal_q3_blowout:{side:'under',line:212.5,price_pct:52,stale_line:false,note:'margin 25'}},
  {type:'break',date:'2026-12-18',gid:'5',game:'X @ Y',stage:'endQ3',clean:true,at:'2026-12-19T02:00:00Z',raw_over_prob:.5,verdict:'PASS',signal_q3_blowout:{side:'under',line:212.5,price_pct:52,stale_line:true}}].map(x=>JSON.stringify(x)).join('\n')+'\n');
  const bq=MP.qpCalls('2026-12-18',d3);assert.deepStrictEqual(bq.map(c=>c.id),['qpb-nba-4-endQ3-u']);P.save([]);MP.add(P,B,bq,.02);const z=P.load()[0];
- assert.strictEqual(MP.tagsOf(z)[0],'Q3 Blowout Under');assert.ok(MP.modPick(z));assert.strictEqual(MP.modelsLabel(z),'Q3 Blowout Under');assert.strictEqual(z.qty,Math.floor(2/.54))}
+ assert.strictEqual(MP.tagsOf(z)[0],'Q3 Blowout Under');assert.ok(MP.modPick(z));assert.strictEqual(MP.modelsLabel(z),'Q3 Blowout Under');assert.strictEqual(z.stake,0)}
+assert.ok(!MP.modPick({id:'qp-nba-1-endQ3-u',mp:.99})&&MP.modPick({id:'qp-nba-1-endQ3-u',mp:.6})&&MP.modPick({id:'qp-nba-1-endQ3-u-k225.5',mp:.9}),'uncalibrated main-line QP out; ladder legs stay');
 console.log('mod paper ok');

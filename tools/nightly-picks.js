@@ -45,7 +45,7 @@ function compose(day,sigs,missing=[],pdf=null){const G=group(sigs);
  return{title,body,n:L.length}}
 // ---------- the PDF: page 1 tonight's picks (game, line, models, price), page 2 yesterday's Mod paper results ----------
 const PURPLE='#7b2ff7',PINK='#ff2e63',INK='#1d1d24',SUB='#6b6b78',RULE='#e4e1ee',ZEBRA='#f7f5fc';
-const c1=v=>isFinite(v)?Math.round(v*100)+'¢':'—',money=v=>(v<0?'-':'')+'$'+Math.abs(v).toFixed(2);
+const c1=v=>isFinite(v)?Math.round(v*100)+'¢':'—',money=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tipPT=t=>{try{return new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'})+' PT'}catch(e){return''}};
 function head(p,title,sub){p.rect(0,0,612,74,PURPLE).rect(0,70,612,4,PINK);p.text(40,40,title,{size:22,bold:true,color:'#ffffff'}).text(40,60,sub,{size:10,color:'#e9dcff'})}
 // cols: [label, x, width, align]; rows: arrays of cells (strings); a cell {t, color, bold}
@@ -62,14 +62,14 @@ function pdfDoc(day,yd,G,price,results){const{PDF}=require('./pdf-lite.js'),d=ne
  let{y}=table(p,96,cols,G.map(c=>[{t:c.game,bold:true},`${c.side}${c.line!=null?' '+c.line:''}`,c.models.join(' + '),price(c)]),{empty:'No pregame Mod picks for today yet.'});
  p.text(40,y+22,'Price: the take-ask cap where the model has one, else DraftKings\' no-vig price for the latest line. Check the live ask on Mod picks.',{size:8,color:SUB,max:532});
  // page 2
- p=d.page();const BK=require('./mod-paper.js').BANK,R=results,w=R.filter(b=>b.res==='win').length,l=R.filter(b=>b.res==='loss').length,pu=R.filter(b=>b.res==='push').length,open=R.filter(b=>!b.res).length,pnl=R.reduce((s,b)=>s+(+b.pnl||0),0),staked=R.reduce((s,b)=>s+(+b.stake||0),0);
- head(p,`Yesterday · ${dayName(yd)}`,`Mod paper results · ¼ Kelly from ${money(BK).replace('.00','')} · ${w}-${l}${pu?'-'+pu:''}${open?` · ${open} open`:''} · ${pnl>=0?'+':''}${money(pnl)} on ${money(staked)} staked`);
+ p=d.page();const BK=require('./mod-paper.js').BANK,R=results,K=R.filter(b=>+b.stake>0),T=R.length-K.length,w=K.filter(b=>b.res==='win').length,l=K.filter(b=>b.res==='loss').length,pu=K.filter(b=>b.res==='push').length,open=K.filter(b=>!b.res).length,pnl=R.reduce((s,b)=>s+(+b.pnl||0),0),staked=R.reduce((s,b)=>s+(+b.stake||0),0);
+ head(p,`Yesterday · ${dayName(yd)}`,`Mod paper results · ¼ Kelly from ${money(BK).replace('.00','')} on real-line edges · ${w}-${l}${pu?'-'+pu:''}${open?` · ${open} open`:''} · ${pnl>=0?'+':''}${money(pnl)} on ${money(staked)} staked${T?` · ${T} tracked at $0`:''}`);
  const cols2=[['GAME',44,98],['BET',146,70],['MODELS',220,176],['PRICE',398,38,'right'],['STAKE',440,44,'right'],['RESULT',494,40],['P&L',528,40,'right']];
  // a ladder (one Quarter Pace call over several strikes) reads as one call, then its legs
  const MP=require('./mod-paper.js'),col=b=>b.res==='win'?'#14804a':b.res==='loss'?'#c62a47':SUB,cap=r=>r?r[0].toUpperCase()+r.slice(1):'Open';
  const rows=[],done=new Set();
  for(const b of R){const k=MP.ladderOf(b);
-  if(!k){rows.push([{t:`${b.away} @ ${b.home}`,bold:true},b.label,MP.modelsLabel(b),c1(+b.cost),money(+b.stake||0),{t:cap(b.res),color:col(b),bold:true},{t:b.res?(b.pnl>0?'+':'')+money(+b.pnl||0):'—',color:col(b)}]);continue}
+  if(!k){rows.push([{t:`${b.away} @ ${b.home}`,bold:true},b.label,MP.modelsLabel(b),c1(+b.cost),+b.stake>0?money(+b.stake):{t:'track',color:SUB},{t:cap(b.res),color:+b.stake>0?col(b):SUB,bold:true},{t:b.res?(b.pnl>0?'+':'')+money(+b.pnl||0):'—',color:col(b)}]);continue}
   if(done.has(k))continue;done.add(k);const L=R.filter(z=>MP.ladderOf(z)===k),lp=L.reduce((s,z)=>s+(+z.pnl||0),0),ls=L.reduce((s,z)=>s+(+z.stake||0),0),lw=L.filter(z=>z.res==='win').length,ll=L.filter(z=>z.res==='loss').length,lo=L.some(z=>!z.res);
   const lc=lo?SUB:lp>0?'#14804a':lp<0?'#c62a47':SUB;
   rows.push([{t:`${b.away} @ ${b.home}`,bold:true},`${b.rule.p==='o'?'Over':'Under'} ladder`,MP.modelsLabel(b)+` · ${L.length} legs`,'',money(ls),{t:lo?'Open':`${lw}-${ll}`,color:lc,bold:true},{t:lo?'—':(lp>0?'+':'')+money(lp),color:lc,bold:true}]);

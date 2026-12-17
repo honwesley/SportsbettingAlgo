@@ -1,17 +1,18 @@
 // Sports Algo: paper picks. Every line Live Picks suggests is recorded once, the first time it shows up, as a
-// hypothetical bet at that moment's price: ¼ Kelly from a $100 bankroll ($500 on a Mod account) that starts over each day (Pacific).
+// hypothetical bet at that moment's price: ¼ Kelly from a $100 bankroll ($1,500 on a Mod account) that starts over each day (Pacific).
 // They settle from the final score like real bets and live apart from them: this browser keeps them under
 // 'sa-paper', and they save into their own file, sports-algo-paper.json (same format as the bet file).
 // Needs bets.js (BT) and tz.js (ptKey).
 const PB=(()=>{
 const KEY='sa-paper',FILE='sports-algo-paper.json',KF=.25;
-// the day's starting bankroll: $100, or $500 on a Mod account (Wesley 2026-12-17; the recorder sets it with setBank)
+// the day's starting bankroll: $100, or $1,500 on a Mod account (Wesley 2026-12-17; the recorder sets it with setBank)
 let BANKSET=0;const setBank=n=>{BANKSET=+n>0?+n:0};
-const bankNow=()=>{if(BANKSET)return BANKSET;try{if(typeof Premium!=='undefined'&&Premium.realTier()==='mod')return 500}catch(e){}return 100};
+const bankNow=()=>{if(BANKSET)return BANKSET;try{if(typeof Premium!=='undefined'&&Premium.realTier()==='mod')return 1500}catch(e){}return 100};
 // A Mod account's paper picks are only the Mod models' calls (Quarter Pace, Q3 blowout Under, the pregame Mod signals: ids qp-… / qpb-… / mod-…,
 // tools/mod-paper.js). Power-score Live Picks this browser recorded before are cleared for good on the first load.
 const modAcct=()=>{try{return!BANKSET&&typeof Premium!=='undefined'&&Premium.realTier()==='mod'}catch(e){return false}};
-const modOnly=v=>v.filter(b=>/^(qp|qpb|mod)-/.test(String(b&&b.id)));
+// (a main-line Quarter Pace call rated over 65% is from before the watcher was calibrated on 12-17: dropped too)
+const modOnly=v=>v.filter(b=>/^(qp|qpb|mod)-/.test(String(b&&b.id))&&!(/^qp-[a-z]+-\d+-[A-Za-z0-9]+-[ou]$/.test(String(b.id))&&+b.mp>0.651));
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(v))return[];
  if(modAcct()){const m=modOnly(v);if(m.length!==v.length)try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}return m}return v}catch(e){return[]}};
 const save=list=>{try{localStorage.setItem(KEY,JSON.stringify(modAcct()?modOnly(list):list))}catch(e){}tell()};
