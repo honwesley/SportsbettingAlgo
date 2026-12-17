@@ -61,4 +61,15 @@ assert.ok(NP.compose('2026-12-17',[],[],'file:///x/2026-12-17.pdf').body.endsWit
 assert.strictEqual(MP.modelsLabel({id:'qp-nba-401910120-endQ3-u',notes:'Quarter Pace · end of Q3 · x'}),'Quarter Pace · end Q3');assert.strictEqual(MP.modelsLabel({id:'qp-nba-1-halftime-o',notes:'Quarter Pace · halftime'}),'Quarter Pace · halftime');
 assert.strictEqual(MP.modelsLabel({id:'mod-nba-1-u',notes:'Strength of Teams + Combined Net · x'}),'Strength of Teams + Combined Net');
 P.setBank(500);assert.strictEqual(P.BANK,500);P.save([]);MP.add(P,B,sc,.02);assert.strictEqual(P.load().find(b=>b.id==='mod-nba-9-o').stake,10,'Mod: flat 2% of $500');P.setBank(0);assert.strictEqual(P.BANK,100);
+// the ladder: each leg a paper pick at the model's stake; in the PDF one call, then its legs
+{const d2=fs.mkdtempSync(path.join(os.tmpdir(),'ladder-'));fs.writeFileSync(path.join(d2,'2026-12-18.jsonl'),[
+ {type:'break',date:'2026-12-18',gid:'8',game:'Heat @ Hawks',stage:'endQ3',clean:true,at:'2026-12-19T02:00:00Z',away_score:80,home_score:82,clk:'End of 3rd',live_total:230.5,over_pct:51,under_pct:51,over_prob:.5,raw_over_prob:.5,verdict:'PASS',
+  ladder_paper:[{strike:226.5,side:'under',ask:40,prob:.47,cost:.42,stake_pct:1.5},{strike:222.5,side:'under',ask:25,prob:.31,cost:.27,stake_pct:1}]},
+ {type:'break',date:'2026-12-18',gid:'9',game:'A @ B',stage:'endQ3',clean:false,at:'2026-12-19T02:00:00Z',raw_over_prob:.5,verdict:'PASS',ladder_paper:[{strike:200.5,side:'over',ask:40,prob:.5,cost:.42,stake_pct:1}]},
+ {type:'final',gid:'8',game:'Heat @ Hawks',away_score:110,home_score:114,total:224}].map(x=>JSON.stringify(x)).join('\n')+'\n');
+ const lq=MP.qpCalls('2026-12-18',d2);assert.deepStrictEqual(lq.map(c=>c.id),['qp-nba-8-endQ3-u-k226.5','qp-nba-8-endQ3-u-k222.5'],'clean breaks only');
+ P.setBank(500);P.save([]);MP.add(P,B,lq,.02);const LL=P.load(),k1=LL.find(b=>b.id==='qp-nba-8-endQ3-u-k226.5'),k2=LL.find(b=>b.id==='qp-nba-8-endQ3-u-k222.5');
+ assert.strictEqual(k1.stake,7.5,'1.5% of $500');assert.strictEqual(k1.cost,.42);assert.strictEqual(k1.res,'win','224 under 226.5');assert.strictEqual(k2.res,'loss');
+ assert.strictEqual(MP.ladderOf(k1),'qp-nba-8-endQ3-u');assert.strictEqual(MP.modelsLabel(k1),'Quarter Pace · end Q3 · ladder');
+ const t=NP.pdfDoc('2026-12-19','2026-12-18',[],()=>'',LL).bytes().toString('latin1');assert.ok(t.includes('(Under ladder)')&&t.includes('(1-1)')&&t.includes('(Kalshi alternate total)'),'ladder grouped');P.setBank(0)}
 console.log('mod paper ok');

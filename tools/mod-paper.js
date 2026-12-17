@@ -34,6 +34,15 @@ function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fi
    state:`${away} ${r.away_score}, ${home} ${r.home_score} · ${r.clk||STAGE[r.stage]||r.stage}`,
    notes:`Quarter Pace · ${STAGE[r.stage]||r.stage} · fair total ${r.fair_total} vs ${L} (${r.edge_points>0?'+':''}${r.edge_points}) · ${r.src||'live'} price`,
    strategy:'Quarter Pace',pre:false,fin:fin.get(String(r.gid))||null})}
+ // the ladder (Wesley 2026-12-17: a call spread over several Kalshi alternate totals): each leg its own paper pick at
+ // the model's stake (stake_pct of the bankroll, one joint ¼ Kelly across the legs, at most 5% a break)
+ for(const r of rows){if(r.type!=='break'||!('raw_over_prob' in r)||!r.clean||!Array.isArray(r.ladder_paper))continue;const[away,home]=String(r.game||'').split(' @ ');
+  for(const g of r.ladder_paper){const side=g.side==='over'?'o':'u',L=+g.strike,ask=+g.ask/100,cost=+g.cost;if(!isFinite(L)||!(ask>0&&ask<1)||!(+g.stake_pct>0))continue;
+   const id=`qp-nba-${r.gid}-${r.stage}-${side}-k${L}`;if(seen.has(id))continue;seen.add(id);
+   out.push({id,day,at:r.at||r.logged,gid:String(r.gid),away:away||'Away',home:home||'Home',side,L,price:ask,fee:isFinite(cost)&&cost>ask?cost-ask:undefined,prob:+g.prob,stakePct:+g.stake_pct,
+    state:`${away} ${r.away_score}, ${home} ${r.home_score} · ${r.clk||STAGE[r.stage]||r.stage}`,
+    notes:`Quarter Pace · ${STAGE[r.stage]||r.stage} · ladder leg ${g.side} ${L} at ${g.ask}¢ (Kalshi) · ${(+g.stake_pct).toFixed(2)}% of bankroll`,
+    strategy:'Quarter Pace',pre:false,fin:fin.get(String(r.gid))||null})}}
  return out}
 // the latest DraftKings total for a game today: {L, over, under} as no-vig chances
 // (before the tip only, when the tip is known)
@@ -60,10 +69,10 @@ function add(PB,BT,calls,fee=.02,list=PB.load()){const have=new Set(list.map(b=>
   if(have.has(c.id)){const b=c.models&&list.find(z=>z.id===c.id),T=b?tagsOf(b):[],add=(c.models||[]).filter(m=>!T.includes(m));
    if(b&&add.length){const rest=String(b.notes).split(' · ').slice(1);b.notes=[[...T,...add].join(' + '),...rest].join(' · ');b.mod=new Date().toISOString();tagged=true}continue}
   // whole cents only (Wesley 2026-12-16): the price rounds to the nearest cent
-  const price=Math.round(r4(c.price)*100)/100,cost=r4(price+fee),rule={m:'tot',p:c.side,L:c.L,ex:'push'};
+  const price=Math.round(r4(c.price)*100)/100,cost=r4(price+(c.fee!=null?c.fee:fee)),rule={m:'tot',p:c.side,L:c.L,ex:'push'};
   const b={id:c.id,at:c.at,mod:c.at,sp:'nba',gid:c.gid,gt:c.gt||null,away:c.away,home:c.home,label:`${c.side==='o'?'Over':'Under'} ${c.L}`,rule,listed:price,cost,
    mp:isFinite(c.prob)?r4(c.prob):NaN,fair:null,edge:isFinite(c.prob)?r4(c.prob-cost):NaN,power:null,stake:0,mdl:true,src:'paper',mode:'book',ct:null,state:c.state,pre:!!c.pre,notes:c.notes};
-  b.stake=stakeOf(PB,list,c.day,c.prob,cost);list.unshift(b);have.add(b.id);n++;
+  if(c.stakePct!=null){const D=PB.day(c.day,list);b.stake=Math.round(Math.min(D.cash,Math.max(0,D.bank*c.stakePct/100))*100)/100}else b.stake=stakeOf(PB,list,c.day,c.prob,cost);list.unshift(b);have.add(b.id);n++;
   if(c.fin){const r=BT.outcome(rule,c.fin.as,c.fin.hs);if(r){BT.settle(b,r,c.fin);b.auto=true}}}
  if(n||tagged)PB.save(list);return n}
 // a Mod paper pick (the only kind a Mod account's paper file keeps). A pregame one logged at or after its tip is not
@@ -74,5 +83,7 @@ const modPick=b=>/^(qp|mod)-/.test(String(b&&b.id))&&!lateMod(b);
 const RESET='2026-12-17T04:05:00.000Z'; // 03:47 the power-score picks; 04:05 pregame picks wrongly logged after tip
 // how a pick's models read in lists: "Strength of Teams + Combined Net", or "Quarter Pace · end Q3" (the break it was taken at)
 const QPAT={endQ1:'end Q1',halftime:'halftime',endQ3:'end Q3'};
-const modelsLabel=b=>{const t=tagsOf(b).join(' + ')||'—',m=String(b&&b.id).match(/^qp-[a-z]+-\d+-([A-Za-z0-9]+)-[ou]$/);return m?`${t} · ${QPAT[m[1]]||m[1]}`:t};
-module.exports={BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
+const modelsLabel=b=>{const t=tagsOf(b).join(' + ')||'—',m=String(b&&b.id).match(/^qp-[a-z]+-\d+-([A-Za-z0-9]+)-[ou](-k[\d.]+)?$/);return m?`${t} · ${QPAT[m[1]]||m[1]}${m[2]?' · ladder':''}`:t};
+// the ladder a leg belongs to ("qp-nba-<gid>-<stage>-<side>"), or null
+const ladderOf=b=>{const m=String(b&&b.id).match(/^(qp-[a-z]+-\d+-[A-Za-z0-9]+-[ou])-k[\d.]+$/);return m?m[1]:null};
+module.exports={ladderOf,BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
