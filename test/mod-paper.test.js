@@ -51,4 +51,10 @@ assert.ok(m.body.includes('• MIA @ MEM Under 228.5 · backed by Strength of Te
 assert.ok(m.body.includes('• MIL @ HOU Over · backed by Line Move')&&m.body.includes('Combined Net: not posted'),m.body);
 assert.ok(/No pregame Mod picks/.test(NP.compose('2026-12-17',[]).body));
 assert.strictEqual(NP.compose('2026-12-17',[{title:'a',strategy:'Strength of Teams',pick:{gid:null,game:'WAS @ BOS',side:'over',line:218.5}},{title:'b',strategy:'Combined Net',pick:{gid:'7',game:'WSH @ BOS',side:'over',line:219}}]).n,1,'same game spelled two ways: one line');
+// the PDF link ends the alert; the PDF has the picks and yesterday's results
+assert.ok(NP.compose('2026-12-17',[],[],'file:///x/2026-12-17.pdf').body.endsWith('\nPDF: file:///x/2026-12-17.pdf'));
+{const G=NP.group([{title:'a',strategy:'Strength of Teams',body:'x\nTake ask ≤ 49.5¢ · b',pick:{gid:'5',game:'MIA @ MEM',side:'under',line:228.5}}]);
+ const doc=NP.pdfDoc('2026-12-17','2026-12-16',G,g=>'take up to 49.5¢',L),buf=doc.bytes(),t=buf.toString('latin1');
+ assert.ok(t.startsWith('%PDF-1.4')&&t.trimEnd().endsWith('%%EOF')&&/\/Count 2/.test(t),'two pages');assert.ok(t.includes('(MIA @ MEM)')&&t.includes('(Strength of Teams)')&&t.includes('(Yesterday'));
+ const x=+t.match(/startxref\n(\d+)/)[1];assert.ok(t.slice(x).startsWith('xref'),'xref offset');}
 console.log('mod paper ok');
