@@ -39,25 +39,35 @@ function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fi
 function pregameLine(day,gid,dir=PGDIR,tip=null){const T=Date.parse(tip);let last=null;for(const r of lines(path.join(dir,day+'.jsonl')))if(r.sp==='nba'&&String(r.gid)===String(gid)&&isFinite(+r.tot)&&!(isFinite(T)&&Date.parse(r.t)>=T))last=r;
  if(!last)return null;const o=amP(last.ov),u=amP(last.un);if(!isFinite(o)||!isFinite(u))return null;return{L:+last.tot,over:o/(o+u),under:u/(o+u),at:last.t,src:last.src||'DraftKings'}}
 // the pregame Mod signals as paper picks: only before the tip (a signal for a game that started is never logged),
-// with a game id and a DraftKings total today
-function signalCalls(day,sigs,dir=PGDIR,now=Date.now()){const out=[],seen=new Set();
- for(const s of sigs||[]){const k=s.pick;if(!k||!k.gid||!k.tip||!(now<Date.parse(k.tip)))continue;const pg=pregameLine(day,k.gid,dir,k.tip);if(!pg)continue;
-  const side=k.side==='over'?'o':'u',id=`mod-nba-${k.gid}-${String(s.strategy).toLowerCase().replace(/[^a-z]+/g,'')}-${side}`;if(seen.has(id))continue;seen.add(id);
-  const[away,home]=String(k.game).split(/\s*@\s*/);
-  out.push({id,day,at:new Date(now).toISOString(),gid:k.gid,gt:k.tip,away:away||'Away',home:home||'Home',side,L:pg.L,price:side==='o'?pg.over:pg.under,prob:k.prob,
-   state:'Pregame',notes:`${s.strategy} · ${pg.src} total ${pg.L}${k.line!=null&&k.line!==pg.L?` (signal line ${k.line})`:''}, no-vig price`,strategy:s.strategy,pre:true,fin:null})}
- return out}
+// with a game id and a DraftKings total today. Models that call the same game and side make one pick, tagged with
+// all of them ("Strength of Teams + Combined Net"); its win chance is the first model's that has one.
+function signalCalls(day,sigs,dir=PGDIR,now=Date.now()){const by=new Map();
+ for(const s of sigs||[]){const k=s.pick;if(!k||!k.gid||!k.tip||!(now<Date.parse(k.tip)))continue;
+  const side=k.side==='over'?'o':'u',id=`mod-nba-${k.gid}-${side}`,c=by.get(id);
+  if(c){if(!c.models.includes(s.strategy))c.models.push(s.strategy);if(!isFinite(c.prob)&&isFinite(k.prob))c.prob=k.prob;continue}
+  const pg=pregameLine(day,k.gid,dir,k.tip);if(!pg)continue;const[away,home]=String(k.game).split(/\s*@\s*/);
+  by.set(id,{id,day,at:new Date(now).toISOString(),gid:k.gid,gt:k.tip,away:away||'Away',home:home||'Home',side,L:pg.L,price:side==='o'?pg.over:pg.under,prob:k.prob,
+   state:'Pregame',models:[s.strategy],src:`${pg.src} total ${pg.L}, no-vig price`,pre:true,fin:null})}
+ return[...by.values()].map(c=>Object.assign(c,{strategy:c.models.join(' + '),notes:`${c.models.join(' + ')} · ${c.src}`}))}
+// the models a pick is tagged with (the start of its notes)
+const tagsOf=b=>String(b&&b.notes||'').split(' · ')[0].split(' + ').filter(Boolean);
 // add calls to the paper list (PB's in-memory list); returns how many were new
 function add(PB,BT,calls,fee=.02,list=PB.load()){const have=new Set(list.map(b=>b.id));let n=0;
- for(const c of[...calls].sort((x,y)=>String(x.at).localeCompare(String(y.at)))){if(have.has(c.id))continue;
+ let tagged=false;
+ for(const c of[...calls].sort((x,y)=>String(x.at).localeCompare(String(y.at)))){
+  // already logged: a model that calls it later is added to its tags (price and stake stay)
+  if(have.has(c.id)){const b=c.models&&list.find(z=>z.id===c.id),T=b?tagsOf(b):[],add=(c.models||[]).filter(m=>!T.includes(m));
+   if(b&&add.length){const rest=String(b.notes).split(' · ').slice(1);b.notes=[[...T,...add].join(' + '),...rest].join(' · ');b.mod=new Date().toISOString();tagged=true}continue}
   const cost=r4(c.price+fee),rule={m:'tot',p:c.side,L:c.L,ex:'push'};
   const b={id:c.id,at:c.at,mod:c.at,sp:'nba',gid:c.gid,gt:c.gt||null,away:c.away,home:c.home,label:`${c.side==='o'?'Over':'Under'} ${c.L}`,rule,listed:r4(c.price),cost,
    mp:isFinite(c.prob)?r4(c.prob):NaN,fair:null,edge:isFinite(c.prob)?r4(c.prob-cost):NaN,power:null,stake:0,mdl:true,src:'paper',mode:'book',ct:null,state:c.state,pre:!!c.pre,notes:c.notes};
   b.stake=stakeOf(PB,list,c.day,c.prob,cost);list.unshift(b);have.add(b.id);n++;
   if(c.fin){const r=BT.outcome(rule,c.fin.as,c.fin.hs);if(r){BT.settle(b,r,c.fin);b.auto=true}}}
- if(n)PB.save(list);return n}
-// a Mod paper pick (the only kind a Mod account's paper file keeps)
-const modPick=b=>/^(qp|mod)-/.test(String(b&&b.id));
+ if(n||tagged)PB.save(list);return n}
+// a Mod paper pick (the only kind a Mod account's paper file keeps). A pregame one logged at or after its tip is not
+// (an earlier version logged some): the recorder drops those from the file on every pass
+const lateMod=b=>/^mod-/.test(String(b.id))&&!!b.gt&&isFinite(Date.parse(b.gt))&&!(Date.parse(b.at)<Date.parse(b.gt));
+const modPick=b=>/^(qp|mod)-/.test(String(b&&b.id))&&!lateMod(b);
 // when the paper file went Mod-only (the power-score picks were cleared): a browser drops what it holds from before it
 const RESET='2026-12-17T04:05:00.000Z'; // 03:47 the power-score picks; 04:05 pregame picks wrongly logged after tip
-module.exports={RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
+module.exports={tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};

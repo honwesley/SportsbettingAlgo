@@ -20,6 +20,7 @@ const L=P.load(),u=L.find(b=>b.id==='qp-nba-1-endQ3-u'),o=L.find(b=>b.id==='qp-n
 assert.strictEqual(u.label,'Under 227.5');assert.strictEqual(u.cost,.555);assert.strictEqual(u.res,'loss','235 is over 227.5');assert.ok(u.stake>0&&u.stake<100);
 // ¼ Kelly: (p - c) / (1 - c) / 4 of the $100
 assert.ok(Math.abs(u.stake-Math.round(100*((.7575-.555)/(1-.555))*.25*100)/100)<.011,String(u.stake));assert.ok(!o.res,'no final yet: open');
+assert.ok(!MP.modPick({id:'mod-nba-1-combinednet-u',at:'2026-12-17T03:51:52Z',gt:'2026-12-17T02:30Z'})&&MP.modPick({id:'mod-nba-1-combinednet-u',at:'2026-12-17T01:00:00Z',gt:'2026-12-17T02:30Z'}),'pregame pick logged after the tip is dropped');
 assert.ok(L.every(MP.modPick)&&!MP.modPick({id:'p-nba-401910115-yysy24'}),'power-score ids are not Mod picks');
 // the file: power-score picks out, Mod ones in, and it reads back
 const f=B.fromFile(P.toFile(L,null,null,null));assert.strictEqual(f.bets.length,2);assert.ok(/^Quarter Pace/.test(f.bets.find(b=>b.id===u.id).notes));
@@ -30,14 +31,24 @@ const sig=[{strategy:'Strength of Teams',pick:{gid:'9',game:'MIL @ HOU',side:'un
  {strategy:'Line Move',pick:{gid:'9',game:'MIL @ HOU',side:'over',line:229,prob:NaN,tip:'2026-12-18T01:00Z'}},{strategy:'Line Move',pick:{gid:'77',game:'A @ B',side:'over',line:220,prob:NaN}}];
 const sc=MP.signalCalls('2026-12-17',sig,path.join(dir,'pg'),Date.parse('2026-12-17T09:30:00Z'));
 assert.strictEqual(sc.length,2,'no DraftKings total for game 77: not logged yet');
+const two=MP.signalCalls('2026-12-17',[sig[0],{strategy:'Combined Net',pick:Object.assign({},sig[0].pick,{prob:NaN})}],path.join(dir,'pg'),Date.parse('2026-12-17T09:30:00Z'));
+assert.strictEqual(two.length,1,'two models, same game and side: one pick');assert.strictEqual(two[0].strategy,'Strength of Teams + Combined Net');assert.strictEqual(two[0].prob,.535);assert.ok(/^Strength of Teams \+ Combined Net · /.test(two[0].notes));
 assert.strictEqual(MP.signalCalls('2026-12-17',sig,path.join(dir,'pg'),Date.parse('2026-12-18T01:05:00Z')).length,0,'after the tip: never logged');
 assert.strictEqual(MP.signalCalls('2026-12-17',[{strategy:'Combined Net',pick:{gid:'9',game:'MIL @ HOU',side:'over',line:229,prob:NaN,tip:null}}],path.join(dir,'pg'),Date.parse('2026-12-17T09:30:00Z')).length,0,'no tip time: not logged');
 assert.strictEqual(MP.pregameLine('2026-12-17','9',path.join(dir,'pg'),'2026-12-17T08:30:00Z').L,228.5,'the last line before the tip');assert.strictEqual(sc[0].L,229);
-assert.ok(Math.abs(sc[0].price-(105/205)/((105/205)+(115/215)))<1e-9,'under, no vig');assert.deepStrictEqual(sc.map(c=>c.id),['mod-nba-9-strengthofteams-u','mod-nba-9-linemove-o']);
-P.save([]);MP.add(P,B,sc,.02);const lm=P.load().find(b=>b.id==='mod-nba-9-linemove-o');assert.strictEqual(lm.stake,2,'no win chance: flat 2% of $100');assert.strictEqual(lm.pre,true);
-// the nightly alert: one line per pick
-const m=NP.compose('2026-12-17',[{title:'Mod pick · MIA @ MEM Under 228.5',strategy:'Strength of Teams',body:'x\nTake ask ≤ 49.5¢ · breakeven 51.5¢'},{title:'Mod pick · MIL @ HOU Over (Line Move)',strategy:'Line Move',body:''}],['Combined Net']);
-assert.strictEqual(m.title,'Mod picks · Thu, Dec 17');assert.ok(m.body.includes('• MIA @ MEM Under 228.5 · Strength of Teams · take ask ≤ 49.5¢'),m.body);
-assert.ok(m.body.includes('• MIL @ HOU Over · Line Move')&&m.body.includes('Combined Net: not posted'),m.body);
+assert.ok(Math.abs(sc[0].price-(105/205)/((105/205)+(115/215)))<1e-9,'under, no vig');assert.deepStrictEqual(sc.map(c=>c.id),['mod-nba-9-u','mod-nba-9-o']);
+P.save([]);MP.add(P,B,sc,.02);const lm=P.load().find(b=>b.id==='mod-nba-9-o');
+// a model that calls it on a later pass joins the tags; nothing new is logged
+assert.strictEqual(MP.add(P,B,MP.signalCalls('2026-12-17',[{strategy:'Combined Net',pick:sig[1].pick}],path.join(dir,'pg'),Date.parse('2026-12-17T09:40:00Z')),.02),0);
+assert.deepStrictEqual(MP.tagsOf(P.load().find(b=>b.id==='mod-nba-9-o')),['Line Move','Combined Net']);
+assert.strictEqual(lm.stake,2,'no win chance: flat 2% of $100');assert.strictEqual(lm.pre,true);
+// the nightly alert: a newsletter, one line per pick, backed by every model that calls it
+const m=NP.compose('2026-12-17',[{title:'Mod pick · MIA @ MEM Under 228.5',strategy:'Strength of Teams',body:'x\nTake ask ≤ 49.5¢ · breakeven 51.5¢',pick:{gid:'5',game:'MIA @ MEM',side:'under',line:228.5}},
+ {title:'Mod pick · MIA @ MEM Under 229.5 (Combined Net)',strategy:'Combined Net',body:'',pick:{gid:'5',game:'MIA @ MEM',side:'under',line:229.5}},
+ {title:'Mod pick · MIL @ HOU Over (Line Move)',strategy:'Line Move',body:'',pick:{gid:'6',game:'MIL @ HOU',side:'over',line:null}}],['Combined Net']);
+assert.strictEqual(m.title,'Mod picks · Thu, Dec 17');assert.strictEqual(m.n,2);
+assert.ok(m.body.includes('• MIA @ MEM Under 228.5 · backed by Strength of Teams, Combined Net · take ask ≤ 49.5¢'),m.body);
+assert.ok(m.body.includes('• MIL @ HOU Over · backed by Line Move')&&m.body.includes('Combined Net: not posted'),m.body);
 assert.ok(/No pregame Mod picks/.test(NP.compose('2026-12-17',[]).body));
+assert.strictEqual(NP.compose('2026-12-17',[{title:'a',strategy:'Strength of Teams',pick:{gid:null,game:'WAS @ BOS',side:'over',line:218.5}},{title:'b',strategy:'Combined Net',pick:{gid:'7',game:'WSH @ BOS',side:'over',line:219}}]).n,1,'same game spelled two ways: one line');
 console.log('mod paper ok');

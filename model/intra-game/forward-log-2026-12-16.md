@@ -22,3 +22,11 @@
 - Fair total: 233.25  Edge points: -8.25
 - Over prob: 25.4%  Under prob: 74.6%
 - Verdict: UNDER PAPER (paper only; check the Robinhood price)
+
+### Auto-logged 2026-12-17T04:45:35.629Z — Lakers @ Timberwolves endQ3
+- Score: 95-93  Banked: 188  Quarter totals: 79/45/64
+- Closing total: 222.5  Live total: 241.5
+- Over/Under American: -115 / -112
+- Fair total: 241.96  Edge points: +0.46
+- Over prob: 52.1%  Under prob: 47.9%
+- Verdict: PASS (paper only; check the Robinhood price)

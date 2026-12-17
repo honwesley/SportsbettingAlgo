@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Sports Algo: the one Mod alert of the night (Wesley 2026-12-16). At midnight Pacific the Mac sends one notification
-// (and the ntfy phone push, when "phone" is on in Logs/alerts.json) listing the day's pregame Mod picks to take or watch:
+// (and the ntfy phone push, when "phone" is on in Logs/alerts.json): a newsletter of the day's pregame Mod picks, one line
+// per pick, each backed by the Mod models that call it:
 // Strength of Teams (straddle / inside combos), Muse's listed bets, Line Move (line direction), Combined Net, and any
 // Mod model added to tools/mod-signals.js later. Never an iMessage. Quarter Pace calls are live, so they aren't in it.
 // Line Move and Combined Net only show up once their files (line-move-picks.json, combined-net-picks.json) have the day.
@@ -19,9 +20,19 @@ const SITE='https://honwesley.github.io/SportsbettingAlgo/picks.html';
 function dayFor(now,ptKey,ptShift){const h=+new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hourCycle:'h23'}).format(now);
  const today=ptKey(now);return h>=23?ptShift(today,1):today}
 const dayName=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
-// one line per pick: "MIL @ HOU Under 227.5 · Strength of Teams · take ask ≤ 49.5¢"
-function compose(day,sigs,missing=[]){const L=sigs.map(s=>{const take=String(s.body||'').split('\n').find(l=>/^Take ask/.test(l));
-  return `• ${String(s.title).replace(/^Mod pick · /,'').replace(/ \((Line Move|Combined Net)\)$/,'')} · ${s.strategy}${take?' · '+take.split(' · ')[0].replace('Take ask','take ask'):''}`});
+// a newsletter: one line per pick (game and side), backed by every Mod model that calls it, e.g.
+// "MIA @ MEM Under 228.5 · backed by Strength of Teams, Combined Net · take ask ≤ 49.5¢"
+// the same game however a model spells it (WSH / WAS, spaces): one line per game and side
+const ALIAS={WSH:'WAS',GS:'GSW',NY:'NYK',NO:'NOP',SA:'SAS',UTAH:'UTA'};
+const gameKey=g=>String(g).toUpperCase().split('@').map(t=>{t=t.trim();return ALIAS[t]||t}).join('@');
+function compose(day,sigs,missing=[]){const by=new Map();
+ for(const s of sigs){const k=s.pick||{},side=k.side==='over'?'Over':k.side==='under'?'Under':'',key=k.game&&side?gameKey(k.game)+':'+side:k.gid?k.gid+':'+side:String(s.title);
+  const take=String(s.body||'').split('\n').find(l=>/^Take ask/.test(l));let c=by.get(key);
+  if(!c){c={game:k.game||String(s.title).replace(/^Mod pick · /,'').replace(/ \((Line Move|Combined Net)\)$/,''),side,line:null,models:[],take:null};by.set(key,c)}
+  if(!c.models.includes(s.strategy))c.models.push(s.strategy);
+  // the line shown: a model's that quotes one (Strength of Teams, the listed bets) before Combined Net's model total
+  if(k.line!=null&&(c.line==null||(take&&!c.take)))c.line=k.line;if(take&&!c.take)c.take=take.split(' · ')[0].replace('Take ask','take ask')}
+ const L=[...by.values()].map(c=>`• ${c.side?`${c.game} ${c.side}${c.line!=null?' '+c.line:''}`:c.game} · backed by ${c.models.join(', ')}${c.take?' · '+c.take:''}`);
  const title=`Mod picks · ${dayName(day)}`;
  const body=(L.length?L.join('\n'):'No pregame Mod picks for today yet.')+(missing.length?`\n(${missing.join(' and ')}: not posted for today yet)`:'')+'\nPrices and limits on Mod picks.';
  return{title,body,n:L.length}}
