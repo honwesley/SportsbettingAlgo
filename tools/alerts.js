@@ -38,8 +38,10 @@ function text(to,msg){return new Promise(res=>{if(process.platform!=='darwin')re
   'on error','set svc to 1st service whose service type = iMessage','send msg to buddy toWho of svc','end try','end tell','end run'];
  execFile('osascript',[...S.flatMap(l=>['-e',l]),to,msg],{timeout:20000},(e,out,err)=>res(e?String(err||e.message).trim().replace(/^.*execution error: /,''):true))})}
 // a file (the nightly newsletter PDF) as an iMessage attachment. Resolves to true, or the error text.
+// Messages can't send a file from Documents (it shows Not Delivered), so it goes from a copy in ~/Pictures/Sports Algo.
 function textFile(to,file){return new Promise(res=>{if(process.platform!=='darwin')return res('only on a Mac');
- const S=['on run argv','set toWho to item 1 of argv','set f to POSIX file (item 2 of argv)','tell application "Messages"',
+ try{const d=path.join(require('os').homedir(),'Pictures','Sports Algo');fs.mkdirSync(d,{recursive:true});const c=path.join(d,path.basename(file));fs.copyFileSync(file,c);file=c}catch(e){return res('could not copy it to ~/Pictures: '+e.message)}
+ const S=['on run argv','set toWho to item 1 of argv','set f to (POSIX file (item 2 of argv)) as alias','tell application "Messages"',
   'try','set acct to 1st account whose service type = iMessage','send f to participant toWho of acct',
   'on error','set svc to 1st service whose service type = iMessage','send f to buddy toWho of svc','end try','end tell','end run'];
  execFile('osascript',[...S.flatMap(l=>['-e',l]),to,file],{timeout:30000},(e,out,err)=>res(e?String(err||e.message).trim().replace(/^.*execution error: /,''):true))})}
