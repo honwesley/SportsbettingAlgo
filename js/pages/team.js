@@ -96,8 +96,8 @@ function rowHTML(g,i,nx){const x=V.lines.get(g.id),live=g.st==='in'||(x&&x.st===
  if(g.venue)tags.push(`<span class="tm-ven">${esc(g.venue)}</span>`);
  let right;
  if(g.canc)right=`<div class="tm-res cx"><span>${esc(g.det||'Postponed')}</span></div>`;
- else if(g.done)right=`<div class="tm-res"><b class="r ${otl(g)?'O':g.res}">${otl(g)?'OTL':g.res}</b><span class="sc"><b>${us}</b>–${them}</span>${g.ot&&!otl(g)?'<small>OT</small>':''}</div>`;
- else if(live)right=`<div class="tm-res lv"><b class="r lv"><i class="lv-dot"></i>Live</b><span class="sc">${us!=null?`<b>${us}</b>–${them}`:''}</span><small>${esc((x&&x.sd)||g.det||'')}</small></div>`;
+ else if(g.done)right=`<div class="tm-res"><b class="r ${otl(g)?'O':g.res}">${otl(g)?'OTL':g.res}</b><span class="sc"><b>${us}</b>–${them}${scoreTot(us,them)}</span>${g.ot&&!otl(g)?'<small>OT</small>':''}</div>`;
+ else if(live)right=`<div class="tm-res lv"><b class="r lv"><i class="lv-dot"></i>Live</b><span class="sc">${us!=null?`<b>${us}</b>–${them}${scoreTot(us,them)}`:''}</span><small>${esc((x&&x.sd)||g.det||'')}</small></div>`;
  else{const far=Date.parse(g.t)-Date.now()>LINE_DAYS*864e5,ch=lineChips(g,x);
   right=`<div class="tm-up"><span class="tm-when">${g.tbd?'Time TBD':esc(fTime.format(d))}</span><div class="tm-lines">${ch||`<span class="tm-nol">${far?'Lines open closer to game day':V.linesBusy?'Checking lines…':'No line posted yet'}</span>`}</div></div>`}
  const cls=['tm-g',g.done?'pl':'up',live?'live':'',g.done?'r'+(otl(g)?'O':g.res):'',nx&&nx.id===g.id?'nx':'',conf?'cf':''].filter(Boolean).join(' ');

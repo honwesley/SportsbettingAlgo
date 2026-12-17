@@ -96,7 +96,7 @@ $('reset').addEventListener('click',()=>{load(PRESETS[st.sport]);update()});
 $('miniBtn').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 $('miniIn').addEventListener('click',()=>{const el=$('inputs'),top=el.getBoundingClientRect().top+window.scrollY-(document.querySelector('header.top')?.offsetHeight||0)-6;window.scrollTo({top,behavior:'smooth'})});
 $('copy').addEventListener('click',async()=>{const{I,N,r,P,Rc}=R,b=Rc.best;
- const t=`${SPORTS[st.sport].name}: ${N.a} ${I.as} @ ${N.h} ${I.hs}, ${$('period').selectedOptions[0].text}${isHT()?'':' '+$('clock').value}\nModel: ${side(r.meanM,N)}, total ${r.meanT.toFixed(1)}, ${N.h} win ${pct(P.wH)}\n`+(b?`Bet: ${b.label} at ${toAm(b.listed)} (model ${pct(b.mp)}, no-vig ${pct(b.fair)}, edge ${pp(b.edge)} pts, EV ${money(b.ev*100)}/$100)`:'No bet');
+ const t=`${SPORTS[st.sport].name}: ${scoreNames(N.a,I.as,N.h,I.hs)}, ${$('period').selectedOptions[0].text}${isHT()?'':' '+$('clock').value}\nModel: ${side(r.meanM,N)}, total ${r.meanT.toFixed(1)}, ${N.h} win ${pct(P.wH)}\n`+(b?`Bet: ${b.label} at ${toAm(b.listed)} (model ${pct(b.mp)}, no-vig ${pct(b.fair)}, edge ${pp(b.edge)} pts, EV ${money(b.ev*100)}/$100)`:'No bet');
  try{await navigator.clipboard.writeText(t);$('copied').textContent='Summary copied.'}catch(e){$('copied').textContent='Copy was blocked by the browser.'}});
 
 st.runOn=false; // recent run always starts off

@@ -116,7 +116,7 @@ function parseQuick(str){const c=SPORTS[st.sport],t=str.trim().replace(/[−–]
   bad.push(`“${x}”`)}
  return{o,bad}}
 function describeQuick(o){const N=names(),x=[];
- if(o.as!=null)x.push(`${N.a} ${o.as}, ${N.h} ${o.hs}`);
+ if(o.as!=null)x.push(scoreNames(N.a,o.as,N.h,o.hs));
  if(o.period!=null)x.push(o.period==='0'?'pregame':$('period').querySelector(`option[value="${o.period}"]`)?.text||'');
  if(o.clock)x.push(o.clock);
  if(o.ml)x.push('moneyline');if(o.sp)x.push(`spread ${o.sp.line}`);if(o.t)x.push(`total ${o.t.line}`);

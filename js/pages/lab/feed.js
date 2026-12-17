@@ -48,7 +48,7 @@ async function lfPoll(){if(!LF.on||!LF.id)return;if(document.hidden){lfLater(500
  if(r.state!=='pre')lfApply(r);
  if(r.teams&&!KS.tried&&KS.on&&!r.final)kxStart(r);
  if(r.final){LF.on=false;clearTimeout(KS.timer);LF.held.clear();LF.fin={as:r.as,hs:r.hs,x:r.x||null};lfApply(r);btSettleGame(LF.sp,LF.id,r.as,r.hs,LF.raw,r.x);LF.settled=BETS.filter(b=>b.gid===LF.id&&b.sp===LF.sp&&b.res).length;
-  LF.info=`Final: ${r.mma?`${r.hs>r.as?names().h:r.as>r.hs?names().a:'no winner'}${r.x&&r.x.how?' · '+r.x.how:''}`:`${names().a} ${r.as}, ${names().h} ${r.hs}`}.${LF.settled?` Your ${LF.settled} bet${LF.settled>1?'s':''} on this game ${LF.settled>1?'are':'is'} settled.`:''} The feed has stopped.`;update()}
+  LF.info=`Final: ${r.mma?`${r.hs>r.as?names().h:r.as>r.hs?names().a:'no winner'}${r.x&&r.x.how?' · '+r.x.how:''}`:scoreNames(names().a,r.as,names().h,r.hs)}.${LF.settled?` Your ${LF.settled} bet${LF.settled>1?'s':''} on this game ${LF.settled>1?'are':'is'} settled.`:''} The feed has stopped.`;update()}
  lfUI();lfLater(r.state==='in'?20000:60000)}
 function lfApply(r){if(LF.sp!==st.sport)return;const c=SPORTS[LF.sp];
  // a fight: the feed sets the round, the clock and the scheduled rounds; Rounds won stays your own scorecard

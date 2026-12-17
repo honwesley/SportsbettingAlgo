@@ -90,7 +90,7 @@ function myCard(m,i){const hits=myFind(m),t=hits[0],sp=m.g==='college'?(t?t.sp:'
  const logo=m.g==='college'?(t?`https://a.espncdn.com/i/teamlogos/ncaa/500/${t.id}.png`:''):m.abbr?`https://a.espncdn.com/i/teamlogos/${m.g}/500/${String(m.abbr).toLowerCase()}.png`:'';
  const ini=String(m.abbr||m.loc||'?').slice(0,3);
  const tg=myToday(m),gm=tg&&tg.g,vs=gm?(same(gm.h,m)?`vs ${gm.a.abbr||gm.a.loc}`:`@ ${gm.h.abbr||gm.h.loc}`):'';
- const when=gm?(gm.st==='in'?`<b class="mt-live"><i></i>Live</b> ${esc(vs)} · ${gm.a.score}–${gm.h.score}`:gm.st==='post'?`Final ${esc(vs)} · ${gm.a.score}–${gm.h.score}`:`Today ${esc(vs)} · ${esc(new Date(gm.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}`):'No game today';
+ const when=gm?(gm.st==='in'?`<b class="mt-live"><i></i>Live</b> ${esc(vs)} · ${scoreTxt(gm.a.score,gm.h.score)}`:gm.st==='post'?`Final ${esc(vs)} · ${scoreTxt(gm.a.score,gm.h.score)}`:`Today ${esc(vs)} · ${esc(new Date(gm.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))}`):'No game today';
  const links=hits.length?hits.map(x=>`<a href="${esc(GL.teamUrl(x.sp,x.id))}" title="${esc(x.disp)}: schedule">${m.g==='college'?GL.NAME[x.sp]+' schedule':'Schedule'} ›</a>`).join(''):'';
  const cp=myComp(m,hits),cpT=cp.length?`<span class="mt-comp" title="Comp: ranked or top 4 in its conference">${MT_CUP}Comp · ${esc(cp.join(' · '))}</span>`:'';
  return `<div class="mt-card${cp.length?' comp':''}" style="--tc:${esc(hex)}"><span class="mt-logo">${logo?`<img src="${esc(logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(ini)}</b></span>
@@ -172,7 +172,7 @@ function calGrid(list){const RH=26,L=ORDER.filter(sp=>list.some(x=>x[0]===sp)),G
   const tm=t=>`${t.rank?`<b class="cg-rk">${t.rank}</b>`:''}${esc(t.abbr||GL.name(t,sp))}`;
   const badge=nc===2?'<em class="c2c both" title="Both teams are Comp">C</em>':nc===1?'<em class="c2c" title="One Comp team">C</em>':'';
   return `<button type="button" class="c2b ph-${ph}${live?' is-live':''}${nc===2?' comp2':''}${gd?' gotd':''}" data-id="${esc(g.id)}" data-s="${sp}" style="top:${(x.s-t0)/30*RH}px;height:${(x.e-x.s)/30*RH-3}px;left:calc(${x.lane}/${x.n}*100% + 3px);width:calc(100%/${x.n} - 6px)" title="${esc(GL.name(g.a,sp))} at ${esc(GL.name(g.h,sp))} · ${hm(x.s)}–${hm(x.e)} (about ${Math.round((x.e-x.s)/30)/2} h)${gd?' · Game of the Day':''}${ev?` · ${esc(ev.full)}`:''}">
-   <span class="c2t">${tm(g.a)}<i>@</i>${tm(g.h)}${my?'<em class="gm-star">★</em>':''}${badge}${gd?`<em class="c2f" title="Game of the Day">${GL.GOTD_IC}</em>`:''}${ev?`<em class="c2e ev-${ev.k}" title="${esc(ev.full)}">${GL.evIcon(ev.k)}</em>`:''}</span><span class="c2s">${sc?`<b>${g.a.score}–${g.h.score}</b> `:''}${live?esc(GL.status(g)):post?'Final':`${hm(x.s).replace(/ (AM|PM)$/,'')}–${hm(x.e)}`}</span></button>`};
+   <span class="c2t">${tm(g.a)}<i>@</i>${tm(g.h)}${my?'<em class="gm-star">★</em>':''}${badge}${gd?`<em class="c2f" title="Game of the Day">${GL.GOTD_IC}</em>`:''}${ev?`<em class="c2e ev-${ev.k}" title="${esc(ev.full)}">${GL.evIcon(ev.k)}</em>`:''}</span><span class="c2s">${sc?`<b>${scoreTxt(g.a.score,g.h.score)}</b> `:''}${live?esc(GL.status(g)):post?'Final':`${hm(x.s).replace(/ (AM|PM)$/,'')}–${hm(x.e)}`}</span></button>`};
  const today=D.date===GL.today();
  const times=Array.from({length:rows},(_,i)=>{const m=t0+i*30;return`<div class="c2l${m%60?' half':''}" style="height:${RH}px">${m%60?hm(m).replace(/ (AM|PM)$/,''):hm(m)}</div>`}).join('');
  return `<div class="cal-wrap"><div class="cal2" style="--rh:${RH}px">

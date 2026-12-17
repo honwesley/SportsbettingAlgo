@@ -31,7 +31,8 @@ function dayLine(D,isToday){const g=D.gain*100,s=(g>0?'+':g<0?'−':'')+Math.abs
 const perOf=(sp,r)=>r.half?'Halftime':r.period?`${r.period>SPORTS[sp].per?'OT':SPORTS[sp].lab[r.period-1]||'P'+r.period}${r.clock?' '+r.clock:''}`:'';
 const ORD=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 const bbState=r=>{const n=r.inning||r.period||1;return(r.outs>=3?(r.top!==false?`Mid ${ORD(n)}`:`End ${ORD(n)}`):`${r.top!==false?'Top':'Bot'} ${ORD(n)} · ${r.outs||0} out${r.outs===1?'':'s'}`)+(r.bases&&r.outs<3?` · on ${[r.bases&1?'1st':'',r.bases&2?'2nd':'',r.bases&4?'3rd':''].filter(Boolean).join(', ')}`:'')};
-const stateOf=(sp,r,N)=>{if(sp==='mlb')return `${N.a} ${r.as}, ${N.h} ${r.hs} · ${bbState(r)}`;if(sp==='mma')return `${N.a} vs ${N.h} · ${r.between?`End of round ${r.period}`:`Round ${r.period||1}`}${r.clock&&!r.between?` · ${r.clock} left`:''}`;const p=perOf(sp,r);return `${N.a} ${r.as}, ${N.h} ${r.hs}${p?' · '+p:''}`};
+const sNames=(A,a,H,h)=>typeof scoreNames==='function'?scoreNames(A,a,H,h):`${A} ${a}, ${H} ${h}`;
+const stateOf=(sp,r,N)=>{if(sp==='mlb')return `${sNames(N.a,r.as,N.h,r.hs)} · ${bbState(r)}`;if(sp==='mma')return `${N.a} vs ${N.h} · ${r.between?`End of round ${r.period}`:`Round ${r.period||1}`}${r.clock&&!r.between?` · ${r.clock} left`:''}`;const p=perOf(sp,r);return `${sNames(N.a,r.as,N.h,r.hs)}${p?' · '+p:''}`};
 const idOf=(sp,gid,label)=>{let h=0;for(const c of String(label))h=(h*31+c.charCodeAt(0))>>>0;return`p-${sp}-${gid}-${h.toString(36)}`};
 // record the suggested lines of one game. o = SCAN.run result, r = live state, N = {a,h} names. Returns how many were new.
 function record(sp,g,o,r,N,mode,list=load(),now=Date.now()){if(!o||!o.picks||!o.picks.length)return 0;

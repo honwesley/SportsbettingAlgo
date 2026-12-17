@@ -40,9 +40,9 @@ function slip(){const{I,N,r,Rc}=R;
  // game over: no more bets to make, say how it ended and what got settled
  if(LF.st==='final'&&LF.id&&LF.sp===st.sport){const f=LF.fin||{as:num($('as').value),hs:num($('hs').value)},mm=isMMA(),w=f.as>f.hs?N.a:f.hs>f.as?N.h:null,mine=BETS.filter(b=>b.gid===LF.id&&b.sp===LF.sp),won=mine.filter(b=>b.res==='win').length,lost=mine.filter(b=>b.res==='loss').length,pl=mine.reduce((s,b)=>s+(+b.pnl||0),0);
   R.cur=null;slipKey=null;
-  $('slip').innerHTML=`<div class="slip-h">${recLabel('Recommended Bet',[],null)}<span class="tag fin-tag">Final</span></div><div class="pick"><b>${mm?'Fight over':'Game over'}</b><span>${mm?`${w?`${esc(w)} won`:esc((f.x&&f.x.method)||'No winner')}${f.x&&f.x.how&&w?` · ${esc(f.x.how)}`:''}`:`${esc(N.a)} ${isFinite(f.as)?f.as:'–'}, ${esc(N.h)} ${isFinite(f.hs)?f.hs:'–'}${w?` · ${esc(w)} won`:''}`}</span></div>
+  $('slip').innerHTML=`<div class="slip-h">${recLabel('Recommended Bet',[],null)}<span class="tag fin-tag">Final</span></div><div class="pick"><b>${mm?'Fight over':'Game over'}</b><span>${mm?`${w?`${esc(w)} won`:esc((f.x&&f.x.method)||'No winner')}${f.x&&f.x.how&&w?` · ${esc(f.x.how)}`:''}`:`${esc(scoreNames(N.a,isFinite(f.as)?f.as:'–',N.h,isFinite(f.hs)?f.hs:'–'))}${w?` · ${esc(w)} won`:''}`}</span></div>
   <p class="why">${mine.length?`Your ${mine.length} bet${mine.length>1?'s':''} on this game ${mine.length>1?'are':'is'} settled: ${won} won, ${lost} lost, ${pl>=0?'+':''}${money(pl)}. See the Bets tab.`:'No bets were logged on this game.'} Load another game from the header to keep going.</p>`;
-  $('miniTxt').innerHTML=mm?`<b>Final</b> · ${esc(w||'No winner')}`:`<b>Final</b> · ${esc(N.a)} ${isFinite(f.as)?f.as:''}–${isFinite(f.hs)?f.hs:''} ${esc(N.h)}`;return}
+  $('miniTxt').innerHTML=mm?`<b>Final</b> · ${esc(w||'No winner')}`:`<b>Final</b> · ${esc(scoreNames(N.a,isFinite(f.as)?f.as:'',N.h,isFinite(f.hs)?f.hs:''))}`;return}
  const list=Rc.best?[Rc.best,...Rc.others]:[];let i=Math.max(0,list.findIndex(x=>x.key===slipKey));const b=list[i]||null;R.cur=b;slipKey=b?b.key:null;let h;
  const nav=list.length>1?`<span class="snav"><button type="button" data-d="-1" aria-label="Previous recommended bet">‹</button><span>${i+1}/${list.length}</span><button type="button" data-d="1" aria-label="Next recommended bet">›</button></span>`:'';
  const fl=R.flags?`<p class="flags">${R.flags} line check${R.flags>1?'s':''} flagged · <a href="#checksSec">see below</a></p>`:'';
@@ -91,7 +91,7 @@ function stats(){const{N,r,P,I}=R,be=r.D.best;
  <div class="stat"><small>Projected final, ${esc(N.h)}–${esc(N.a)}</small><strong>${Math.round((r.meanT+r.meanM)/2)}–${Math.round((r.meanT-r.meanM)/2)}</strong></div>`;
  {const be2=r.D.best,done=r.tRem<=0,fh=done?I.hs:be2[0],fa=done?I.as:be2[1];
   $('mapBadge').innerHTML=`<small>${done?'Final score':'Most Likely Final'}</small><div class="mb-row"><i class="dotH"></i><span>${esc(N.h)}</span><b>${fh}</b></div><div class="mb-row"><i class="dotA"></i><span>${esc(N.a)}</span><b>${fa}</b></div>${done?'':`<small>${pct(r.D.max)} exact · avg ${Math.round((r.meanT+r.meanM)/2)}–${Math.round((r.meanT-r.meanM)/2)}</small>`}`}
- $('mapT').textContent=r.tRem<=0?`Final: ${N.h} ${I.hs}, ${N.a} ${I.as}`:`Most Likely Final: ${N.h} ${be[0]}, ${N.a} ${be[1]}`;
+ $('mapT').textContent=r.tRem<=0?`Final: ${scoreNames(N.h,I.hs,N.a,I.as)}`:`Most Likely Final: ${scoreNames(N.h,be[0],N.a,be[1])}`;
  // Next score: default "if X scores 7 next", or a hypothetical team + points
  const fb=R.cfg.poss==='fb',hk=R.cfg.poss==='hk',ot=r.D.ot??(r.D.pm.get(0)||0),inOT=I.period>R.cfg.per,over=r.tRem<=0;
  const nextModel=(team,pts)=>{const dh=team==='h'?pts:0,da=team==='a'?pts:0;
