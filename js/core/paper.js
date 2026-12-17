@@ -8,8 +8,13 @@ const KEY='sa-paper',FILE='sports-algo-paper.json',KF=.25;
 // the day's starting bankroll: $100, or $500 on a Mod account (Wesley 2026-12-17; the recorder sets it with setBank)
 let BANKSET=0;const setBank=n=>{BANKSET=+n>0?+n:0};
 const bankNow=()=>{if(BANKSET)return BANKSET;try{if(typeof Premium!=='undefined'&&Premium.realTier()==='mod')return 500}catch(e){}return 100};
-const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
-const save=list=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}tell()};
+// A Mod account's paper picks are only the Mod models' calls (Quarter Pace, the pregame Mod signals: ids qp-… / mod-…,
+// tools/mod-paper.js). Power-score Live Picks this browser recorded before are cleared for good on the first load.
+const modAcct=()=>{try{return!BANKSET&&typeof Premium!=='undefined'&&Premium.realTier()==='mod'}catch(e){return false}};
+const modOnly=v=>v.filter(b=>/^(qp|mod)-/.test(String(b&&b.id)));
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(v))return[];
+ if(modAcct()){const m=modOnly(v);if(m.length!==v.length)try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}return m}return v}catch(e){return[]}};
+const save=list=>{try{localStorage.setItem(KEY,JSON.stringify(modAcct()?modOnly(list):list))}catch(e){}tell()};
 const tell=()=>{try{window.dispatchEvent(new CustomEvent('sa-paper'))}catch(e){}};
 const dayOf=b=>BT.dayOf(b);
 const today=()=>typeof ptKey==='function'?ptKey(Date.now()):new Date().toISOString().slice(0,10);
