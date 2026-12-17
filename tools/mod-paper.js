@@ -25,7 +25,8 @@ function stakeOf(PB,list,k,p,cost){const D=PB.day(k,list),f=isFinite(p)?Math.max
 // the Quarter Pace watcher's paper calls for one day, as paper bets (newest last); finals: gid -> {as,hs}
 function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fin=new Map(),out=[],seen=new Set();
  for(const r of rows)if(r.type==='final'&&isFinite(r.away_score)&&isFinite(r.home_score))fin.set(String(r.gid),{as:+r.away_score,hs:+r.home_score});
- for(const r of rows){if(r.type!=='break'||!/(OVER|UNDER) PAPER/.test(String(r.verdict||'')))continue;
+ // only the calibrated watcher's calls (2026-12-17: rows with raw_over_prob); older rows rated themselves up to 99%
+ for(const r of rows){if(r.type!=='break'||!/(OVER|UNDER) PAPER/.test(String(r.verdict||''))||!('raw_over_prob' in r))continue;
   const side=/UNDER/.test(r.verdict)?'u':'o',L=+r.live_total,pct=+(side==='u'?r.under_pct:r.over_pct)/100;if(!isFinite(L)||!(pct>0&&pct<1))continue;
   const id=`qp-nba-${r.gid}-${r.stage}-${side}`;if(seen.has(id))continue;seen.add(id);
   const[away,home]=String(r.game||'').split(' @ ');

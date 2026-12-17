@@ -9,9 +9,10 @@ fs.writeFileSync(path.join(dir,'sports-algo-bets.json'),JSON.stringify({premiumN
 // Quarter Pace: only OVER/UNDER PAPER rows, once each, settled from the final row
 w('2026-12-16.jsonl',[
  {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'halftime',at:'2026-12-17T01:00:00Z',live_total:226.5,over_pct:52,under_pct:50,over_prob:.5,verdict:'PASS'},
- {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'endQ3',at:'2026-12-17T01:30:00Z',away_score:80,home_score:90,clk:'End of 3rd',live_total:227.5,over_pct:48,under_pct:53.5,over_prob:.2425,fair_total:220,edge_points:-7.5,verdict:'UNDER PAPER'},
- {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'endQ3',at:'2026-12-17T01:30:00Z',live_total:227.5,over_pct:48,under_pct:53.5,over_prob:.2425,verdict:'UNDER PAPER'},
- {type:'break',date:'2026-12-16',gid:'2',game:'Suns @ Pistons',stage:'endQ3',at:'2026-12-17T01:40:00Z',live_total:220.5,over_pct:52.6,under_pct:49,over_prob:.7465,verdict:'OVER PAPER'},
+ {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'endQ3',at:'2026-12-17T01:30:00Z',away_score:80,home_score:90,clk:'End of 3rd',live_total:227.5,over_pct:48,under_pct:53.5,over_prob:.2425,fair_total:220,edge_points:-7.5,raw_over_prob:.1,verdict:'UNDER PAPER'},
+ {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'endQ3',at:'2026-12-17T01:30:00Z',live_total:227.5,over_pct:48,under_pct:53.5,over_prob:.2425,raw_over_prob:.1,verdict:'UNDER PAPER'},
+ {type:'break',date:'2026-12-16',gid:'2',game:'Suns @ Pistons',stage:'endQ3',at:'2026-12-17T01:40:00Z',live_total:220.5,over_pct:52.6,under_pct:49,over_prob:.7465,raw_over_prob:.9,verdict:'OVER PAPER'},
+ {type:'break',date:'2026-12-16',gid:'3',game:'Old @ Row',stage:'endQ3',at:'2026-12-17T01:45:00Z',live_total:220.5,over_pct:52.6,under_pct:49,over_prob:.9,verdict:'OVER PAPER'},
  {type:'final',gid:'1',game:'Warriors @ Pacers',away_score:110,home_score:125,total:235}]);
 const q=MP.qpCalls('2026-12-16',dir);assert.strictEqual(q.length,2,'two paper calls, the PASS and the repeat left out');
 assert.deepStrictEqual([q[0].id,q[0].side,q[0].L,q[0].price],['qp-nba-1-endQ3-u','u',227.5,.535]);assert.ok(Math.abs(q[0].prob-.7575)<1e-9);assert.deepStrictEqual(q[0].fin,{as:110,hs:125});
