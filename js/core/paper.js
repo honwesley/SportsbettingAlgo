@@ -1,13 +1,13 @@
 // Sports Algo: paper picks. Every line Live Picks suggests is recorded once, the first time it shows up, as a
-// hypothetical bet at that moment's price: ¼ Kelly from a $100 bankroll ($1,500 on a Mod account) that starts over each day (Pacific).
+// hypothetical bet at that moment's price: ¼ Kelly from a $100 bankroll ($2,500 on a Mod account) that starts over each day (Pacific).
 // They settle from the final score like real bets and live apart from them: this browser keeps them under
 // 'sa-paper', and they save into their own file, sports-algo-paper.json (same format as the bet file).
 // Needs bets.js (BT) and tz.js (ptKey).
 const PB=(()=>{
 const KEY='sa-paper',FILE='sports-algo-paper.json',KF=.25;
-// the day's starting bankroll: $100, or $1,500 on a Mod account (Wesley 2026-12-17; the recorder sets it with setBank)
+// the day's starting bankroll: $100, or $2,500 on a Mod account (Wesley 2026-12-17; the recorder sets it with setBank)
 let BANKSET=0;const setBank=n=>{BANKSET=+n>0?+n:0};
-const bankNow=()=>{if(BANKSET)return BANKSET;try{if(typeof Premium!=='undefined'&&Premium.realTier()==='mod')return 1500}catch(e){}return 100};
+const bankNow=()=>{if(BANKSET)return BANKSET;try{if(typeof Premium!=='undefined'&&Premium.realTier()==='mod')return 2500}catch(e){}return 100};
 // A Mod account's paper picks are only the Mod models' calls (Quarter Pace, Q3 blowout Under, the pregame Mod signals: ids qp-… / qpb-… / mod-…,
 // tools/mod-paper.js). Power-score Live Picks this browser recorded before are cleared for good on the first load.
 const modAcct=()=>{try{return!BANKSET&&typeof Premium!=='undefined'&&Premium.realTier()==='mod'}catch(e){return false}};

@@ -54,12 +54,17 @@ assert.ok(/No pregame Mod picks/.test(NP.compose('2026-12-17',[]).body));
 assert.strictEqual(NP.compose('2026-12-17',[{title:'a',strategy:'Strength of Teams',pick:{gid:null,game:'WAS @ BOS',side:'over',line:218.5}},{title:'b',strategy:'Combined Net',pick:{gid:'7',game:'WSH @ BOS',side:'over',line:219}}]).n,1,'same game spelled two ways: one line');
 // the PDF link ends the alert; the PDF has the picks and yesterday's results
 assert.ok(NP.compose('2026-12-17',[],[],'file:///x/2026-12-17.pdf').body.endsWith('\nPDF: file:///x/2026-12-17.pdf'));
-{const G=NP.group([{title:'a',strategy:'Strength of Teams',body:'x\nTake ask ≤ 49.5¢ · b',pick:{gid:'5',game:'MIA @ MEM',side:'under',line:228.5}}]);
- const doc=NP.pdfDoc('2026-12-17','2026-12-16',G,g=>'take up to 49.5¢',L),buf=doc.bytes(),t=buf.toString('latin1');
- assert.ok(t.startsWith('%PDF-1.4')&&t.trimEnd().endsWith('%%EOF')&&/\/Count 2/.test(t),'two pages');assert.ok(t.includes('(MIA @ MEM)')&&t.includes('(Strength of Teams)')&&t.includes('(Yesterday'));
+{const G=NP.group([{title:'a',strategy:'Strength of Teams',body:'x\nTake ask ≤ 49.5¢ · b',pick:{gid:'5',game:'MIA @ MEM',side:'under',line:228.5,prob:.531}}]);
+ const doc=NP.pdfDoc('2026-12-17','2026-12-16',G,g=>({t:'<=49¢',c:49}),L),buf=doc.bytes(),t=buf.toString('latin1');
+ assert.ok(t.startsWith('%PDF-1.4')&&t.trimEnd().endsWith('%%EOF')&&/\/Count 2/.test(t),'two pages');assert.ok(t.includes('(MIA @ MEM)')&&t.includes('(B \xb7 Strength of Teams)')&&t.includes('(Yesterday'));
+ for(const h of['GAME','BET','ANALYST','PRICE','STAKE','RESULT','P&L'])assert.strictEqual(t.split('('+h+')').length-1,2,h+' on both pages');
+ assert.strictEqual(t.split('(THE ANALYSTS)').length-1,2,'the analyst key on every page');assert.ok(t.includes('(A \xb7 Line Move)')&&t.includes('(D \xb7 Reset-Line Gap)'));
+ {const BK=MP.BANK,c=.51,q=Math.floor(BK*.25*(.531-c)/(1-c)/c);assert.ok(t.includes('($'+(q*c).toLocaleString('en-US',{minimumFractionDigits:2})+')'),'page 1 stake: ¼ Kelly, whole contracts')}
  const x=+t.match(/startxref\n(\d+)/)[1];assert.ok(t.slice(x).startsWith('xref'),'xref offset');}
 assert.strictEqual(MP.modelsLabel({id:'qp-nba-401910120-endQ3-u',notes:'Quarter Pace · end of Q3 · x'}),'Quarter Pace · end Q3');assert.strictEqual(MP.modelsLabel({id:'qp-nba-1-halftime-o',notes:'Quarter Pace · halftime'}),'Quarter Pace · halftime');
 assert.strictEqual(MP.modelsLabel({id:'mod-nba-1-u',notes:'Strength of Teams + Combined Net · x'}),'Strength of Teams + Combined Net');
+assert.strictEqual(MP.analystsOf({id:'mod-nba-1-u',notes:'Line Move + Strength of Teams + Combined Net · x'}),'A · Line Move + B · Strength of Teams + Combined Net');
+assert.strictEqual(MP.analystsOf({id:'qp-nba-1-endQ3-u'}),'D · Reset-Line Gap · end Q3');assert.strictEqual(MP.analystsOf({id:'qpb-nba-1-endQ3-u'}),'C · Q3 Blowout Under');assert.strictEqual(MP.BANK,2500);
 P.setBank(500);assert.strictEqual(P.BANK,500);P.save([]);MP.add(P,B,sc,.02);{const z=P.load().find(b=>b.id==='mod-nba-9-o');assert.ok(z.stake<=10&&z.stake>9.4&&Number.isInteger(z.qty),'Mod: flat 2% of $500')}P.setBank(0);assert.strictEqual(P.BANK,100);
 // the ladder: each leg a paper pick at the model's stake; in the PDF one call, then its legs
 {const d2=fs.mkdtempSync(path.join(os.tmpdir(),'ladder-'));fs.writeFileSync(path.join(d2,'2026-12-18.jsonl'),[
@@ -71,7 +76,7 @@ P.setBank(500);assert.strictEqual(P.BANK,500);P.save([]);MP.add(P,B,sc,.02);{con
  P.setBank(500);P.save([]);MP.add(P,B,lq,.02);const LL=P.load(),k1=LL.find(b=>b.id==='qp-nba-8-endQ3-u-k226.5'),k2=LL.find(b=>b.id==='qp-nba-8-endQ3-u-k222.5');
  assert.strictEqual(k1.stake,0,'ladder legs tracked at $0 too');assert.strictEqual(k1.cost,.42);assert.strictEqual(k1.res,'win','224 under 226.5');assert.strictEqual(k2.res,'loss');
  assert.strictEqual(MP.ladderOf(k1),'qp-nba-8-endQ3-u');assert.strictEqual(MP.modelsLabel(k1),'Quarter Pace · end Q3 · ladder');
- const t=NP.pdfDoc('2026-12-19','2026-12-18',[],()=>'',LL).bytes().toString('latin1');assert.ok(t.includes('(Under ladder)')&&t.includes('(1-1)')&&t.includes('(Kalshi alternate total)'),'ladder grouped');P.setBank(0)}
+ const t=NP.pdfDoc('2026-12-19','2026-12-18',[],()=>null,LL).bytes().toString('latin1');assert.ok(t.includes('(Under ladder)')&&t.includes('(1-1)')&&t.includes('(Kalshi alternate total)'),'ladder grouped');P.setBank(0)}
 // Q3 blowout Under: its own signal, flat 2%, not when the line is stale
 {const d3=fs.mkdtempSync(path.join(os.tmpdir(),'q3b-'));fs.writeFileSync(path.join(d3,'2026-12-18.jsonl'),[
  {type:'break',date:'2026-12-18',gid:'4',game:'Nets @ Celtics',stage:'endQ3',clean:true,at:'2026-12-19T02:00:00Z',away_score:60,home_score:85,raw_over_prob:.5,verdict:'PASS',signal_q3_blowout:{side:'under',line:212.5,price_pct:52,stale_line:false,note:'margin 25'}},

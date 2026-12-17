@@ -5,14 +5,14 @@
 //   pregame Mod signals (tools/mod-signals.js): Strength of Teams (straddle / inside combos), Muse's listed bets,
 //     Line Move (line direction), Combined Net, and any Mod model added there later. Logged once, the first time
 //     the signal shows up, at that moment's DraftKings total (PregameOdds/<day>.jsonl), no-vig price plus the fee.
-// Stakes: ¼ Kelly from the day's $1,500 (BANK; paper.js PB.setBank) on a real-line win chance. Quarter Pace (main line, ladder)
+// Stakes: ¼ Kelly from the day's $2,500 (BANK; paper.js PB.setBank) on a real-line win chance. Quarter Pace (main line, ladder)
 // and the Q3 blowout Under have no real-line edge yet (their chances come from a stand-in curve; real breaks went 5-8), so
 // they are tracked at $0 (track:true) until a real record clears break-even.; a model with no win chance (Line Move, Combined Net) bets a flat 2%.
 // Each pick has its own id, so a pass that sees it again changes nothing.
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const QPDIR=path.join(ROOT,'model','intra-game','quarter-pace-data'),PGDIR=path.join(ROOT,'PregameOdds');
-const FLAT=.02,BANK=1500; // a Mod account's paper bankroll each day (Wesley 2026-12-17: $1,500)
+const FLAT=.02,BANK=2500; // a Mod account's paper bankroll each day (Wesley 2026-12-17: $2,500)
 // a Mod account: the bet file's unlock is Wesley's (premium.js: a legacy unlock named Wesley Hon is mod) or says mod
 function isMod(logsDir){try{const o=JSON.parse(fs.readFileSync(path.join(logsDir,'sports-algo-bets.json'),'utf8'));
   if(String(o.premiumTier||o.tier||'').toLowerCase()==='mod')return true;
@@ -100,4 +100,18 @@ const QPAT={endQ1:'end Q1',halftime:'halftime',endQ3:'end Q3'};
 const modelsLabel=b=>{const t=tagsOf(b).join(' + ')||'—',m=String(b&&b.id).match(/^qp-[a-z]+-\d+-([A-Za-z0-9]+)-[ou](-k[\d.]+)?$/);return m?`${t} · ${QPAT[m[1]]||m[1]}${m[2]?' · ladder':''}`:t};
 // the ladder a leg belongs to ("qp-nba-<gid>-<stage>-<side>"), or null
 const ladderOf=b=>{const m=String(b&&b.id).match(/^(qp-[a-z]+-\d+-[A-Za-z0-9]+-[ou])-k[\d.]+$/);return m?m[1]:null};
-module.exports={ladderOf,BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
+// the analysts (Analysts page letters, Wesley 2026-12-17): desk first (clears 0.5 on real lines), then watching, then short.
+// Keep in step with js/pages/analysts.js. Combined Net backs picks but isn't on the desk (52.4%), so it has no letter.
+const ANALYSTS=[
+ {letter:'A',name:'Line Move',key:'Pregame. Takes the side the total should move from the opener (1.5+ points). Real lines: 53.5% (n=655).'},
+ {letter:'B',name:'Strength of Teams',key:'Pregame. Tier matchups by record, incl. the straddle and inside combos. Real lines: 53.1% (n=2,225).'},
+ {letter:'C',name:'Q3 Blowout Under',key:'Live, end of Q3. A 20+ point blowout with a slow Q3: the Under. No real-line record yet, so tracked at $0.'},
+ {letter:'D',name:'Reset-Line Gap',key:'Live, at each quarter break (Quarter Pace). Live total vs banked points plus the close\'s pace. Real 5-8, so tracked at $0.'}];
+const OFFDESK={name:'Combined Net',key:'Not an analyst: backs picks at 52.4% (n=2,845), under the 0.5 bar.'};
+// a model name as an analyst: "A · Line Move"; Combined Net by name; Muse's listed combos are Strength of Teams
+const analystOfModel=m=>{if(m==='Combined Net')return'Combined Net';const a=ANALYSTS.find(x=>x.name===m||(m==='Quarter Pace'&&x.letter==='D'))||(/Line Move/.test(m)?ANALYSTS[0]:ANALYSTS[1]);return`${a.letter} · ${a.name}`};
+// a paper pick's analysts: "A · Line Move + B · Strength of Teams", "D · Reset-Line Gap · end Q3"
+const analystsOf=b=>{const id=String(b&&b.id);if(/^qpb-/.test(id))return'C · Q3 Blowout Under';
+ const m=id.match(/^qp-[a-z]+-\d+-([A-Za-z0-9]+)-[ou](-k[\d.]+)?$/);if(m)return`D · Reset-Line Gap · ${QPAT[m[1]]||m[1]}${m[2]?' · ladder':''}`;
+ const T=tagsOf(b);return T.length?[...new Set(T.map(analystOfModel))].join(' + '):'—'};
+module.exports={ANALYSTS,OFFDESK,analystOfModel,analystsOf,stakeOf,FLAT,ladderOf,BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};

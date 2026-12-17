@@ -33,8 +33,8 @@ const gameKey=g=>String(g).toUpperCase().split('@').map(t=>{t=t.trim();return AL
 function group(sigs){const by=new Map();
  for(const s of sigs){const k=s.pick||{},side=k.side==='over'?'Over':k.side==='under'?'Under':'',key=k.game&&side?gameKey(k.game)+':'+side:k.gid?k.gid+':'+side:String(s.title);
   const take=String(s.body||'').split('\n').find(l=>/^Take ask/.test(l));let c=by.get(key);
-  if(!c){c={game:k.game||String(s.title).replace(/^Mod pick · /,'').replace(/ \((Line Move|Combined Net)\)$/,''),side,line:null,models:[],take:null,gid:k.gid||null,tip:k.tip||null};by.set(key,c)}
-  if(!c.models.includes(s.strategy))c.models.push(s.strategy);if(!c.gid&&k.gid)c.gid=k.gid;if(!c.tip&&k.tip)c.tip=k.tip;
+  if(!c){c={game:k.game||String(s.title).replace(/^Mod pick · /,'').replace(/ \((Line Move|Combined Net)\)$/,''),side,line:null,models:[],take:null,gid:k.gid||null,tip:k.tip||null,prob:NaN};by.set(key,c)}
+  if(!c.models.includes(s.strategy))c.models.push(s.strategy);if(!isFinite(c.prob)&&isFinite(k.prob))c.prob=k.prob;if(!c.gid&&k.gid)c.gid=k.gid;if(!c.tip&&k.tip)c.tip=k.tip;
   // the line shown: a model's that quotes one (Strength of Teams, the listed bets) before Combined Net's model total
   if(k.line!=null&&(c.line==null||(take&&!c.take)))c.line=k.line;if(take&&!c.take)c.take=take.split(' · ')[0].replace('Take ask','take ask').replace(/(\d+(?:\.\d+)?)¢/,(x,v)=>Math.floor(+v)+'¢')} // whole cents, rounded down like every limit
  return[...by.values()]}
@@ -52,30 +52,38 @@ function head(p,title,sub){p.rect(0,0,612,74,PURPLE).rect(0,70,612,4,PINK);p.tex
 // cols: [label, x, width, align]; rows: arrays of cells (strings); a cell {t, color, bold}. o.next(): a new page when
 // the rows run past the bottom (the header is drawn again there). Returns {y, p}: where it ended.
 function table(p,y,cols,rows,o={}){const hdr=()=>{p.rect(36,y,540,22,'#efeaf9');for(const[c,x,w,al]of cols)p.text(al==='right'?x+w:x,y+15,c,{size:8.5,bold:true,color:SUB,align:al});y+=22};hdr();
- rows.forEach((r,i)=>{if(o.next&&y+24>756){p=o.next();y=40;hdr()}if(i%2)p.rect(36,y,540,24,ZEBRA);r.forEach((cell,j)=>{const[,x,w,al]=cols[j],v=typeof cell==='object'&&cell?cell:{t:cell};
+ rows.forEach((r,i)=>{if(o.next&&y+24>676){p=o.next();y=40;hdr()}if(i%2)p.rect(36,y,540,24,ZEBRA);r.forEach((cell,j)=>{const[,x,w,al]=cols[j],v=typeof cell==='object'&&cell?cell:{t:cell};
    p.text(al==='right'?x+w:x,y+16,v.t==null?'':v.t,{size:v.size||9.5,bold:!!v.bold,color:v.color||INK,max:w,align:al})});y+=24;p.line(36,y,576,y,RULE)});
  if(!rows.length){p.text(44,y+18,o.empty||'Nothing yet.',{size:10,color:SUB});y+=28}return{y,p}}
-function pdfDoc(day,yd,G,price,results){const{PDF}=require('./pdf-lite.js'),d=new PDF();
- // page 1
- let p=d.page();head(p,`Mod picks · ${dayName(day)}`,`One line per pick, backed by every Mod model that calls it · made ${new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} PT`);
- const cols=[['GAME',44,120],['LINE',168,92],['MODELS',264,200],['PRICE',468,100,'right']];
- let{y}=table(p,96,cols,G.map(c=>[{t:c.game,bold:true},`${c.side}${c.line!=null?' '+c.line:''}`,c.models.join(' + '),price(c)]),{empty:'No pregame Mod picks for today yet.'});
- p.text(40,y+22,'Price: the take-ask cap where the model has one, else DraftKings\' no-vig price for the latest line. Check the live ask on Mod picks.',{size:8,color:SUB,max:532});
- // page 2
- p=d.page();const BK=require('./mod-paper.js').BANK,R=results,K=R.filter(b=>+b.stake>0),T=R.length-K.length,w=K.filter(b=>b.res==='win').length,l=K.filter(b=>b.res==='loss').length,pu=K.filter(b=>b.res==='push').length,open=K.filter(b=>!b.res).length,pnl=R.reduce((s,b)=>s+(+b.pnl||0),0),staked=R.reduce((s,b)=>s+(+b.stake||0),0);
+// the analyst key at the bottom of every page: who A, B, C, D are (and Combined Net, which backs picks off the desk)
+function keyFooter(p){const MP=require('./mod-paper.js');let y=680;p.line(36,y,576,y,RULE);y+=14;p.text(40,y,'THE ANALYSTS',{size:8,bold:true,color:SUB});
+ for(const a of MP.ANALYSTS){y+=13;p.text(40,y,`${a.letter} · ${a.name}`,{size:8,bold:true,color:PURPLE}).text(150,y,a.key,{size:7.5,color:INK,max:426})}
+ y+=13;p.text(40,y,MP.OFFDESK.name,{size:8,bold:true,color:SUB}).text(150,y,MP.OFFDESK.key,{size:7.5,color:SUB,max:426})}
+// one set of columns for both pages (Wesley 2026-12-17): Game, Bet, Analyst, Price, Stake, Result, P&L
+const COLS=[['GAME',44,92],['BET',140,66],['ANALYST',210,176],['PRICE',388,44,'right'],['STAKE',438,52,'right'],['RESULT',498,36],['P&L',530,40,'right']];
+function pdfDoc(day,yd,G,price,results){const{PDF}=require('./pdf-lite.js'),d=new PDF(),MP=require('./mod-paper.js'),BK=MP.BANK;
+ // page 1: tonight's picks, staked ¼ Kelly from the bankroll on the analysts' real-line win chance, whole contracts
+ let p=d.page();head(p,`Mod picks · ${dayName(day)}`,`One line per pick, backed by every analyst that calls it · ¼ Kelly from ${money(BK).replace('.00','')} · made ${new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} PT`);
+ const stake=c=>{const pr=price(c);if(!pr||!isFinite(pr.c)||!isFinite(c.prob))return{t:'—',color:SUB};const cost=pr.c/100+.02,f=Math.max(0,(c.prob-cost)/(1-cost))*.25,q=Math.floor(BK*f/cost+1e-9);
+  return q<1?{t:'no edge',color:SUB}:money(q*cost)};
+ let{y}=table(p,96,COLS,G.map(c=>{const pr=price(c);return[{t:c.game,bold:true},`${c.side}${c.line!=null?' '+c.line:''}`,c.models.map(MP.analystOfModel).join(' + '),pr?pr.t:'—',stake(c),{t:'Open',color:SUB},{t:'—',color:SUB}]}),{empty:'No pregame Mod picks for today yet.',next:()=>d.page()});
+ p.text(40,y+20,'Price: the take-ask cap where the analyst has one, else DraftKings\' no-vig price ("DK"). Stake: at that price plus the 2¢ fee. Check the live ask on Mod picks.',{size:8,color:SUB,max:532});
+ // page 2: yesterday's Mod paper results
+ p=d.page();const R=results,K=R.filter(b=>+b.stake>0),T=R.length-K.length,w=K.filter(b=>b.res==='win').length,l=K.filter(b=>b.res==='loss').length,pu=K.filter(b=>b.res==='push').length,open=K.filter(b=>!b.res).length,pnl=R.reduce((s,b)=>s+(+b.pnl||0),0),staked=R.reduce((s,b)=>s+(+b.stake||0),0);
  head(p,`Yesterday · ${dayName(yd)}`,`Mod paper results · ¼ Kelly from ${money(BK).replace('.00','')} on real-line edges · ${w}-${l}${pu?'-'+pu:''}${open?` · ${open} open`:''} · ${pnl>=0?'+':''}${money(pnl)} on ${money(staked)} staked${T?` · ${T} tracked at $0`:''}`);
- const cols2=[['GAME',44,98],['BET',146,70],['MODELS',220,176],['PRICE',398,38,'right'],['STAKE',440,44,'right'],['RESULT',494,40],['P&L',528,40,'right']];
  // a ladder (one Quarter Pace call over several strikes) reads as one call, then its legs
- const MP=require('./mod-paper.js'),col=b=>b.res==='win'?'#14804a':b.res==='loss'?'#c62a47':SUB,cap=r=>r?r[0].toUpperCase()+r.slice(1):'Open';
+ const col=b=>b.res==='win'?'#14804a':b.res==='loss'?'#c62a47':SUB,cap=r=>r?r[0].toUpperCase()+r.slice(1):'Open';
  const rows=[],done=new Set();
  for(const b of R){const k=MP.ladderOf(b);
-  if(!k){rows.push([{t:`${b.away} @ ${b.home}`,bold:true},b.label,MP.modelsLabel(b),c1(+b.cost),+b.stake>0?money(+b.stake):{t:'track',color:SUB},{t:cap(b.res),color:+b.stake>0?col(b):SUB,bold:true},{t:b.res?(b.pnl>0?'+':'')+money(+b.pnl||0):'—',color:col(b)}]);continue}
+  if(!k){rows.push([{t:`${b.away} @ ${b.home}`,bold:true},b.label,MP.analystsOf(b),c1(+b.cost),+b.stake>0?money(+b.stake):{t:'track',color:SUB},{t:cap(b.res),color:+b.stake>0?col(b):SUB,bold:true},+b.stake>0?{t:b.res?(b.pnl>0?'+':'')+money(+b.pnl||0):'—',color:col(b)}:{t:'—',color:SUB}]);continue}
   if(done.has(k))continue;done.add(k);const L=R.filter(z=>MP.ladderOf(z)===k),lp=L.reduce((s,z)=>s+(+z.pnl||0),0),ls=L.reduce((s,z)=>s+(+z.stake||0),0),lw=L.filter(z=>z.res==='win').length,ll=L.filter(z=>z.res==='loss').length,lo=L.some(z=>!z.res);
   const lc=lo?SUB:lp>0?'#14804a':lp<0?'#c62a47':SUB;
-  rows.push([{t:`${b.away} @ ${b.home}`,bold:true},`${b.rule.p==='o'?'Over':'Under'} ladder`,MP.modelsLabel(b)+` · ${L.length} legs`,'',money(ls),{t:lo?'Open':`${lw}-${ll}`,color:lc,bold:true},{t:lo?'—':(lp>0?'+':'')+money(lp),color:lc,bold:true}]);
-  for(const z of L)rows.push([{t:'   leg',color:SUB},z.label,{t:'Kalshi alternate total',color:SUB},c1(+z.cost),money(+z.stake||0),{t:cap(z.res),color:col(z)},{t:z.res?(z.pnl>0?'+':'')+money(+z.pnl||0):'—',color:col(z)}])}
- ({y,p}=table(p,96,cols2,rows,{empty:'No Mod paper picks yesterday.',next:()=>d.page()}));
+  rows.push([{t:`${b.away} @ ${b.home}`,bold:true},`${b.rule.p==='o'?'Over':'Under'} ladder`,MP.analystsOf(b)+` · ${L.length} legs`,'',ls>0?money(ls):{t:'track',color:SUB},{t:lo?'Open':`${lw}-${ll}`,color:lc,bold:true},{t:lo?'—':(lp>0?'+':'')+money(lp),color:lc,bold:true}]);
+  for(const z of L)rows.push([{t:'   leg',color:SUB},z.label,{t:'Kalshi alternate total',color:SUB},c1(+z.cost),+z.stake>0?money(+z.stake):{t:'track',color:SUB},{t:cap(z.res),color:col(z)},{t:z.res?(z.pnl>0?'+':'')+money(+z.pnl||0):'—',color:col(z)}])}
+ ({y,p}=table(p,96,COLS,rows,{empty:'No Mod paper picks yesterday.',next:()=>d.page()}));
+ if(y+46>676){p=d.page();y=40}
  y+=10;p.rect(36,y,540,30,'#f1ecfb');p.text(44,y+19,`Bankroll  ${money(BK)} to ${money(BK+pnl)}`,{size:11,bold:true,color:INK}).text(568,y+19,`${pnl>=0?'+':''}${money(pnl)}  (${staked?((pnl/staked)*100).toFixed(1):'0.0'}% ROI)`,{size:11,bold:true,color:pnl>=0?'#14804a':'#c62a47',align:'right'});
+ for(const pg of d.pages)keyFooter(pg);
  return d}
 async function main(){R.boot();const GL=vm.runInThisContext('GL'),ptKey=vm.runInThisContext('ptKey'),ptShift=vm.runInThisContext('ptShift');
  const{c}=AL.config(ALERTS);if(c.nightly===false&&!FORCE){console.log('The nightly Mod alert is off ("nightly": false in Logs/alerts.json).');return}
@@ -89,8 +97,8 @@ async function main(){R.boot();const GL=vm.runInThisContext('GL'),ptKey=vm.runIn
  const missing=[!has(lm)?'Line Move':'',!has(cn)?'Combined Net':''].filter(Boolean);
  // the PDF: Logs/newsletters/<day>.pdf
  const MP=require('./mod-paper.js'),BT=vm.runInThisContext('BT'),yd=ptShift(day,-1),PDFF=path.join(LOGS,'newsletters',day+'.pdf');
- const price=g=>{if(g.take)return g.take.replace(/take ask\s*≤\s*/,'take up to ');const pg=g.gid&&MP.pregameLine(day,g.gid,MP.PGDIR,g.tip);if(!pg)return'—';
-  const v=g.side==='Over'?pg.over:pg.under;return`DK ${Math.round(v*100)}¢ at ${pg.L}`};
+ const price=g=>{if(g.take){const v=+(g.take.match(/(\d+)¢/)||[])[1];return{t:isFinite(v)?'<='+v+'¢':g.take,c:v}}const pg=g.gid&&MP.pregameLine(day,g.gid,MP.PGDIR,g.tip);if(!pg)return null;
+  const v=Math.round((g.side==='Over'?pg.over:pg.under)*100);return{t:`DK ${v}¢`,c:v}};
  let results=[];try{results=R.readFile().bets.filter(b=>MP.modPick(b)&&BT.dayOf(b)===yd).sort((a,b)=>String(a.at).localeCompare(String(b.at)))}catch(e){console.log("Couldn't read the paper file: "+e.message)}
  let pdf=null;try{pdfDoc(day,yd,group(sigs),price,results).save(PDFF);pdf=PDFF;console.log('PDF: '+PDFF)}catch(e){console.log('PDF not made: '+e.message)}
  const m=compose(day,sigs,missing,pdf?'file://'+encodeURI(pdf):null);console.log(m.title+'\n'+m.body);if(DRY)return;
