@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysts · Sports Algo Building Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/building.css?v=20261215c">
+<style>
+/* Analysts (Wesley 2026-12-17): each Mod model that shows an edge is an "analyst" backing lines in the nightly newsletter. Desktop only. */
+.an-rule{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 16px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(123,47,247,.14),rgba(255,46,99,.10));border:1px solid rgba(123,47,247,.45);font-size:13.5px;color:var(--ink)}
+.an-rule b{font-family:var(--font-num);font-size:17px}
+.an-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.an-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px 18px 14px;border-radius:18px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.an-card:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#7b2ff7,#ff2e63)}
+.an-top{display:flex;align-items:center;gap:12px}
+.an-av{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#7b2ff7,#ff2e63);color:#fff;font:700 24px/1 var(--font-num)}
+.an-nm{min-width:0}.an-nm small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.an-nm b{display:block;font:700 22px/1.1 var(--font-num);color:var(--ink)}
+.an-edge{margin-left:auto;text-align:right}.an-edge b{display:block;font:700 28px/1 var(--font-num);color:var(--good,#22c55e)}.an-edge small{font-size:11px;color:var(--mute)}
+.an-what{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.an-tbl{width:100%;border-collapse:collapse;font-size:12.5px}.an-tbl th{text-align:left;font-weight:600;color:var(--mute);padding:5px 6px;border-bottom:1px solid var(--line)}
+.an-tbl td{padding:6px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);color:var(--ink)}.an-tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.an-tbl td.e{text-align:right;font-weight:700;color:var(--good,#22c55e)}
+.an-row{display:flex;flex-wrap:wrap;gap:6px}
+.an-chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;border:1px solid var(--line);color:var(--mute)}
+.an-chip.paper{border-color:rgba(123,47,247,.55);color:var(--ink)}
+.an-note{margin:0;font-size:12px;line-height:1.45;color:var(--mute)}
+.an-paper{display:flex;gap:16px;align-items:baseline;padding:9px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+.an-paper b{font:700 16px/1 var(--font-num);color:var(--ink)}.an-paper .pos{color:var(--good,#22c55e)}.an-paper .neg{color:var(--bad,#ef4444)}
+.an-out{margin-top:22px}.an-out h2{margin:0 0 8px;font:700 20px/1.15 var(--font-num);color:var(--ink)}
+.an-out ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}.an-out li{display:flex;gap:12px;padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--mute)}
+.an-out li b{color:var(--ink);min-width:190px}.an-out li .x{margin-left:auto;color:var(--bad,#ef4444);font-weight:700;white-space:nowrap}
+</style></head>
+<body class="home sa-building">
+<header class="top" id="top">
+  <a class="brand" href="index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
+  <div class="hnav"><a class="mlink" href="index.html">← Home</a><a class="mlink" href="analysts.html"><b>Analysts</b></a></div>
+</header>
+<main class="bs-page" data-tier="mod" data-tier-label="Analysts (mod only)">
+<div class="bs-head">
+<p class="bs-eyebrow">Building Site · Mod only</p>
+<h1>Analysts</h1>
+<p class="bs-sub">Each analyst is one Mod model. When an analyst calls a line, it "backs" it in the nightly newsletter. An analyst is on the desk only if its tested win rate beats the break-even price by <b>more than 0.5 points</b>.</p>
+</div>
+<div class="an-rule"><span><b>Edge</b> = tested win % − 52% (break-even buying at 50¢ plus the 2¢ fee)</span><span>Tested = seasons the model never saw while it was built, unless the card says otherwise</span><span>Paper = what the Mod paper log has recorded since 12-16</span></div>
+<div class="an-grid" id="anList"></div>
+<section class="an-out"><h2>Not on the desk (edge 0.5 or less)</h2><ul id="anOut"></ul></section>
+</main>
+<script src="js/pages/analysts.js"></script>
+<script src="js/core/premium.js"></script><script src="js/shared/building-menu.js"></script>
+</body></html>

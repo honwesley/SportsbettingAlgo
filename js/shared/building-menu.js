@@ -1,5 +1,5 @@
 // Sports Algo Building Site header: same format as main site (profile pill + hamburger menu),
-// but the menu only has Test Models, Strategies, Information, Profile. Compact, no overlap.
+// but the menu only has Analysts, Test Models, Strategies, Information, Profile. Compact, no overlap.
 (()=>{const header=document.querySelector('header.top');if(!header||header.dataset.bm)return;header.dataset.bm='1';
 const nav=header.querySelector('.hnav')||header;
 // base path: robinhood-fees/ sits one folder down
@@ -28,6 +28,7 @@ nav.innerHTML=
 `<a class="hprof" href="${base}profile.html" id="mprof" aria-label="${esc(name)} profile"><span class="mp-av${ini?' ini':''}" id="mpAv" aria-hidden="true">${esc(ini)}</span><span class="mp-t"><b id="mpName">${esc(name)}</b><span class="mp-pl" id="mpPl" hidden></span></span></a>`+
 `<button type="button" class="menu-btn" id="menuBtn" aria-controls="menu" aria-expanded="false" aria-haspopup="true" aria-label="Menu" title="Menu"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`+
 `<div class="menu bm-menu" id="menu" hidden role="menu" aria-label="Building Site menu">`+
+`<a href="${base}analysts.html" role="menuitem"${page==='analysts.html'?' aria-current="page"':''}><b>Analysts</b><span>Mod models with an edge</span></a>`+
 `<a href="${base}test-models.html" role="menuitem"${curTest?' aria-current="page"':''}><b>Test Models</b><span>Wesley forward tests</span></a>`+
 `<a href="${base}strategies.html" role="menuitem"${curStrat?' aria-current="page"':''}><b>Strategies</b><span>Mod-only strategy docs</span></a>`+
 `<a href="${base}information.html" role="menuitem"${curInfo?' aria-current="page"':''}><b>Information</b><span>Fees and reference tools</span></a>`+
