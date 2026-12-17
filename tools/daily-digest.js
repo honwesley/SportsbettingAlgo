@@ -64,7 +64,8 @@ async function main(){R.boot();const GL=vm.runInThisContext('GL'),ptKey=vm.runIn
   return{sp,lg:LG[sp],err,list:pickGames(sp,games,MY,st,GL.name)}}));
  const msg=compose(day,blocks,MY);
  console.log(msg);if(DRY)return;
- const{c}=AL.config(ALERTS),to=arg('to',c.text_to);let sent=false;
+ const{c}=AL.config(ALERTS);if(c.digest===false){console.log('\nThe nightly text is off ("digest": false in Logs/alerts.json).');return}
+ const to=arg('to',c.text_to);let sent=false;
  if(to){const ok=await AL.text(to,msg);console.log(ok===true?`\nTexted ${to}.`:`\nText not sent: ${ok}`);sent=ok===true}
  if(c.phone&&c.ntfy_topic){const ok=await AL.phone(c,`Sports Algo · ${dayName(day)}`,msg.split('\n').slice(1).join('\n'),3,'https://honwesley.github.io/SportsbettingAlgo/index.html');console.log(ok?'Sent to ntfy.':'ntfy push failed.');sent=sent||ok}
  if(!to&&!(c.phone&&c.ntfy_topic))console.log(`\nNowhere to send it: set your number with  node tools/record-picks.js --text-to 5551234567`);

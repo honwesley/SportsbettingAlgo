@@ -1,0 +1,40 @@
+// Mod paper picks (tools/mod-paper.js) and the nightly Mod alert (tools/nightly-picks.js): node test/mod-paper.test.js
+const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path'),vm=require('vm');
+const R=require('../tools/record-picks.js'),MP=require('../tools/mod-paper.js'),NP=require('../tools/nightly-picks.js');R.boot();
+const P=vm.runInThisContext('PB'),B=vm.runInThisContext('BT');
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'modpaper-')),w=(f,rows)=>fs.writeFileSync(path.join(dir,f),rows.map(r=>JSON.stringify(r)).join('\n')+'\n');
+// a Mod account: Wesley's unlock in the bet file
+fs.writeFileSync(path.join(dir,'sports-algo-bets.json'),JSON.stringify({premiumName:'Wesley Hon',premiumCodeHash:'x'}));assert.strictEqual(MP.isMod(dir),true);
+fs.writeFileSync(path.join(dir,'sports-algo-bets.json'),JSON.stringify({premiumName:'Someone'}));assert.strictEqual(MP.isMod(dir),false,'not mod');
+// Quarter Pace: only OVER/UNDER PAPER rows, once each, settled from the final row
+w('2026-12-16.jsonl',[
+ {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'halftime',at:'2026-12-17T01:00:00Z',live_total:226.5,over_pct:52,under_pct:50,over_prob:.5,verdict:'PASS'},
+ {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'endQ3',at:'2026-12-17T01:30:00Z',away_score:80,home_score:90,clk:'End of 3rd',live_total:227.5,over_pct:48,under_pct:53.5,over_prob:.2425,fair_total:220,edge_points:-7.5,verdict:'UNDER PAPER'},
+ {type:'break',date:'2026-12-16',gid:'1',game:'Warriors @ Pacers',stage:'endQ3',at:'2026-12-17T01:30:00Z',live_total:227.5,over_pct:48,under_pct:53.5,over_prob:.2425,verdict:'UNDER PAPER'},
+ {type:'break',date:'2026-12-16',gid:'2',game:'Suns @ Pistons',stage:'endQ3',at:'2026-12-17T01:40:00Z',live_total:220.5,over_pct:52.6,under_pct:49,over_prob:.7465,verdict:'OVER PAPER'},
+ {type:'final',gid:'1',game:'Warriors @ Pacers',away_score:110,home_score:125,total:235}]);
+const q=MP.qpCalls('2026-12-16',dir);assert.strictEqual(q.length,2,'two paper calls, the PASS and the repeat left out');
+assert.deepStrictEqual([q[0].id,q[0].side,q[0].L,q[0].price],['qp-nba-1-endQ3-u','u',227.5,.535]);assert.ok(Math.abs(q[0].prob-.7575)<1e-9);assert.deepStrictEqual(q[0].fin,{as:110,hs:125});
+P.save([]);assert.strictEqual(MP.add(P,B,q,.02),2);assert.strictEqual(MP.add(P,B,q,.02),0,'a second pass adds nothing');
+const L=P.load(),u=L.find(b=>b.id==='qp-nba-1-endQ3-u'),o=L.find(b=>b.id==='qp-nba-2-endQ3-o');
+assert.strictEqual(u.label,'Under 227.5');assert.strictEqual(u.cost,.555);assert.strictEqual(u.res,'loss','235 is over 227.5');assert.ok(u.stake>0&&u.stake<100);
+// ¼ Kelly: (p - c) / (1 - c) / 4 of the $100
+assert.ok(Math.abs(u.stake-Math.round(100*((.7575-.555)/(1-.555))*.25*100)/100)<.011,String(u.stake));assert.ok(!o.res,'no final yet: open');
+assert.ok(L.every(MP.modPick)&&!MP.modPick({id:'p-nba-401910115-yysy24'}),'power-score ids are not Mod picks');
+// the file: power-score picks out, Mod ones in, and it reads back
+const f=B.fromFile(P.toFile(L,null,null,null));assert.strictEqual(f.bets.length,2);assert.ok(/^Quarter Pace/.test(f.bets.find(b=>b.id===u.id).notes));
+// pregame Mod signals: DraftKings' latest total, no-vig price
+fs.mkdirSync(path.join(dir,'pg'));fs.writeFileSync(path.join(dir,'pg','2026-12-17.jsonl'),[
+ {sp:'nba',gid:'9',t:'2026-12-17T08:00:00Z',tot:'228.5',ov:'-110',un:'-110'},{sp:'nba',gid:'9',t:'2026-12-17T09:00:00Z',tot:'229',ov:'-115',un:'-105'}].map(x=>JSON.stringify(x)).join('\n')+'\n');
+const sig=[{strategy:'Strength of Teams',pick:{gid:'9',game:'MIL @ HOU',side:'under',line:228.5,prob:.535,tip:'2026-12-18T01:00Z'}},
+ {strategy:'Line Move',pick:{gid:'9',game:'MIL @ HOU',side:'over',line:229,prob:NaN,tip:'2026-12-18T01:00Z'}},{strategy:'Line Move',pick:{gid:'77',game:'A @ B',side:'over',line:220,prob:NaN}}];
+const sc=MP.signalCalls('2026-12-17',sig,path.join(dir,'pg'),Date.parse('2026-12-17T09:30:00Z'));
+assert.strictEqual(sc.length,2,'no DraftKings total for game 77: not logged yet');assert.strictEqual(sc[0].L,229);
+assert.ok(Math.abs(sc[0].price-(105/205)/((105/205)+(115/215)))<1e-9,'under, no vig');assert.deepStrictEqual(sc.map(c=>c.id),['mod-nba-9-strengthofteams-u','mod-nba-9-linemove-o']);
+P.save([]);MP.add(P,B,sc,.02);const lm=P.load().find(b=>b.id==='mod-nba-9-linemove-o');assert.strictEqual(lm.stake,2,'no win chance: flat 2% of $100');assert.strictEqual(lm.pre,true);
+// the nightly alert: one line per pick
+const m=NP.compose('2026-12-17',[{title:'Mod pick · MIA @ MEM Under 228.5',strategy:'Strength of Teams',body:'x\nTake ask ≤ 49.5¢ · breakeven 51.5¢'},{title:'Mod pick · MIL @ HOU Over (Line Move)',strategy:'Line Move',body:''}],['Combined Net']);
+assert.strictEqual(m.title,'Mod picks · Thu, Dec 17');assert.ok(m.body.includes('• MIA @ MEM Under 228.5 · Strength of Teams · take ask ≤ 49.5¢'),m.body);
+assert.ok(m.body.includes('• MIL @ HOU Over · Line Move')&&m.body.includes('Combined Net: not posted'),m.body);
+assert.ok(/No pregame Mod picks/.test(NP.compose('2026-12-17',[]).body));
+console.log('mod paper ok');

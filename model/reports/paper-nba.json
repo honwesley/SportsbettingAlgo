@@ -1,9 +1,9 @@
 {
- "built_utc": "2026-12-15T17:02:54.372Z",
- "games_logged": 2,
+ "built_utc": "2026-12-16T17:02:48.682Z",
+ "games_logged": 15,
  "markets": {
   "spread": {
-   "rows": 2,
+   "rows": 15,
    "models": {
     "start": {
      "picks": 0,
@@ -15,7 +15,12 @@
       "n": 0
      },
      "clv_positive": null,
-     "move_slope": null
+     "move_slope": {
+      "b": 0.1500499276449637,
+      "lo": -0.6335406299757249,
+      "hi": 0.9336404852656524,
+      "n": 15
+     }
     },
     "ridge": {
      "picks": 0,
@@ -27,7 +32,12 @@
       "n": 0
      },
      "clv_positive": null,
-     "move_slope": null
+     "move_slope": {
+      "b": 17.280099812850903,
+      "lo": 5.909527592432532,
+      "hi": 28.650672033269274,
+      "n": 15
+     }
     },
     "ridge_prior": {
      "picks": 0,
@@ -39,7 +49,12 @@
       "n": 0
      },
      "clv_positive": null,
-     "move_slope": null
+     "move_slope": {
+      "b": 1.2808771195310864,
+      "lo": 0.12326678074250075,
+      "hi": 2.4384874583196723,
+      "n": 15
+     }
     },
     "mlp": {
      "picks": 0,
@@ -51,24 +66,37 @@
       "n": 0
      },
      "clv_positive": null,
-     "move_slope": null
+     "move_slope": {
+      "b": 1.9585383966669605,
+      "lo": 0.1542246523836801,
+      "hi": 3.762852140950241,
+      "n": 15
+     }
     }
    }
   },
   "total": {
-   "rows": 2,
+   "rows": 15,
    "models": {
     "start": {
-     "picks": 0,
+     "picks": 1,
      "settled": 0,
      "wins": 0,
      "losses": 0,
      "roi": null,
      "clv": {
-      "n": 0
+      "n": 1,
+      "mean": -2,
+      "lo": -2,
+      "hi": -2
      },
-     "clv_positive": null,
-     "move_slope": null
+     "clv_positive": 0,
+     "move_slope": {
+      "b": 0.1717906755234303,
+      "lo": -0.532933772196364,
+      "hi": 0.8765151232432246,
+      "n": 15
+     }
     },
     "ridge": {
      "picks": 0,
@@ -80,19 +108,32 @@
       "n": 0
      },
      "clv_positive": null,
-     "move_slope": null
+     "move_slope": {
+      "b": -2.2727272727272814,
+      "lo": -29.424943536985158,
+      "hi": 24.879488991530597,
+      "n": 15
+     }
     },
     "ridge_prior": {
-     "picks": 0,
+     "picks": 1,
      "settled": 0,
      "wins": 0,
      "losses": 0,
      "roi": null,
      "clv": {
-      "n": 0
+      "n": 1,
+      "mean": -2,
+      "lo": -2,
+      "hi": -2
      },
-     "clv_positive": null,
-     "move_slope": null
+     "clv_positive": 0,
+     "move_slope": {
+      "b": 0.2054383795908999,
+      "lo": -0.6368611410897607,
+      "hi": 1.0477379002715606,
+      "n": 15
+     }
     },
     "mlp": {
      "picks": 0,
@@ -104,7 +145,12 @@
       "n": 0
      },
      "clv_positive": null,
-     "move_slope": null
+     "move_slope": {
+      "b": -1.1387958948466057,
+      "lo": -4.060551255747805,
+      "hi": 1.782959466054594,
+      "n": 15
+     }
     }
    }
   }

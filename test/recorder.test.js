@@ -22,7 +22,7 @@ const AL=require('../tools/alerts.js');
  // alert settings: made on the first run with a private random topic
  const{c,fresh}=AL.config(path.join(dir,'Logs','alerts.json'));assert.ok(fresh&&/^sports-algo-[0-9a-f]{16}$/.test(c.ntfy_topic)&&c.min_power===8);
  assert.strictEqual(AL.config(path.join(dir,'Logs','alerts.json')).c.ntfy_topic,c.ntfy_topic);
- assert.strictEqual(c.mod_only,true,'Mod signals only by default');c.mod_only=false; // the rest checks the older pick alerts
+ assert.strictEqual(c.mod_only,true,'Mod signals only by default');assert.strictEqual(c.live_alerts,false,'live alerts off by default (one Mod alert a night)');c.mod_only=false;c.live_alerts=true; // the rest checks the older pick alerts
  // first update: suggestions wait for a second one (stale-feed guard), so nothing is taken yet
  const now0=Date.now;let skew=0;Date.now=()=>now0()+skew;
  let s=await R.cycle(c);assert.strictEqual(s.added,0);assert.strictEqual(sent.length,0);

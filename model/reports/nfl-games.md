@@ -1,6 +1,6 @@
 # NFL game table
 
-Built 2026-12-15 from the raw downloads. One row per game in `data/clean/`. Spread, total and moneyline columns are the share of games that have them.
+Built 2026-12-16 from the raw downloads. One row per game in `data/clean/`. Spread, total and moneyline columns are the share of games that have them.
 
 | Season | Games | Finished | Playoff/bowl | Spread | Total | Moneyline |
 |---|---|---|---|---|---|---|
@@ -19,7 +19,7 @@ Built 2026-12-15 from the raw downloads. One row per game in `data/clean/`. Spre
 | 2023 | 285 | 285 | 13 | 100% | 100% | 100% |
 | 2024 | 285 | 285 | 13 | 100% | 100% | 100% |
 | 2025 | 285 | 285 | 13 | 100% | 100% | 100% |
-| 2026 | 272 | 208 | 0 | 82% | 82% | 82% |
+| 2026 | 272 | 208 | 0 | 88% | 88% | 88% |
 
 - Source: nflverse games.csv (closing lines as nflverse records them; no book named).
 - Spread is the home line, negative = home favored. Kickoff times converted from US Eastern.

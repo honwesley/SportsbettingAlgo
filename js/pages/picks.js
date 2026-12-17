@@ -58,14 +58,16 @@ async function load(){if(D.busy)return;D.busy=true;const day=GL.today();
   if(sum){const r=LV.parse(sum,sp);if(r)x.r=r;if(sp==='nba'&&typeof QP!=='undefined')try{x.qp=QP.parse(sum,'nba')||x.qp}catch(e){}}
   if(od)x.lo=od;x.at=Date.now();D.g.set(k,x)});
  D.last=Date.now();D.busy=false;compute();render()}
+const MODACCT=()=>{try{return typeof Premium!=='undefined'&&Premium.realTier()==='mod'}catch(e){return false}};
 function compute(){const s=S();for(const x of D.g.values()){x.out=null;const live=x.lo&&x.lo.live;
  const r=x.r||{state:'in',hs:x.g.h.score,as:x.g.a.score,period:x.g.per,clock:x.g.clock,half:x.g.half};
  if(r.final||r.state==='post'){x.done=true;continue}
  if(!live)continue;
  const N={h:nameOf(x.g.h,x.sp),a:nameOf(x.g.a,x.sp)};
  try{x.out=SCAN.guard(GUARDS,key(x.sp,x.g.id),x.sp,SCAN.run(x.sp,r,x.g.o||(x.lo&&x.lo.pre)||{},live,s,N),x.at||Date.now())}catch(e){x.out=null;x.why='The model couldn\'t price this game.'}
- // paper picks: every suggested line, once, at this price
- if(x.out&&x.out.picks.length&&PB.record(x.sp,x.g,x.out,{...r,hs:x.out.I.hs,as:x.out.I.as},N,s.mode))paperSave()}}
+ // paper picks: every suggested line, once, at this price. Not on a Mod account: its paper log takes only the Mod
+ // models' calls (Quarter Pace and the pregame Mod signals, tools/mod-paper.js through the recorder)
+ if(x.out&&x.out.picks.length&&!MODACCT()&&PB.record(x.sp,x.g,x.out,{...r,hs:x.out.I.hs,as:x.out.I.as},N,s.mode))paperSave()}}
 
 // ---------- drawing ----------
 const pct=p=>isFinite(p)?(p*100).toFixed(1)+'%':'—';

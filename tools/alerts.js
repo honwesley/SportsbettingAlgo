@@ -15,7 +15,7 @@
 //   mod_only        true (default, Wesley 2026-12-16): alert only on Mod signals (tools/mod-signals.js: Strength of
 //                   Teams and Line Move). No alerts for other games' picks or for Quarter Pace. false = the old alerts.
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),{execFile}=require('child_process');
-const DEF={mac:true,text_to:'',min_minutes_between_texts:1,max_in_text:12,phone:true,ntfy_topic:'',ntfy_server:'https://ntfy.sh',min_power:8,followed_games:true,games_of_the_day:true,leagues:['NBA'],mod_only:true}; // NBA only for now (Wesley 2026-12-14); set leagues:null in Logs/alerts.json for all
+const DEF={mac:true,text_to:'',min_minutes_between_texts:1,max_in_text:12,phone:true,ntfy_topic:'',ntfy_server:'https://ntfy.sh',min_power:8,followed_games:true,games_of_the_day:true,leagues:['NBA'],mod_only:true,live_alerts:false,nightly:true,digest:true}; // live_alerts: the recorder's alerts during games (off: one Mod alert at midnight, tools/nightly-picks.js; Wesley 2026-12-16). digest: the 11:59 PM text (tools/daily-digest.js) // NBA only for now (Wesley 2026-12-14); set leagues:null in Logs/alerts.json for all
 function config(file){let c={},fresh=false;try{c=JSON.parse(fs.readFileSync(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw new Error(`Can't read ${file}: ${e.message}`);fresh=true}
  c=Object.assign({},DEF,c);if(!c.ntfy_topic){c.ntfy_topic='sports-algo-'+crypto.randomBytes(8).toString('hex');fresh=true}
  if(fresh){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(c,null,2)+'\n')}

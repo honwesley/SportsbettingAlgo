@@ -28,6 +28,9 @@ const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0&&process.argv[
 const FILE=path.resolve(arg('file',path.join(ROOT,'Logs','sports-algo-paper.json')));
 const EVERY=Math.max(15,+arg('every',30)||30)*1000,ONCE=process.argv.includes('--once'),QUIET=process.argv.includes('--no-alerts');
 const NOSYNC=process.argv.includes('--no-sync');
+// Mod account (Wesley 2026-12-16): the paper file takes only the Mod models' calls (tools/mod-paper.js), no power-score picks.
+// --all-paper records the power-score picks anyway.
+const MP=require('./mod-paper.js'),MODACCT=()=>!process.argv.includes('--all-paper')&&MP.isMod(path.dirname(FILE));
 const AL=require('./alerts.js'),ALERTS=path.join(path.dirname(FILE),'alerts.json'),SNAPS=!process.argv.includes('--no-snapshots');
 // live odds log (tools/live-odds.js): every live game's in-game spread, total and moneyline, one compressed file a day in LiveOdds/
 const LIVEODDS=!process.argv.includes('--no-live-odds'),LO=require('./live-odds.js').make(path.resolve(arg('live-odds-dir',path.join(ROOT,'LiveOdds'))));
@@ -44,10 +47,11 @@ function boot(){if(global.__saBooted)return;
 const G=n=>vm.runInThisContext(n); // the site's globals (GL, LV, BT, SCAN, PB, ptKey…)
 
 // ---------- the file ----------
-function readFile(){try{const t=fs.readFileSync(FILE,'utf8');if(!t.trim())return{bets:[],settings:null,follow:null};const o=JSON.parse(t);return{bets:G('BT').fromFile(o).bets,settings:o.settings||null,follow:Array.isArray(o.follow)?o.follow:null,teams:Array.isArray(o.my_teams)?o.my_teams:null}}
+function readFile(){try{const t=fs.readFileSync(FILE,'utf8');if(!t.trim())return{bets:[],settings:null,follow:null};const o=JSON.parse(t);return{bets:G('BT').fromFile(o).bets,settings:o.settings||null,follow:Array.isArray(o.follow)?o.follow:null,teams:Array.isArray(o.my_teams)?o.my_teams:null,reset_at:o.reset_at||null}}
  catch(e){if(e.code==='ENOENT')return{bets:[],settings:null,follow:null};throw new Error(`Can't read ${FILE}: ${e.message}`)}}
-function writeFile(list,settings,follow,teams){fs.mkdirSync(path.dirname(FILE),{recursive:true});const tmp=FILE+'.tmp';
- fs.writeFileSync(tmp,JSON.stringify(G('PB').toFile(list,settings,follow,teams),null,2)+'\n');fs.renameSync(tmp,FILE)}
+// reset_at: picks the browser holds from before it are dropped when it reads the file (paper.js take), so keep it
+function writeFile(list,settings,follow,teams,reset_at){fs.mkdirSync(path.dirname(FILE),{recursive:true});const tmp=FILE+'.tmp';
+ const o=G('PB').toFile(list,settings,follow,teams);if(reset_at&&!o.reset_at)o.reset_at=reset_at;fs.writeFileSync(tmp,JSON.stringify(o,null,2)+'\n');fs.renameSync(tmp,FILE)}
 // settings: the ones the site saved into the file (your Model and Staking boxes), else the defaults
 function settingsOf(fileSettings){const S=G('SCAN').settings(null);if(fileSettings)for(const k of['thresh','fee','maxP','mom','mode'])if(fileSettings[k]!=null)S[k]=fileSettings[k];return S}
 
@@ -112,7 +116,9 @@ function gotdIds(GL,sp,games){if(sp==='mma')return new Set((games||[]).filter(g=
  return new Set(GL.gotd(games||[],sp,{comp,place}).map(x=>String(x.g.id)))}
 async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB'),BT=G('BT');
  // start from the file, so picks the browser added (or settled) aren't lost
- const F=readFile(),S=settingsOf(F.settings);PB.save(PB.mergePaper([],F.bets));const before=JSON.stringify(PB.load());
+ const F=readFile(),S=settingsOf(F.settings),MOD=MODACCT();PB.save(PB.mergePaper([],F.bets));const before=JSON.stringify(PB.load());
+ // Mod account: anything else in the file (power-score picks from an older recorder or browser) comes out
+ if(MOD)PB.save(PB.load().filter(MP.modPick));
  const day=GL.today(),games={},fresh=[];let live=[],soon=Infinity,fails=0;await standings(GL);if(SNAPS)snapDay(day);
  if(LIVEODDS){const p=LO.start(day);if(p)log(`live odds: compressed ${p} earlier day${p>1?'s':''} into .jsonl.gz`)}
  if(PREGAME){const p=PG.start(day);if(p)log(`pregame lines: compressed ${p} earlier day${p>1?'s':''} into .jsonl.gz`)}
@@ -149,23 +155,31 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
   {const st=PB.stateOf(sp,{...r,hs:o.I.hs,as:o.I.as},N),rh=rhOf(GL,sp,g),gd=gotdIds(GL,sp,games[sp]).has(String(g.id)),fo=!!(F.follow&&F.follow.includes(gk));
    BOARD.set(gk,o.picks.map(x=>({key:`${gk}:${x.key}${S.mode==='yn'?(x.yes?'+':'-'):''}`,gk,sp,lg:sp==='mma'&&g.mma?g.mma.lg:GL.NAME[sp],am:G('toAm')(x.listed),rh,gotd:gd,followed:fo,
     b:{away:N.a,home:N.h,state:st,label:x.label,listed:x.listed,power:isFinite(x.power)?Math.round(x.power*10)/10:null}})))}
-  const have=new Set(PB.load().map(b=>b.id)),n=BET_LEAGUES.has(sp)?PB.record(sp,g,o,{...r,hs:o.I.hs,as:o.I.as},N,S.mode):0;added+=n;
+  const have=new Set(PB.load().map(b=>b.id)),n=!MOD&&BET_LEAGUES.has(sp)?PB.record(sp,g,o,{...r,hs:o.I.hs,as:o.I.as},N,S.mode):0;added+=n;
   if(n)for(const x of o.picks)if(!have.has(PB.idOf(sp,g.id,x.label))){const b=PB.load().find(b=>b.id===PB.idOf(sp,g.id,x.label));if(!b)continue;
    log(`new pick ${GL.NAME[sp].padEnd(4)} ${N.a} at ${N.h} (${b.state.split(' · ')[1]||''}): ${b.label} at ${(b.listed*100).toFixed(1)}%, power ${b.power}, stake $${b.stake.toFixed(2)}`);
    fresh.push({sp,lg:GL.NAME[sp],b,am:G('toAm')(b.listed),rh:rhOf(GL,sp,g),gotd:gotdIds(GL,sp,games[sp]).has(String(g.id)),followed:!!(F.follow&&F.follow.includes(sp+':'+g.id))})}}};
  await Promise.all(Array.from({length:Math.min(6,live.length)},work));
+ // Mod signals (tools/mod-signals.js): the Mod paper picks, and the live alerts when they're on
+ const LIVE=!!(alerts&&alerts.live_alerts===true),MODONLY=!!(alerts&&alerts.mod_only!==false);let sig=[];
+ if(MOD||(LIVE&&MODONLY)){try{const MS=require('./mod-signals.js');let rows=[];try{rows=(await GL.standingsFull('nba')||[]).flatMap(c=>c.rows||[])}catch(e){}
+   sig=MS.signals({day,games:games.nba||[],rows,lineMove:MS.readLineMove(),combinedNet:MS.readCombinedNet()})}catch(e){log('mod signals failed: '+e.message)}}
+ // Mod account: tonight's Quarter Pace paper calls (yesterday's too, for games past midnight) and the pregame Mod signals
+ if(MOD){try{const yd=new Date(Date.parse(day+'T12:00:00Z')-864e5).toISOString().slice(0,10);
+   const n=MP.add(PB,BT,[...MP.qpCalls(yd),...MP.qpCalls(day),...MP.signalCalls(day,sig)],isFinite(+S.fee)?+S.fee:.02);
+   if(n){added+=n;for(const b of PB.load().slice(0,n))log(`mod paper: ${b.away} @ ${b.home} ${b.label} · ${String(b.notes).split(' · ')[0]}`)}}catch(e){log('mod paper failed: '+e.message)}}
  if(JSON.stringify(PB.load())!==before){
   // the browser may have saved in the meantime: merge once more just before writing
-  const again=readFile();writeFile(PB.mergePaper(again.bets,PB.load()),again.settings||F.settings||null,again.follow||F.follow||null,again.teams||F.teams||null)}
- // alerts: Mod signals only (alerts.json mod_only, default true); the old pick alerts and list texts only with mod_only:false
- const MODONLY=!!(alerts&&alerts.mod_only!==false);let alerted=0;
- if(alerts&&MODONLY){try{const MS=require('./mod-signals.js');let rows=[];try{rows=(await GL.standingsFull('nba')||[]).flatMap(c=>c.rows||[])}catch(e){}
-   const sig=MS.signals({day,games:games.nba||[],rows,lineMove:MS.readLineMove(),combinedNet:MS.readCombinedNet()}),F2=MS.fresh(sig,path.join(path.dirname(FILE),'mod','alerts-sent.json'));
+  const again=readFile();const L=PB.mergePaper(again.bets,PB.load());writeFile(MOD?L.filter(MP.modPick):L,again.settings||F.settings||null,again.follow||F.follow||null,again.teams||F.teams||null,again.reset_at||F.reset_at||(MOD?MP.RESET:null))}
+ // live alerts: off unless alerts.json has "live_alerts": true (Wesley 2026-12-16: one alert a night instead, tools/nightly-picks.js).
+ // Then Mod signals only (mod_only, default true); the old pick alerts and list texts only with mod_only:false
+ let alerted=0;
+ if(LIVE&&MODONLY){try{const MS=require('./mod-signals.js');const F2=MS.fresh(sig,path.join(path.dirname(FILE),'mod','alerts-sent.json'));
    if(F2.list.length){alerted=await AL.mod(alerts,F2.list);F2.mark();for(const x of F2.list)log('mod signal: '+x.title)}}catch(e){log('mod alert failed: '+e.message)}}
- else if(alerts&&fresh.length){try{alerted=await AL.send(alerts,fresh)}catch(e){log('alert failed: '+e.message)}}
+ else if(LIVE&&fresh.length){try{alerted=await AL.send(alerts,fresh)}catch(e){log('alert failed: '+e.message)}}
  // games that are over (or no longer on the scoreboard as live) leave the list
  const liveKeys=new Set(live.map(([sp,g])=>sp+':'+g.id));for(const k of[...BOARD.keys()])if(!liveKeys.has(k)){BOARD.delete(k);ENDED.add(k)}
- if(alerts&&!MODONLY&&alerts.text_to){try{const t=await AL.board(alerts,[...BOARD.values()].flat(),Date.now(),ENDED);if(t&&t.ok===true)ENDED.clear();
+ if(LIVE&&!MODONLY&&alerts.text_to){try{const t=await AL.board(alerts,[...BOARD.values()].flat(),Date.now(),ENDED);if(t&&t.ok===true)ENDED.clear();
   if(t&&!t.wait)log(t.ok===true?`text sent: ${t.n} line${t.n===1?'':'s'} available (${t.added} new, ${t.gone} gone)`:`text failed: ${t.ok}`)}catch(e){log('text failed: '+e.message)}}
  const T=PB.day(PB.today());
  return{live:live.length,priced,added,fails,soon,today:T,alerted,snaps:SNAPS?SNAP.n:null,lo:LIVEODDS?LO.n:null,pg:PREGAME?PG.n:null,archived,archiveFails}}
@@ -180,7 +194,7 @@ async function main(){boot();const PB=G('PB');
   console.log(`Mac notification: ${r.mac===null?'off':r.mac?'sent':process.platform==='darwin'?'failed (check System Settings → Notifications → Script Editor)':'only on a Mac'}
 Text to ${alerts.text_to||'(no number set: --text-to 5551234567)'}: ${r.text===null?'off':r.text===true?'sent (check your phone)':'failed: '+r.text+(/not allowed|-1743/i.test(String(r.text))?' (allow Terminal to control Messages: System Settings → Privacy & Security → Automation)':'')}
 Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
- const how=alerts&&alerts.mod_only!==false?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', Mod signals only (Strength of Teams, Line Move, Combined Net)':alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
+ const how=alerts&&alerts.live_alerts!==true?'one Mod alert a night at midnight (tools/nightly-picks.js, scheduled by tools/install-nightly.sh); none during games':alerts&&alerts.mod_only!==false?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', Mod signals only (Strength of Teams, Line Move, Combined Net)':alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
  console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\nSnapshots: '+(SNAPS?SNAPDIR+' (every live game, for model work)':'off')+'\nLive odds: '+(LIVEODDS?LO.file('YYYY-MM-DD').replace(/YYYY-MM-DD\.jsonl$/,'')+' (live spread, total and moneyline; earlier days compressed to .jsonl.gz)':'off')+'\nGame archive: '+(ARCHIVE?GA.root+' (one gzipped ESPN feed per final)':'off')+'\n');
  if(PREGAME)console.log('Pregame lines: recording '+PGS.map(s=>s.toUpperCase()).join(', ')+' line changes in PregameOdds/\n');
  let lastLine='',lastAt=0;
