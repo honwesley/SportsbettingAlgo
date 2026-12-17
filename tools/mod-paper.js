@@ -58,8 +58,9 @@ function add(PB,BT,calls,fee=.02,list=PB.load()){const have=new Set(list.map(b=>
   // already logged: a model that calls it later is added to its tags (price and stake stay)
   if(have.has(c.id)){const b=c.models&&list.find(z=>z.id===c.id),T=b?tagsOf(b):[],add=(c.models||[]).filter(m=>!T.includes(m));
    if(b&&add.length){const rest=String(b.notes).split(' · ').slice(1);b.notes=[[...T,...add].join(' + '),...rest].join(' · ');b.mod=new Date().toISOString();tagged=true}continue}
-  const cost=r4(c.price+fee),rule={m:'tot',p:c.side,L:c.L,ex:'push'};
-  const b={id:c.id,at:c.at,mod:c.at,sp:'nba',gid:c.gid,gt:c.gt||null,away:c.away,home:c.home,label:`${c.side==='o'?'Over':'Under'} ${c.L}`,rule,listed:r4(c.price),cost,
+  // whole cents only (Wesley 2026-12-16): the price rounds to the nearest cent
+  const price=Math.round(r4(c.price)*100)/100,cost=r4(price+fee),rule={m:'tot',p:c.side,L:c.L,ex:'push'};
+  const b={id:c.id,at:c.at,mod:c.at,sp:'nba',gid:c.gid,gt:c.gt||null,away:c.away,home:c.home,label:`${c.side==='o'?'Over':'Under'} ${c.L}`,rule,listed:price,cost,
    mp:isFinite(c.prob)?r4(c.prob):NaN,fair:null,edge:isFinite(c.prob)?r4(c.prob-cost):NaN,power:null,stake:0,mdl:true,src:'paper',mode:'book',ct:null,state:c.state,pre:!!c.pre,notes:c.notes};
   b.stake=stakeOf(PB,list,c.day,c.prob,cost);list.unshift(b);have.add(b.id);n++;
   if(c.fin){const r=BT.outcome(rule,c.fin.as,c.fin.hs);if(r){BT.settle(b,r,c.fin);b.auto=true}}}
@@ -70,4 +71,7 @@ const lateMod=b=>/^mod-/.test(String(b.id))&&!!b.gt&&isFinite(Date.parse(b.gt))&
 const modPick=b=>/^(qp|mod)-/.test(String(b&&b.id))&&!lateMod(b);
 // when the paper file went Mod-only (the power-score picks were cleared): a browser drops what it holds from before it
 const RESET='2026-12-17T04:05:00.000Z'; // 03:47 the power-score picks; 04:05 pregame picks wrongly logged after tip
-module.exports={tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
+// how a pick's models read in lists: "Strength of Teams + Combined Net", or "Quarter Pace · end Q3" (the break it was taken at)
+const QPAT={endQ1:'end Q1',halftime:'halftime',endQ3:'end Q3'};
+const modelsLabel=b=>{const t=tagsOf(b).join(' + ')||'—',m=String(b&&b.id).match(/^qp-[a-z]+-\d+-([A-Za-z0-9]+)-[ou]$/);return m?`${t} · ${QPAT[m[1]]||m[1]}`:t};
+module.exports={modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
