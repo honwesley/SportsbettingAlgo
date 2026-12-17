@@ -15,7 +15,9 @@
 (function (root) {
   'use strict';
   var QUARTER_OFFSET = [0.46, 0.33, 0.17, -1.80]; // mean pace_q1..pace_q4
-  var RESIDUAL_SD = { afterQ1: 14.9, halftime: 12.44, afterQ3: 8.8 };
+  // Spread of the final total around the fair total. Re-fit 2026-12-17 (model/intra-game/qp-ml.js, walk-forward
+  // 2019-2026): the old 14.9 / 12.44 / 8.8 were too narrow (errors ran 7-17% wider), which made probabilities overconfident.
+  var RESIDUAL_SD = { afterQ1: 15.9, halftime: 13.5, afterQ3: 10.3 };
   function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
   function num(x, fallback) { var v = Number(x); return Number.isFinite(v) ? v : fallback; }
   function normalCdf(z) {
