@@ -192,7 +192,19 @@ function dataRow(date, g, b) {
     ladder_src: b.ladder ? b.ladder.src : null, ladder_at: b.ladder ? b.ladder.snap_at : null,
     ladder_center: b.ladder ? b.ladder.mu : null, ladder_sd: b.ladder ? b.ladder.sigma : null,
     ladder: b.ladder ? b.ladder.rows : null,
-    ladder_paper: b.ladder && b.clean && b.ladder.src === 'kalshi' ? b.ladder.stakes : [] };
+    ladder_paper: b.ladder && b.clean && b.ladder.src === 'kalshi' ? b.ladder.stakes : [],
+    research_flags: researchFlags(g, b) };
+}
+// research slices that survived a held-out test (results/qp-research-2026-12-17.md). Logged for paper tracking only:
+// 'blowout-cold-q3-under' = after Q3, |margin| >= 20 and Q3 scored 8-15 points under the close's quarter pace
+// (2016-22: 61-63% Under on 150 breaks; 2023-26 held out: 63-66% on 76; about 1 lucky survivor was expected by chance).
+function researchFlags(g, b) {
+  const f = [];
+  if (b.stage === 'endQ3' && b.clean && b.exact && Number.isFinite(g.closing)) {
+    const q3pace = b.quarterTotals[2] - g.closing / 4;
+    if (b.margin >= 20 && q3pace > -15 && q3pace <= -8) f.push('blowout-cold-q3-under');
+  }
+  return f;
 }
 function render(date, g) {
   const out = [], l = g.latest;
