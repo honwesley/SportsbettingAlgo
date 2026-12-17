@@ -72,4 +72,10 @@ P.setBank(500);assert.strictEqual(P.BANK,500);P.save([]);MP.add(P,B,sc,.02);{con
  assert.strictEqual(k1.qty,17,'1.5% of $500 at 42c: 17 whole contracts');assert.strictEqual(k1.stake,7.14);assert.strictEqual(k1.cost,.42);assert.strictEqual(k1.res,'win','224 under 226.5');assert.strictEqual(k2.res,'loss');
  assert.strictEqual(MP.ladderOf(k1),'qp-nba-8-endQ3-u');assert.strictEqual(MP.modelsLabel(k1),'Quarter Pace · end Q3 · ladder');
  const t=NP.pdfDoc('2026-12-19','2026-12-18',[],()=>'',LL).bytes().toString('latin1');assert.ok(t.includes('(Under ladder)')&&t.includes('(1-1)')&&t.includes('(Kalshi alternate total)'),'ladder grouped');P.setBank(0)}
+// Q3 blowout Under: its own signal, flat 2%, not when the line is stale
+{const d3=fs.mkdtempSync(path.join(os.tmpdir(),'q3b-'));fs.writeFileSync(path.join(d3,'2026-12-18.jsonl'),[
+ {type:'break',date:'2026-12-18',gid:'4',game:'Nets @ Celtics',stage:'endQ3',clean:true,at:'2026-12-19T02:00:00Z',away_score:60,home_score:85,raw_over_prob:.5,verdict:'PASS',signal_q3_blowout:{side:'under',line:212.5,price_pct:52,stale_line:false,note:'margin 25'}},
+ {type:'break',date:'2026-12-18',gid:'5',game:'X @ Y',stage:'endQ3',clean:true,at:'2026-12-19T02:00:00Z',raw_over_prob:.5,verdict:'PASS',signal_q3_blowout:{side:'under',line:212.5,price_pct:52,stale_line:true}}].map(x=>JSON.stringify(x)).join('\n')+'\n');
+ const bq=MP.qpCalls('2026-12-18',d3);assert.deepStrictEqual(bq.map(c=>c.id),['qpb-nba-4-endQ3-u']);P.save([]);MP.add(P,B,bq,.02);const z=P.load()[0];
+ assert.strictEqual(MP.tagsOf(z)[0],'Q3 Blowout Under');assert.ok(MP.modPick(z));assert.strictEqual(MP.modelsLabel(z),'Q3 Blowout Under');assert.strictEqual(z.qty,Math.floor(2/.54))}
 console.log('mod paper ok');

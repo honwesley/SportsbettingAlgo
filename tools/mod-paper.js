@@ -34,6 +34,13 @@ function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fi
    state:`${away} ${r.away_score}–${r.home_score} ${home} (${+r.away_score + +r.home_score}) · ${STAGE[r.stage]||r.clk||r.stage}`,
    notes:`Quarter Pace · ${STAGE[r.stage]||r.stage} · fair total ${r.fair_total} vs ${L} (${r.edge_points>0?'+':''}${r.edge_points}) · ${r.src||'live'} price`,
    strategy:'Quarter Pace',pre:false,fin:fin.get(String(r.gid))||null})}
+ // Q3 blowout Under (Wesley 2026-12-17): its own signal, kept apart from Quarter Pace (ids qpb-…). No win chance, so a flat
+ // 2% stake; a stale line is no bet
+ for(const r of rows){const q=r.type==='break'&&r.signal_q3_blowout;if(!q||q.stale_line)continue;const L=+q.line,pct=+q.price_pct/100;if(!isFinite(L)||!(pct>0&&pct<1))continue;
+  const side=q.side==='over'?'o':'u',id=`qpb-nba-${r.gid}-${r.stage}-${side}`;if(seen.has(id))continue;seen.add(id);const[away,home]=String(r.game||'').split(' @ ');
+  out.push({id,day,at:r.at||r.logged,gid:String(r.gid),away:away||'Away',home:home||'Home',side,L,price:pct,prob:NaN,
+   state:`${away} ${r.away_score}–${r.home_score} ${home} (${+r.away_score + +r.home_score}) · ${STAGE[r.stage]||r.clk||r.stage}`,
+   notes:`Q3 Blowout Under · ${STAGE[r.stage]||r.stage}${q.note?' · '+q.note:''}`,strategy:'Q3 Blowout Under',pre:false,fin:fin.get(String(r.gid))||null})}
  // the ladder (Wesley 2026-12-17: a call spread over several Kalshi alternate totals): each leg its own paper pick at
  // the model's stake (stake_pct of the bankroll, one joint ¼ Kelly across the legs, at most 5% a break)
  for(const r of rows){if(r.type!=='break'||!('raw_over_prob' in r)||!r.clean||!Array.isArray(r.ladder_paper))continue;const[away,home]=String(r.game||'').split(' @ ');
@@ -80,7 +87,7 @@ function add(PB,BT,calls,fee=.02,list=PB.load()){const have=new Set(list.map(b=>
 // a Mod paper pick (the only kind a Mod account's paper file keeps). A pregame one logged at or after its tip is not
 // (an earlier version logged some): the recorder drops those from the file on every pass
 const lateMod=b=>/^mod-/.test(String(b.id))&&!!b.gt&&isFinite(Date.parse(b.gt))&&!(Date.parse(b.at)<Date.parse(b.gt));
-const modPick=b=>/^(qp|mod)-/.test(String(b&&b.id))&&!lateMod(b);
+const modPick=b=>/^(qp|qpb|mod)-/.test(String(b&&b.id))&&!lateMod(b);
 // when the paper file went Mod-only (the power-score picks were cleared): a browser drops what it holds from before it
 const RESET='2026-12-17T09:30:00.000Z'; // the last cleanup: a browser drops paper picks it holds from before this (paper.js take)
 // how a pick's models read in lists: "Strength of Teams + Combined Net", or "Quarter Pace · end Q3" (the break it was taken at)

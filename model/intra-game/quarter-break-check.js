@@ -31,7 +31,21 @@ const DATA = path.join(__dirname, 'quarter-pace-data');
 const WATCH = process.argv.includes('--watch');
 const BACKFILL = process.argv.includes('--backfill');
 const NO_KALSHI = process.argv.includes('--no-kalshi');
-const STAGES = [{ k: 1, stage: 'endQ1', threshold: 7 }, { k: 2, stage: 'halftime', threshold: 5 }, { k: 3, stage: 'endQ3', threshold: 4 }];
+// threshold = how far (points) the live line must sit from the reset line before a side is taken
+const STAGES = [{ k: 1, stage: 'endQ1', threshold: 4 }, { k: 2, stage: 'halftime', threshold: 3 }, { k: 3, stage: 'endQ3', threshold: 3 }];
+// RESET-LINE GAP (Wesley 2026-12-17). Reset line = banked + close x quarters left / 4 + the typical miss (from
+// models/reset-curve.json, built by qp-reset-curve.js on 13,221 games). Gap = live line - reset line. History: when
+// the line sits 3 above the reset the Under won 57-62%, 6 above 64-74% (fit 2016-22, held 2023-26). That assumes the
+// book's gap is noise; on the first 31 fresh recorded breaks it was not (curve Brier 0.268 vs coin 0.250), so the
+// probability is still shrunk by calibrate() until a few hundred recorded breaks say otherwise.
+const CURVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'models', 'reset-curve.json'), 'utf8'));
+function resetCurve(stage, banked, closing, live) {
+  const st = CURVE.stages[stage], k = { endQ1: 1, halftime: 2, endQ3: 3 }[stage];
+  const resetLine = banked + closing * (4 - k) / 4 + st.shift, gap = live - resetLine;
+  const g = Math.max(-15, Math.min(15, gap)), i = (g + 15) * 2, lo = Math.floor(i), hi = Math.min(CURVE.gaps.length - 1, lo + 1), t = i - lo;
+  const pUnder = st.under[lo] * (1 - t) + st.under[hi] * t; // linear between half-point steps
+  return { resetLine, gap, overProb: 1 - pUnder, sd: st.sd };
+}
 const MAX_PRICE_PCT = 80;
 // The live total in the ESPN/DraftKings feed can sit unchanged for minutes while points go up (2026-12-16: GS@IND held
 // 227.5 through 18+ points). A line that has not moved while STALE_PTS points were scored is treated as stale: no call.
@@ -74,10 +88,10 @@ async function fetchKalshiLadder(g) {
 function ladderFor(g, b) {
   const snap = SNAPS.get(g.gid + ':' + b.stage);
   if (snap && snap.market) {
-    const L = priceLadder({ fair: b.calc.fairTotal, sd: b.calc.residualSd, market: snap.market, strikes: snap.strikes });
+    const L = priceLadder({ fair: b.reset.resetLine, sd: b.reset.sd, market: snap.market, strikes: snap.strikes });
     return { ...L, src: 'kalshi', snap_at: snap.t };
   }
-  const L = priceLadder({ fair: b.calc.fairTotal, sd: b.calc.residualSd, market: { mu: b.live, sigma: NaN }, strikes: [] });
+  const L = priceLadder({ fair: b.reset.resetLine, sd: b.reset.sd, market: { mu: b.live, sigma: NaN }, strikes: [] });
   return { ...L, src: b.stale ? 'feed line (STALE: centre unreliable)' : 'feed line', snap_at: null };
 }
 async function kalshiPass(date, games) {
@@ -164,9 +178,11 @@ function analyzeGame(gameRows, { provisional = false } = {}) {
       // a missed earlier break leaves the quarter split unknown; spread banked points evenly (pace carry is ~0 anyway)
       const qs = exact ? quarterTotals : Array(s.k).fill(cum / s.k);
       b.calc = fairLiveTotal({ closingTotal: closing, q1Total: qs[0], q2Total: qs[1], q3Total: qs[2], margin: b.margin, spreadHome: spread, liveTotal: b.live });
-      b.overProb = calibrate(b.calc.overProb);
+      b.reset = resetCurve(s.stage, cum, closing, b.live);
+      b.overProb = calibrate(b.reset.overProb);
       b.ladder = ladderFor(g, b);
-      const side = b.calc.edgePoints >= s.threshold ? 'OVER' : b.calc.edgePoints <= -s.threshold ? 'UNDER' : 'PASS';
+      // line ABOVE the reset -> Under, BELOW -> Over
+      const side = b.reset.gap <= -s.threshold ? 'OVER' : b.reset.gap >= s.threshold ? 'UNDER' : 'PASS';
       const price = side === 'OVER' ? americanToPct(row.ov) : side === 'UNDER' ? americanToPct(row.un) : NaN;
       const pSide = side === 'OVER' ? b.overProb : 1 - b.overProb;
       b.side = side;
@@ -185,7 +201,12 @@ function dataRow(date, g, b) {
     spread_home: Number.isFinite(g.spread) ? g.spread : null, live_total: Number.isFinite(b.live) ? b.live : null,
     over_american: b.row.ov ?? null, under_american: b.row.un ?? null, over_pct: round(americanToPct(b.row.ov), 1), under_pct: round(americanToPct(b.row.un), 1),
     fair_total: b.calc ? round(b.calc.fairTotal) : null, edge_points: b.calc ? round(b.calc.edgePoints) : null,
-    over_prob: b.calc ? round(b.overProb, 4) : null, raw_over_prob: b.calc ? round(b.calc.overProb, 4) : null,
+    // over_prob = calibrated reset-gap probability (what paper bets are sized from); raw_over_prob = the historical
+    // curve at this gap before calibration; qp_raw_over_prob = the old Quarter Pace normal model, for comparison
+    over_prob: b.calc ? round(b.overProb, 4) : null, raw_over_prob: b.calc ? round(b.reset.overProb, 4) : null,
+    qp_raw_over_prob: b.calc ? round(b.calc.overProb, 4) : null,
+    reset_line: b.reset ? round(b.reset.resetLine, 1) : null, reset_gap: b.reset ? round(b.reset.gap, 1) : null,
+    signal_q3_blowout: q3BlowoutSignal(g, b),
     line_age_min: b.lineAgeMin, pts_since_line_move: b.ptsSinceLine, stale_line: b.stale, verdict: b.verdict, src: b.row.src || null,
     // alternate-total ladder: per-strike calibrated P(over), "take at or under" caps (cents, after the 2c fee), Kalshi asks
     // when a snapshot was taken during the break, and the joint-Kelly paper split across every strike with an edge
@@ -198,6 +219,11 @@ function dataRow(date, g, b) {
 // research slices that survived a held-out test (results/qp-research-2026-12-17.md). Logged for paper tracking only:
 // 'blowout-cold-q3-under' = after Q3, |margin| >= 20 and Q3 scored 8-15 points under the close's quarter pace
 // (2016-22: 61-63% Under on 150 breaks; 2023-26 held out: 63-66% on 76; about 1 lucky survivor was expected by chance).
+// the blowout-cold-Q3 slice as its own paper signal: Under the live line at its price (paper only, tracked separately)
+function q3BlowoutSignal(g, b) {
+  if (!researchFlags(g, b).includes('blowout-cold-q3-under') || !Number.isFinite(b.live)) return null;
+  return { side: 'under', line: b.live, price_pct: round(americanToPct(b.row.un), 1), stale_line: b.stale, note: 'research slice: 63% Under on 76 held-out games; may be luck' };
+}
 function researchFlags(g, b) {
   const f = [];
   if (b.stage === 'endQ3' && b.clean && b.exact && Number.isFinite(g.closing)) {
@@ -216,7 +242,7 @@ function render(date, g) {
       (b.exact ? ' quarterTotals=' + b.quarterTotals.join('/') : '') + ' liveTot=' + fmt(b.live, 1) +
       ' ovPct=' + fmt(americanToPct(b.row.ov), 1) + ' unPct=' + fmt(americanToPct(b.row.un), 1));
     if (b.provisional) out.push('    AT THE BREAK NOW (logged once the next quarter starts)');
-    if (b.calc) out.push('    fair=' + fmt(b.calc.fairTotal) + ' edge=' + signed(b.calc.edgePoints) + ' overProb=' + fmt(100 * b.overProb, 1) + '% (raw ' + fmt(100 * b.calc.overProb, 0) + '%) line unchanged ' + fmt(b.lineAgeMin, 1) + ' min/' + b.ptsSinceLine + ' pts verdict=' + b.verdict);
+    if (b.calc) out.push('    reset line=' + fmt(b.reset.resetLine, 1) + ' live is ' + signed(b.reset.gap, 1) + ' vs reset  history: Over ' + fmt(100 * b.reset.overProb, 0) + '% -> calibrated ' + fmt(100 * b.overProb, 1) + '%  (QP fair=' + fmt(b.calc.fairTotal) + ') line unchanged ' + fmt(b.lineAgeMin, 1) + ' min/' + b.ptsSinceLine + ' pts verdict=' + b.verdict);
     else out.push('    ' + b.verdict);
     if (b.provisional && b.ladder && b.ladder.src !== 'kalshi') out.push(renderLadder(b.ladder) + '\n    (centre: ' + b.ladder.src + ')');
   }
@@ -229,7 +255,8 @@ function mdEntry(g, b) {
     '- Closing total: ' + fmt(g.closing, 1) + '  Live total: ' + fmt(b.live, 1) + '\n' +
     '- Over/Under American: ' + (r.ov || 'n/a') + ' / ' + (r.un || 'n/a') + '\n' +
     (b.calc ? '- Fair total: ' + fmt(b.calc.fairTotal) + '  Edge points: ' + signed(b.calc.edgePoints) + '\n' +
-      '- Over prob (calibrated): ' + fmt(100 * b.overProb, 1) + '%  raw: ' + fmt(100 * b.calc.overProb, 1) + '%  line unchanged for ' + b.ptsSinceLine + ' pts\n' : '') +
+      '- Reset line: ' + fmt(b.reset.resetLine, 1) + '  Live vs reset: ' + signed(b.reset.gap, 1) + '  History Over: ' + fmt(100 * b.reset.overProb, 1) + '%  Calibrated: ' + fmt(100 * b.overProb, 1) + '%  line unchanged for ' + b.ptsSinceLine + ' pts\n' : '') +
+    (q3BlowoutSignal(g, b) ? '- SIGNAL q3-blowout: UNDER ' + fmt(b.live, 1) + ' (research slice, paper only)\n' : '') +
     '- Verdict: ' + b.verdict + ' (paper only; check the Robinhood price)\n' +
     (b.ladder ? '```\n' + renderLadder(b.ladder, { indent: '' }) + '\n```\n' : '');
 }
