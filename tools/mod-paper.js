@@ -12,6 +12,7 @@
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const QPDIR=path.join(ROOT,'model','intra-game','quarter-pace-data'),PGDIR=path.join(ROOT,'PregameOdds');
+const Q3EDGE=.025; // after-Q3 Quarter Pace: win % minus price paid, median of the Kalshi backtest's after-Q3 variants (+2.5 pts)
 const FLAT=.02,BANK=2500; // a Mod account's paper bankroll each day (Wesley 2026-12-17: $2,500)
 // a Mod account: the bet file's unlock is Wesley's (premium.js: a legacy unlock named Wesley Hon is mod) or says mod
 function isMod(logsDir){try{const o=JSON.parse(fs.readFileSync(path.join(logsDir,'sports-algo-bets.json'),'utf8'));
@@ -35,7 +36,11 @@ function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fi
   out.push({id,day,at:r.at||r.logged,gid:String(r.gid),away:away||'Away',home:home||'Home',side,L,price:pct,prob:isFinite(+r.over_prob)?(side==='o'?+r.over_prob:1-r.over_prob):NaN,
    state:`${away} ${r.away_score}–${r.home_score} ${home} (${+r.away_score + +r.home_score}) · ${STAGE[r.stage]||r.clk||r.stage}`,
    notes:`Quarter Pace · ${STAGE[r.stage]||r.stage} · fair total ${r.fair_total} vs ${L} (${r.edge_points>0?'+':''}${r.edge_points}) · ${r.src||'live'} price`,
-   strategy:'Quarter Pace',track:true,pre:false,fin:fin.get(String(r.gid))||null})}
+   strategy:'Quarter Pace',track:true,pre:false,fin:fin.get(String(r.gid))||null});
+  // after Q3 is staked (Wesley 2026-12-17). The win chance is the price paid plus Q3EDGE: the median edge over the price
+  // across the Kalshi backtest's after-Q3 variants (model/intra-game/results/kalshi-backtest.md), not the watcher's own number
+  if(r.stage==='endQ3'){const c=out[out.length-1],pr=Math.round(pct*100)/100;c.track=false;c.prob=Math.round((pr+.02+Q3EDGE)*1e4)/1e4;
+   c.notes+=` · real-price edge +${Q3EDGE*100} pts over the price (Kalshi backtest, after Q3)`}}
  // Q3 blowout Under (Wesley 2026-12-17): its own signal, kept apart from Quarter Pace (ids qpb-…). No win chance, so a flat
  // 2% stake; a stale line is no bet
  for(const r of rows){const q=r.type==='break'&&r.signal_q3_blowout;if(!q||q.stale_line)continue;const L=+q.line,pct=+q.price_pct/100;if(!isFinite(L)||!(pct>0&&pct<1))continue;
@@ -91,7 +96,7 @@ function add(PB,BT,calls,fee=.02,list=PB.load()){const have=new Set(list.map(b=>
 // (an earlier version logged some): the recorder drops those from the file on every pass
 const lateMod=b=>/^mod-/.test(String(b.id))&&!!b.gt&&isFinite(Date.parse(b.gt))&&!(Date.parse(b.at)<Date.parse(b.gt));
 // a main-line Quarter Pace call rated over 65% came from the watcher before it was calibrated (12-17): not a pick
-const oldQP=b=>/^qp-[a-z]+-\d+-[A-Za-z0-9]+-[ou]$/.test(String(b.id))&&+b.mp>0.651;
+const oldQP=b=>/^qp-[a-z]+-\d+-[A-Za-z0-9]+-[ou]$/.test(String(b.id))&&+b.mp>0.651&&!/real-price edge/.test(String(b.notes));
 const modPick=b=>/^(qp|qpb|mod)-/.test(String(b&&b.id))&&!lateMod(b)&&!oldQP(b);
 // when the paper file went Mod-only (the power-score picks were cleared): a browser drops what it holds from before it
 const RESET='2026-12-17T09:30:00.000Z'; // the last cleanup: a browser drops paper picks it holds from before this (paper.js take)
@@ -106,7 +111,7 @@ const ANALYSTS=[
  {letter:'A',name:'Line Move',key:'Pregame. Takes the side the total should move from the opener (1.5+ points). Real lines: 53.5% (n=655).'},
  {letter:'B',name:'Strength of Teams',key:'Pregame. Tier matchups by record, incl. the straddle and inside combos. Real lines: 53.1% (n=2,225).'},
  {letter:'C',name:'Q3 Blowout Under',key:'Live, end of Q3. A 20+ blowout with a slow Q3: the Under. Real Kalshi prices: 9-11, ROI -18%. Tracked at $0.'},
- {letter:'D',name:'Reset-Line Gap',key:'Live, each quarter break (Quarter Pace). Real Kalshi prices: only after Q3 is ahead, not proven. Tracked at $0.'}];
+ {letter:'D',name:'Reset-Line Gap',key:'Quarter Pace. After Q3: staked on a +2.5 pt real-price edge (not proven). Q1, halftime: tracked at $0.'}];
 const OFFDESK={name:'Combined Net',key:'Not an analyst: backs picks at 52.4% (n=2,845), under the 0.5 bar.'};
 // a model name as an analyst: "A · Line Move"; Combined Net by name; Muse's listed combos are Strength of Teams
 const analystOfModel=m=>{if(m==='Combined Net')return'Combined Net';const a=ANALYSTS.find(x=>x.name===m||(m==='Quarter Pace'&&x.letter==='D'))||(/Line Move/.test(m)?ANALYSTS[0]:ANALYSTS[1]);return`${a.letter} · ${a.name}`};
@@ -114,4 +119,4 @@ const analystOfModel=m=>{if(m==='Combined Net')return'Combined Net';const a=ANAL
 const analystsOf=b=>{const id=String(b&&b.id);if(/^qpb-/.test(id))return'C · Q3 Blowout Under';
  const m=id.match(/^qp-[a-z]+-\d+-([A-Za-z0-9]+)-[ou](-k[\d.]+)?$/);if(m)return`D · Reset-Line Gap · ${QPAT[m[1]]||m[1]}${m[2]?' · ladder':''}`;
  const T=tagsOf(b);return T.length?[...new Set(T.map(analystOfModel))].join(' + '):'—'};
-module.exports={ANALYSTS,OFFDESK,analystOfModel,analystsOf,stakeOf,FLAT,ladderOf,BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
+module.exports={Q3EDGE,ANALYSTS,OFFDESK,analystOfModel,analystsOf,stakeOf,FLAT,ladderOf,BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};

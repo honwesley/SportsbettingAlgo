@@ -34,11 +34,11 @@ const ANALYSTS=[
  {letter:'A',name:'Reset-Line Gap',model:'Quarter Pace',when:'Live, at each quarter break',
   what:'At a break, the "reset line" is what is banked plus the close\'s pace for the quarters left. When the live total sits well above it, take the Under (below it, the Over). Ladder legs on Kalshi alternate totals count here too.',
   head:{label:'Real Kalshi prices after Q3, gap 3+ (ROI +13.6%, but +14% to −2% by price minute, ~0% in 2026-27)',win:69.7,be:61.4,n:'142',real:true},
-  status:'short',statusLabel:'Not proven: after Q3 paper only',
+  status:'short',statusLabel:'Not proven: after Q3 staked on +2.5 pts',
   rows:[['After Q3, gap 3+ (ROI +13.6%)',69.7,'142',true,61.4],['Halftime, gap 3+ (ROI −9.3%)',50.6,'690',true,55.7],['After Q1, gap 4+ (ROI −0.4%)',62.3,'61',true,62.6],['Recorded breaks 12-14 to 12-16, 5-8',38.5,'13',true]],
   rowsNote:'Kalshi rows compare the win % with the average price paid (Robinhood fee included), not with 52%. The after-Q3 edge swings from +14% to −2% depending on the minute the price is read, and is about 0% in 2026-27.',
   tested:'Kalshi 1-minute order books, 1,523 games Oct 2025 – Dec 2026, priced ~90 s after each quarter, at the live rule thresholds · model/intra-game/results/kalshi-backtest.md',
-  caveat:'Halftime and after Q1 lose on real prices. After Q3 looks good but depends on the minute the price is read and is flat this season, so it stays paper-tracked at $0.',
+  caveat:'Halftime and after Q1 lose on real prices. After Q3 looks good but depends on the minute the price is read and is flat this season, so after Q3 is staked on a +2.5 pt edge over the price (the median of the variants); Q1 and halftime stay at $0.',
   paper:b=>/^qp-/.test(b.id)},
 ];
 const OUT=[['Combined Net','52.4% at lean 2+, walk-forward (n=2,845)',52.4],['Weak top-home Over (Strength of Teams combo)','52.2% (n=732)',52.2],

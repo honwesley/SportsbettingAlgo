@@ -12,7 +12,7 @@ const bankNow=()=>{if(BANKSET)return BANKSET;try{if(typeof Premium!=='undefined'
 // tools/mod-paper.js). Power-score Live Picks this browser recorded before are cleared for good on the first load.
 const modAcct=()=>{try{return!BANKSET&&typeof Premium!=='undefined'&&Premium.realTier()==='mod'}catch(e){return false}};
 // (a main-line Quarter Pace call rated over 65% is from before the watcher was calibrated on 12-17: dropped too)
-const modOnly=v=>v.filter(b=>/^(qp|qpb|mod)-/.test(String(b&&b.id))&&!(/^qp-[a-z]+-\d+-[A-Za-z0-9]+-[ou]$/.test(String(b.id))&&+b.mp>0.651));
+const modOnly=v=>v.filter(b=>/^(qp|qpb|mod)-/.test(String(b&&b.id))&&!(/^qp-[a-z]+-\d+-[A-Za-z0-9]+-[ou]$/.test(String(b.id))&&+b.mp>0.651&&!/real-price edge/.test(String(b.notes))));
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(v))return[];
  if(modAcct()){const m=modOnly(v);if(m.length!==v.length)try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}return m}return v}catch(e){return[]}};
 const save=list=>{try{localStorage.setItem(KEY,JSON.stringify(modAcct()?modOnly(list):list))}catch(e){}tell()};
