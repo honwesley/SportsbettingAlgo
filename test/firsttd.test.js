@@ -35,3 +35,10 @@ assert.strictEqual(PS.outcome(R('12','Dalton Kincaid'),{...L0,scoringPlays:[fg,t
 // basketball box scores get no firstTD
 assert.ok(!('firstTD' in PS.parse({header:hdr(true),boxscore:{players:[{team:{id:'1'},statistics:[{keys:['points'],athletes:[{athlete:{id:'9',displayName:'A B'},stats:['10']}]}]}]}})[0].v));
 console.log('First touchdown tests passed');
+
+// touchdown count (2026-12-18): rushing + receiving TDs with a line, 1.5 = 2+; a QB's passing TDs don't count
+{const j={header:hdr(true),boxscore:{players:box}};const r=(pid,pname,L,p)=>({m:'prop',pid,pname,stat:'tds',L,p});
+ assert.strictEqual(PS.outcome(r('10','Josh Allen',1.5,'o'),j),'loss','Allen: 1 rushing TD, his 2 passing TDs not counted');
+ assert.strictEqual(PS.outcome(r('10','Josh Allen',0.5,'o'),j),'win');assert.strictEqual(PS.outcome(r('12','Dalton Kincaid',1.5,'u'),j),'win');
+ assert.strictEqual(PS.label('nfl',r('11','James Cook',1.5,'o')),'James Cook 2+ touchdowns (rush + rec)');assert.ok(PS.props('nfl').some(p=>p[0]==='tds'));
+ console.log('Touchdown count tests passed')}
