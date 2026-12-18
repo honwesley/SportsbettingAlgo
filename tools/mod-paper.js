@@ -5,7 +5,7 @@
 //   pregame Mod signals (tools/mod-signals.js): Strength of Teams (straddle / inside combos), Muse's listed bets,
 //     Line Move (line direction), Combined Net, and any Mod model added there later. Logged once, the first time
 //     the signal shows up, at that moment's DraftKings total (PregameOdds/<day>.jsonl), no-vig price plus the fee.
-// Stakes: ¼ Kelly from the day's $2,500 (BANK; paper.js PB.setBank) on a real-line win chance. Quarter Pace (main line, ladder)
+// Stakes: ¼ Kelly from the day's $2,000 (BANK; paper.js PB.setBank) on a real-line win chance. Quarter Pace (main line, ladder)
 // and the Q3 blowout Under have no real-line edge yet (their chances come from a stand-in curve; real breaks went 5-8), so
 // they are tracked at $0 (track:true) until a real record clears break-even.; a model with no win chance (Line Move, Combined Net) bets a flat 2%.
 // Each pick has its own id, so a pass that sees it again changes nothing.
@@ -13,7 +13,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const QPDIR=path.join(ROOT,'model','intra-game','quarter-pace-data'),PGDIR=path.join(ROOT,'PregameOdds');
 const Q3EDGE=.025; // after-Q3 Quarter Pace: win % minus price paid, median of the Kalshi backtest's after-Q3 variants (+2.5 pts)
-const FLAT=.02,BANK=2500; // a Mod account's paper bankroll each day (Wesley 2026-12-17: $2,500)
+const FLAT=.02,BANK=2000; // a Mod account's paper bankroll each day (Wesley 2026-12-18: $2,000)
 // a Mod account: the bet file's unlock is Wesley's (premium.js: a legacy unlock named Wesley Hon is mod) or says mod
 function isMod(logsDir){try{const o=JSON.parse(fs.readFileSync(path.join(logsDir,'sports-algo-bets.json'),'utf8'));
   if(String(o.premiumTier||o.tier||'').toLowerCase()==='mod')return true;

@@ -116,7 +116,7 @@ function gotdIds(GL,sp,games){if(sp==='mma')return new Set((games||[]).filter(g=
  return new Set(GL.gotd(games||[],sp,{comp,place}).map(x=>String(x.g.id)))}
 async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB'),BT=G('BT');
  // start from the file, so picks the browser added (or settled) aren't lost
- const F=readFile(),S=settingsOf(F.settings),MOD=MODACCT();PB.setBank(MOD?MP.BANK:0); // Mod: MP.BANK a day ($2,500)
+ const F=readFile(),S=settingsOf(F.settings),MOD=MODACCT();PB.setBank(MOD?MP.BANK:0); // Mod: MP.BANK a day ($2,000)
  PB.save(PB.mergePaper([],F.bets));const before=JSON.stringify(PB.load());
  // Mod account: anything else in the file (power-score picks from an older recorder or browser) comes out
  if(MOD)PB.save(PB.load().filter(MP.modPick));

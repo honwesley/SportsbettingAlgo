@@ -8,7 +8,7 @@
 //      (model/intra-game/results/kalshi-breaks.json). Win chance = cost + 2.5 pts, 1/8 Kelly.
 // A and B on the same game and side are one pick (tagged A + B, graded at A's opener, B's 53.1%), as in the paper log.
 // Pregame prices: 52c all-in (50c contract + 2c fee); the historical books have no Kalshi prices pregame.
-// Stakes: ¼ Kelly (D: 1/8) from a $2,500 bankroll that resets each day, whole contracts.
+// Stakes: ¼ Kelly (D: 1/8) from a $2,000 bankroll that resets each day, whole contracts.
 //   node tools/analyst-backtest.js     -> Logs/backtests/analysts-<today>.pdf (and .json)
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -68,12 +68,12 @@ function key(p){let y=690;p.line(36,y,576,y,RULE);y+=14;p.text(40,y,'THE ANALYST
   ['A + B','Both call the same game and side: one pick at the opener, sized at 53.1%.'],
   ['D · Reset-Line Gap','After Q3 only: Kalshi main line 3+ off the reset line, real order book ~90 s after Q3. Sized at cost + 2.5 pts, 1/8 Kelly.']];
  for(const[a,t]of K){y+=13;p.text(40,y,a,{size:8,bold:true,color:PURPLE}).text(150,y,t,{size:7.5,color:INK,max:426})}
- y+=15;p.text(40,y,`Bankroll $2,500 that resets each day, whole contracts. Pregame lines are sportsbook openers / closes priced at 52¢ (no Kalshi pregame history). C is not staked.`,{size:7,color:SUB,max:536})}
+ y+=15;p.text(40,y,`Bankroll $2,000 that resets each day, whole contracts. Pregame lines are sportsbook openers / closes priced at 52¢ (no Kalshi pregame history). C is not staked.`,{size:7,color:SUB,max:536})}
 const COLS=[['ANALYST',44,122],['BETS',168,30,'right'],['W-L',206,54],['WIN %',262,40,'right'],['STAKED',306,64,'right'],['P&L',374,64,'right'],['ROI',442,50,'right'],['WORST DIP',496,72,'right']];
 const rowOf=(name,s,bold)=>[{t:name,bold:true},String(s.n),`${s.w}-${s.l}${s.p?'-'+s.p:''}`,pc(s.win),money(s.staked),{t:sg(s.pnl),color:col(s.pnl),bold},{t:rp(s.roi),color:col(s.roi)},{t:money(s.dd),color:s.dd<0?BAD:SUB}];
 // page 1: both seasons
 let p=d.page();const all=sum(bets);
-head(p,'Analyst backtest · A, B and D after Q3',`${SN(SEASONS[0])} and ${SN(SEASONS[1])} so far · ¼ Kelly from $2,500 (D: 1/8) · ${all.n} bets · ${sg(all.pnl)} · ROI ${rp(all.roi)}`);
+head(p,'Analyst backtest · A, B and D after Q3',`${SN(SEASONS[0])} and ${SN(SEASONS[1])} so far · ¼ Kelly from $2,000 (D: 1/8) · ${all.n} bets · ${sg(all.pnl)} · ROI ${rp(all.roi)}`);
 let y=96;
 for(const S of SEASONS){const R=res[S];p.text(40,y+14,`${SN(S)} season${S===SEASONS[1]?' (to date)':''}`,{size:13,bold:true,color:INK});
  p.text(576,y+14,`${R.all.days} betting days · ${R.all.up} up`,{size:9,color:SUB,align:'right'});y+=24;

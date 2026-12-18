@@ -4,12 +4,12 @@
 // boxes, and returns the model, every priced line and the recommendation. Pure: needs model.js and GL.amP only.
 const SCAN=(()=>{
 // your settings, saved by the lab in localStorage 'lll' (the boxes in Model and Staking, same units as there)
-const GDEF={mom:'40',thresh:'3',bank:'2500',kelly:'0.25',fee:'2',maxp:'80'};
+const GDEF={mom:'40',thresh:'3',bank:'2000',kelly:'0.25',fee:'2',maxp:'80'};
 function settings(raw){const s=raw||{},g=Object.assign({},GDEF,s.g||{}),n=k=>num(g[k]);
  // max price cap 80% (D-027, Wesley 2026-12-14)
  const mp=n('maxp');
  return{mom:(isFinite(n('mom'))?n('mom'):40)/100,thresh:(isFinite(n('thresh'))?n('thresh'):3)/100,fee:Math.max(0,isFinite(n('fee'))?n('fee'):2)/100,
-  maxP:(mp>0&&mp<100?mp:80)/100,bank:isFinite(n('bank'))?n('bank'):2500,kelly:isFinite(n('kelly'))?n('kelly'):.25,mode:s.mode==='yn'?'yn':'book',fmt:s.fmt||'prob'}}
+  maxP:(mp>0&&mp<100?mp:80)/100,bank:isFinite(n('bank'))?n('bank'):2000,kelly:isFinite(n('kelly'))?n('kelly'):.25,mode:s.mode==='yn'?'yn':'book',fmt:s.fmt||'prob'}}
 // a price: American odds text (DraftKings via ESPN) or already a probability (Kalshi)
 const P=v=>{if(typeof v==='number'&&v>0&&v<1)return v;const p=GL.amP(v);return isFinite(p)?p:NaN};
 // the lab's inputs for one game. r = LV.parse result, pre / live = {mlH, mlA, spH, spHo, spAo, tot, ov, un}

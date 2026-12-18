@@ -75,7 +75,7 @@ assert.ok(NP.compose('2026-12-17',[],[],'file:///x/2026-12-17.pdf').body.endsWit
 assert.strictEqual(MP.modelsLabel({id:'qp-nba-401910120-endQ3-u',notes:'Quarter Pace · end of Q3 · x'}),'Quarter Pace · end Q3');assert.strictEqual(MP.modelsLabel({id:'qp-nba-1-halftime-o',notes:'Quarter Pace · halftime'}),'Quarter Pace · halftime');
 assert.strictEqual(MP.modelsLabel({id:'mod-nba-1-u',notes:'Strength of Teams + Combined Net · x'}),'Strength of Teams + Combined Net');
 assert.strictEqual(MP.analystsOf({id:'mod-nba-1-u',notes:'Line Move + Strength of Teams + Combined Net · x'}),'A · Line Move + B · Strength of Teams + Combined Net');
-assert.strictEqual(MP.analystsOf({id:'qp-nba-1-endQ3-u'}),'D · Reset-Line Gap · end Q3');assert.strictEqual(MP.analystsOf({id:'qpb-nba-1-endQ3-u'}),'C · Q3 Blowout Under');assert.strictEqual(MP.BANK,2500);
+assert.strictEqual(MP.analystsOf({id:'qp-nba-1-endQ3-u'}),'D · Reset-Line Gap · end Q3');assert.strictEqual(MP.analystsOf({id:'qpb-nba-1-endQ3-u'}),'C · Q3 Blowout Under');assert.strictEqual(MP.BANK,2000);
 P.setBank(500);assert.strictEqual(P.BANK,500);P.save([]);MP.add(P,B,sc,.02);{const z=P.load().find(b=>b.id==='mod-nba-9-o');assert.ok(z.stake<=10&&z.stake>9.4&&Number.isInteger(z.qty),'Mod: flat 2% of $500')}P.setBank(0);assert.strictEqual(P.BANK,100);
 // the ladder: each leg a paper pick at the model's stake; in the PDF one call, then its legs
 {const d2=fs.mkdtempSync(path.join(os.tmpdir(),'ladder-'));fs.writeFileSync(path.join(d2,'2026-12-18.jsonl'),[
@@ -97,12 +97,12 @@ P.setBank(500);assert.strictEqual(P.BANK,500);P.save([]);MP.add(P,B,sc,.02);{con
 assert.ok(!MP.modPick({id:'qp-nba-1-endQ3-u',mp:.99})&&MP.modPick({id:'qp-nba-1-endQ3-u',mp:.6})&&MP.modPick({id:'qp-nba-1-endQ3-u-k225.5',mp:.9}),'uncalibrated main-line QP out; ladder legs stay');
 console.log('mod paper ok');
 
-// D's Telegram alert (2026-12-18): one call per game, ⅛ Kelly contracts on $2,500, limit = bid + 1¢
+// D's Telegram alert (2026-12-18): one call per game, ⅛ Kelly contracts on $2,000, limit = bid + 1¢
 {const fs=require('fs'),os=require('os'),path=require('path'),MP=require('../tools/mod-paper.js'),assert=require('assert');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'dal-')),r={type:'break',stage:'endQ3',clean:true,stale_line:false,gid:'7',game:'Mavericks @ 76ers',at:'2026-12-18T02:00:00Z',away_score:80,home_score:90,reset_line:223.1,ladder:[{strike:226.5,over_ask:52,under_ask:50}]};
  fs.writeFileSync(path.join(dir,'2026-12-17.jsonl'),[r,{...r,at:'2026-12-18T02:01:00Z'},{...r,stage:'halftime'}].map(x=>JSON.stringify(x)).join('\n'));
- const c=MP.dCalls('2026-12-17',dir);assert.strictEqual(c.length,1);assert.strictEqual(c[0].limit,49);assert.strictEqual(c[0].n,31);
- const t=MP.dAlertText(c[0]);assert(/UNDER 226\.5/.test(t)&&/Limit 49¢/.test(t)&&/31 contracts/.test(t)&&/80–90 \(170\)/.test(t));
+ const c=MP.dCalls('2026-12-17',dir);assert.strictEqual(c.length,1);assert.strictEqual(c[0].limit,49);assert.strictEqual(c[0].n,25);
+ const t=MP.dAlertText(c[0]);assert(/UNDER 226\.5/.test(t)&&/Limit 49¢/.test(t)&&/25 contracts/.test(t)&&/80–90 \(170\)/.test(t));
  console.log('d alert ok')}
 
 // Kalshi strikes (2026-12-18): even + .5, a pick at the harder one, a ladder wins when given

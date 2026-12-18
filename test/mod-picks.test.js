@@ -60,7 +60,7 @@ assert.strictEqual(MODP.preVerdict(B,'220',52,48).label,'PASS');
 assert.strictEqual(MODP.preVerdict(B,'220',47,45).label,'TAKE ASK');
 assert.ok(/Robinhood line/.test(h4+html)&&/data-bb=/.test(html),'line is the main field, with a bid box');
 // quarter Kelly on $1,000: p 53.5%, ask 49¢ + 2¢ fee -> f = .025/.49, stake 250*f = $12.76 -> 25 contracts at 51¢ = $12.75
-const z=MODP.size(.535,.49,{bank:1000,kelly:.25,fee:.02});assert.strictEqual(z.n,62);assert.strictEqual(z.usd,31.62);assert.strictEqual(z.bank,2500,'Mod bankroll, not the Live Picks setting');
+const z=MODP.size(.535,.49,{bank:1000,kelly:.25,fee:.02});assert.strictEqual(z.n,50);assert.strictEqual(z.usd,25.5);assert.strictEqual(z.bank,2000,'Mod bankroll, not the Live Picks setting');
 assert.strictEqual(MODP.size(.5,.49,{bank:1000,kelly:.25,fee:.02}).n,0,'no edge after fee: no bet');
 assert.ok(/Bet <b>\$/.test(html),'take at halftime shows a bet size');
 // strategy logs: one per strategy, a fill settles from the final total

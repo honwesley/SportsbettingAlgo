@@ -16,12 +16,12 @@ const ORDER=['afterQ1','halftime','afterQ3'];
 const fx=(v,d=1)=>isFinite(v)?(+v).toFixed(d):'—';
 const sg=(v,d=1)=>isFinite(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d):'—';
 const pc=p=>isFinite(p)?(p*100).toFixed(1)+'%':'—';
-// Kelly stake: bank × Kelly fraction (the Mod bankroll, $2,500, and the ¼ Kelly setting) × (p − cost) / (1 − cost),
+// Kelly stake: bank × Kelly fraction (the Mod bankroll, $2,000, and the ¼ Kelly setting) × (p − cost) / (1 − cost),
 // cost = price + fee per $1 contract. Whole contracts only; the dollars shown are what those contracts cost with the fee.
-let LS={bank:2500,kelly:.25,fee:.02};
-// Mod picks size on the Mod bankroll ($2,500, Wesley 2026-12-18: paper.js bankNow / tools/mod-paper.js BANK), not the
+let LS={bank:2000,kelly:.25,fee:.02};
+// Mod picks size on the Mod bankroll ($2,000, Wesley 2026-12-18: paper.js bankNow / tools/mod-paper.js BANK), not the
 // Live Picks setting, so the cards, the board and the paper log agree
-const MODBANK=2500,modBank=()=>{try{if(typeof PB!=='undefined'&&isFinite(PB.BANK)&&PB.BANK>100)return PB.BANK}catch(e){}return MODBANK};
+const MODBANK=2000,modBank=()=>{try{if(typeof PB!=='undefined'&&isFinite(PB.BANK)&&PB.BANK>100)return PB.BANK}catch(e){}return MODBANK};
 function size(p,price,S){S=S||LS;const fee=isFinite(S.fee)?S.fee:.02,c=price+fee,bank=modBank(),kf=isFinite(S.kelly)?S.kelly:.25;
  if(!(p>0&&p<1)||!(price>0&&c<1)||p<=c)return{n:0,usd:0,f:0};
  const f=(p-c)/(1-c),n=Math.floor(bank*kf*f/c);return{n,usd:Math.round(n*c*100)/100,f,c,bank,kf}}
