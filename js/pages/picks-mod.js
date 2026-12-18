@@ -343,6 +343,49 @@ function slateCard(g,d,store,S){const st=g.st||'pre',fin=st==='post',open=d===to
   ${open?`<button type="button" class="lp-gh lpm-gh" data-s="nba" data-id="${esc(g.id)}" aria-label="Open ${team(g.a)} at ${team(g.h)} in the lab">${head}<span class="lp-open">Open in lab ›</span></button>`:`<div class="lp-gh lpm-gh">${head}</div>`}
   ${sn.map(s=>snapRow(s,S,g)).join('')}${why?`<p class="lpm-why">${why}</p>`:''}</article>`}
 
+// ---------- the board (Wesley 2026-12-17): every game on one compact row, all the numbers to skim and bet from ----------
+// Reset line after quarter k = points banked + the close's pace for the quarters left + the reset-curve shift
+// (model/intra-game/models/reset-curve.json). D's live rule: a live line 4+ (Q1) / 3+ (half, Q3) off it; Under when
+// the line is above, Over when below. Only after Q3 is staked (1/8 Kelly on the price + 2.5 pts); Q1 and half are tracked.
+const RSHIFT={afterQ1:-.5,halftime:-.75,afterQ3:-1.38},RGAP={afterQ1:4,halftime:3,afterQ3:3},RLAB={afterQ1:'Q1',halftime:'Half',afterQ3:'Q3'};
+const scoreStr=(a,h)=>isFinite(a)&&isFinite(h)?`${a}–${h} <small>(${a+h})</small>`:'—';
+function boardRow(g,x,store,d,S){const st=g.st||'pre',live=x?((x.lo&&x.lo.live)||{}):{},q=x&&x.qp,mine=(d===today()&&store.g[g.id])||{};
+ const close=g.o&&isFinite(+g.o.tot)&&+g.o.tot>0?+g.o.tot:mine.afterQ1?mine.afterQ1.closing:NaN,lt=+live.tot;
+ const r=(x&&x.r)||{},as=isFinite(r.as)?r.as:+g.a.score,hs=isFinite(r.hs)?r.hs:+g.h.score,per=+r.period||+g.per||0;
+ // banked points after each quarter: the live box score, else the score saved at that break
+ const bank=ORDER.map((k,i)=>{if(q&&q.teams&&per>i+1||q&&q.teams&&per===i+1&&(r.half||r.endPer)){const n=i+1;return q.teams.a.ls.slice(0,n).reduce((t,v)=>t+(v||0),0)+q.teams.h.ls.slice(0,n).reduce((t,v)=>t+(v||0),0)}
+  const s=mine[k];if(s&&s.score){const[a,h]=String(s.score).split('-').map(Number);if(isFinite(a)&&isFinite(h))return a+h}return NaN});
+ const reset=ORDER.map((k,i)=>isFinite(bank[i])&&isFinite(close)?bank[i]+close*(3-i)/4+RSHIFT[k]:NaN);
+ let call=null;
+ const cells=ORDER.map((k,i)=>{if(!isFinite(reset[i]))return'<td class="n mute">—</td>';const s=mine[k],ln=s?+s.live:NaN,gap=ln-reset[i],hit=isFinite(gap)&&Math.abs(gap)>=RGAP[k];
+  if(hit){const side=gap>0?'Under':'Over',price=s&&isFinite(s.price)?(side===s.side?s.price:NaN):NaN;call={k,side,ln,gap,price,staked:k==='afterQ3'}}
+  return`<td class="n${hit?' hit':''}"><b>${fx(reset[i])}</b>${isFinite(ln)?`<small>line ${fx(ln)} · <i class="${hit?'g':''}">${sg(gap)}</i></small>`:''}</td>`}).join('');
+ const lastI=[2,1,0].find(i=>isFinite(reset[i])),gapNow=isFinite(lt)&&lastI!=null?lt-reset[lastI]:NaN;
+ const fair=(()=>{for(const k of[...ORDER].reverse())if(mine[k]&&isFinite(mine[k].fair))return mine[k].fair;return NaN})();
+ // pregame calls: B (Strength of Teams, priced combos), A (Line Move), Combined Net
+ const pre=[],gk=gkey(g.a.abbr,g.h.abbr),s=sotGame(g);
+ if(s&&s.priced){const p=Math.min(+s.priced.truePct/100,.531),cap=Math.floor(+s.priced.takeMax),z=size(p,cap/100,S);pre.push(`<span class="lpb-c b" title="${esc(s.priced.label)}">B ${esc(s.priced.side)}${isFinite(s.line)?' '+fx(s.line):''} <small>≤${cap}¢${z.n?` · ${z.n} ct`:''}</small></span>`)}
+ const LM=lineMove(),lm=LM&&(LM.games||[]).find(y=>ptDay(y.kickoff)===d&&gkey(...String(y.game).split(/\s*@\s*/))===gk);
+ if(lm&&lm.bet){const dir=lm.direction==='over'?'Over':'Under';pre.push(`<span class="lpb-c a" title="Predicted move ${sg(+lm.predicted_move,2)} from the opener">A ${dir} ${fx(lm.now_total)} <small>${sg(+lm.predicted_move,1)}</small></span>`)}
+ const CN=combinedNet(),cn=CN&&(CN.games||[]).find(y=>ptDay(y.kickoff)===d&&gkey(...String(y.game).split(/\s*@\s*/))===gk);
+ if(cn&&cn.bet)pre.push(`<span class="lpb-c cn" title="Combined Net: not an analyst (52.4%)">CN ${(cn.side||(+cn.lean>=0?'over':'under'))==='over'?'Over':'Under'} ${fx(cn.total)} <small>${sg(+cn.lean,1)}</small></span>`);
+ let callH='<span class="mute">—</span>';
+ if(call){const z=call.staked&&isFinite(call.price)?size(call.price+(isFinite(S.fee)?S.fee:.02)+.025,call.price,Object.assign({},S,{kelly:.125})):null;
+  callH=`<span class="lpb-call${call.staked?' on':''}"><b>${call.side} ${fx(call.ln)}</b><small>D · ${RLAB[call.k]} · ${sg(call.gap)} · ${call.staked?(z&&z.n?`${z.n} ct at ${Math.round(call.price*100)}¢ = ${money(z.usd)}`:isFinite(call.price)?'no size at this price':'enter price'):'track $0'}</small></span>`}
+ const stat=st==='pre'?(g.t?new Date(g.t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})+' PT':esc(GL.status(g))):st==='post'?'Final':(r.half?'Half':esc(GL.status(g)));
+ return`<tr class="${st}${call&&call.staked?' take':''}"><td class="gm"><b>${esc(g.a.abbr)}${cmk(g.a)} @ ${esc(g.h.abbr)}${cmk(g.h)}</b><small class="${st==='in'?'lv':''}">${stat}</small></td>
+  <td class="n">${st==='pre'?'—':scoreStr(as,hs)}</td><td class="n">${fx(close)}</td><td class="n">${isFinite(lt)?`<b>${fx(lt)}</b>`:'—'}</td>${cells}
+  <td class="n">${isFinite(gapNow)?`<b class="${Math.abs(gapNow)>=3?'g':''}">${sg(gapNow)}</b>`:'—'}</td><td class="n">${fx(fair)}</td>
+  <td class="pre">${pre.join('')||'<span class="mute">—</span>'}</td><td>${callH}</td></tr>`}
+function board(d,all,games,S,store){const list=dayGames(d,games);if(list===null)return'<p class="lpm-empty">Loading the NBA schedule…</p>';
+ const X=new Map((d===today()?all:[]).filter(x=>x.sp==='nba').map(x=>[String(x.g.id),x]));
+ const G=[...(list||[])];for(const[id,x]of X)if(!G.some(g=>String(g.id)===id))G.push(x.g);
+ if(!G.length)return'<p class="lpm-empty">No NBA games on this date.</p>';
+ const rank=g=>({in:0,pre:1,post:2})[g.st||'pre']??1;G.sort((a,b)=>rank(a)-rank(b)||String(a.t||'').localeCompare(String(b.t||'')));
+ return`<div class="lpb"><table><thead><tr><th>Game</th><th>Score</th><th>Close</th><th>Live</th><th title="Reset line after Q1: banked + close's pace left">Q1 reset</th><th>Half reset</th><th>Q3 reset</th><th title="Live line minus the latest reset line">Gap now</th><th title="Quarter Pace fair total at the last break">Fair</th><th>Pregame (A · B · CN)</th><th>Live call (D)</th></tr></thead>
+  <tbody>${G.map(g=>boardRow(g,X.get(String(g.id)),store,d,S)).join('')}</tbody></table>
+  <p class="lpm-why">Reset = points banked + the close's pace for the quarters left. Under each reset: the live line at that break and its gap. D calls at 4+ after Q1, 3+ at half and after Q3; only after Q3 is staked (⅛ Kelly), the rest are tracked at $0. B shows the take cap, A the predicted move from the opener.</p></div>`}
+
 function daySection(d,all,games,S,store){const list=dayGames(d,games),isT=d===today();
  const live=isT?all.filter(x=>x.sp==='nba').map(x=>qpGame(x,S,store)):[];
  const liveIds=new Set(live.map(o=>String(o.x.g.id)));
@@ -354,6 +397,9 @@ function daySection(d,all,games,S,store){const list=dayGames(d,games),isT=d===to
  return{takes:live.reduce((t,o)=>t+o.snaps.filter(s=>s.take).length,0),pre:pre.length,games:n,live:live.length,
   html:`<div class="lpm-day" data-day="${esc(d)}" id="lpm-${esc(d)}">
   <h3 class="lpm-dh"><span>${esc(dayName(d))}</span><small>${esc(longDay(d))}</small><i>${n} game${n===1?'':'s'}${live.length?` · ${live.length} live`:''}</i></h3>
+  <h4 class="lpm-sec" id="lpm-${esc(d)}-board">Board <small>every game on one row · score, resets, gap, calls</small></h4>
+  ${board(d,all,games,S,store)}
+  <details class="lpm-more"${OPEN.has(d)?' open':''} data-more="${esc(d)}"><summary>Cards, line entry and logging</summary>
   <h4 class="lpm-sec" id="lpm-${esc(d)}-pre">Pregame · ${tipS('Strength of Teams')} &amp; ${tipS('Unidirectional Total')} <small>enter the Robinhood line and the current ask and bid</small></h4>
   ${!RANKS&&SOT()?`<p class="lpm-empty lpm-wait">${RANK_ERR?'NBA standings didn’t load, retrying':'Loading NBA standings'}… the Strength of Teams cards for every qualifying game appear as soon as they arrive.</p>`:''}
   ${pre.length?`<div class="lpm-grid">${pre.join('')}</div>`:'<p class="lpm-empty">No Mod pregame bets for this date.</p>'}
@@ -365,7 +411,9 @@ function daySection(d,all,games,S,store){const list=dayGames(d,games),isT=d===to
   ${dirTable(d,list||[])||'<p class="lpm-empty">No NBA games on this date.</p>'}
   <h4 class="lpm-sec" id="lpm-${esc(d)}-qp">${tipS('Quarter Pace')} <small>every NBA game, checked at end of Q1 (7+ pts), halftime (5+) and end of Q3 (4+)</small></h4>
   ${qp}
+  </details>
   </div>`}}
+const OPEN=new Set(); // days whose "Cards" fold is open (kept across re-renders)
 
 // ---- log-fill panel (bottom of the left menu) ----
 // SEL = the card picked with its "Log fill" button: {k:'pre'|'lm'|'cn', id}
@@ -423,7 +471,7 @@ function render(all,games,S){LS=S||LS;const store=snaps(),d=curDay(),d2=shift(d,
    <button type="button" class="btn sm lpm-today" data-mod-day="0"${d===t?' disabled':''}>Today</button>
   </nav>
   <div class="lpm-body">
-  <nav class="lpm-nav" aria-label="Mod picks sections">${hasLog()?'<a href="#lpm-pnl" data-jump="lpm-pnl">Strategy P&amp;L</a>':''}${[d,d2].map(x=>`<b>${esc(dayName(x))}</b>${[['pre','Pregame'],['lm','Line Move'],['cn','Combined Net'],['dir','Direction'],['qp','Quarter Pace']].map(([k,t])=>`<a href="#lpm-${esc(x)}-${k}" data-jump="lpm-${esc(x)}-${k}"${BRIEF[t]?` data-tip="${esc(BRIEF[t])}"`:''}>${t}</a>`).join('')}`).join('')}${hasLog()?panelHtml(null):''}</nav>
+  <nav class="lpm-nav" aria-label="Mod picks sections">${hasLog()?'<a href="#lpm-pnl" data-jump="lpm-pnl">Strategy P&amp;L</a>':''}${[d,d2].map(x=>`<b>${esc(dayName(x))}</b>${[['board','Board'],['pre','Pregame'],['lm','Line Move'],['cn','Combined Net'],['dir','Direction'],['qp','Quarter Pace']].map(([k,t])=>`<a href="#lpm-${esc(x)}-${k}" data-jump="lpm-${esc(x)}-${k}"${BRIEF[t]?` data-tip="${esc(BRIEF[t])}"`:''}>${t}</a>`).join('')}`).join('')}${hasLog()?panelHtml(null):''}</nav>
   <div class="lpm-col">
   ${logStrip()}
   ${A.html}${B.html}
@@ -440,7 +488,7 @@ function bind(el,rerender){RERENDER=rerender||null;if(RANK_DIRTY&&RERENDER){RANK
  el.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(t)tipOn(t)});el.addEventListener('mouseout',e=>{const t=e.target.closest('[data-tip]');if(t&&!t.contains(e.relatedTarget))tipOff()});
  el.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t)tipOn(t)});el.addEventListener('focusout',tipOff);el.addEventListener('scroll',tipOff,{passive:true});
  el.addEventListener('click',e=>{if(e.target.closest('[data-back-suggested]')){const b=document.querySelector('#lpShow [data-v="picks"]');if(b)b.click();return}
-  const j=e.target.closest('[data-jump]');if(j){e.preventDefault();const t=document.getElementById(j.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const j=e.target.closest('[data-jump]');if(j){e.preventDefault();const t=document.getElementById(j.dataset.jump),m=t&&t.closest('details.lpm-more');if(m&&!m.open){m.open=true;OPEN.add(m.dataset.more)}if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
   const n=e.target.closest('[data-mod-day]');if(n){const k=+n.dataset.modDay;setDay(k===0?today():shift(curDay(),k));return}
   if(!hasLog())return;
   const dl=e.target.closest('[data-logdl]');if(dl){MODLOG.download(dl.dataset.logdl);return}
@@ -450,6 +498,7 @@ function bind(el,rerender){RERENDER=rerender||null;if(RANK_DIRTY&&RERENDER){RANK
   const lm=e.target.closest('[data-lmlog]');if(lm){logLM(el,lm.dataset.lmlog);return}
   const cn=e.target.closest('[data-cnlog]');if(cn){logCN(el,cn.dataset.cnlog);return}
   const ql=e.target.closest('[data-qplog]');if(ql){logQP(ql)}});
+ el.addEventListener('toggle',e=>{const m=e.target;if(m&&m.matches&&m.matches('details.lpm-more')){if(m.open)OPEN.add(m.dataset.more);else OPEN.delete(m.dataset.more)}},true);
  el.addEventListener('change',e=>{const i=e.target.closest('input[data-mod-date]');if(i&&/^\d{4}-\d{2}-\d{2}$/.test(i.value))setDay(i.value)});
  el.addEventListener('input',e=>{const i=e.target.closest('input[data-q],input[data-l],input[data-bb]');if(!i)return;
  const id=i.dataset.q||i.dataset.l||i.dataset.bb;if(i.dataset.q)saveQuote(id,i.value);else if(i.dataset.bb)saveBid(id,i.value);else saveLine(id,i.value);

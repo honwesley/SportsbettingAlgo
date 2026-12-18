@@ -278,3 +278,27 @@ h4.lpm-sec{font-size:18px}
 .lpm-fx li b.pos{color:var(--good)}.lpm-fx li b.neg{color:var(--bad)}
 .lpm-fx summary{cursor:pointer;font:600 11.5px var(--font-text);color:var(--mod-b);margin:2px 0}
 .lpm-fx details ul{margin-top:2px}
+/* the board (Wesley 2026-12-17): one compact row per game */
+.lpb{overflow-x:auto;border:1px solid color-mix(in srgb,var(--mod-a) 35%,var(--line));border-radius:12px;background:var(--bg)}
+.lpb table{width:100%;border-collapse:collapse;font:500 12.5px/1.25 var(--font-text);color:var(--ink)}
+.lpb thead th{position:sticky;top:0;background:color-mix(in srgb,var(--mod-a) 10%,var(--panel));padding:7px 8px;text-align:right;font:700 10.5px/1.2 var(--font-text);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.lpb thead th:first-child,.lpb thead th:nth-last-child(-n+2){text-align:left}
+.lpb td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top;white-space:nowrap}
+.lpb tbody tr:nth-child(even){background:color-mix(in srgb,var(--mod-a) 4%,transparent)}
+.lpb td.n{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.lpb td small{display:block;font:500 10.5px/1.3 var(--font-text);color:var(--mute)}
+.lpb td.gm b{font-weight:700}.lpb td.gm small.lv{color:var(--mod-b);font-weight:700}
+.lpb .mute{color:var(--mute)}
+.lpb td.hit{background:color-mix(in srgb,var(--mod-b) 12%,transparent)}
+.lpb i.g,.lpb b.g{color:var(--mod-b);font-style:normal;font-weight:700}
+.lpb tr.post td{opacity:.75}
+.lpb tr.take{box-shadow:inset 3px 0 0 var(--mod-b)}
+.lpb td.pre{display:flex;flex-wrap:wrap;gap:4px;white-space:normal;min-width:150px}
+.lpb-c{display:inline-flex;align-items:baseline;gap:4px;padding:2px 7px;border-radius:999px;font:700 11.5px/1.4 var(--font-text);border:1px solid var(--line);background:var(--panel)}
+.lpb-c small{display:inline!important;font-weight:500}
+.lpb-c.a,.lpb-c.b{border-color:var(--mod-a);color:var(--mod-a)}.lpb-c.cn{color:var(--mute)}
+.lpb-call b{display:block;font:700 13px/1.2 var(--font-num)}
+.lpb-call.on b{background:var(--mod-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lpm-more{margin-top:14px;border:1px dashed color-mix(in srgb,var(--mod-b) 35%,var(--line));border-radius:12px;padding:0 12px}
+.lpm-more>summary{cursor:pointer;padding:10px 0;font:700 13px var(--font-text);color:var(--mute)}
+.lpm-more[open]{padding-bottom:12px}

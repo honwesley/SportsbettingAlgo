@@ -19,7 +19,7 @@ const T=global.setTimeout;global.setTimeout=(f,ms)=>T(f,ms>1000?5:ms); // run th
 const G=(id,a,h)=>({id,st:'pre',t:'2026-12-17T01:30Z',a:{abbr:a},h:{abbr:h},o:{tot:228.5}});
 const games={nba:[G('1','MIA','MEM'),G('2','LAL','MIN'),G('3','WSH','BOS'),G('4','MIL','HOU')]};
 let n=0;MODP.bind({addEventListener(){}},()=>{n++;MODP.render([],games,S)}); // like Live Picks: a redraw renders again
-const h0=MODP.render([],games,S);assert.ok(/Loading NBA standings/.test(h0)&&!/MIL @ HOU/.test(h0),'no ranks yet: says so');
+const h0=MODP.render([],games,S);assert.ok(/Loading NBA standings/.test(h0)&&!/<b class="lpm-game">MIL @ HOU/.test(h0)&&/<td class="gm"><b>MIL[^@]*@ HOU/.test(h0),'no ranks yet: says so (the board still lists the game)');
 T(()=>{const h1=MODP.render([],games,S);assert.ok(calls>=2&&n>=1,'retried and redrew');
  assert.ok(/<b class="lpm-game">MIL @ HOU<\/b>/.test(h1),'Bucks game is back');assert.strictEqual((h1.match(/<b class="lpm-game">(WAS|WSH) @ BOS/g)||[]).length,1);
  assert.ok(!/Loading NBA standings/.test(h1));console.log('mod ranks retry ok');
