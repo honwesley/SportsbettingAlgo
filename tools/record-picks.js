@@ -172,6 +172,16 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
  if(JSON.stringify(PB.load())!==before){
   // the browser may have saved in the meantime: merge once more just before writing
   const again=readFile();const L=PB.mergePaper(again.bets,PB.load());writeFile(MOD?L.filter(MP.modPick):L,again.settings||F.settings||null,again.follow||F.follow||null,again.teams||F.teams||null,again.reset_at||F.reset_at||(MOD?MP.RESET:null))}
+ // D after Q3 (Wesley 2026-12-18): a Telegram alert the moment the Quarter Pace watcher logs a break where D fires (Kalshi
+ // main line 3+ off the reset): game, side, line, limit (bid + 1¢) and contracts at ⅛ Kelly. Once per game, only for
+ // breaks under 20 minutes old (so a restart doesn't replay old ones). Off with "d_alerts": false in Logs/alerts.json.
+ if(alerts&&alerts.d_alerts!==false){try{const TG=require('./telegram.js'),tg=TG.config(),SENT=path.join(path.dirname(FILE),'mod','d-alerts-sent.json');let sent={};try{sent=JSON.parse(fs.readFileSync(SENT,'utf8'))||{}}catch(e){}
+   const yd=new Date(Date.parse(day+'T12:00:00Z')-864e5).toISOString().slice(0,10);let ch=false;
+   for(const d of[...MP.dCalls(yd),...MP.dCalls(day)]){const k=d.gid+':endQ3';if(sent[k]||!(Date.now()-Date.parse(d.at)<20*60e3))continue;
+    const t=MP.dAlertText(d),r=tg?await TG.send(tg,t):'no Telegram bot set up (node tools/telegram.js --setup <token>)';
+    if(r===true||!tg){sent[k]=new Date().toISOString();ch=true}log(r===true?`D alert sent: ${d.game} ${d.side==='u'?'Under':'Over'} ${d.L} at ${d.limit}¢`:`D alert not sent (${d.game}): ${r}`);
+    if(!tg&&alerts.mac)try{await AL.mac('D · after Q3 · '+d.game,t)}catch(e){}}
+   if(ch){for(const k of Object.keys(sent))if(Date.now()-Date.parse(sent[k])>14*864e5)delete sent[k];fs.mkdirSync(path.dirname(SENT),{recursive:true});fs.writeFileSync(SENT,JSON.stringify(sent,null,1)+'\n')}}catch(e){log('D alert failed: '+e.message)}}
  // live alerts: off unless alerts.json has "live_alerts": true (Wesley 2026-12-16: one alert a night instead, tools/nightly-picks.js).
  // Then Mod signals only (mod_only, default true); the old pick alerts and list texts only with mod_only:false
  let alerted=0;
@@ -195,7 +205,7 @@ async function main(){boot();const PB=G('PB');
   console.log(`Mac notification: ${r.mac===null?'off':r.mac?'sent':process.platform==='darwin'?'failed (check System Settings → Notifications → Script Editor)':'only on a Mac'}
 Text to ${alerts.text_to||'(no number set: --text-to 5551234567)'}: ${r.text===null?'off':r.text===true?'sent (check your phone)':'failed: '+r.text+(/not allowed|-1743/i.test(String(r.text))?' (allow Terminal to control Messages: System Settings → Privacy & Security → Automation)':'')}
 Phone push (ntfy): ${r.phone===null?'off':r.phone?'sent':'failed (check the internet connection)'}`);return}
- const how=alerts&&alerts.live_alerts!==true?'one Mod alert a night at midnight (tools/nightly-picks.js, scheduled by tools/install-nightly.sh); none during games':alerts&&alerts.mod_only!==false?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', Mod signals only (Strength of Teams, Line Move, Combined Net)':alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
+ const how=alerts&&alerts.live_alerts!==true?'one Mod alert a night at midnight (tools/nightly-picks.js, scheduled by tools/install-nightly.sh)'+(alerts.d_alerts!==false?'; during games, a Telegram alert when D fires after Q3':'; none during games'):alerts&&alerts.mod_only!==false?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', Mod signals only (Strength of Teams, Line Move, Combined Net)':alerts?([alerts.mac&&process.platform==='darwin'?'Mac':'',alerts.text_to?'texts to '+alerts.text_to:'',alerts.phone?'ntfy push':''].filter(Boolean).join(' + ')||'off')+', power '+alerts.min_power+'+'+(alerts.games_of_the_day?', Games of the Day':'')+(alerts.followed_games?', games you follow':''):'off';
  console.log('Sports Algo paper-pick recorder\nFile: '+FILE+'\nEvery '+EVERY/1000+' s while games are on (every 5 min when nothing is close). Ctrl+C stops it.\nAlerts: '+how+'\nSnapshots: '+(SNAPS?SNAPDIR+' (every live game, for model work)':'off')+'\nLive odds: '+(LIVEODDS?LO.file('YYYY-MM-DD').replace(/YYYY-MM-DD\.jsonl$/,'')+' (live spread, total and moneyline; earlier days compressed to .jsonl.gz)':'off')+'\nGame archive: '+(ARCHIVE?GA.root+' (one gzipped ESPN feed per final)':'off')+'\n');
  if(PREGAME)console.log('Pregame lines: recording '+PGS.map(s=>s.toUpperCase()).join(', ')+' line changes in PregameOdds/\n');
  let lastLine='',lastAt=0;

@@ -15,10 +15,21 @@ w('2026-12-16.jsonl',[
  {type:'break',date:'2026-12-16',gid:'3',game:'Old @ Row',stage:'endQ3',at:'2026-12-17T01:45:00Z',live_total:220.5,over_pct:52.6,under_pct:49,over_prob:.9,verdict:'OVER PAPER'},
  {type:'final',gid:'1',game:'Warriors @ Pacers',away_score:110,home_score:125,total:235}]);
 const q=MP.qpCalls('2026-12-16',dir);assert.strictEqual(q.length,2,'two paper calls, the PASS and the repeat left out');
-assert.deepStrictEqual([q[0].id,q[0].side,q[0].L,q[0].price],['qp-nba-1-endQ3-u','u',227.5,.535]);assert.ok(Math.abs(q[0].prob-(.54+.02+MP.Q3EDGE))<1e-9,'after Q3: the price paid plus the real-price edge');assert.strictEqual(q[0].track,false,'after Q3 is staked');assert.strictEqual(q[0].kelly,.125,'at ⅛ Kelly');assert.deepStrictEqual(q[0].fin,{as:110,hs:125});
+assert.deepStrictEqual([q[0].id,q[0].side,q[0].L,q[0].price],['qp-nba-1-endQ3-u','u',227.5,.535]);assert.strictEqual(q[0].track,true,'a watcher verdict without D\'s Kalshi reset gap is tracked at $0');assert.deepStrictEqual(q[0].fin,{as:110,hs:125});
 P.save([]);assert.strictEqual(MP.add(P,B,q,.02),2);assert.strictEqual(MP.add(P,B,q,.02),0,'a second pass adds nothing');
 const L=P.load(),u=L.find(b=>b.id==='qp-nba-1-endQ3-u'),o=L.find(b=>b.id==='qp-nba-2-endQ3-o');
-assert.strictEqual(u.label,'Under 227.5');assert.strictEqual(u.listed,.54,'whole cents');assert.strictEqual(u.cost,.56);assert.strictEqual(u.res,'loss','235 is over 227.5');assert.ok(u.stake>0&&Number.isInteger(u.qty)&&Math.abs(u.stake-u.qty*u.cost)<1e-9,'after Q3: staked, whole contracts');assert.ok(/real-price edge/.test(u.notes)&&MP.modPick(u),'not mistaken for an old uncalibrated call');
+assert.strictEqual(u.label,'Under 227.5');assert.strictEqual(u.listed,.54,'whole cents');assert.strictEqual(u.cost,.56);assert.strictEqual(u.res,'loss','235 is over 227.5');assert.strictEqual(u.stake,0,'verdict call: tracked');
+// D after Q3 (Wesley 2026-12-18): Kalshi main line 3+ off the reset -> staked, limit bid + 1¢, ⅛ Kelly on the price + Q3EDGE
+{const lad=[{strike:224.5,over_ask:64,under_ask:38},{strike:226.5,over_ask:52,under_ask:50},{strike:228.5,over_ask:41,under_ask:61}];
+ const r={type:'break',stage:'endQ3',clean:true,stale_line:false,gid:'7',game:'A @ B',at:'2026-12-18T02:00:00Z',away_score:80,home_score:90,reset_line:223.1,live_total:232.5,ladder:lad};
+ const d=MP.dCall(r);assert.deepStrictEqual([d.side,d.L,d.gap,d.ask,d.bid,d.limit,d.src],['u',226.5,3.4,50,48,49,'Kalshi'],'main strike = mid nearest 50¢; Under at bid + 1¢');
+ assert.strictEqual(MP.dCall({...r,reset_line:224.1}),null,'gap under 3: no call');assert.strictEqual(MP.dCall({...r,stage:'halftime'}),null,'after Q3 only');
+ assert.strictEqual(MP.dCall({...r,stale_line:true}),null,'stale: no call');assert.strictEqual(MP.dCall({...r,ladder:[]}),null,'Kalshi only, never the DraftKings total');
+ assert.strictEqual(MP.dCall({...r,reset_line:229.9}).side,'o','line below the reset: Over');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'d-'));fs.writeFileSync(path.join(dir,'2026-12-17.jsonl'),JSON.stringify(r)+'\n'+JSON.stringify({type:'final',gid:'7',away_score:100,home_score:120})+'\n');
+ const dq=MP.qpCalls('2026-12-17',dir);assert.deepStrictEqual(dq.map(c=>[c.id,c.track,c.kelly,c.price]),[['qp-nba-7-endQ3-u',false,.125,.49]]);assert.ok(Math.abs(dq[0].prob-(.49+.02+MP.Q3EDGE))<1e-9);
+ P.save([]);MP.add(P,B,dq,.02);const z=P.load()[0];assert.ok(z.stake>0&&Number.isInteger(z.qty)&&Math.abs(z.stake-z.qty*z.cost)<1e-9&&MP.modPick(z)&&/D \(Reset-Line Gap\)/.test(z.notes),'staked, whole contracts');
+ assert.strictEqual(z.res,'win','220 under 226.5');assert.strictEqual(MP.analystsOf(z),'D · Reset-Line Gap · end Q3')}
 // ¼ Kelly: (p - c) / (1 - c) / 4 of the $100
 assert.ok(!o.res,'no final yet: open');
 assert.ok(!MP.modPick({id:'mod-nba-1-combinednet-u',at:'2026-12-17T03:51:52Z',gt:'2026-12-17T02:30Z'})&&MP.modPick({id:'mod-nba-1-combinednet-u',at:'2026-12-17T01:00:00Z',gt:'2026-12-17T02:30Z'}),'pregame pick logged after the tip is dropped');
@@ -85,3 +96,11 @@ P.setBank(500);assert.strictEqual(P.BANK,500);P.save([]);MP.add(P,B,sc,.02);{con
  assert.strictEqual(MP.tagsOf(z)[0],'Q3 Blowout Under');assert.ok(MP.modPick(z));assert.strictEqual(MP.modelsLabel(z),'Q3 Blowout Under');assert.strictEqual(z.stake,0)}
 assert.ok(!MP.modPick({id:'qp-nba-1-endQ3-u',mp:.99})&&MP.modPick({id:'qp-nba-1-endQ3-u',mp:.6})&&MP.modPick({id:'qp-nba-1-endQ3-u-k225.5',mp:.9}),'uncalibrated main-line QP out; ladder legs stay');
 console.log('mod paper ok');
+
+// D's Telegram alert (2026-12-18): one call per game, ⅛ Kelly contracts on $2,500, limit = bid + 1¢
+{const fs=require('fs'),os=require('os'),path=require('path'),MP=require('../tools/mod-paper.js'),assert=require('assert');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'dal-')),r={type:'break',stage:'endQ3',clean:true,stale_line:false,gid:'7',game:'Mavericks @ 76ers',at:'2026-12-18T02:00:00Z',away_score:80,home_score:90,reset_line:223.1,ladder:[{strike:226.5,over_ask:52,under_ask:50}]};
+ fs.writeFileSync(path.join(dir,'2026-12-17.jsonl'),[r,{...r,at:'2026-12-18T02:01:00Z'},{...r,stage:'halftime'}].map(x=>JSON.stringify(x)).join('\n'));
+ const c=MP.dCalls('2026-12-17',dir);assert.strictEqual(c.length,1);assert.strictEqual(c[0].limit,49);assert.strictEqual(c[0].n,31);
+ const t=MP.dAlertText(c[0]);assert(/UNDER 226\.5/.test(t)&&/Limit 49¢/.test(t)&&/31 contracts/.test(t)&&/80–90 \(170\)/.test(t));
+ console.log('d alert ok')}

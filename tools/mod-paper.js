@@ -26,8 +26,38 @@ const amP=a=>{const n=+String(a).replace('+','');if(!isFinite(n)||!n)return NaN;
 function stakeOf(PB,list,k,p,cost){const D=PB.day(k,list),f=isFinite(p)?Math.max(0,(p-cost)/(1-cost))*PB.KF:FLAT;
  return Math.round(Math.min(D.cash,Math.max(0,D.bank*f))*100)/100}
 // the Quarter Pace watcher's paper calls for one day, as paper bets (newest last); finals: gid -> {as,hs}
+// D's live call at a break (Wesley 2026-12-18): after Q3 only, a clean, non-stale break whose Kalshi main line (the strike
+// whose mid is nearest 50¢, book no wider than 6¢, as in model/intra-game/kalshi-backtest.js) sits DGAP+ off the reset
+// line. Kalshi only: the DraftKings live total is often stale at a break (12-14 to 12-17 it fired 5-8 times a night off
+// stale DK lines while Kalshi sat at the reset), and the backtest never tested it. Under when above the reset, Over below.
+// limit: bid + 1¢, never above the ask (whole cents). Returns null when D doesn't fire.
+const DGAP=3;
+function dCall(r){if(!r||r.type!=='break'||r.stage!=='endQ3'||!r.clean||r.stale_line)return null;
+ const reset=r.reset_line!=null&&isFinite(+r.reset_line)?+r.reset_line:NaN;if(!isFinite(reset))return null;
+ const Lad=(Array.isArray(r.ladder)?r.ladder:[]).filter(x=>isFinite(+x.strike)&&+x.over_ask>0&&+x.under_ask>0&&+x.over_ask+ +x.under_ask-100<=6);
+ let L,ask,bid,src,side;
+ if(Lad.length){const m=Lad.slice().sort((a,b)=>Math.abs((+a.over_ask+100-a.under_ask)/2-50)-Math.abs((+b.over_ask+100-b.under_ask)/2-50))[0];L=+m.strike;
+  side=L-reset>0?'u':'o';ask=side==='u'?+m.under_ask:+m.over_ask;bid=100-(side==='u'?+m.over_ask:+m.under_ask);src='Kalshi'}
+ else return null
+ const gap=Math.round((L-reset)*10)/10;if(Math.abs(gap)<DGAP)return null;
+ const limit=Math.max(1,Math.min(ask,bid+1));if(!(limit>0&&limit<100))return null;
+ return{gid:String(r.gid),game:String(r.game||''),side,L,reset:Math.round(reset*10)/10,gap,ask,bid,limit,src,at:r.at||r.logged,score:`${r.away_score}–${r.home_score} (${+r.away_score + +r.home_score})`}}
+// D's calls for a day, one per game (the first break row that fires), with the stake at ⅛ Kelly on the Mod bankroll
+function dCalls(day,dir=QPDIR){const out=[],seen=new Set();
+ for(const r of lines(path.join(dir,day+'.jsonl'))){const d=dCall(r);if(!d||seen.has(d.gid))continue;seen.add(d.gid);
+  const cost=d.limit/100+.02,p=cost+Q3EDGE,f=Math.max(0,(p-cost)/(1-cost))*.125,n=Math.floor(BANK*f/cost+1e-9);out.push(Object.assign(d,{n,usd:Math.round(n*cost*100)/100}))}
+ return out}
+// the Telegram alert for one D call (tools/record-picks.js sends it once, as soon as the watcher logs the break)
+const dAlertText=d=>`D · after Q3 · ${d.game} ${d.score}\n${d.side==='u'?'UNDER':'OVER'} ${d.L} on Kalshi · reset ${d.reset} · gap ${d.gap>0?'+':''}${d.gap}\nLimit ${d.limit}¢ (bid ${d.bid} · ask ${d.ask})${d.n?` · ${d.n} contracts ≈ $${d.usd.toFixed(2)}`:' · no size at this price'}\n⅛ Kelly on $${BANK.toLocaleString('en-US')} · edge +${Q3EDGE*100} pts over the price`;
 function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fin=new Map(),out=[],seen=new Set();
  for(const r of rows)if(r.type==='final'&&isFinite(r.away_score)&&isFinite(r.home_score))fin.set(String(r.gid),{as:+r.away_score,hs:+r.home_score});
+ // D (Reset-Line Gap) after Q3 is the one staked live call (Wesley 2026-12-18): dCall below, the rule the Kalshi backtest
+ // tested. 1/8 Kelly on a win chance of the price paid + Q3EDGE. It takes the id a verdict call would have, so it wins.
+ for(const r of rows){const d=dCall(r);if(!d)continue;const id=`qp-nba-${d.gid}-endQ3-${d.side}`;if(seen.has(id))continue;seen.add(id);const[away,home]=String(r.game||'').split(' @ ');
+  out.push({id,day,at:r.at||r.logged,gid:d.gid,away:away||'Away',home:home||'Home',side:d.side,L:d.L,price:d.limit/100,prob:Math.round((d.limit/100+.02+Q3EDGE)*1e4)/1e4,kelly:.125,
+   state:`${away} ${r.away_score}–${r.home_score} ${home} (${+r.away_score + +r.home_score}) · ${STAGE[r.stage]||r.stage}`,
+   notes:`Quarter Pace · D (Reset-Line Gap) · ${STAGE[r.stage]} · line ${d.L} vs reset ${d.reset} (${d.gap>0?'+':''}${d.gap}) · ${d.src} · limit ${d.limit}¢ · real-price edge +${Q3EDGE*100} pts over the price (Kalshi backtest, after Q3) · ⅛ Kelly`,
+   strategy:'Quarter Pace',track:false,pre:false,fin:fin.get(String(r.gid))||null})}
  // only the calibrated watcher's calls (2026-12-17: rows with raw_over_prob); older rows rated themselves up to 99%
  for(const r of rows){if(r.type!=='break'||!/(OVER|UNDER) PAPER/.test(String(r.verdict||''))||!('raw_over_prob' in r))continue;
   const side=/UNDER/.test(r.verdict)?'u':'o',L=+r.live_total,pct=+(side==='u'?r.under_pct:r.over_pct)/100;if(!isFinite(L)||!(pct>0&&pct<1))continue;
@@ -36,11 +66,7 @@ function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fi
   out.push({id,day,at:r.at||r.logged,gid:String(r.gid),away:away||'Away',home:home||'Home',side,L,price:pct,prob:isFinite(+r.over_prob)?(side==='o'?+r.over_prob:1-r.over_prob):NaN,
    state:`${away} ${r.away_score}–${r.home_score} ${home} (${+r.away_score + +r.home_score}) · ${STAGE[r.stage]||r.clk||r.stage}`,
    notes:`Quarter Pace · ${STAGE[r.stage]||r.stage} · fair total ${r.fair_total} vs ${L} (${r.edge_points>0?'+':''}${r.edge_points}) · ${r.src||'live'} price`,
-   strategy:'Quarter Pace',track:true,pre:false,fin:fin.get(String(r.gid))||null});
-  // after Q3 is staked (Wesley 2026-12-17). The win chance is the price paid plus Q3EDGE: the median edge over the price
-  // across the Kalshi backtest's after-Q3 variants (model/intra-game/results/kalshi-backtest.md), not the watcher's own number
-  if(r.stage==='endQ3'){const c=out[out.length-1],pr=Math.round(pct*100)/100;c.track=false;c.kelly=.125;c.prob=Math.round((pr+.02+Q3EDGE)*1e4)/1e4;
-   c.notes+=` · real-price edge +${Q3EDGE*100} pts over the price (Kalshi backtest, after Q3) · ⅛ Kelly`}}
+   strategy:'Quarter Pace',track:true,pre:false,fin:fin.get(String(r.gid))||null})}
  // Q3 blowout Under (Wesley 2026-12-17): its own signal, kept apart from Quarter Pace (ids qpb-…). No win chance, so a flat
  // 2% stake; a stale line is no bet
  for(const r of rows){const q=r.type==='break'&&r.signal_q3_blowout;if(!q||q.stale_line)continue;const L=+q.line,pct=+q.price_pct/100;if(!isFinite(L)||!(pct>0&&pct<1))continue;
@@ -119,4 +145,4 @@ const analystOfModel=m=>{if(m==='Combined Net')return'Combined Net';const a=ANAL
 const analystsOf=b=>{const id=String(b&&b.id);if(/^qpb-/.test(id))return'C · Q3 Blowout Under';
  const m=id.match(/^qp-[a-z]+-\d+-([A-Za-z0-9]+)-[ou](-k[\d.]+)?$/);if(m)return`D · Reset-Line Gap · ${QPAT[m[1]]||m[1]}${m[2]?' · ladder':''}`;
  const T=tagsOf(b);return T.length?[...new Set(T.map(analystOfModel))].join(' + '):'—'};
-module.exports={Q3EDGE,ANALYSTS,OFFDESK,analystOfModel,analystsOf,stakeOf,FLAT,ladderOf,BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
+module.exports={dCall,dCalls,dAlertText,DGAP,Q3EDGE,ANALYSTS,OFFDESK,analystOfModel,analystsOf,stakeOf,FLAT,ladderOf,BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};

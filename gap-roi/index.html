@@ -42,23 +42,24 @@
 <main class="bs-page sp">
 <div class="bs-head">
 <p class="bs-eyebrow">Building Site · Information · Mod only</p>
-<h1>D after Q3: ROI by reset gap</h1>
+<h1>D: ROI by reset gap</h1>
 <p class="bs-sub" id="gSub"></p>
 </div>
 <div class="sp-grid">
- <section class="sp-card wide"><h2>ROI for every bet at least x points off the reset line</h2><p class="s">x = 4 means the Kalshi main line was 4+ points away from the reset line after Q3. Bets under each bar. Lighter bars: under 20 bets, mostly noise.</p><div id="chG"></div></section>
- <section class="sp-card wide"><details open><summary>Table view</summary><div id="tbl"></div></details></section>
+ <div id="stages" style="display:contents"></div>
 </div>
 </main>
 <script src="data.js"></script>
 <script>
-(()=>{const G=GAP_ROI,D=G.rows,SN=s=>`${s}-${String(s+1).slice(2)}`;
-document.getElementById('gSub').innerHTML=`After-Q3 breaks with a real Kalshi order book, ${G.from} to ${G.to}. One contract per break on the side D takes (Under when the line is above the reset, Over when below), priced ~90 s after Q3 with the Robinhood fee. ROI = profit ÷ money paid. Rebuild with <code>node tools/gap-roi.js</code>.`;
+(()=>{const G=GAP_ROI,SN=s=>`${s}-${String(s+1).slice(2)}`;
+document.getElementById('gSub').innerHTML=`Every quarter break with a real Kalshi order book, ${G.from} to ${G.to}. One contract per break on the side D takes (Under when the line is above the reset, Over when below), priced ~90 s after the quarter (5 min at halftime) with the Robinhood fee. ROI = profit ÷ money paid. Rebuild with <code>node tools/gap-roi.js</code>.`;
 const NS='http://www.w3.org/2000/svg',el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const pc=v=>v==null?'—':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%';
-function draw(){const host=document.getElementById('chG');host.innerHTML='';const W=Math.max(360,host.clientWidth||1000),H=340,m={l:52,r:12,t:16,b:46},iw=W-m.l-m.r,ih=H-m.t-m.b,bw=iw/D.length;
+const ST=[['endQ1','After Q1','4+'],['halftime','Halftime','3+'],['endQ3','After Q3','3+']];
+document.getElementById('stages').innerHTML=ST.map(([k,t,r])=>`<section class="sp-card wide"><h2>${t}: ROI for every bet at least x points off the reset line</h2><p class="s">x = 4 means the Kalshi main line was 4+ points from the reset line ${t==='Halftime'?'at halftime':t.replace('After','after')}. D's live rule here: ${r}${k==='endQ3'?' (staked, 1/8 Kelly)':' (tracked at $0)'}. Bets under each bar; lighter bars have under 20 bets.</p><div data-ch="${k}"></div><details><summary>Table view</summary><div data-tb="${k}"></div></details></section>`).join('');
+function draw(host,D){host.innerHTML='';const W=Math.max(360,host.clientWidth||1000),H=300,m={l:52,r:12,t:16,b:46},iw=W-m.l-m.r,ih=H-m.t-m.b,bw=iw/D.length;
  const V=D.filter(d=>d.n).map(d=>d.roi),hi=Math.ceil(Math.max(0,...V)*10)/10,lo=Math.floor(Math.min(0,...V)*10)/10,Y=v=>m.t+(hi-v)/(hi-lo)*ih;
- const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'ROI by minimum gap from the reset line, after Q3'},host);
+ const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'ROI by minimum gap from the reset line'},host);
  for(let v=lo;v<=hi+1e-9;v+=.1){el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),class:'grid'},svg);el('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'},svg).textContent=Math.round(v*100)+'%'}
  el('line',{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),stroke:'var(--mute)','stroke-width':1.2},svg);
  const card=host.closest('.sp-card');let tip=card.querySelector('.sp-tip');if(!tip){tip=document.createElement('div');tip.className='sp-tip';card.appendChild(tip)}
@@ -72,8 +73,9 @@ function draw(){const host=document.getElementById('chG');host.innerHTML='';cons
    tip.classList.add('on');const r=svg.getBoundingClientRect(),cr=card.getBoundingClientRect(),px=r.left-cr.left+(x0+w)/W*r.width;tip.style.left=Math.min(cr.width-tip.offsetWidth-8,px+8)+'px';tip.style.top=(r.top-cr.top+10)+'px'});
   hit.addEventListener('pointerleave',()=>tip.classList.remove('on'))});
  el('text',{x:m.l-46,y:H-26},svg).textContent='gap';el('text',{x:m.l-46,y:H-10},svg).textContent='bets'}
-draw();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,150)});
-document.getElementById('tbl').innerHTML=`<table><thead><tr><th>Gap ≥</th><th>Bets</th><th>Won</th><th>Win %</th><th>Avg price</th><th>ROI</th>${G.seasons.map(s=>`<th>${SN(s)} bets</th><th>${SN(s)} ROI</th>`).join('')}</tr></thead><tbody>${D.map(d=>`<tr class="${d.n<20?'part':''}"><td>${d.x}</td><td>${d.n}</td><td>${d.w}</td><td>${d.n?(d.win*100).toFixed(1)+'%':'—'}</td><td>${d.n?(d.cost*100).toFixed(1)+'¢':'—'}</td><td>${pc(d.roi)}</td>${G.seasons.map(s=>`<td>${d.bySeason[s].n}</td><td>${pc(d.bySeason[s].roi)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const drawAll=()=>{for(const[k]of ST)draw(document.querySelector(`[data-ch="${k}"]`),G.stages[k])};
+drawAll();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawAll,150)});
+for(const[k]of ST){const D=G.stages[k];document.querySelector(`[data-tb="${k}"]`).innerHTML=`<table><thead><tr><th>Gap ≥</th><th>Bets</th><th>Won</th><th>Win %</th><th>Avg price</th><th>ROI</th>${G.seasons.map(s=>`<th>${SN(s)} bets</th><th>${SN(s)} ROI</th>`).join('')}</tr></thead><tbody>${D.map(d=>`<tr class="${d.n<20?'part':''}"><td>${d.x}</td><td>${d.n}</td><td>${d.w}</td><td>${d.n?(d.win*100).toFixed(1)+'%':'—'}</td><td>${d.n?(d.cost*100).toFixed(1)+'¢':'—'}</td><td>${pc(d.roi)}</td>${G.seasons.map(s=>`<td>${d.bySeason[s].n}</td><td>${pc(d.bySeason[s].roi)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 })();
 </script>
 <script src="../js/core/premium.js"></script><script src="../js/shared/building-menu.js"></script>
