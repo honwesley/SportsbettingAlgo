@@ -44,6 +44,22 @@
 .vsec h2{position:sticky;top:var(--gh,58px);z-index:3;background:var(--bg);display:flex;align-items:baseline;gap:10px;padding:10px 0 8px;font:700 26px/1.1 "Barlow Condensed",sans-serif}
 .vsec h2 small{font:500 13px Inter,sans-serif;color:var(--mute)}
 .vlen{position:absolute;right:10px;bottom:12px;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.8);color:#fff;font:600 12px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.vcre{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.vcre>h2{font:700 24px/1.1 "Barlow Condensed",sans-serif}
+.vcre>h2 small{font:500 13px Inter,sans-serif;color:var(--mute);margin-left:8px}
+.vchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vchip{height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.vchip:hover{border-color:var(--mute)}
+.vchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vchip small{font:500 12px Inter,sans-serif;opacity:.7}
+.vcp{margin-top:14px}
+.vcp-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.vcp-h b{font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.vcp-h p{font-size:14px;color:var(--mute);flex:1 1 320px}
+.vcp-h a{font:600 14px Inter,sans-serif;color:var(--ink)}
+.vcp .vgrid{margin-top:12px}
+.vcp h3{font:600 17px/1.2 "Barlow Condensed",sans-serif;margin-top:16px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.vcp .vempty{font-size:14px;color:var(--mute);margin-top:10px}
 @media(max-width:760px){.vform{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -57,6 +73,7 @@
   <h1>YouTube Videos</h1>
   <p class="lead">Sports betting videos to learn from, in order: the basics, the math, beating the market, bet sizing, live betting and prediction markets, building a model, then pros talking shop. Click one to watch it on YouTube in a new tab.</p>
   <p class="vcount" id="vCount"></p>
+  <section class="vcre" aria-labelledby="vCreT"><h2 id="vCreT">Top creators<small>pick one to list their latest videos</small></h2><div class="vchips" id="vChips" role="group" aria-label="Creators"></div><div id="vCre"></div></section>
   <div id="vGrid"></div>
 
   <section class="vadd" aria-labelledby="vAddT">
@@ -73,7 +90,7 @@
   </section>
 </main>
 <footer>Statistical Model for Sports Betting, Wesley Hon. For CBB, CFB, NFL, NBA, NHL</footer>
-<script src="videos.js"></script>
+<script src="videos.js"></script><script src="creators.js"></script><script src="creators-data.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -104,6 +121,22 @@ $('vCopy').addEventListener('click',async()=>{const all=[...(typeof VIDEOS!=='un
  const lines=all.filter(v=>{const id=ytId(v.url);if(!id||seen.has(id))return false;seen.add(id);return true}).map(v=>` {url:${JSON.stringify('https://www.youtube.com/watch?v='+ytId(v.url))},title:${JSON.stringify(v.title||'')},by:${JSON.stringify(v.by||'')},note:${JSON.stringify(v.note||'')}},`).join('\n');
  const text=`const VIDEOS=[\n${lines}\n];`;try{await navigator.clipboard.writeText(text);$('vMsg').textContent='Copied. Paste it over the VIDEOS list in guides/videos.js.'}catch(err){$('vMsg').textContent="Couldn't copy here; select and copy this instead: "+text}});
 render();
+// ---- top creators (guides/creators.js; their latest uploads from tools/creator-videos.js -> creators-data.js) ----
+const CK='sa-videos-creator',CR=typeof CREATORS!=='undefined'?CREATORS:[],CD=typeof CREATOR_VIDEOS!=='undefined'&&CREATOR_VIDEOS||{channels:{}};
+let CSEL=(()=>{try{return localStorage.getItem(CK)||''}catch(e){return''}})();
+const day=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
+const views=n=>!n?'':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M views':n>=1e3?Math.round(n/1e3)+'K views':n+' views';
+const onList=c=>(typeof VIDEOS!=='undefined'?VIDEOS:[]).filter(v=>v.by===c.by);
+function creators(){if(!CR.length){$('vChips').closest('.vcre').hidden=true;return}
+ $('vChips').innerHTML=CR.map(c=>{const n=((CD.channels[c.key]||{}).videos||[]).length;return`<button type="button" class="vchip" data-cr="${esc(c.key)}" aria-pressed="${c.key===CSEL}">${esc(c.name)}${n?`<small>${n}</small>`:''}</button>`}).join('');
+ const c=CR.find(x=>x.key===CSEL);if(!c){$('vCre').innerHTML='';return}
+ const D=CD.channels[c.key],latest=(D&&D.videos||[]).map(v=>({url:'https://www.youtube.com/watch?v='+v.id,title:v.title,by:c.name,note:[day(v.published),views(v.views),v.short?'Short':''].filter(Boolean).join(' · ')})),mine=onList(c);
+ const all=D&&D.channel?'https://www.youtube.com/channel/'+D.channel+'/videos':c.url.replace(/\/?$/,'/videos');
+ $('vCre').innerHTML=`<div class="vcp"><div class="vcp-h"><b>${esc(c.name)}</b><p>${esc(c.about||'')}</p><a href="${esc(all)}" target="_blank" rel="noopener noreferrer">All their videos on YouTube ↗</a></div>
+  ${latest.length?`<h3>Latest uploads${CD.built?` · checked ${esc(day(CD.built))}`:''}</h3><div class="vgrid">${latest.map(v=>card(v,false)).join('')}</div>`:`<p class="vempty">Their latest uploads aren't loaded yet. Run <code>node tools/creator-videos.js</code> on your Mac to load them, or open their channel above.</p>`}
+  ${mine.length?`<h3>On your list</h3><div class="vgrid">${mine.map(v=>card(v,false)).join('')}</div>`:''}</div>`}
+$('vChips').addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!b)return;CSEL=CSEL===b.dataset.cr?'':b.dataset.cr;try{localStorage.setItem(CK,CSEL)}catch(x){}creators()});
+creators();
 }
 </script>
 <script src="../js/core/premium.js"></script>
