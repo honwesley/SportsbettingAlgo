@@ -16,10 +16,13 @@ const ORDER=['afterQ1','halftime','afterQ3'];
 const fx=(v,d=1)=>isFinite(v)?(+v).toFixed(d):'—';
 const sg=(v,d=1)=>isFinite(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d):'—';
 const pc=p=>isFinite(p)?(p*100).toFixed(1)+'%':'—';
-// Kelly stake: bank × Kelly fraction (Model and Staking settings, default $1,000 and ¼) × (p − cost) / (1 − cost),
+// Kelly stake: bank × Kelly fraction (the Mod bankroll, $2,500, and the ¼ Kelly setting) × (p − cost) / (1 − cost),
 // cost = price + fee per $1 contract. Whole contracts only; the dollars shown are what those contracts cost with the fee.
-let LS={bank:1000,kelly:.25,fee:.02};
-function size(p,price,S){S=S||LS;const fee=isFinite(S.fee)?S.fee:.02,c=price+fee,bank=isFinite(S.bank)?S.bank:1000,kf=isFinite(S.kelly)?S.kelly:.25;
+let LS={bank:2500,kelly:.25,fee:.02};
+// Mod picks size on the Mod bankroll ($2,500, Wesley 2026-12-18: paper.js bankNow / tools/mod-paper.js BANK), not the
+// Live Picks setting, so the cards, the board and the paper log agree
+const MODBANK=2500,modBank=()=>{try{if(typeof PB!=='undefined'&&isFinite(PB.BANK)&&PB.BANK>100)return PB.BANK}catch(e){}return MODBANK};
+function size(p,price,S){S=S||LS;const fee=isFinite(S.fee)?S.fee:.02,c=price+fee,bank=modBank(),kf=isFinite(S.kelly)?S.kelly:.25;
  if(!(p>0&&p<1)||!(price>0&&c<1)||p<=c)return{n:0,usd:0,f:0};
  const f=(p-c)/(1-c),n=Math.floor(bank*kf*f/c);return{n,usd:Math.round(n*c*100)/100,f,c,bank,kf}}
 const ct=v=>(Math.round(v*10)/10).toString()+'¢';
@@ -253,7 +256,7 @@ function logLM(el,id){let x=null,day='';for(const[d,L]of Object.entries(LMREG)){
  const pr=parseFloat(row.querySelector('[data-fp]').value),n=parseInt(row.querySelector('[data-fn]').value,10),ln=parseFloat(row.querySelector('[data-lml]').value)||+x.now_total;
  if(!(pr>0&&pr<100)){msg.textContent='Enter your fill price.';return}if(!(n>0)){msg.textContent='Enter how many contracts filled.';return}
  MODLOG.add('line-move',{total_cost:(row.querySelector('[data-ftc]')||{}).value||null,ref:id,date:day,game:x.game,game_id:x.gid||null,strategy:'Line Move',hypothesis:'Predicted move '+sg(+x.predicted_move,2)+' from '+fx(x.open_total),side:x.direction==='over'?'Over':'Under',line:ln,
-  order:'fill',price:pr,contracts:n,fee:Math.round(LS.fee*100),open_total:+x.open_total,now_total:+x.now_total,predicted_move:+x.predicted_move,kelly:LS.kelly,bankroll:LS.bank}).then(r=>{
+  order:'fill',price:pr,contracts:n,fee:Math.round(LS.fee*100),open_total:+x.open_total,now_total:+x.now_total,predicted_move:+x.predicted_move,kelly:LS.kelly,bankroll:modBank()}).then(r=>{
   card.querySelector('[data-loglist]').innerHTML=logged('line-move',id);row.querySelector('[data-plist]').innerHTML=logged('line-move',id);row.querySelectorAll('[data-fp],[data-fn],[data-ftc]').forEach(i=>i.value='');
   msg.textContent=r.saved?'Saved to Logs/mod/line-move.json':'Saved in this browser. Connect your Logs folder (profile button) or use ↓ to download the file.'})}
 // ---- Combined Net (combined-net-picks.json from node tools/combined-net-picks.js) ----
@@ -281,7 +284,7 @@ function logCN(el,id){let x=null,day='';for(const[d,L]of Object.entries(CNREG)){
  const pr=parseFloat(row.querySelector('[data-fp]').value),n=parseInt(row.querySelector('[data-fn]').value,10),ln=parseFloat(row.querySelector('[data-lml]').value)||+x.total;
  if(!(pr>0&&pr<100)){msg.textContent='Enter your fill price.';return}if(!(n>0)){msg.textContent='Enter how many contracts filled.';return}
  MODLOG.add('combined-net',{total_cost:(row.querySelector('[data-ftc]')||{}).value||null,ref:id,date:day,game:x.game,game_id:x.gid||null,strategy:'Combined Net',hypothesis:'Model total '+fx(x.model_total)+', lean '+sg(+x.lean,2),side:(x.side||(+x.lean>=0?'over':'under'))==='over'?'Over':'Under',line:ln,
-  order:'fill',price:pr,contracts:n,fee:Math.round(LS.fee*100),model_total:+x.model_total,lean:+x.lean,kelly:LS.kelly,bankroll:LS.bank}).then(r=>{
+  order:'fill',price:pr,contracts:n,fee:Math.round(LS.fee*100),model_total:+x.model_total,lean:+x.lean,kelly:LS.kelly,bankroll:modBank()}).then(r=>{
   card.querySelector('[data-loglist]').innerHTML=logged('combined-net',id);row.querySelector('[data-plist]').innerHTML=logged('combined-net',id);row.querySelectorAll('[data-fp],[data-fn],[data-ftc]').forEach(i=>i.value='');
   msg.textContent=r.saved?'Saved to Logs/mod/combined-net.json':'Saved in this browser. Connect your Logs folder (profile button) or use ↓ to download the file.'})}
 // pregame cards for one date: the listed Mod Recommended Bets with that date, matched to that day's scoreboard by team code
@@ -529,7 +532,7 @@ function logPre(el,id){const b=allBets().find(b=>b.id===id);
 function logQP(btn){const x=QPREG[btn.dataset.qplog];if(!x)return;const{s,g}=x,z=size(s.mp,s.price);if(!z.n)return;btn.disabled=true;
  MODLOG.add('quarter-pace',{ref:btn.dataset.qplog,date:today(),game:(g.a.abbr||GL.name(g.a,'nba'))+' @ '+(g.h.abbr||GL.name(g.h,'nba')),game_id:g.id,strategy:'Quarter Pace',hypothesis:STAGE[s.stage]+' check',
   stage:s.stage,side:s.side,line:s.live,order:'take ask',price:Math.round(s.price*1000)/10,contracts:z.n,fee:Math.round(LS.fee*100),model_pct:Math.round(s.mp*1000)/10,
-  fair_total:s.fair,closing_total:s.closing,edge_pts:Math.round(s.edge*10)/10,kelly:LS.kelly,bankroll:LS.bank}).finally(()=>RERENDER&&RERENDER())}
+  fair_total:s.fair,closing_total:s.closing,edge_pts:Math.round(s.edge*10)/10,kelly:LS.kelly,bankroll:modBank()}).finally(()=>RERENDER&&RERENDER())}
 // re-rendering every 20 s would wipe a price being typed: skip while a price box has focus
 let SKIPPED=false;
 const typing=el=>SKIPPED=!!(el&&el.contains(document.activeElement)&&document.activeElement.matches('input[data-q],input[data-l],input[data-bb],input[data-mod-date],input[data-fp],input[data-fn],input[data-lml],input[data-ftc]'));

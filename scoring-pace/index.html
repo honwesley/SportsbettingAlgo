@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NBA Scoring Pace · Sports Algo Building Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/building.css?v=20261215c">
+<style>
+/* NBA scoring pace (Wesley 2026-12-17), in points per minute. Series colors: the validated default categorical slots 1-5, dark steps by
+   default (the site is dark) and the light steps under data-mode=light. */
+.sp{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b}
+:root[data-mode=light] .sp{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac}
+.sp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}@media(max-width:900px){.sp-grid{grid-template-columns:1fr}}
+.sp-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px 10px;min-width:0;position:relative}
+.sp-card.wide{grid-column:1/-1}
+.sp-card h2{margin:0;font:700 20px/1.2 var(--font-num);color:var(--ink)}
+.sp-card p.s{margin:3px 0 8px;font-size:12.5px;color:var(--mute)}
+.sp-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 4px;font:600 12px var(--font-text);color:var(--ink)}
+.sp-leg span{display:inline-flex;align-items:center;gap:6px}.sp-leg i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.sp svg{width:100%;height:auto;display:block;overflow:visible}
+.sp svg text{font:500 11px var(--font-text);fill:var(--mute)}
+.sp svg text.v{font:700 11px var(--font-num);fill:var(--ink)}
+.sp svg .grid{stroke:var(--line);stroke-width:1}
+.sp svg .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sp svg .ch{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+.sp svg.hov .ch{opacity:.8}
+.sp-tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:500 12px/1.45 var(--font-text);color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transition:opacity .08s;white-space:nowrap;z-index:2}
+.sp-tip.on{opacity:1}.sp-tip b{font-family:var(--font-num)}.sp-tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.sp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.sp th{padding:7px 6px;text-align:right;font:600 10.5px/1.2 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+.sp td{padding:6px;border-bottom:1px solid var(--line);text-align:right;color:var(--ink)}.sp td:first-child,.sp th:first-child{text-align:left}
+.sp tr.part td{color:var(--mute)}
+.sp details summary{cursor:pointer;font:700 13px var(--font-text);color:var(--mute);padding:4px 0 10px}
+</style></head>
+<body class="home sa-building">
+<header class="top" id="top">
+  <a class="brand" href="../index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
+  <div class="hnav"><a class="mlink" href="../information.html">← Information</a><a class="mlink" href="../index.html">Home</a></div>
+</header>
+<main class="bs-page sp">
+<div class="bs-head">
+<p class="bs-eyebrow">Building Site · Information · Mod only</p>
+<h1>NBA scoring pace</h1>
+<p class="bs-sub" id="spSub"></p>
+</div>
+<div class="sp-grid">
+ <section class="sp-card wide"><h2>Points per minute, by period</h2><p class="s">Both teams combined. A quarter is 12 minutes, an overtime period 5.</p><div class="sp-leg" id="legQ"></div><div id="chQ"></div></section>
+ <section class="sp-card"><h2>First half vs second half</h2><p class="s">Points per minute, Q1 + Q2 vs Q3 + Q4 (24 minutes each).</p><div class="sp-leg" id="legH"></div><div id="chH"></div></section>
+ <section class="sp-card"><h2>How often games go to overtime</h2><p class="s">Share of regular-season games that went to OT. OT games under each bar.</p><div id="chO"></div></section>
+ <section class="sp-card wide"><details><summary>Table view</summary><div id="tbl"></div></details></section>
+</div>
+</main>
+<script src="data.js"></script>
+<script>
+(()=>{const D=SCORING_PACE.seasons,last=D[D.length-1],partial=last.games<1000;
+const lab=(s,narrow)=>(narrow?s.label.slice(2):s.label)+(s===last&&partial?'*':''); // narrow: "16-17"
+document.getElementById('spSub').innerHTML=`Regular season, ${D[0].label} to ${last.label}${partial?` (* ${last.label} so far: ${last.games} games)`:''}. From the box scores in <code>model/intra-game/quarters.csv</code> and <code>data/clean/nba/games.csv</code>; rebuild with <code>node tools/scoring-pace.js</code>.`;
+const css=v=>getComputedStyle(document.querySelector('.sp')).getPropertyValue(v).trim();
+const NS='http://www.w3.org/2000/svg',el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+function legend(id,S){document.getElementById(id).innerHTML=S.map(s=>`<span><i style="background:var(${s.c})"></i>${s.name}</span>`).join('')}
+function tipBox(card){let t=card.querySelector('.sp-tip');if(!t){t=document.createElement('div');t.className='sp-tip';card.appendChild(t)}return t}
+// line chart: one y axis, recessive grid, 2px lines, end labels nudged apart, crosshair + tooltip per season
+function lines(id,S,o={}){const host=document.getElementById(id);host.innerHTML='';const W=Math.max(320,host.clientWidth||1000),H=o.h||300,m={l:44,r:76,t:12,b:26},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ const vals=S.flatMap(s=>D.map(s.f)).filter(v=>v!=null),mn=Math.min(...vals),mx=Math.max(...vals),sp0=mx-mn,step=sp0>12?4:sp0>5?2:sp0>2?.5:sp0>.8?.2:.1,lo=Math.floor(mn/step)*step,hi=Math.ceil(mx/step)*step,dg=o.d??1,X=i=>m.l+i*iw/(D.length-1),Y=v=>m.t+(hi-v)/(hi-lo)*ih;
+ const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':o.aria||''},host);
+ for(let k=0;lo+k*step<=hi+1e-9;k++){const v=lo+k*step;el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),class:'grid'},svg);el('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'},svg).textContent=v.toFixed(step<1?1:0)}
+ D.forEach((s,i)=>{el('text',{x:X(i),y:H-6,'text-anchor':'middle'},svg).textContent=lab(s,iw/D.length<64)});
+ for(const s of S)el('path',{d:D.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(s.f(x)).toFixed(1)}`).join(''),class:'ln',stroke:`var(${s.c})`},svg);
+ // end labels: series name + last value, pushed apart so they never collide
+ const E=S.map(s=>({s,y:Y(s.f(last))})).sort((a,b)=>a.y-b.y);for(let i=1;i<E.length;i++)if(E[i].y-E[i-1].y<14)E[i].y=E[i-1].y+14;
+ for(const e of E){el('circle',{cx:X(D.length-1),cy:Y(e.s.f(last)),r:3.5,fill:`var(${e.s.c})`,stroke:css('--panel')||'#000','stroke-width':2},svg);el('text',{x:W-m.r+8,y:e.y+4,class:'v'},svg).textContent=`${e.s.short||e.s.name} ${e.s.f(last).toFixed(dg)}`}
+ const ch=el('line',{x1:0,x2:0,y1:m.t,y2:m.t+ih,class:'ch'},svg),dots=S.map(s=>el('circle',{r:4,fill:`var(${s.c})`,stroke:css('--panel')||'#000','stroke-width':2,opacity:0},svg));
+ const card=host.closest('.sp-card'),tip=tipBox(card);
+ const move=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(D.length-1,Math.round((x-m.l)/iw*(D.length-1)))),d=D[i];
+  svg.classList.add('hov');ch.setAttribute('x1',X(i));ch.setAttribute('x2',X(i));S.forEach((s,j)=>{dots[j].setAttribute('cx',X(i));dots[j].setAttribute('cy',Y(s.f(d)));dots[j].setAttribute('opacity',1)});
+  tip.innerHTML=`<div style="font-weight:700;margin-bottom:2px">${d.label}${d===last&&partial?' (so far)':''} · ${d.games.toLocaleString()} games</div>`+[...S].sort((a,b)=>b.f(d)-a.f(d)).map(s=>`<div><i style="background:var(${s.c})"></i>${s.name} <b>${s.f(d).toFixed(dg)}</b>${o.unit||''}</div>`).join('');
+  tip.classList.add('on');const cr=card.getBoundingClientRect(),px=r.left-cr.left+X(i)/W*r.width;tip.style.left=Math.min(cr.width-tip.offsetWidth-8,Math.max(8,px+12))+'px';tip.style.top=(r.top-cr.top+10)+'px'};
+ const out=()=>{svg.classList.remove('hov');dots.forEach(d=>d.setAttribute('opacity',0));tip.classList.remove('on')};
+ svg.addEventListener('pointermove',move);svg.addEventListener('pointerleave',out)}
+const Q=[...[1,2,3,4].map((n,i)=>({name:n===4?'Q4 (last)':'Q'+n,short:'Q'+n,c:'--s'+n,f:d=>d.pm.q[i]})),{name:'Overtime',short:'OT',c:'--s5',f:d=>d.pm.ot}];legend('legQ',Q);
+const HS=[{name:'First half',short:'1st',c:'--s1',f:d=>d.pm.h1},{name:'Second half',short:'2nd',c:'--s2',f:d=>d.pm.h2}];legend('legH',HS);
+// overtime: bars from zero, 4px rounded tops, a 2px gap between bars, value on hover
+function otChart(){const host=document.getElementById('chO');host.innerHTML='';const W=Math.max(320,host.clientWidth||1000),H=280,m={l:44,r:12,t:12,b:44},iw=W-m.l-m.r,ih=H-m.t-m.b,hi=Math.ceil(Math.max(...D.map(d=>d.otPct))/2)*2,Y=v=>m.t+(hi-v)/hi*ih,bw=iw/D.length;
+ const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Average overtime points per overtime game by season'},host);
+ for(let v=0;v<=hi;v+=2){el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),class:'grid'},svg);el('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'},svg).textContent=v+'%'}
+ const card=host.closest('.sp-card'),tip=tipBox(card);
+ D.forEach((d,i)=>{const x=m.l+i*bw+1,w=bw-2-bw*.3,x0=x+bw*.15,h=ih*d.otPct/hi,y=Y(d.otPct),r=Math.min(4,w/2,h);
+  el('path',{d:`M${x0} ${Y(0)}V${y+r}Q${x0} ${y} ${x0+r} ${y}H${x0+w-r}Q${x0+w} ${y} ${x0+w} ${y+r}V${Y(0)}Z`,fill:'var(--s1)',opacity:d===last&&partial?.55:1},svg);
+  el('text',{x:x0+w/2,y:H-24,'text-anchor':'middle'},svg).textContent=lab(d,bw<64);el('text',{x:x0+w/2,y:H-8,'text-anchor':'middle'},svg).textContent=d.otGames;
+  const hit=el('rect',{x:m.l+i*bw,y:m.t,width:bw,height:ih,fill:'transparent'},svg);
+  hit.addEventListener('pointerenter',()=>{tip.innerHTML=`<div style="font-weight:700;margin-bottom:2px">${d.label}${d===last&&partial?' (so far)':''}</div><div>Went to OT <b>${d.otGames}</b> of ${d.games.toLocaleString()} (<b>${d.otPct}%</b>)</div><div>${d.otPeriods} OT periods · <b>${d.pm.ot??'—'}</b> pts/min in OT</div>`;tip.classList.add('on');
+   const r=svg.getBoundingClientRect(),cr=card.getBoundingClientRect(),px=r.left-cr.left+(x0+w)/W*r.width;tip.style.left=Math.min(cr.width-tip.offsetWidth-8,px+8)+'px';tip.style.top=(r.top-cr.top+10)+'px'});
+  hit.addEventListener('pointerleave',()=>tip.classList.remove('on'))});
+ el('text',{x:m.l-38,y:H-8},svg).textContent='games'}
+function drawAll(){lines('chQ',Q,{h:340,d:2,unit:' /min',aria:'Points per minute in each quarter and overtime by season'});lines('chH',HS,{h:280,d:2,unit:' /min',aria:'Points per minute in the first and second half by season'});otChart()}
+drawAll();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawAll,150)});
+// table view
+document.getElementById('tbl').innerHTML=`<table><thead><tr><th>Season</th><th>Games</th><th>Q1 /min</th><th>Q2 /min</th><th>Q3 /min</th><th>Q4 /min</th><th>OT /min</th><th>1st half /min</th><th>2nd half /min</th><th>Q1–Q4 pts</th><th>OT games</th><th>Final total</th></tr></thead><tbody>${D.map(d=>`<tr class="${d===last&&partial?'part':''}"><td>${lab(d)}</td><td>${d.games.toLocaleString()}</td>${d.pm.q.map(v=>`<td>${v.toFixed(2)}</td>`).join('')}<td>${d.pm.ot!=null?d.pm.ot.toFixed(2):'—'}</td><td>${d.pm.h1.toFixed(2)}</td><td>${d.pm.h2.toFixed(2)}</td><td>${d.q.map(v=>v.toFixed(1)).join(' / ')}</td><td>${d.otGames} (${d.otPct}%)</td><td>${d.final.toFixed(1)}</td></tr>`).join('')}</tbody></table>`;
+})();
+</script>
+<script src="../js/core/premium.js"></script><script src="../js/shared/building-menu.js"></script>
+</body></html>
