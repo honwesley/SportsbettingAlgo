@@ -39,8 +39,8 @@ function qpCalls(day,dir=QPDIR){const rows=lines(path.join(dir,day+'.jsonl')),fi
    strategy:'Quarter Pace',track:true,pre:false,fin:fin.get(String(r.gid))||null});
   // after Q3 is staked (Wesley 2026-12-17). The win chance is the price paid plus Q3EDGE: the median edge over the price
   // across the Kalshi backtest's after-Q3 variants (model/intra-game/results/kalshi-backtest.md), not the watcher's own number
-  if(r.stage==='endQ3'){const c=out[out.length-1],pr=Math.round(pct*100)/100;c.track=false;c.prob=Math.round((pr+.02+Q3EDGE)*1e4)/1e4;
-   c.notes+=` · real-price edge +${Q3EDGE*100} pts over the price (Kalshi backtest, after Q3)`}}
+  if(r.stage==='endQ3'){const c=out[out.length-1],pr=Math.round(pct*100)/100;c.track=false;c.kelly=.125;c.prob=Math.round((pr+.02+Q3EDGE)*1e4)/1e4;
+   c.notes+=` · real-price edge +${Q3EDGE*100} pts over the price (Kalshi backtest, after Q3) · ⅛ Kelly`}}
  // Q3 blowout Under (Wesley 2026-12-17): its own signal, kept apart from Quarter Pace (ids qpb-…). No win chance, so a flat
  // 2% stake; a stale line is no bet
  for(const r of rows){const q=r.type==='break'&&r.signal_q3_blowout;if(!q||q.stale_line)continue;const L=+q.line,pct=+q.price_pct/100;if(!isFinite(L)||!(pct>0&&pct<1))continue;
@@ -86,7 +86,7 @@ function add(PB,BT,calls,fee=.02,list=PB.load()){const have=new Set(list.map(b=>
   const price=Math.round(r4(c.price)*100)/100,cost=r4(price+(c.fee!=null?c.fee:fee)),rule={m:'tot',p:c.side,L:c.L,ex:'push'};
   const b={id:c.id,at:c.at,mod:c.at,sp:'nba',gid:c.gid,gt:c.gt||null,away:c.away,home:c.home,label:`${c.side==='o'?'Over':'Under'} ${c.L}`,rule,listed:price,cost,
    mp:isFinite(c.prob)?r4(c.prob):NaN,fair:null,edge:isFinite(c.prob)?r4(c.prob-cost):NaN,power:null,stake:0,mdl:true,src:'paper',mode:'book',ct:null,state:c.state,pre:!!c.pre,notes:c.notes};
-  if(c.stakePct!=null){const D=PB.day(c.day,list);b.stake=Math.round(Math.min(D.cash,Math.max(0,D.bank*c.stakePct/100))*100)/100}else b.stake=stakeOf(PB,list,c.day,c.prob,cost);// whole contracts only (Wesley 2026-12-17): the stake is what that many cost; none at that stake: no bet
+  if(c.stakePct!=null){const D=PB.day(c.day,list);b.stake=Math.round(Math.min(D.cash,Math.max(0,D.bank*c.stakePct/100))*100)/100}else b.stake=Math.round(stakeOf(PB,list,c.day,c.prob,cost)*(c.kelly!=null?c.kelly/PB.KF:1)*100)/100;// c.kelly: a smaller Kelly share (after Q3: ⅛)// whole contracts only (Wesley 2026-12-17): the stake is what that many cost; none at that stake: no bet
   if(c.track){b.stake=0;b.qty=0;b.notes+=' · tracked at $0: no real-line edge yet'}
   else{const q=Math.floor(b.stake/cost+1e-9);if(q<1)continue;b.qty=q;b.stake=Math.round(q*cost*100)/100}
   list.unshift(b);have.add(b.id);n++;
@@ -111,7 +111,7 @@ const ANALYSTS=[
  {letter:'A',name:'Line Move',key:'Pregame. Takes the side the total should move from the opener (1.5+ points). Real lines: 53.5% (n=655).'},
  {letter:'B',name:'Strength of Teams',key:'Pregame. Tier matchups by record, incl. the straddle and inside combos. Real lines: 53.1% (n=2,225).'},
  {letter:'C',name:'Q3 Blowout Under',key:'Live, end of Q3. A 20+ blowout with a slow Q3: the Under. Real Kalshi prices: 9-11, ROI -18%. Tracked at $0.'},
- {letter:'D',name:'Reset-Line Gap',key:'Quarter Pace. After Q3: staked on a +2.5 pt real-price edge (not proven). Q1, halftime: tracked at $0.'}];
+ {letter:'D',name:'Reset-Line Gap',key:'Quarter Pace. After Q3: 1/8 Kelly on a +2.5 pt real-price edge (not proven). Q1, halftime: tracked at $0.'}];
 const OFFDESK={name:'Combined Net',key:'Not an analyst: backs picks at 52.4% (n=2,845), under the 0.5 bar.'};
 // a model name as an analyst: "A · Line Move"; Combined Net by name; Muse's listed combos are Strength of Teams
 const analystOfModel=m=>{if(m==='Combined Net')return'Combined Net';const a=ANALYSTS.find(x=>x.name===m||(m==='Quarter Pace'&&x.letter==='D'))||(/Line Move/.test(m)?ANALYSTS[0]:ANALYSTS[1]);return`${a.letter} · ${a.name}`};

@@ -15,7 +15,7 @@ w('2026-12-16.jsonl',[
  {type:'break',date:'2026-12-16',gid:'3',game:'Old @ Row',stage:'endQ3',at:'2026-12-17T01:45:00Z',live_total:220.5,over_pct:52.6,under_pct:49,over_prob:.9,verdict:'OVER PAPER'},
  {type:'final',gid:'1',game:'Warriors @ Pacers',away_score:110,home_score:125,total:235}]);
 const q=MP.qpCalls('2026-12-16',dir);assert.strictEqual(q.length,2,'two paper calls, the PASS and the repeat left out');
-assert.deepStrictEqual([q[0].id,q[0].side,q[0].L,q[0].price],['qp-nba-1-endQ3-u','u',227.5,.535]);assert.ok(Math.abs(q[0].prob-(.54+.02+MP.Q3EDGE))<1e-9,'after Q3: the price paid plus the real-price edge');assert.strictEqual(q[0].track,false,'after Q3 is staked');assert.deepStrictEqual(q[0].fin,{as:110,hs:125});
+assert.deepStrictEqual([q[0].id,q[0].side,q[0].L,q[0].price],['qp-nba-1-endQ3-u','u',227.5,.535]);assert.ok(Math.abs(q[0].prob-(.54+.02+MP.Q3EDGE))<1e-9,'after Q3: the price paid plus the real-price edge');assert.strictEqual(q[0].track,false,'after Q3 is staked');assert.strictEqual(q[0].kelly,.125,'at ⅛ Kelly');assert.deepStrictEqual(q[0].fin,{as:110,hs:125});
 P.save([]);assert.strictEqual(MP.add(P,B,q,.02),2);assert.strictEqual(MP.add(P,B,q,.02),0,'a second pass adds nothing');
 const L=P.load(),u=L.find(b=>b.id==='qp-nba-1-endQ3-u'),o=L.find(b=>b.id==='qp-nba-2-endQ3-o');
 assert.strictEqual(u.label,'Under 227.5');assert.strictEqual(u.listed,.54,'whole cents');assert.strictEqual(u.cost,.56);assert.strictEqual(u.res,'loss','235 is over 227.5');assert.ok(u.stake>0&&Number.isInteger(u.qty)&&Math.abs(u.stake-u.qty*u.cost)<1e-9,'after Q3: staked, whole contracts');assert.ok(/real-price edge/.test(u.notes)&&MP.modPick(u),'not mistaken for an old uncalibrated call');

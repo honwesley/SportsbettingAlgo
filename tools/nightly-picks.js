@@ -70,7 +70,7 @@ function pdfDoc(day,yd,G,price,results){const{PDF}=require('./pdf-lite.js'),d=ne
  p.text(40,y+20,'Price: the take-ask cap where the analyst has one, else DraftKings\' no-vig price ("DK"). Stake: at that price plus the 2¢ fee. Check the live ask on Mod picks.',{size:8,color:SUB,max:532});
  // page 2: yesterday's Mod paper results
  p=d.page();const R=results,K=R.filter(b=>+b.stake>0),T=R.length-K.length,w=K.filter(b=>b.res==='win').length,l=K.filter(b=>b.res==='loss').length,pu=K.filter(b=>b.res==='push').length,open=K.filter(b=>!b.res).length,pnl=R.reduce((s,b)=>s+(+b.pnl||0),0),staked=R.reduce((s,b)=>s+(+b.stake||0),0);
- head(p,`Yesterday · ${dayName(yd)}`,`Mod paper results · ¼ Kelly from ${money(BK).replace('.00','')} on real-line edges · ${w}-${l}${pu?'-'+pu:''}${open?` · ${open} open`:''} · ${pnl>=0?'+':''}${money(pnl)} on ${money(staked)} staked${T?` · ${T} tracked at $0`:''}`);
+ head(p,`Yesterday · ${dayName(yd)}`,`Mod paper results · ¼ Kelly from ${money(BK).replace('.00','')} (after Q3: 1/8) on real-line edges · ${w}-${l}${pu?'-'+pu:''}${open?` · ${open} open`:''} · ${pnl>=0?'+':''}${money(pnl)} on ${money(staked)} staked${T?` · ${T} tracked at $0`:''}`);
  // a ladder (one Quarter Pace call over several strikes) reads as one call, then its legs
  const col=b=>b.res==='win'?'#14804a':b.res==='loss'?'#c62a47':SUB,cap=r=>r?r[0].toUpperCase()+r.slice(1):'Open';
  const rows=[],done=new Set();
