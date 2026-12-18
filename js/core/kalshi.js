@@ -67,6 +67,14 @@ async function locate(sp,g){for(const kind of['GAME','SPREAD']){const s=series(s
 async function fetchAll(sp,ev){const t=k=>series(sp,k)+'-'+ev.tail;
  const[game,spread,total]=await Promise.all([get(url.event(t('GAME'))),get(url.event(t('SPREAD'))).catch(()=>[]),get(url.event(t('TOTAL'))).catch(()=>[])]);
  return{game,spread,total}}
+// every open total strike for each game (Wesley 2026-12-18: totals show and bet only at the game's Kalshi strikes).
+// Two requests for the whole slate (the winner series to find each game's event, the total series for the strikes).
+// games: [{id, t|date, h, a}] -> Map(game id -> strikes, low to high). A game Kalshi hasn't listed is left out.
+async function totalLadders(sp,games){const out=new Map(),S=series(sp,'TOTAL');if(!S||!(games||[]).length)return out;
+ const[gm,tot]=await Promise.all([get(url.series(series(sp,'GAME'))),get(url.series(S))]),by=new Map();
+ for(const m of tot){const k=num(m.floor_strike);if(!isFinite(k)||m.strike_type&&!/greater/.test(m.strike_type)||!m.event_ticker)continue;if(!by.has(m.event_ticker))by.set(m.event_ticker,[]);by.get(m.event_ticker).push(k)}
+ for(const g of games){const ev=findEvent(gm,{date:g.date||g.t,h:g.h,a:g.a}),L=ev&&by.get(S+'-'+ev.tail);if(L&&L.length)out.set(String(g.id),[...new Set(L)].sort((a,b)=>a-b))}
+ return out}
 const link=(sp,ev)=>ev?`https://kalshi.com/events/${series(sp,'GAME')}-${ev.tail}`:'';
-return{quote,API,series,dateCode,norm,code,tname,score,findEvent,prices,choose,build,locate,fetchAll,link,url}})();
+return{totalLadders,quote,API,series,dateCode,norm,code,tname,score,findEvent,prices,choose,build,locate,fetchAll,link,url}})();
 if(typeof module!=='undefined')module.exports={KX};

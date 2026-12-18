@@ -10,6 +10,15 @@ const PATH={nba:'basketball/nba/scoreboard?',nfl:'football/nfl/scoreboard?',nhl:
 const PROS=['nba','nfl','nhl','mlb'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const x=parseFloat(String(v??'').replace('−','-').replace(/^\+/,''));return isFinite(x)?x:NaN};
+// NBA totals trade only at Kalshi strikes (Wesley 2026-12-18): even + .5 (218.5, 220.5), or the game's own ladder when given.
+// With a side, the harder strike (Over 219.5 -> 220.5, Under 219.5 -> 218.5); with none, [below, above] ([x] if x is one).
+// Same function as strikeOf in tools/mod-paper.js.
+function strikeOf(x,side,ladder){x=+x;if(!isFinite(x))return NaN;const L=(ladder||[]).map(Number).filter(isFinite).sort((a,b)=>a-b);
+ const up=L.length?L.find(s=>s>=x-1e-9):Math.ceil((x-.5)/2-1e-9)*2+.5,dn=L.length?[...L].reverse().find(s=>s<=x+1e-9):Math.floor((x-.5)/2+1e-9)*2+.5;
+ if(/^o/i.test(side||''))return up!=null?up:NaN;if(/^u/i.test(side||''))return dn!=null?dn:NaN;return up===dn?[up]:[dn,up].filter(v=>v!=null)}
+// an NBA total as it can be bought: "222.5", or "218.5/220.5" when the sportsbook line sits between two strikes
+// (the game's Kalshi ladder when given, js/core/kalshi.js totalLadders; even + .5 until Kalshi lists the game)
+const totTxt=(x,d=1,ladder)=>{const v=strikeOf(x,null,ladder);return Array.isArray(v)&&v.length?v.map(y=>y.toFixed(d)).join('/'):'—'};
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const today=()=>typeof ptKey==='function'?ptKey(Date.now()):ymd(new Date());
 const shiftDay=(s,n)=>typeof ptShift==='function'?ptShift(s,n):(([y,m,d])=>ymd(new Date(y,m-1,d+n)))(s.split('-').map(Number));
@@ -197,7 +206,9 @@ function card(g,sp,opt={}){if(sp==='mma')return cardMMA(g,opt);
  // spread and total text for a set of odds
  const lines=(x,full)=>{const b=[],sh=num(x.spH);
   if(isFinite(sh)){const fav=sh<0?g.h:sh>0?g.a:null,ln=Math.abs(sh),pr=amTxt(sh<0?x.spHo:x.spAo);b.push(fav?`<span>Spread <b>${esc(fav.abbr||name(fav,sp))} −${ln}</b>${pr&&full?` (${esc(pr)})`:''}</span>`:`<span>Spread <b>pick</b></span>`)}
-  if(isFinite(num(x.tot)))b.push(`<span>Total <b>${esc(String(num(x.tot)))}</b>${amTxt(x.ov)&&full?` (o ${esc(amTxt(x.ov))} / u ${esc(amTxt(x.un))})`:''}</span>`);return b};
+  // NBA: only Kalshi strikes (a sportsbook 219.5 shows as 218.5/220.5, without the book's prices, which are for 219.5)
+  if(isFinite(num(x.tot))){const nba=sp==='nba',T=nba?totTxt(num(x.tot)):String(num(x.tot)),own=!nba||strikeOf(num(x.tot)).length===1;
+   b.push(`<span>Total <b>${esc(T)}</b>${own&&amTxt(x.ov)&&full?` (o ${esc(amTxt(x.ov))} / u ${esc(amTxt(x.un))})`:''}</span>`)}return b};
  const rows=[];const J=b=>b.join('<span aria-hidden="true">·</span>');
  if(live&&lv){rows.push(`<div class="gm-l gm-live"><span class="pre lv">Live</span>${J(lines(lv,true))||'<span>No live spread or total</span>'}<span class="src">${esc(lv.prov||'DraftKings live')}</span></div>`)}
  const pb=[];
@@ -394,5 +405,5 @@ function parseOdds(j){const out={live:null,pre:null};const s=v=>v==null||v===''?
   if(/live/i.test(name)){if(!out.live)out.live=o}else if(!out.pre)out.pre=o}
  return out}
 async function odds(sp,id,signal){if(!CORE[sp])return null;const r=await fetch(`https://sports.core.api.espn.com/v2/sports/${CORE[sp]}/events/${id}/competitions/${id}/odds`,{cache:'no-store',signal});if(!r.ok)throw new Error('HTTP '+r.status);return parseOdds(await r.json())}
-return{bbSit,STF,seasonNow,seasonLabel,pastSeason,teamUrl,parseSchedule,teamSchedule,allTeams,mmaLive,MMA_LG,parseMMA,mmaHow,mmaOdds,fetchMMA,mmaFight,kxFights,kxMatch,mmaKalshi,mmaLinks,mmaCode,openBet,rhLink,pmusLink,special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
+return{strikeOf,totTxt,bbSit,STF,seasonNow,seasonLabel,pastSeason,teamUrl,parseSchedule,teamSchedule,allTeams,mmaLive,MMA_LG,parseMMA,mmaHow,mmaOdds,fetchMMA,mmaFight,kxFights,kxMatch,mmaKalshi,mmaLinks,mmaCode,openBet,rhLink,pmusLink,special,evTag,evIcon,gotd,GOTD_IC,apRanks,recOf,followed,isFollowed,toggleFollow,wireFollow,parseStandingsFull,standingsFull,polyLink,kalshiLink,betLinks,etDay,phase,parseOdds,odds,status,fmtP,parseStandings,standings,SUMMARY,LEAGUES,NAME,PROS,esc,num,ymd,today,shiftDay,dayLabel,amP,amTxt,parse,name,sub,colors,teamHex,tm,fetchDay,srcText,offline,card,matches,sendToLab,takePending}})();
 if(typeof module!=='undefined')module.exports={GL};

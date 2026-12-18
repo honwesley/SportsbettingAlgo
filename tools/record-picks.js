@@ -41,7 +41,7 @@ const ARCHIVE=!process.argv.includes('--no-game-archive'),GA=require('./game-arc
 function boot(){if(global.__saBooted)return;
  if(typeof fetch!=='function'){console.error('This needs Node 18 or newer (it uses fetch). Check with: node -v');process.exit(1)}
  const mem={};global.localStorage={getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}};
- for(const f of['js/shared/tz.js','js/core/model.js','js/data/teamdata.js','js/data/teams.js','js/core/loader.js','js/core/live.js','js/core/bets.js','js/core/scan.js','js/core/paper.js'])
+ for(const f of['js/shared/tz.js','js/core/model.js','js/data/teamdata.js','js/data/teams.js','js/core/loader.js','js/core/live.js','js/core/bets.js','js/core/scan.js','js/core/paper.js','js/core/kalshi.js'])
   vm.runInThisContext(fs.readFileSync(path.join(ROOT,f),'utf8'),{filename:f});
  global.__saBooted=true}
 const G=n=>vm.runInThisContext(n); // the site's globals (GL, LV, BT, SCAN, PB, ptKey…)
@@ -167,8 +167,12 @@ async function cycle(alerts){const GL=G('GL'),LV=G('LV'),SCAN=G('SCAN'),PB=G('PB
    sig=MS.signals({day,games:games.nba||[],rows,lineMove:MS.readLineMove(),combinedNet:MS.readCombinedNet()})}catch(e){log('mod signals failed: '+e.message)}}
  // Mod account: tonight's Quarter Pace paper calls (yesterday's too, for games past midnight) and the pregame Mod signals
  if(MOD){try{const yd=new Date(Date.parse(day+'T12:00:00Z')-864e5).toISOString().slice(0,10);
-   const n=MP.add(PB,BT,[...MP.qpCalls(yd),...MP.qpCalls(day),...MP.signalCalls(day,sig.filter(x=>x.pick&&(games.nba||[]).some(g=>g.st==='pre'&&String(g.id)===String(x.pick.gid))))],isFinite(+S.fee)?+S.fee:.02);
-   if(n){added+=n;for(const b of PB.load().slice(0,n))log(`mod paper: ${b.away} @ ${b.home} ${b.label} · ${String(b.notes).split(' · ')[0]}`)}}catch(e){log('mod paper failed: '+e.message)}}
+   // totals only at each game's Kalshi strikes (Wesley 2026-12-18): tonight's ladders; an open pregame pick off its game's ladder is re-logged at the right strike
+   let lad=new Map();try{lad=await G('KX').totalLadders('nba',(games.nba||[]).filter(g=>g.st==='pre'))}catch(e){log('Kalshi strikes unavailable ('+e.message+'): even + .5 for now')}
+   const L0=PB.load(),off=L0.filter(b=>MP.offLadder(b,lad));if(off.length)PB.save(L0.filter(b=>!off.includes(b)));
+   const n=MP.add(PB,BT,[...MP.qpCalls(yd),...MP.qpCalls(day),...MP.signalCalls(day,sig.filter(x=>x.pick&&(games.nba||[]).some(g=>g.st==='pre'&&String(g.id)===String(x.pick.gid))),undefined,undefined,lad)],isFinite(+S.fee)?+S.fee:.02);
+   if(n){added+=n;for(const b of PB.load().slice(0,n))log(`mod paper: ${b.away} @ ${b.home} ${b.label} · ${String(b.notes).split(' · ')[0]}`)}
+   if(off.length){const cur=PB.load();for(const o of off){const nb=cur.find(b=>b.id===o.id);if(nb){nb.rev=(o.rev||0)+1;log(`mod paper: ${o.away} @ ${o.home} ${o.label} moved to ${nb.label} (Kalshi strikes)`)}else cur.push(o)}PB.save(cur)}}catch(e){log('mod paper failed: '+e.message)}}
  if(JSON.stringify(PB.load())!==before){
   // the browser may have saved in the meantime: merge once more just before writing
   const again=readFile();const L=PB.mergePaper(again.bets,PB.load());writeFile(MOD?L.filter(MP.modPick):L,again.settings||F.settings||null,again.follow||F.follow||null,again.teams||F.teams||null,again.reset_at||F.reset_at||(MOD?MP.RESET:null))}

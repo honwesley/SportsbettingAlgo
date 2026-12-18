@@ -1,7 +1,8 @@
 // Live Picks "Mod picks" view (js/pages/picks-mod.js): mod-only, Quarter Pace at breaks, listed pregame Mod bets.
 const assert=require('assert');
 const mem={};global.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=String(v)}};
-global.GL={today:()=>'2026-12-16',shiftDay:(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10),fetchDay:()=>new Promise(()=>{}),name:t=>t.abbr,status:()=>'Halftime',
+const MPS=require('../tools/mod-paper.js');
+global.GL={strikeOf:MPS.strikeOf,totTxt:(x,d=1,l)=>{const v=MPS.strikeOf(x,null,l);return Array.isArray(v)&&v.length?v.map(y=>y.toFixed(d)).join('/'):'—'},today:()=>'2026-12-16',shiftDay:(d,n)=>new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10),fetchDay:()=>new Promise(()=>{}),name:t=>t.abbr,status:()=>'Halftime',
  amP:v=>{const x=+v;return !isFinite(x)||!x?NaN:x<0?-x/(-x+100):100/(x+100)}};
 global.QuarterPace=require('../js/core/quarter-pace.js');
 global.ModRecommendedBets=require('../wesley-tests/mod-recommended-bets/model.js');

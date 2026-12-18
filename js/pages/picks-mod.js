@@ -84,7 +84,7 @@ const team=t=>esc(GL.name(t,'nba'))+cmk(t);
 const QPREG={};
 function snapRow(s,S,g){const k=g?g.id+':'+s.stage:'';if(g&&s.take)QPREG[k]={s,g};return `<div class="lpm-snap${s.take?' is-take':''}">
  <span class="lpm-st">${esc(STAGE[s.stage])}<small>${esc(s.score)}</small></span>
- <span class="lpm-bet"><b>${esc(s.side)} ${fx(s.live)}</b><small>fair ${fx(s.fair)} · close ${fx(s.closing)}</small></span>
+ <span class="lpm-bet"><b>${esc(s.side)} ${fx(GL.strikeOf(s.live,s.side,LD(g)))}</b><small>fair ${fx(s.fair)} · close ${GL.totTxt(s.closing,1,LD(g))}</small></span>
  <span><small>Edge</small><b class="${Math.abs(s.edge)>=s.th?'pos':''}">${sg(s.edge)} pts</b><i>needs ${s.th}</i></span>
  <span><small>Model</small><b>${pc(s.mp)}</b></span>
  <span><small>Price</small><b>${pc(s.price)}</b>${S.fee>0&&isFinite(s.price)?`<i>${pc(s.cost)} w/ fee</i>`:''}</span>
@@ -220,7 +220,7 @@ function dirTable(day,games){const M=SOT();if(!M)return'';const R=ranks();
   const r=s.row;return`<tr class="${s.priced?'pr':''}"><td><b>${esc(g.a.abbr)}${cmk(g.a)} @ ${esc(g.h.abbr)}${cmk(g.h)}</b></td>
   <td>${TIERNAME[s.h.tier]} <small>#${s.h.rank}</small> v ${TIERNAME[s.a.tier]} <small>#${s.a.rank}</small></td>
   <td><b class="lpm-dirv ${s.dir==='Over'?'ov':'un'}">${esc(s.dir)}</b></td><td>${sg2(s.shift)} pts</td>
-  <td>${isFinite(s.line)?fx(s.line)+' → '+fx(s.fair):'—'}</td><td>${isFinite(+r.over_rate)?(r.over_rate*100).toFixed(1)+'%':'—'}</td><td>${(+r.n||0).toLocaleString()}</td>
+  <td>${isFinite(s.line)?GL.totTxt(s.line,1,LD(s.g))+' → '+fx(s.fair):'—'}</td><td>${isFinite(+r.over_rate)?(r.over_rate*100).toFixed(1)+'%':'—'}</td><td>${(+r.n||0).toLocaleString()}</td>
   <td>${s.priced?`<span class="lpm-pr">Priced · ${esc(s.priced.side)} ${fx(s.priced.truePct)}%</span>`:'<span class="lpm-info">Direction only</span>'}</td></tr>`}).join('')}
  </tbody></table><p class="lpm-why">Direction = the historical average of actual − closing total for that home/away tier combo (2016–2026). Priced combos have a tested True % and get a card above; the rest are lean-only, for straddle / inside sizing. Tiers use today's standings.</p></div>`}
 // ---------- Line Move (line-move-picks.json, written by tools/line-move-picks.js) ----------
@@ -237,12 +237,12 @@ function lmSection(day){const J=lineMove();if(!J)return'<p class="lpm-empty">No 
  const card=x=>{const id=lmId(x,day),dir=x.direction==='over'?'Over':'Under',mv=+x.predicted_move;
   return `<article class="lpm-card lpm-pre lpm-lm${x.bet?' is-bet':''}${SEL&&SEL.id===id?' is-sel':''}" data-lm="${esc(id)}"${x.bet?` data-sel="lm|${esc(id)}"`:''}>
    <div class="lpm-ph"><div><b class="lpm-game">${gm(x.game)}</b><small>${esc(new Date(x.kickoff).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}))} PT · ${tipS('Line Move')}</small></div><b class="lpm-side">${esc(dir)}</b></div>
-   <div class="lpm-stats lpm-lmstats"><span><small>Opener</small><b>${fx(x.open_total)}</b></span><span><small>Now</small><b>${fx(x.now_total)}</b></span><span><small>Predicted move</small><b class="${mv>=0?'pos':'neg'}">${sg(mv,2)}</b></span><span><small>Target</small><b>${fx(+x.open_total+mv)}</b></span><span><small>Moved so far</small><b>${sg(+x.moved_so_far||0)}</b></span><span><small>Bet when</small><b>|move| ≥ ${fx(th.leg1||1.5)}</b></span></div>
+   <div class="lpm-stats lpm-lmstats"><span><small>Opener</small><b>${GL.totTxt(x.open_total,1,LD(x.gid||x.game))}</b></span><span><small>Now</small><b>${GL.totTxt(x.now_total,1,LD(x.gid||x.game))}</b></span><span><small>Predicted move</small><b class="${mv>=0?'pos':'neg'}">${sg(mv,2)}</b></span><span><small>Target</small><b>${fx(+x.open_total+mv)}</b></span><span><small>Moved so far</small><b>${sg(+x.moved_so_far||0)}</b></span><span><small>Bet when</small><b>|move| ≥ ${fx(th.leg1||1.5)}</b></span></div>
    <p class="lpm-why"><b>${esc(x.action||'')}</b></p>
    ${lmFactors(x)}</article>`};
  const bets=L.filter(x=>x.bet),rest=L.filter(x=>!x.bet);LMREG[day]=L;
  return `${bets.length?`<div class="lpm-grid">${bets.map(card).join('')}</div>`:'<p class="lpm-empty">No Line Move bets for this date (no predicted move reaches the threshold).</p>'}
-  ${rest.length?`<div class="lpm-dir lpm-lmrest"><table><thead><tr><th>Game</th><th>Opener</th><th>Now</th><th>Predicted move</th><th>Direction</th><th>Action</th></tr></thead><tbody>${rest.map(x=>`<tr><td><b>${gm(x.game)}</b></td><td>${fx(x.open_total)}</td><td>${fx(x.now_total)}</td><td>${sg(+x.predicted_move,2)}</td><td><b class="lpm-dirv ${x.direction==='over'?'ov':'un'}">${x.direction==='over'?'Over':'Under'}</b></td><td>${esc(x.action||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${rest.length?`<div class="lpm-dir lpm-lmrest"><table><thead><tr><th>Game</th><th>Opener</th><th>Now</th><th>Predicted move</th><th>Direction</th><th>Action</th></tr></thead><tbody>${rest.map(x=>`<tr><td><b>${gm(x.game)}</b></td><td>${GL.totTxt(x.open_total,1,LD(x.gid||x.game))}</td><td>${GL.totTxt(x.now_total,1,LD(x.gid||x.game))}</td><td>${sg(+x.predicted_move,2)}</td><td><b class="lpm-dirv ${x.direction==='over'?'ov':'un'}">${x.direction==='over'?'Over':'Under'}</b></td><td>${esc(x.action||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
   <p class="lpm-why">Generated ${J.generated?esc(new Date(J.generated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'—'} · paper only · rerun <code>node tools/line-move-picks.js</code> for fresh lines.</p>`}
 // which hypotheses push the predicted move: top 4 by size, the rest behind "all factors" (points add up to the predicted move)
 function lmFactors(x){const F=(Array.isArray(x.factors)?x.factors:[]).filter(f=>f&&isFinite(+f.points)).slice().sort((a,b)=>Math.abs(b.points)-Math.abs(a.points));if(!F.length)return'';
@@ -270,11 +270,11 @@ function cnSection(day){const J=combinedNet();if(!J)return'<p class="lpm-empty">
  const card=x=>{const id=cnId(x,day),ln=+x.lean;
   return `<article class="lpm-card lpm-pre lpm-lm lpm-cn${x.bet?' is-bet':''}${SEL&&SEL.id===id?' is-sel':''}" data-cn="${esc(id)}"${x.bet?` data-sel="cn|${esc(id)}"`:''}>
    <div class="lpm-ph"><div><b class="lpm-game">${gm(x.game)}</b><small>${esc(new Date(x.kickoff).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}))} PT · ${tipS('Combined Net')}${x.tiers?' · '+esc(x.tiers):''}</small></div><b class="lpm-side">${esc(side(x))} ${fx(x.total)}</b></div>
-   <div class="lpm-stats lpm-lmstats"><span><small>Line</small><b>${fx(x.total)}</b></span><span><small>Model total</small><b>${fx(x.model_total)}</b></span><span><small>Lean</small><b class="${ln>=0?'pos':'neg'}">${sg(ln,2)}</b></span><span><small>Home spread</small><b>${sg(+x.spread_home)}</b></span><span><small>Bet when</small><b>|lean| ≥ ${fx(th)}</b></span>${bt?`<span><small>Backtest</small><b>${(bt.win*100).toFixed(1)}% · n ${bt.n}</b></span>`:''}</div>
+   <div class="lpm-stats lpm-lmstats"><span><small>Line</small><b>${GL.totTxt(x.total,1,LD(x.gid||x.game))}</b></span><span><small>Model total</small><b>${fx(x.model_total)}</b></span><span><small>Lean</small><b class="${ln>=0?'pos':'neg'}">${sg(ln,2)}</b></span><span><small>Home spread</small><b>${sg(+x.spread_home)}</b></span><span><small>Bet when</small><b>|lean| ≥ ${fx(th)}</b></span>${bt?`<span><small>Backtest</small><b>${(bt.win*100).toFixed(1)}% · n ${bt.n}</b></span>`:''}</div>
    <p class="lpm-why"><b>${esc(x.action||'')}</b></p></article>`};
  const bets=L.filter(x=>x.bet),rest=L.filter(x=>!x.bet);CNREG[day]=L;
  return `${bets.length?`<div class="lpm-grid">${bets.map(card).join('')}</div>`:`<p class="lpm-empty">No Combined Net bets for this date (no lean reaches ${fx(th)} pts).</p>`}
-  ${rest.length?`<div class="lpm-dir lpm-lmrest"><table><thead><tr><th>Game</th><th>Line</th><th>Model total</th><th>Lean</th><th>Direction</th><th>Action</th></tr></thead><tbody>${rest.map(x=>`<tr><td><b>${gm(x.game)}</b></td><td>${fx(x.total)}</td><td>${fx(x.model_total)}</td><td>${sg(+x.lean,2)}</td><td><b class="lpm-dirv ${+x.lean>=0?'ov':'un'}">${+x.lean>=0?'Over':'Under'}</b></td><td>${esc(x.action||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${rest.length?`<div class="lpm-dir lpm-lmrest"><table><thead><tr><th>Game</th><th>Line</th><th>Model total</th><th>Lean</th><th>Direction</th><th>Action</th></tr></thead><tbody>${rest.map(x=>`<tr><td><b>${gm(x.game)}</b></td><td>${GL.totTxt(x.total,1,LD(x.gid||x.game))}</td><td>${fx(x.model_total)}</td><td>${sg(+x.lean,2)}</td><td><b class="lpm-dirv ${+x.lean>=0?'ov':'un'}">${+x.lean>=0?'Over':'Under'}</b></td><td>${esc(x.action||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
   <p class="lpm-why">Generated ${J.generated?esc(new Date(J.generated).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})):'—'} · paper only${bt?` · backtest at |lean| ≥ 2: ${(bt.win*100).toFixed(1)}% wins, ROI ${(bt.roi*100).toFixed(1)}% over ${bt.n} games`:''} · rerun <code>node tools/combined-net-picks.js</code> for fresh lines.</p>`}
 function logCN(el,id){let x=null,day='';for(const[d,L]of Object.entries(CNREG)){const f=L.find(y=>cnId(y,d)===id);if(f){x=f;day=d}}if(!x)return;
  const card=[...el.querySelectorAll('[data-cn]')].find(c=>c.dataset.cn===id),row=el.querySelector('[data-lpanel]'),msg=row.querySelector('.lpm-logmsg');
@@ -289,6 +289,13 @@ function logCN(el,id){let x=null,day='';for(const[d,L]of Object.entries(CNREG)){
 const TEAM_ALIAS={WAS:'WSH',GSW:'GS',NYK:'NY',SAS:'SA',NOP:'NO',UTAH:'UTA',PHO:'PHX',BRK:'BKN',CHO:'CHA'};
 const tc=c=>{c=String(c||'').trim().toUpperCase();return TEAM_ALIAS[c]||c};
 const gkey=(a,h)=>tc(a)+'@'+tc(h);
+// each game's Kalshi total strikes (Wesley 2026-12-18): every total here shows and bets at the game's own strikes,
+// even + .5 until Kalshi lists the game. Fetched for the slate every 5 minutes (js/core/kalshi.js totalLadders).
+const LADDERS=new Map();let LAD_AT=0,LAD_BUSY=false;
+function loadLadders(games){if(typeof KX==='undefined'||!KX.totalLadders||LAD_BUSY||Date.now()-LAD_AT<5*60e3)return;const G=(games||[]).filter(g=>g&&g.h&&g.a);if(!G.length)return;LAD_BUSY=true;
+ KX.totalLadders('nba',G).then(m=>{let n=0;for(const g of G){const L=m.get(String(g.id));if(L){n++;LADDERS.set(String(g.id),L);LADDERS.set(gkey(g.a.abbr,g.h.abbr),L)}}LAD_AT=Date.now();if(n&&RERENDER)RERENDER()})
+  .catch(()=>{LAD_AT=Date.now()}).finally(()=>{LAD_BUSY=false})}
+const LD=x=>x==null||x===''?undefined:typeof x==='object'?(x.h&&x.a?LADDERS.get(String(x.id))||LADDERS.get(gkey(x.a.abbr,x.h.abbr)):undefined):LADDERS.get(String(x))||(/@/.test(x)?LADDERS.get(gkey(...String(x).split(/\s*@\s*/))):undefined);
 // every qualifying game gets one card, built from the scoreboard (Strength of Teams priced combos).
 // A bet on Muse's list for the same game and side keeps its id (so its saved line, prices and fills stay) but reads like the rest;
 // listed bets with no scoreboard match (e.g. other strategies) are added the same way.
@@ -303,7 +310,7 @@ function preCards(day,games){const L0=(typeof ModRecommendedBets!=='undefined'&&
   const[aw,hm]=String(b.game).split('@').map(tc);
   const g=(games||[]).find(g=>tc(g.a.abbr)===aw&&tc(g.h.abbr)===hm);
   const q=Q[b.id]??'',ln=N[b.id]??'',bd=BD[b.id]??'',v=preVerdict(b,ln,q,bd);
-  const when=g?GL.status(g):b.date,ph=isFinite(+b.line)?b.line:(g&&g.o&&isFinite(+g.o.tot)?g.o.tot:'224.5');
+  const when=g?GL.status(g):b.date,ph=isFinite(+b.line)?GL.strikeOf(+b.line,b.bet,LD(g||b.game)):(g&&g.o&&isFinite(+g.o.tot)?GL.strikeOf(+g.o.tot,b.bet,LD(g||b.game)):'224.5');
   return `<tr class="lpm-prow${SEL&&SEL.id===b.id?' is-sel':''}" data-b="${esc(b.id)}" data-sel="pre|${esc(b.id)}"${g?` data-gid="${esc(g.id)}"`:''}>
    <td class="gm"><b class="lpm-game">${gm(b.game)}</b><small>${esc(when)} · ${tipS(b.strategy)} · ${esc(b.reason)}</small></td>
    <td><b class="lpm-side">${esc(b.bet)}${ln!==''?' '+esc(ln):''}</b></td>
@@ -336,7 +343,7 @@ function slateCard(g,d,store,S){const st=g.st||'pre',fin=st==='post',open=d===to
  const head=`<span class="lpm-teams"><span>${team(g.a)}<b>${fin?g.a.score??'':''}</b></span><span>${team(g.h)}<b>${fin?g.h.score??'':''}</b></span></span>
    <span class="lpm-stat ${fin?'fin':'pre'}">${esc(GL.status(g))}</span>`;
  const why=fin?(sn.length?'':'Final. No break signal was saved for this game.')
-  :`Checks at end of Q1 (7+), halftime (5+), end of Q3 (4+).${isFinite(tot)?` Pregame total <b>${fx(tot)}</b>.`:' No pregame total yet.'}`;
+  :`Checks at end of Q1 (7+), halftime (5+), end of Q3 (4+).${isFinite(tot)?` Pregame total <b>${GL.totTxt(tot,1,LD(g))}</b>.`:' No pregame total yet.'}`;
  return `<article class="lpm-card lpm-slate${fin?' is-fin':''}${take?' is-take':''}">
   ${open?`<button type="button" class="lp-gh lpm-gh" data-s="nba" data-id="${esc(g.id)}" aria-label="Open ${team(g.a)} at ${team(g.h)} in the lab">${head}<span class="lp-open">Open in lab ›</span></button>`:`<div class="lp-gh lpm-gh">${head}</div>`}
   ${sn.map(s=>snapRow(s,S,g)).join('')}${why?`<p class="lpm-why">${why}</p>`:''}</article>`}
@@ -357,22 +364,22 @@ function boardRow(g,x,store,d,S){const st=g.st||'pre',live=x?((x.lo&&x.lo.live)|
  let call=null;
  const cells=ORDER.map((k,i)=>{if(!isFinite(reset[i]))return'<td class="n mute">—</td>';const s=mine[k],ln=s?+s.live:NaN,gap=ln-reset[i],hit=isFinite(gap)&&Math.abs(gap)>=RGAP[k];
   if(hit){const side=gap>0?'Under':'Over',price=s&&isFinite(s.price)?(side===s.side?s.price:NaN):NaN;call={k,side,ln,gap,price,staked:k==='afterQ3'}}
-  return`<td class="n${hit?' hit':''}"><b>${fx(reset[i])}</b>${isFinite(ln)?`<small>line ${fx(ln)} · <i class="${hit?'g':''}">${sg(gap)}</i></small>`:''}</td>`}).join('');
+  return`<td class="n${hit?' hit':''}"><b>${fx(reset[i])}</b>${isFinite(ln)?`<small>line ${GL.totTxt(ln,1,LD(g))} · <i class="${hit?'g':''}">${sg(gap)}</i></small>`:''}</td>`}).join('');
  const lastI=[2,1,0].find(i=>isFinite(reset[i])),gapNow=isFinite(lt)&&lastI!=null?lt-reset[lastI]:NaN;
  const fair=(()=>{for(const k of[...ORDER].reverse())if(mine[k]&&isFinite(mine[k].fair))return mine[k].fair;return NaN})();
  // pregame calls: B (Strength of Teams, priced combos), A (Line Move), Combined Net
  const pre=[],gk=gkey(g.a.abbr,g.h.abbr),s=sotGame(g);
- if(s&&s.priced){const p=Math.min(+s.priced.truePct/100,.531),cap=Math.floor(+s.priced.takeMax),z=size(p,cap/100,S);pre.push(`<span class="lpb-c b" title="${esc(s.priced.label)}">B ${esc(s.priced.side)}${isFinite(s.line)?' '+fx(s.line):''} <small>≤${cap}¢${z.n?` · ${z.n} ct`:''}</small></span>`)}
+ if(s&&s.priced){const K=isFinite(s.line)?GL.strikeOf(s.line,s.priced.side,LD(g)):NaN,bb={line:s.line,bet:s.priced.side,truePct:+s.priced.truePct,takeMax:+s.priced.takeMax,breakevenMax:+s.priced.breakevenMax},A=atLine(bb,K),p=Math.min(A.truePct,atLine(Object.assign({},bb,{truePct:53.1}),K).truePct)/100,cap=Math.floor(A.takeMax),z=size(p,cap/100,S);pre.push(`<span class="lpb-c b" title="${esc(s.priced.label)}${isFinite(K)&&K!==s.line?` · DraftKings ${fx(s.line)}, moved to the ${fx(K)} strike (win chance and cap moved with it)`:''}">B ${esc(s.priced.side)}${isFinite(K)?' '+fx(K):''} <small>≤${cap}¢${z.n?` · ${z.n} ct`:''}</small></span>`)}
  const LM=lineMove(),lm=LM&&(LM.games||[]).find(y=>ptDay(y.kickoff)===d&&gkey(...String(y.game).split(/\s*@\s*/))===gk);
- if(lm&&lm.bet){const dir=lm.direction==='over'?'Over':'Under';pre.push(`<span class="lpb-c a" title="Predicted move ${sg(+lm.predicted_move,2)} from the opener">A ${dir} ${fx(lm.now_total)} <small>${sg(+lm.predicted_move,1)}</small></span>`)}
+ if(lm&&lm.bet){const dir=lm.direction==='over'?'Over':'Under';pre.push(`<span class="lpb-c a" title="Predicted move ${sg(+lm.predicted_move,2)} from the opener">A ${dir} ${fx(GL.strikeOf(lm.now_total,dir,LD(g)))} <small>${sg(+lm.predicted_move,1)}</small></span>`)}
  const CN=combinedNet(),cn=CN&&(CN.games||[]).find(y=>ptDay(y.kickoff)===d&&gkey(...String(y.game).split(/\s*@\s*/))===gk);
- if(cn&&cn.bet)pre.push(`<span class="lpb-c cn" title="Combined Net: not an analyst (52.4%)">CN ${(cn.side||(+cn.lean>=0?'over':'under'))==='over'?'Over':'Under'} ${fx(cn.total)} <small>${sg(+cn.lean,1)}</small></span>`);
+ if(cn&&cn.bet)pre.push(`<span class="lpb-c cn" title="Combined Net: not an analyst (52.4%)">CN ${(cn.side||(+cn.lean>=0?'over':'under'))==='over'?'Over':'Under'} ${fx(GL.strikeOf(cn.total,cn.side||(+cn.lean>=0?'over':'under'),LD(g)))} <small>${sg(+cn.lean,1)}</small></span>`);
  let callH='<span class="mute">—</span>';
  if(call){const z=call.staked&&isFinite(call.price)?size(call.price+(isFinite(S.fee)?S.fee:.02)+.025,call.price,Object.assign({},S,{kelly:.125})):null;
   callH=`<span class="lpb-call${call.staked?' on':''}"><b>${call.side} ${fx(call.ln)}</b><small>D · ${RLAB[call.k]} · ${sg(call.gap)} · ${call.staked?(z&&z.n?`${z.n} ct at ${Math.round(call.price*100)}¢ = ${money(z.usd)}`:isFinite(call.price)?'no size at this price':'enter price'):'track $0'}</small></span>`}
  const stat=st==='pre'?(g.t?new Date(g.t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})+' PT':esc(GL.status(g))):st==='post'?'Final':(r.half?'Half':esc(GL.status(g)));
  return`<tr class="${st}${call&&call.staked?' take':''}"><td class="gm"><b>${esc(g.a.abbr)}${cmk(g.a)} @ ${esc(g.h.abbr)}${cmk(g.h)}</b><small class="${st==='in'?'lv':''}">${stat}</small></td>
-  <td class="n">${st==='pre'?'—':scoreStr(as,hs)}</td><td class="n">${fx(close)}</td><td class="n">${isFinite(lt)?`<b>${fx(lt)}</b>`:'—'}</td>${cells}
+  <td class="n">${st==='pre'?'—':scoreStr(as,hs)}</td><td class="n">${GL.totTxt(close,1,LD(g))}</td><td class="n">${isFinite(lt)?`<b>${GL.totTxt(lt,1,LD(g))}</b>`:'—'}</td>${cells}
   <td class="n">${isFinite(gapNow)?`<b class="${Math.abs(gapNow)>=3?'g':''}">${sg(gapNow)}</b>`:'—'}</td><td class="n">${fx(fair)}</td>
   <td class="pre">${pre.join('')||'<span class="mute">—</span>'}</td><td>${callH}</td></tr>`}
 function board(d,all,games,S,store){const list=dayGames(d,games);if(list===null)return'<p class="lpm-empty">Loading the NBA schedule…</p>';
@@ -419,7 +426,7 @@ let SEL=null;
 function selInfo(el){if(!SEL)return null;const{k,id}=SEL;
  if(k==='pre'){const b=allBets().find(b=>b.id===id);if(!b)return null;const card=el&&[...el.querySelectorAll('[data-b]')].find(c=>c.dataset.b===id);
   const ln=card?card.querySelector('input[data-l]').value:(lines()[id]??''),q=card?card.querySelector('input[data-q]').value:(quotes()[id]??''),bd=card?card.querySelector('input[data-bb]').value:(bids()[id]??''),f=preFill(b,ln,q,bd);
-  return{k,id,game:b.game,strat:b.strategy,side:b.bet,line:ln||(isFinite(+b.line)?b.line:''),pr:isFinite(f.pr)?f.pr:'',n:f.n||'',slug:MODLOG.slugOf(b.strategy),btn:'data-prelog'}}
+  return{k,id,game:b.game,strat:b.strategy,side:b.bet,line:ln||(isFinite(+b.line)?GL.strikeOf(+b.line,b.bet,LD(b.game)):''),pr:isFinite(f.pr)?f.pr:'',n:f.n||'',slug:MODLOG.slugOf(b.strategy),btn:'data-prelog'}}
  const REG=k==='lm'?LMREG:CNREG,idf=k==='lm'?lmId:cnId;for(const[d,L]of Object.entries(REG)){const x=L.find(y=>idf(y,d)===id);if(!x)continue;
   return k==='lm'?{k,id,game:x.game,strat:'Line Move',side:x.direction==='over'?'Over':'Under',line:x.now_total,pr:'',n:'',slug:'line-move',btn:'data-lmlog'}
    :{k,id,game:x.game,strat:'Combined Net',side:(x.side||(+x.lean>=0?'over':'under'))==='over'?'Over':'Under',line:x.total,pr:'',n:'',slug:'combined-net',btn:'data-cnlog'}}
@@ -454,6 +461,7 @@ function logStrip(){if(!hasLog())return'';
   return `<div class="lpm-pcard"><div class="lpm-pch"><b>${tipS(st.name)}</b><span class="lpm-pv ${pr>0?'up':pr<0?'dn':''}">${pr>=0?'+':'−'}${money(Math.abs(pr))}</span><button type="button" class="lpm-dl" data-logdl="${esc(slug)}" title="Download ${esc(slug)}.json for Logs/mod/">↓</button></div>
    ${pnlSvg(P)}<i>${m.wins}–${m.losses}${m.pushes?'–'+m.pushes:''}${m.open?` · ${m.open} open`:''} · ${money(m.staked)} in${roi!==null?` · ROI ${roi>=0?'+':'−'}${Math.abs(roi*100).toFixed(1)}%`:''}</i></div>`}).join('')}</div></div>`}
 function render(all,games,S){LS=S||LS;const store=snaps(),d=curDay();
+ if(d===today())loadLadders(games&&games.nba);
  if(hasLog()){if(!PULLED){PULLED=true;MODLOG.pull().then(ok=>{if(ok&&RERENDER)RERENDER()}).catch(()=>{})}
   if(MODLOG.settleTotals([...(games.nba||[]),...Object.values(DAYS).flat()])&&RERENDER)setTimeout(RERENDER,0)}
  // one day only (Wesley 2026-12-18: no Tomorrow section; the date arrows reach other days)

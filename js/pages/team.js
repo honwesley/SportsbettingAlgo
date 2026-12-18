@@ -65,7 +65,7 @@ function lineChips(g,x){const o=x&&x.o;if(!o)return'';const me=String(x.h.id)===
  const mm=GL.amTxt(me==='h'?o.mlH:o.mlA),mo=GL.amTxt(me==='h'?o.mlA:o.mlH);
  if(mm||mo)c.push(`<span class="tm-ln"><i>ML</i><b>${ab(T)} ${esc(mm||'—')}</b><small>${ab(O)} ${esc(mo||'—')}</small></span>`);
  const sh=GL.num(o.spH);if(isFinite(sh)){const mine=me==='h'?sh:-sh,pr=GL.amTxt(me==='h'?o.spHo:o.spAo);c.push(`<span class="tm-ln"><i>Spread</i><b>${ab(T)} ${mine===0?'PK':esc(sgn(mine))}</b>${pr?`<small>${esc(pr)}</small>`:''}</span>`)}
- const tt=GL.num(o.tot);if(isFinite(tt))c.push(`<span class="tm-ln"><i>Total</i><b>${esc(String(tt))}</b>${GL.amTxt(o.ov)?`<small>o ${esc(GL.amTxt(o.ov))} / u ${esc(GL.amTxt(o.un))}</small>`:''}</span>`);
+ const tt=GL.num(o.tot),nb=SP==='nba',one=!nb||GL.strikeOf(tt).length===1;if(isFinite(tt))c.push(`<span class="tm-ln"><i>Total</i><b>${esc(nb?GL.totTxt(tt):String(tt))}</b>${one&&GL.amTxt(o.ov)?`<small>o ${esc(GL.amTxt(o.ov))} / u ${esc(GL.amTxt(o.un))}</small>`:''}</span>`);
  return c.join('')}
 
 function heroHTML(d){const t=d.team,s=stats(d.games),conf=V.confOf.get(ID)||'',P0=past(),reg=s.done.filter(g=>!g.post),pst=s.done.filter(g=>g.post),col=t.c?'#'+String(t.c).replace(/^#/,''):hexOf(t);

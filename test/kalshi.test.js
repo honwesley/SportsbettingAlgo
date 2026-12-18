@@ -36,3 +36,10 @@ console.log('kalshi tests ok', KX.link('nhl',ev));
  assert.strictEqual(KX.quote(d,ev,{m:'tot',p:'u',L:6.5}),.52);
  assert.ok(isNaN(KX.quote(d,ev,{m:'sp',p:'h',L:-4.5})));
  console.log('quote ok')}
+
+// totalLadders (2026-12-18): one game's open total strikes, found through the winner series
+{const assert=require('assert'),{KX}=require('../js/core/kalshi.js');const gm=[{event_ticker:'KXNBAGAME-26DEC18LALMIN',ticker:'KXNBAGAME-26DEC18LALMIN-LAL',yes_sub_title:'Los Angeles L',status:'active'},{event_ticker:'KXNBAGAME-26DEC18LALMIN',ticker:'KXNBAGAME-26DEC18LALMIN-MIN',yes_sub_title:'Minnesota',status:'active'}],
+ tot=[225.5,223.5,227.5].map(k=>({event_ticker:'KXNBATOTAL-26DEC18LALMIN',ticker:'KXNBATOTAL-26DEC18LALMIN-'+Math.ceil(k),floor_strike:k,strike_type:'greater'}));
+ const f0=global.fetch;global.fetch=async u=>({ok:true,json:async()=>({markets:/KXNBATOTAL/.test(u)?tot:gm})});
+ KX.totalLadders('nba',[{id:'9',t:'2026-12-19T01:00Z',h:{abbr:'MIN',loc:'Minnesota',name:'Timberwolves'},a:{abbr:'LAL',loc:'Los Angeles',name:'Lakers'}}]).then(m=>{global.fetch=f0;
+  assert.deepStrictEqual(m.get('9'),[223.5,225.5,227.5]);console.log('kalshi ladders ok')}).catch(e=>{console.error(e);process.exit(1)})}

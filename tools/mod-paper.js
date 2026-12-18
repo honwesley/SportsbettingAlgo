@@ -91,13 +91,31 @@ function pregameLine(day,gid,dir=PGDIR,tip=null){const T=Date.parse(tip);let las
 // the pregame Mod signals as paper picks: only before the tip (a signal for a game that started is never logged),
 // with a game id and a DraftKings total today. Models that call the same game and side make one pick, tagged with
 // all of them ("Strength of Teams + Combined Net"); its win chance is the first model's that has one.
-function signalCalls(day,sigs,dir=PGDIR,now=Date.now()){const by=new Map();
+// NBA totals trade only at Kalshi strikes (Wesley 2026-12-18): even + .5 (218.5, 220.5), or the game's own ladder when given.
+// A pick moves to the harder strike (Over 219.5 -> Over 220.5, Under 219.5 -> Under 218.5); no side gives [below, above].
+// Same function as GL.strikeOf in js/core/loader.js.
+function strikeOf(x,side,ladder){x=+x;if(!isFinite(x))return NaN;const L=(ladder||[]).map(Number).filter(isFinite).sort((a,b)=>a-b);
+ const up=L.length?L.find(s=>s>=x-1e-9):Math.ceil((x-.5)/2-1e-9)*2+.5,dn=L.length?[...L].reverse().find(s=>s<=x+1e-9):Math.floor((x-.5)/2+1e-9)*2+.5;
+ if(/^o/i.test(side||''))return up!=null?up:NaN;if(/^u/i.test(side||''))return dn!=null?dn:NaN;return up===dn?[up]:[dn,up].filter(v=>v!=null)}
+// a win chance or price moved from one line to another along a normal curve with the NBA total SD (18.09 pts, the
+// Strength of Teams test; the same curve the Mod page uses for "your line"). 1 pt off a coin flip is about 2.2 pts.
+const SD_TOTAL=18.09,ncdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+const ninv=p=>{let lo=-8,hi=8;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(ncdf(m)<p)lo=m;else hi=m}return(lo+hi)/2};
+const moveP=(p,side,from,to)=>!(p>0&&p<1)||!isFinite(from)||!isFinite(to)||from===to?p:ncdf(ninv(p)+(/^u/i.test(side)?1:-1)*(to-from)/SD_TOTAL);
+// an open pregame pick whose line isn't one of its game's Kalshi strikes (logged before the ladder was known, or the ladder
+// moved): the recorder takes it out so the same call is logged again at the right strike (rev+1, so it wins the file merge)
+function offLadder(b,ladders,now=Date.now()){if(!b||!/^mod-nba-/.test(String(b.id))||!b.pre||b.res||b.fin||!(now<Date.parse(b.gt)))return false;
+ const L=ladders&&ladders.get&&ladders.get(String(b.gid));return!!(L&&L.length&&b.rule&&isFinite(+b.rule.L)&&!L.some(k=>Math.abs(k-b.rule.L)<1e-9))}
+// ladders: Map(game id -> the game's Kalshi total strikes), js/core/kalshi.js totalLadders; even + .5 for a game not in it
+function signalCalls(day,sigs,dir=PGDIR,now=Date.now(),ladders=null){const by=new Map();
  for(const s of sigs||[]){const k=s.pick;if(!k||!k.gid||!k.tip||!(now<Date.parse(k.tip)))continue;
   const side=k.side==='over'?'o':'u',id=`mod-nba-${k.gid}-${side}`,c=by.get(id);
   if(c){if(!c.models.includes(s.strategy))c.models.push(s.strategy);if(!isFinite(c.prob)&&isFinite(k.prob))c.prob=k.prob;continue}
   const pg=pregameLine(day,k.gid,dir,k.tip);if(!pg)continue;const[away,home]=String(k.game).split(/\s*@\s*/);
-  by.set(id,{id,day,at:new Date(now).toISOString(),gid:k.gid,gt:k.tip,away:away||'Away',home:home||'Home',side,L:pg.L,price:side==='o'?pg.over:pg.under,prob:k.prob,
-   state:'Pregame',models:[s.strategy],src:`${pg.src} total ${pg.L}, no-vig price`,pre:true,fin:null})}
+  // snapped to the harder Kalshi strike (the game's own ladder when known, else even + .5); the price and the win chance move with it (normal curve, SD 18.09)
+  let L=strikeOf(pg.L,side,ladders&&ladders.get&&ladders.get(String(k.gid)));if(!isFinite(L))L=strikeOf(pg.L,side);const p0=side==='o'?pg.over:pg.under;
+  by.set(id,{id,day,at:new Date(now).toISOString(),gid:k.gid,gt:k.tip,away:away||'Away',home:home||'Home',side,L,price:moveP(p0,side,pg.L,L),prob:isFinite(k.prob)?moveP(k.prob,side,pg.L,L):k.prob,
+   state:'Pregame',models:[s.strategy],src:L===pg.L?`${pg.src} total ${pg.L}, no-vig price`:`${pg.src} total ${pg.L}, moved to the ${L} strike (price and win chance moved with it)`,pre:true,fin:null})}
  return[...by.values()].map(c=>Object.assign(c,{strategy:c.models.join(' + '),notes:`${c.models.join(' + ')} · ${c.src}`}))}
 // the models a pick is tagged with (the start of its notes)
 const tagsOf=b=>String(b&&b.notes||'').split(' · ')[0].split(' + ').filter(Boolean);
@@ -145,4 +163,4 @@ const analystOfModel=m=>{if(m==='Combined Net')return'Combined Net';const a=ANAL
 const analystsOf=b=>{const id=String(b&&b.id);if(/^qpb-/.test(id))return'C · Q3 Blowout Under';
  const m=id.match(/^qp-[a-z]+-\d+-([A-Za-z0-9]+)-[ou](-k[\d.]+)?$/);if(m)return`D · Reset-Line Gap · ${QPAT[m[1]]||m[1]}${m[2]?' · ladder':''}`;
  const T=tagsOf(b);return T.length?[...new Set(T.map(analystOfModel))].join(' + '):'—'};
-module.exports={dCall,dCalls,dAlertText,DGAP,Q3EDGE,ANALYSTS,OFFDESK,analystOfModel,analystsOf,stakeOf,FLAT,ladderOf,BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};
+module.exports={offLadder,strikeOf,moveP,SD_TOTAL,dCall,dCalls,dAlertText,DGAP,Q3EDGE,ANALYSTS,OFFDESK,analystOfModel,analystsOf,stakeOf,FLAT,ladderOf,BANK,modelsLabel,tagsOf,RESET,modPick,isMod,qpCalls,signalCalls,pregameLine,add,amP,QPDIR,PGDIR};

@@ -44,11 +44,11 @@ const sig=[{strategy:'Strength of Teams',pick:{gid:'9',game:'MIL @ HOU',side:'un
 const sc=MP.signalCalls('2026-12-17',sig,path.join(dir,'pg'),Date.parse('2026-12-17T09:30:00Z'));
 assert.strictEqual(sc.length,2,'no DraftKings total for game 77: not logged yet');
 const two=MP.signalCalls('2026-12-17',[sig[0],{strategy:'Combined Net',pick:Object.assign({},sig[0].pick,{prob:NaN})}],path.join(dir,'pg'),Date.parse('2026-12-17T09:30:00Z'));
-assert.strictEqual(two.length,1,'two models, same game and side: one pick');assert.strictEqual(two[0].strategy,'Strength of Teams + Combined Net');assert.strictEqual(two[0].prob,.535);assert.ok(/^Strength of Teams \+ Combined Net · /.test(two[0].notes));
+assert.strictEqual(two.length,1,'two models, same game and side: one pick');assert.strictEqual(two[0].strategy,'Strength of Teams + Combined Net');assert.strictEqual(two[0].L,228.5,'Under 229 moves to the 228.5 strike');assert.ok(Math.abs(two[0].prob-MP.moveP(.535,'u',229,228.5))<1e-12&&two[0].prob<.535,'win chance moves with the strike');assert.ok(/^Strength of Teams \+ Combined Net · /.test(two[0].notes));
 assert.strictEqual(MP.signalCalls('2026-12-17',sig,path.join(dir,'pg'),Date.parse('2026-12-18T01:05:00Z')).length,0,'after the tip: never logged');
 assert.strictEqual(MP.signalCalls('2026-12-17',[{strategy:'Combined Net',pick:{gid:'9',game:'MIL @ HOU',side:'over',line:229,prob:NaN,tip:null}}],path.join(dir,'pg'),Date.parse('2026-12-17T09:30:00Z')).length,0,'no tip time: not logged');
-assert.strictEqual(MP.pregameLine('2026-12-17','9',path.join(dir,'pg'),'2026-12-17T08:30:00Z').L,228.5,'the last line before the tip');assert.strictEqual(sc[0].L,229);
-assert.ok(Math.abs(sc[0].price-(105/205)/((105/205)+(115/215)))<1e-9,'under, no vig');assert.deepStrictEqual(sc.map(c=>c.id),['mod-nba-9-u','mod-nba-9-o']);
+assert.strictEqual(MP.pregameLine('2026-12-17','9',path.join(dir,'pg'),'2026-12-17T08:30:00Z').L,228.5,'the last line before the tip');assert.deepStrictEqual(sc.map(c=>c.side+c.L).sort(),['o230.5','u228.5'],'picks only at even .5 strikes, the harder side');
+assert.ok(Math.abs(sc[0].price-MP.moveP((105/205)/((105/205)+(115/215)),'u',229,228.5))<1e-9,'under, no vig, moved to the 228.5 strike');assert.deepStrictEqual(sc.map(c=>c.id),['mod-nba-9-u','mod-nba-9-o']);
 P.save([]);MP.add(P,B,sc,.02);const lm=P.load().find(b=>b.id==='mod-nba-9-o');
 // a model that calls it on a later pass joins the tags; nothing new is logged
 assert.strictEqual(MP.add(P,B,MP.signalCalls('2026-12-17',[{strategy:'Combined Net',pick:sig[1].pick}],path.join(dir,'pg'),Date.parse('2026-12-17T09:40:00Z')),.02),0);
@@ -104,3 +104,19 @@ console.log('mod paper ok');
  const c=MP.dCalls('2026-12-17',dir);assert.strictEqual(c.length,1);assert.strictEqual(c[0].limit,49);assert.strictEqual(c[0].n,31);
  const t=MP.dAlertText(c[0]);assert(/UNDER 226\.5/.test(t)&&/Limit 49¢/.test(t)&&/31 contracts/.test(t)&&/80–90 \(170\)/.test(t));
  console.log('d alert ok')}
+
+// Kalshi strikes (2026-12-18): even + .5, a pick at the harder one, a ladder wins when given
+{const MP=require('../tools/mod-paper.js'),assert=require('assert');
+ assert.strictEqual(MP.strikeOf(219.5,'over'),220.5);assert.strictEqual(MP.strikeOf(219.5,'u'),218.5);assert.strictEqual(MP.strikeOf(222.5,'o'),222.5);assert.strictEqual(MP.strikeOf(220,'u'),218.5);
+ assert.deepStrictEqual(MP.strikeOf(219.5),[218.5,220.5]);assert.deepStrictEqual(MP.strikeOf(222.5),[222.5]);assert.strictEqual(MP.strikeOf(225,'o',[223.5,225.5,227.5]),225.5);
+ assert.ok(MP.moveP(.5,'u',225.5,224.5)<.5&&MP.moveP(.5,'o',225.5,226.5)<.5);console.log('strikes ok')}
+
+// each game's Kalshi ladder (2026-12-18): a game listed at odd .5 strikes uses them; an open pregame pick off its ladder is re-logged
+{const MP=require('../tools/mod-paper.js'),assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path');
+ const d=fs.mkdtempSync(path.join(os.tmpdir(),'lad-'));fs.writeFileSync(path.join(d,'2026-12-18.jsonl'),JSON.stringify({sp:'nba',gid:'5',t:'2026-12-18T20:00:00Z',tot:'224.5',ov:'-110',un:'-110'})+'\n');
+ const sg=[{strategy:'Strength of Teams',pick:{gid:'5',game:'LAL @ MIN',side:'under',line:224.5,prob:.531,tip:'2026-12-19T01:00Z'}}],now=Date.parse('2026-12-18T21:00:00Z');
+ assert.strictEqual(MP.signalCalls('2026-12-18',sg,d,now)[0].L,224.5,'no ladder: even .5');
+ const lad=new Map([['5',[221.5,223.5,225.5,227.5]]]);assert.strictEqual(MP.signalCalls('2026-12-18',sg,d,now,lad)[0].L,223.5,'odd ladder: the harder strike on it');
+ const b={id:'mod-nba-5-u',gid:'5',gt:'2026-12-19T01:00Z',pre:true,rule:{L:224.5}};assert.strictEqual(MP.offLadder(b,lad,now),true);assert.strictEqual(MP.offLadder({...b,rule:{L:223.5}},lad,now),false);
+ assert.strictEqual(MP.offLadder(b,lad,Date.parse('2026-12-19T02:00Z')),false,'after the tip: kept');assert.strictEqual(MP.offLadder(b,new Map(),now),false,'no ladder: kept');
+ console.log('ladders ok')}
