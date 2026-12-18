@@ -43,6 +43,8 @@ pressed();
 const PAPER=typeof PB!=='undefined'&&/[?&]paper\b/.test(location.search);
 // paper picks taken out by the stale-feed rules stay stored (so merges keep them out) but aren't shown or counted
 const loadAll=()=>PAPER?PB.shown(PB.load()):BT.load(),saveAll=L=>PAPER?PB.save([...L,...PB.load().filter(b=>b.drop)]):BT.save(L);
+// My bets includes your Mod fills (js/core/mod-log.js toBets): copied in before the first draw, and again once the Logs/mod files are read
+if(!PAPER&&typeof MODLOG!=='undefined'){try{MODLOG.toBets()}catch(e){}MODLOG.pull().then(()=>{ALL=loadAll();DEL=BT.loadDel();srcUI();render()}).catch(()=>{})}
 let ALL=loadAll(),DEL=PAPER?[]:BT.loadDel();
 const F={dir:null,h:null,st:'local'};
 const FS=BT.canFolder;
