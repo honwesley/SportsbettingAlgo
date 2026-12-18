@@ -1,6 +1,6 @@
 // built by tools/creator-videos.js · do not edit by hand
 const CREATOR_VIDEOS={
- "built": "2026-12-18T11:32:46.131Z",
+ "built": "2026-12-18T12:09:46.510Z",
  "channels": {
   "unabated": {
    "channel": "UCZCzi4iPzJvAIA-4cH2WvIQ",
@@ -23,7 +23,7 @@ const CREATOR_VIDEOS={
      "id": "6oi3FiuCBqM",
      "title": "How to Start Market Making on Prediction Markets",
      "published": "2026-11-25T19:00:34+00:00",
-     "views": 8937,
+     "views": 8940,
      "short": false
     },
     {
@@ -37,7 +37,7 @@ const CREATOR_VIDEOS={
      "id": "8zKNNgz-uoc",
      "title": "How to Wager on the NBA Better than 90% of Bettors",
      "published": "2026-11-05T19:00:37+00:00",
-     "views": 15978,
+     "views": 15982,
      "short": false
     },
     {
@@ -119,14 +119,14 @@ const CREATOR_VIDEOS={
      "id": "VJpHWKu3gdA",
      "title": "Will Fees Push Prediction Market Users Away?",
      "published": "2026-12-17T23:44:34+00:00",
-     "views": 1220,
+     "views": 1227,
      "short": true
     },
     {
      "id": "htsh9RmOeWw",
      "title": "This Betting Analysis Looks Smart. I Tested It on Coin Flips. | Presented by ProphetX",
      "published": "2026-12-16T18:30:17+00:00",
-     "views": 2628,
+     "views": 2636,
      "short": false
     },
     {
@@ -140,7 +140,7 @@ const CREATOR_VIDEOS={
      "id": "moZ-Y-5L0z0",
      "title": "Traders Drop Millions As Mamdani Loses TIME Person Of The Year | Circle Back | Presented by ProphetX",
      "published": "2026-12-15T08:14:28+00:00",
-     "views": 3101,
+     "views": 3104,
      "short": false
     },
     {
@@ -353,7 +353,7 @@ const CREATOR_VIDEOS={
      "id": "-zy3_sshbUY",
      "title": "How I Trade on Kalshi in 3 Steps (+$1,487 So Far)",
      "published": "2026-12-10T20:34:19+00:00",
-     "views": 1035,
+     "views": 1040,
      "short": false
     },
     {
@@ -395,7 +395,7 @@ const CREATOR_VIDEOS={
      "id": "cglleRo-jj0",
      "title": "+125 Units in a Month on NBA Props? Inside OddsJam's New Projections Tool",
      "published": "2026-11-25T19:06:18+00:00",
-     "views": 1897,
+     "views": 1899,
      "short": false
     },
     {
@@ -416,7 +416,7 @@ const CREATOR_VIDEOS={
      "id": "Gl7DgicTVxk",
      "title": "Which OddsJam Tool Fits You? Momentum vs Sharp Money vs Traders vs +EV",
      "published": "2026-11-11T16:15:31+00:00",
-     "views": 2010,
+     "views": 2011,
      "short": false
     },
     {
@@ -470,7 +470,7 @@ const CREATOR_VIDEOS={
      "id": "-4vO2DVWxj4",
      "title": "18 Years of Sports Betting Strategy in 23 Minutes",
      "published": "2026-11-09T11:00:26+00:00",
-     "views": 103590,
+     "views": 103638,
      "short": false
     },
     {
@@ -484,7 +484,7 @@ const CREATOR_VIDEOS={
      "id": "GinUic2tm40",
      "title": "I Used the Martingale Strategy for 30 Days – Did it Work?",
      "published": "2026-10-18T10:00:37+00:00",
-     "views": 54701,
+     "views": 54718,
      "short": false
     },
     {
@@ -512,7 +512,7 @@ const CREATOR_VIDEOS={
      "id": "O0-ldj1jDj8",
      "title": "5 Football Trading Strategies for Betfair THAT WORK",
      "published": "2026-09-13T10:00:34+00:00",
-     "views": 19543,
+     "views": 19552,
      "short": false
     },
     {
