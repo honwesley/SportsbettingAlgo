@@ -42,3 +42,10 @@ console.log('First touchdown tests passed');
  assert.strictEqual(PS.outcome(r('10','Josh Allen',0.5,'o'),j),'win');assert.strictEqual(PS.outcome(r('12','Dalton Kincaid',1.5,'u'),j),'win');
  assert.strictEqual(PS.label('nfl',r('11','James Cook',1.5,'o')),'James Cook 2+ touchdowns (rush + rec)');assert.ok(PS.props('nfl').some(p=>p[0]==='tds'));
  console.log('Touchdown count tests passed')}
+
+// interceptions thrown (2026-12-18): from the passing table only
+{const b2=JSON.parse(JSON.stringify(box));b2[0].statistics[0].keys.push('interceptions');b2[0].statistics[0].athletes[0].stats.push('2');
+ b2[1].statistics.push({name:'interceptions',keys:['interceptions','interceptionYards'],athletes:[{athlete:{id:'21',displayName:'Jalen Ramsey'},stats:['2','30']}]});
+ const j={header:hdr(true),boxscore:{players:b2}},r={m:'prop',pid:'10',pname:'Josh Allen',stat:'intThrown',L:1.5,p:'o'};
+ assert.strictEqual(PS.outcome(r,j),'win');assert.strictEqual(PS.outcome({...r,L:0.5,p:'u'},j),'loss');assert.strictEqual(PS.outcome({...r,pid:'21',pname:'Jalen Ramsey'},j),null,'a defender has no passing table');
+ assert.strictEqual(PS.label('nfl',r),'Josh Allen over 1.5 interceptions thrown');console.log('Interceptions tests passed')}

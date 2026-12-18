@@ -8,7 +8,7 @@ const PROPS={
  bb:[['points','Points'],['rebounds','Rebounds'],['assists','Assists'],['threes','Threes made'],['steals','Steals'],['blocks','Blocks'],['pra','Pts + Reb + Ast'],['pr','Pts + Reb'],['pa','Pts + Ast']],
  hk:[['goals','Goals'],['assists','Assists'],['hpoints','Points (G + A)'],['shots','Shots on goal'],['saves','Saves'],['hits','Hits'],['blockedShots','Blocked shots']],
  mlb:[['hits','Hits'],['homeRuns','Home runs'],['RBIs','RBIs'],['runs','Runs scored'],['hrr','Hits + Runs + RBIs'],['walks','Walks'],['pK','Strikeouts (pitcher)'],['pOuts','Outs recorded (pitcher)']],
- fb:[['passingYards','Passing yards'],['passingTouchdowns','Passing TDs'],['completions','Completions'],['rushingYards','Rushing yards'],['receivingYards','Receiving yards'],['receptions','Receptions'],['rushRecYards','Rush + Rec yards'],['tds','Touchdowns (rush + rec; 1.5 = 2+)'],['anyTD','Any touchdown (1+)'],['firstTD','First touchdown of the game']]};
+ fb:[['passingYards','Passing yards'],['passingTouchdowns','Passing TDs'],['completions','Completions'],['intThrown','Interceptions thrown (QB)'],['rushingYards','Rushing yards'],['receivingYards','Receiving yards'],['receptions','Receptions'],['rushRecYards','Rush + Rec yards'],['tds','Touchdowns (rush + rec; 1.5 = 2+)'],['anyTD','Any touchdown (1+)'],['firstTD','First touchdown of the game']]};
 const fam=sp=>sp==='nba'||sp==='cbb'?'bb':sp==='nhl'?'hk':sp==='mlb'?'mlb':'fb';
 const props=sp=>PROPS[fam(sp)];
 const propLabel=(sp,k)=>{const x=props(sp).find(p=>p[0]===k);return x?x[1]:k};
@@ -28,7 +28,8 @@ function parse(j){const box=(j&&j.boxscore&&j.boxscore.players)||[],c=(j&&j.head
     if(S.name==='goalies')p.goalie=true;}}}
  // derived stats
  for(const p of out){const v=p.v;v.threes=v.threePointFieldGoalsMade;v.pra=(v.points||0)+(v.rebounds||0)+(v.assists||0);v.pr=(v.points||0)+(v.rebounds||0);v.pa=(v.points||0)+(v.assists||0);
-  v.hpoints=(v.goals||0)+(v.assists||0);v.shots=v.shotsTotal;v.completions=v.completions;v.rushRecYards=(v.rushingYards||0)+(v.receivingYards||0);v.anyTD=(v.rushingTouchdowns||0)+(v.receivingTouchdowns||0);v.tds=v.anyTD; // touchdown count for skill players (Wesley 2026-12-18): rushing + receiving, a QB's passing TDs not included
+  v.hpoints=(v.goals||0)+(v.assists||0);v.shots=v.shotsTotal;v.completions=v.completions;v.rushRecYards=(v.rushingYards||0)+(v.receivingYards||0);v.anyTD=(v.rushingTouchdowns||0)+(v.receivingTouchdowns||0);{const ps=p.cats.passing,i=ps?ps.keys.indexOf('interceptions'):-1;v.intThrown=i>=0?num(ps.stats[i]):NaN} // a QB's interceptions thrown, from the passing table only (defenders' picks are another table)
+  v.tds=v.anyTD; // touchdown count for skill players (Wesley 2026-12-18): rushing + receiving, a QB's passing TDs not included
   
   // baseball: a pitcher's strikeouts and outs from the pitching table (the batting table has strikeouts too)
   v.hrr=(v.hits||0)+(v.runs||0)+(v.RBIs||0);const pc=p.cats.pitching;if(pc){const at=k=>pc.stats[pc.keys.indexOf(k)];v.pK=num(at('strikeouts'));const ip=String(at('fullInnings.partInnings')??'');const m=ip.match(/^(\d+)(?:\.(\d))?$/);v.pOuts=m?(+m[1])*3+(+m[2]||0):NaN}}
@@ -75,7 +76,7 @@ const yesNo=k=>k==='anyTD'||k==='firstTD';
 const SKILL=/^(QB|RB|HB|FB|WR|TE|ATH)$/;
 function rosterPlayers(sp,ranked,side){return(ranked||[]).filter(p=>p&&p.id&&p.name&&!(p.tier>=98)&&(fam(sp)!=='fb'||SKILL.test(String(p.pos||'').toUpperCase())))
  .map(p=>({id:String(p.id),name:p.name,short:p.name,pos:p.pos||'',jersey:p.jersey||'',head:p.head||'',ht:p.ht||'',wt:p.wt||'',age:p.age||'',side,dnp:false,roster:true,starter:p.tier===0,depthTxt:p.depthTxt||'',inj:p.inj||'',out:/^out$/i.test(p.inj||'')}))}
-const label=(sp,rule)=>rule.stat==='tds'&&isFinite(+rule.L)?`${rule.pname} ${rule.p==='u'?`under ${rule.L} touchdowns`:`${Math.floor(+rule.L)+1}+ touchdowns`} (rush + rec)`:rule.stat==='anyTD'?`${rule.pname} ${rule.p==='u'?'no touchdown':'scores a touchdown'}`:rule.stat==='firstTD'?`${rule.pname} ${rule.p==='u'?'does not score the first touchdown':'scores the first touchdown'}`:`${rule.pname} ${rule.p==='u'?'under':'over'} ${rule.L} ${propLabel(sp,rule.stat).toLowerCase()}`;
+const label=(sp,rule)=>rule.stat==='intThrown'?`${rule.pname} ${rule.p==='u'?'under':'over'} ${rule.L} interceptions thrown`:rule.stat==='tds'&&isFinite(+rule.L)?`${rule.pname} ${rule.p==='u'?`under ${rule.L} touchdowns`:`${Math.floor(+rule.L)+1}+ touchdowns`} (rush + rec)`:rule.stat==='anyTD'?`${rule.pname} ${rule.p==='u'?'no touchdown':'scores a touchdown'}`:rule.stat==='firstTD'?`${rule.pname} ${rule.p==='u'?'does not score the first touchdown':'scores the first touchdown'}`:`${rule.pname} ${rule.p==='u'?'under':'over'} ${rule.L} ${propLabel(sp,rule.stat).toLowerCase()}`;
 // columns for the lab's player table
 const COLS={bb:[['MIN','minutes'],['PTS','points'],['REB','rebounds'],['AST','assists'],['3PM','threes'],['STL','steals'],['BLK','blocks'],['PF','fouls']],
  hk:[['G','goals'],['A','assists'],['PTS','hpoints'],['SOG','shots'],['HIT','hits'],['TOI','timeOnIce'],['+/-','plusMinus']],
