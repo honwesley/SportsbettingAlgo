@@ -1,6 +1,6 @@
 # College football game table (games with an FBS team)
 
-Built 2026-12-16 from the raw downloads. One row per game in `data/clean/`. Spread, total and moneyline columns are the share of games that have them.
+Built 2026-12-17 from the raw downloads. One row per game in `data/clean/`. Spread, total and moneyline columns are the share of games that have them.
 
 | Season | Games | Finished | Playoff/bowl | Spread | Total | Moneyline |
 |---|---|---|---|---|---|---|
@@ -19,7 +19,7 @@ Built 2026-12-16 from the raw downloads. One row per game in `data/clean/`. Spre
 | 2023 | 910 | 910 | 42 | 100% | 100% | 85% |
 | 2024 | 920 | 919 | 46 | 98% | 98% | 90% |
 | 2025 | 934 | 934 | 46 | 100% | 100% | 93% |
-| 2026 | 942 | 904 | 40 | 100% | 100% | 92% |
+| 2026 | 942 | 905 | 40 | 100% | 100% | 92% |
 
 - Source: CollegeFootballData games and lines. The table holds every division; this report counts games with at least one FBS team.
 - Spread and total are the median across the books CFBD has for the game; moneyline from the first available of consensus, DraftKings, Bovada, ESPN Bet.
