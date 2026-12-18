@@ -39,11 +39,11 @@ assert.strictEqual(MODP.preVerdict(B,'220','').label,'ENTER ASK');
 assert.strictEqual(MODP.preVerdict(B,'220',47).label,'TAKE ASK');
 assert.ok(MODP.atLine(B,'223').truePct>52&&MODP.atLine({...B,bet:'Over'},'223').truePct<52,'better line for the side raises True %');
 assert.strictEqual(MODP.atLine({...B,line:undefined},'223').truePct,52,'no reference line: True % as listed');
-// dates: default today, each page shows the day and the next; other days list their own bets
-assert.ok(/data-day="2026-12-16"/.test(html)&&/data-day="2026-12-17"/.test(html),'today and tomorrow shown');
+// dates: default today, one day at a time (no Tomorrow, 2026-12-18); other days list their own bets
+assert.ok(/data-day="2026-12-16"/.test(html)&&!/data-day="2026-12-17"/.test(html),'today only (no Tomorrow section)');
 assert.ok(/★<\/span>MOD/.test(html)&&!/lpm-star/.test(html),'star inside the MOD badge only');
 MODP.setDay('2026-12-20');const h3=MODP.render([],{nba:[]},S);
-assert.ok(/data-day="2026-12-20"/.test(h3)&&/data-day="2026-12-21"/.test(h3)&&!/MIA @ MEM/.test(h3),'other date: its own bets only');
+assert.ok(/data-day="2026-12-20"/.test(h3)&&!/data-day="2026-12-21"/.test(h3)&&!/MIA @ MEM/.test(h3),'other date: its own bets only');
 assert.ok(/Loading the NBA schedule/.test(h3),'future slate loads from the feed');
 MODP.setDay('2026-12-16');assert.strictEqual(MODP.curDay(),'2026-12-16');
 // every scheduled game is on the Quarter Pace list, not only live ones
@@ -84,7 +84,7 @@ MODLOG.remove('strength-of-teams','t2');
 console.log('mod-picks ok');
 // with logs loaded the cards carry a log row and the strategy strip
 const h5=MODP.render([],{nba:[{id:'2',st:'pre',a:{abbr:'MIA'},h:{abbr:'MEM'}}]},S);
-assert.ok(/data-pick="pre\|/.test(h5)&&/Strategy logs/.test(h5)&&/data-lpanel/.test(h5)&&!/data-logrow/.test(h5),'card has a small Log fill button; the form is the menu panel');
+assert.ok(/data-sel="pre\|/.test(h5)&&!/✎ Log fill/.test(h5)&&/Strategy logs/.test(h5)&&/data-lpanel/.test(h5)&&!/data-logrow/.test(h5),'a row is picked by clicking it (no Log fill button); the form is the menu panel');
 // running P&L per strategy: the settled win (+$7.20) draws a line, open bets don't
 assert.deepStrictEqual(MODP.pnlPts([{result:'win',pnl:7.2,settled_at:'2'},{result:null,pnl:null},{result:'loss',pnl:-3,settled_at:'3'}]),[0,7.2,4.2]);
 assert.ok(/class="lpm-pc up"/.test(h5)&&/\+\$7\.20/.test(h5),'strength of teams chart up $7.20');

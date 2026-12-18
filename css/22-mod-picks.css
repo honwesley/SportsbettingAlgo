@@ -302,3 +302,21 @@ h4.lpm-sec{font-size:18px}
 .lpm-more{margin-top:14px;border:1px dashed color-mix(in srgb,var(--mod-b) 35%,var(--line));border-radius:12px;padding:0 12px}
 .lpm-more>summary{cursor:pointer;padding:10px 0;font:700 13px var(--font-text);color:var(--mute)}
 .lpm-more[open]{padding-bottom:12px}
+/* pregame picks as compact rows (Wesley 2026-12-18); click a row (or a Line Move / Combined Net bet card) to pick it for "Log a fill" */
+.lpm-ptab td{vertical-align:middle}
+.lpm-ptab td.gm small{max-width:280px;white-space:normal}
+.lpm-ptab td.in input{width:78px;height:30px;box-sizing:border-box;padding:0 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--mod-b) 40%,var(--line));background:var(--panel);color:var(--ink);font:700 14px/1 var(--font-num)}
+.lpm-ptab td.in.sm input{width:56px}
+.lpm-ptab td.in input:focus{outline:2px solid var(--mod-b);outline-offset:1px}
+.lpm-ptab .lpm-side{font-size:16px}
+.lpm-ptab .lpm-v{font-size:11px;padding:4px 8px;white-space:nowrap}
+.lpm-ptab td.sz{white-space:normal;min-width:120px;font-size:12px}.lpm-ptab td.sz .lpm-nosize{color:var(--mute);font-size:11px;border:0;padding:0;background:none}
+.lpm-ptab td.lpm-calc{display:grid;grid-template-columns:repeat(3,auto);gap:2px 12px;white-space:nowrap;padding:5px 8px;background:none;border:0}
+.lpm-ptab td.lpm-calc span{display:flex;gap:5px;align-items:baseline;padding:0;background:none;border:0}
+.lpm-ptab td.lpm-calc small{display:inline;font-size:10px;text-transform:none;letter-spacing:0}
+.lpm-ptab td.lpm-calc b{font:700 12px var(--font-num)}
+.lpm-ptab tr[data-sel]{cursor:pointer}
+.lpm-ptab tr[data-sel]:hover{background:color-mix(in srgb,var(--mod-b) 7%,transparent)}
+.lpm-ptab tr.is-sel{background:color-mix(in srgb,var(--mod-b) 14%,transparent);box-shadow:inset 3px 0 0 var(--mod-b)}
+.lpm-card[data-sel]{cursor:pointer}
+.lpm-ptab .lpm-game{display:block;font:700 13.5px/1.25 var(--font-text)}.lpm-ptab td.gm small{font-size:10.5px}
