@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D Reversed: ROI by Reset Gap · Sports Algo Building Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{const s=JSON.parse(localStorage.getItem('lll')||'null');if(s&&s.theme==='light')document.documentElement.dataset.mode='light'}catch(e){}</script>
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/building.css?v=20261215c">
+<style>
+/* D reversed (Wesley 2026-12-18: bet against the reset line): ROI by minimum reset gap; copy of gap-roi/index.html. Was: D after Q3: ROI by minimum reset gap (Wesley 2026-12-18); shares the scoring-pace styles. Series colors: the validated default categorical slots 1-5, dark steps by
+   default (the site is dark) and the light steps under data-mode=light. */
+.sp{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b}
+:root[data-mode=light] .sp{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac}
+.sp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}@media(max-width:900px){.sp-grid{grid-template-columns:1fr}}
+.sp-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px 10px;min-width:0;position:relative}
+.sp-card.wide{grid-column:1/-1}
+.sp-card h2{margin:0;font:700 20px/1.2 var(--font-num);color:var(--ink)}
+.sp-card p.s{margin:3px 0 8px;font-size:12.5px;color:var(--mute)}
+.sp-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 4px;font:600 12px var(--font-text);color:var(--ink)}
+.sp-leg span{display:inline-flex;align-items:center;gap:6px}.sp-leg i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.sp svg{width:100%;height:auto;display:block;overflow:visible}
+.sp svg text{font:500 11px var(--font-text);fill:var(--mute)}
+.sp svg text.v{font:700 11px var(--font-num);fill:var(--ink)}
+.sp svg .grid{stroke:var(--line);stroke-width:1}
+.sp svg .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sp svg .ch{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+.sp svg.hov .ch{opacity:.8}
+.sp-tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:500 12px/1.45 var(--font-text);color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transition:opacity .08s;white-space:nowrap;z-index:2}
+.sp-tip.on{opacity:1}.sp-tip b{font-family:var(--font-num)}.sp-tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.sp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.sp th{padding:7px 6px;text-align:right;font:600 10.5px/1.2 var(--font-text);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+.sp td{padding:6px;border-bottom:1px solid var(--line);text-align:right;color:var(--ink)}.sp td:first-child,.sp th:first-child{text-align:left}
+.sp tr.part td{color:var(--mute)}
+.sp details summary{cursor:pointer;font:700 13px var(--font-text);color:var(--mute);padding:4px 0 10px}
+</style></head>
+<body class="home sa-building">
+<header class="top" id="top">
+  <a class="brand" href="../index.html" aria-label="Sports Algo Building Site home"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#ffd60a"/><path d="M6 19.5 11 13l4 3.5 7-9" fill="none" stroke="#111318" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sports Algo Building Site</span></a>
+  <div class="hnav"><a class="mlink" href="../information.html">← Information</a><a class="mlink" href="../index.html">Home</a></div>
+</header>
+<main class="bs-page sp">
+<div class="bs-head">
+<p class="bs-eyebrow">Building Site · Information · Mod only</p>
+<h1>D reversed: ROI by reset gap</h1>
+<p class="bs-sub" id="gSub"></p>
+</div>
+<div class="sp-grid">
+ <div id="stages" style="display:contents"></div>
+</div>
+</main>
+<script src="data.js"></script>
+<script>
+(()=>{const G=GAP_ROI,SN=s=>`${s}-${String(s+1).slice(2)}`;
+document.getElementById('gSub').innerHTML=`Every quarter break with a real Kalshi order book, ${G.from} to ${G.to}. One contract per break on the <b>opposite</b> side from D (Over when the line is above the reset, Under when below), so the line moving away from the reset is what wins, priced ~90 s after the quarter (5 min at halftime) with the Robinhood fee. ROI = profit ÷ money paid. Compare with <a href="../gap-roi/index.html">D's own side</a>. Rebuild with <code>node tools/gap-roi.js --reverse</code>.`;
+const NS='http://www.w3.org/2000/svg',el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const pc=v=>v==null?'—':(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%';
+const ST=[['endQ1','After Q1','4+'],['halftime','Halftime','3+'],['endQ3','After Q3','3+']];
+document.getElementById('stages').innerHTML=ST.map(([k,t,r])=>`<section class="sp-card wide"><h2>${t}: ROI for every bet at least x points off the reset line</h2><p class="s">x = 4 means the Kalshi main line was 4+ points from the reset line ${t==='Halftime'?'at halftime':t.replace('After','after')}. D's own rule here is ${r}, on the other side; nothing is bet this way. Bets under each bar; lighter bars have under 20 bets.</p><div data-ch="${k}"></div><details><summary>Table view</summary><div data-tb="${k}"></div></details></section>`).join('');
+function draw(host,D){host.innerHTML='';const W=Math.max(360,host.clientWidth||1000),H=300,m={l:52,r:12,t:16,b:46},iw=W-m.l-m.r,ih=H-m.t-m.b,bw=iw/D.length;
+ const V=D.filter(d=>d.n).map(d=>d.roi),hi=Math.ceil(Math.max(0,...V)*10)/10,lo=Math.floor(Math.min(0,...V)*10)/10,Y=v=>m.t+(hi-v)/(hi-lo)*ih;
+ const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'ROI by minimum gap from the reset line'},host);
+ for(let v=lo;v<=hi+1e-9;v+=.1){el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),class:'grid'},svg);el('text',{x:m.l-8,y:Y(v)+4,'text-anchor':'end'},svg).textContent=Math.round(v*100)+'%'}
+ el('line',{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),stroke:'var(--mute)','stroke-width':1.2},svg);
+ const card=host.closest('.sp-card');let tip=card.querySelector('.sp-tip');if(!tip){tip=document.createElement('div');tip.className='sp-tip';card.appendChild(tip)}
+ D.forEach((d,i)=>{const w=Math.max(4,bw*.62),x0=m.l+i*bw+(bw-w)/2,cx=x0+w/2;
+  if(d.n){const y0=Y(0),y1=Y(d.roi),top=Math.min(y0,y1),h=Math.abs(y1-y0),r=Math.min(4,w/2,h),up=d.roi>=0;
+   el('path',{d:up?`M${x0} ${y0}V${top+r}Q${x0} ${top} ${x0+r} ${top}H${x0+w-r}Q${x0+w} ${top} ${x0+w} ${top+r}V${y0}Z`:`M${x0} ${y0}V${top+h-r}Q${x0} ${top+h} ${x0+r} ${top+h}H${x0+w-r}Q${x0+w} ${top+h} ${x0+w} ${top+h-r}V${y0}Z`,fill:up?'var(--s1)':'var(--s2)',opacity:d.n<20?.4:1},svg);
+   if(d.n>=20)el('text',{x:cx,y:up?top-5:top+h+13,'text-anchor':'middle',class:'v'},svg).textContent=pc(d.roi)}
+  el('text',{x:cx,y:H-26,'text-anchor':'middle'},svg).textContent=d.x+'+';el('text',{x:cx,y:H-10,'text-anchor':'middle'},svg).textContent=d.n;
+  const hit=el('rect',{x:m.l+i*bw,y:m.t,width:bw,height:ih,fill:'transparent'},svg);
+  hit.addEventListener('pointerenter',()=>{tip.innerHTML=`<div style="font-weight:700;margin-bottom:2px">Gap ${d.x}+ points</div>`+(d.n?`<div>ROI <b>${pc(d.roi)}</b> · ${d.n} bets, ${d.w} won (<b>${(d.win*100).toFixed(1)}%</b>)</div><div>Avg price with fee <b>${(d.cost*100).toFixed(1)}¢</b></div>`+G.seasons.map(s=>{const z=d.bySeason[s];return z.n?`<div>${SN(s)}: ${z.n} bets · ROI <b>${pc(z.roi)}</b></div>`:''}).join(''):'<div>No bets this far off the reset</div>');
+   tip.classList.add('on');const r=svg.getBoundingClientRect(),cr=card.getBoundingClientRect(),px=r.left-cr.left+(x0+w)/W*r.width;tip.style.left=Math.min(cr.width-tip.offsetWidth-8,px+8)+'px';tip.style.top=(r.top-cr.top+10)+'px'});
+  hit.addEventListener('pointerleave',()=>tip.classList.remove('on'))});
+ el('text',{x:m.l-46,y:H-26},svg).textContent='gap';el('text',{x:m.l-46,y:H-10},svg).textContent='bets'}
+const drawAll=()=>{for(const[k]of ST)draw(document.querySelector(`[data-ch="${k}"]`),G.stages[k])};
+drawAll();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawAll,150)});
+for(const[k]of ST){const D=G.stages[k];document.querySelector(`[data-tb="${k}"]`).innerHTML=`<table><thead><tr><th>Gap ≥</th><th>Bets</th><th>Won</th><th>Win %</th><th>Avg price</th><th>ROI</th>${G.seasons.map(s=>`<th>${SN(s)} bets</th><th>${SN(s)} ROI</th>`).join('')}</tr></thead><tbody>${D.map(d=>`<tr class="${d.n<20?'part':''}"><td>${d.x}</td><td>${d.n}</td><td>${d.w}</td><td>${d.n?(d.win*100).toFixed(1)+'%':'—'}</td><td>${d.n?(d.cost*100).toFixed(1)+'¢':'—'}</td><td>${pc(d.roi)}</td>${G.seasons.map(s=>`<td>${d.bySeason[s].n}</td><td>${pc(d.bySeason[s].roi)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+})();
+</script>
+<script src="../js/core/premium.js"></script><script src="../js/shared/building-menu.js"></script>
+</body></html>
