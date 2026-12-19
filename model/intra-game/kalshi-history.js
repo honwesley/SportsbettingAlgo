@@ -1,15 +1,19 @@
 #!/usr/bin/env node
-// Download Kalshi's price history for every settled NBA total market (KXNBATOTAL: the main line and every alt strike).
+// Download Kalshi's price history for every settled total market in a series (the main line and every alt strike).
 // Public market data: no account or key. Resumable: games already saved are skipped, so re-run it any time.
-//   cd ~/Documents/SportbettingAlgo && node model/intra-game/kalshi-history.js
-// Writes model/intra-game/kalshi-history/markets.json (every market: strike, result, times) and one
+//   cd ~/Documents/SportbettingAlgo && node model/intra-game/kalshi-history.js                     # NBA (KXNBATOTAL)
+//   cd ~/Documents/SportbettingAlgo && node model/intra-game/kalshi-history.js KXNCAAMBTOTAL 30   # college basketball
+// Optional 2nd argument: hours of candles to keep per game, ending 1h after the game's expected end (default 7).
+// NBA writes to model/intra-game/kalshi-history/; any other series to model/intra-game/kalshi-history-<series>/
+// markets.json (every market: strike, result, final total, times) and one
 // <event>.json.gz per game with 1-minute candles per strike: [unix_ts, yes_bid, yes_ask, last_price, volume] (dollars).
 // Kalshi moves older settled markets to /historical/* endpoints; this reads both.
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const API = 'https://api.elections.kalshi.com/trade-api/v2';
-const SERIES = 'KXNBATOTAL';
-const OUT = path.join(__dirname, 'kalshi-history');
+const SERIES = (process.argv[2] || 'KXNBATOTAL').toUpperCase();
+const HOURS = Math.max(1, +process.argv[3] || 7);
+const OUT = path.join(__dirname, SERIES === 'KXNBATOTAL' ? 'kalshi-history' : 'kalshi-history-' + SERIES.toLowerCase());
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let last = 0;
 async function get(url, tries = 6) {
@@ -49,10 +53,10 @@ const tsOf = s => Math.floor(Date.parse(s) / 1000);
   const byTicker = new Map();
   for (const m of hist) byTicker.set(m.ticker, { ...m, _hist: true });
   for (const m of live) byTicker.set(m.ticker, { ...m, _hist: false });
-  const markets = [...byTicker.values()].filter(m => /^KXNBATOTAL-/.test(m.ticker));
+  const markets = [...byTicker.values()].filter(m => m.ticker.startsWith(SERIES + '-'));
   console.log('  ' + live.length + ' from live, ' + hist.length + ' from historical, ' + markets.length + ' total');
   fs.writeFileSync(path.join(OUT, 'markets.json'), JSON.stringify(markets.map(m => ({ ticker: m.ticker, event: m.event_ticker, strike: num(m.floor_strike), type: m.strike_type,
-    result: m.result, open_time: m.open_time, close_time: m.close_time, exp_time: m.expected_expiration_time || m.expiration_time || null, hist: m._hist,
+    result: m.result, final: num(m.expiration_value), open_time: m.open_time, close_time: m.close_time, exp_time: m.expected_expiration_time || m.expiration_time || null, hist: m._hist,
     volume: num(m.volume_fp ?? m.volume), title: m.title || m.yes_sub_title || '' })), null, 0) + '\n');
   const events = new Map(); for (const m of markets) { if (!events.has(m.event_ticker)) events.set(m.event_ticker, []); events.get(m.event_ticker).push(m); }
   const evs = [...events.keys()].sort();
@@ -62,9 +66,11 @@ const tsOf = s => Math.floor(Date.parse(s) / 1000);
     const file = path.join(OUT, ev + '.json.gz');
     if (fs.existsSync(file)) { skipped++; continue; }
     const ms = events.get(ev);
-    // the game sits inside [close - 6h, close]; expected expiration is usually a few hours after tip
-    const times = ms.flatMap(m => [m.expected_expiration_time, m.close_time]).filter(Boolean).map(tsOf).filter(Number.isFinite);
-    const endTs = Math.min(...times) + 3600, startTs = endTs - 7 * 3600;
+    // anchor on the expected expiration (a few hours after tip): low strikes close early once the game passes them,
+    // so their close_time can be mid-game. Fall back to the close times if no expiration is given.
+    let times = ms.map(m => m.expected_expiration_time).filter(Boolean).map(tsOf).filter(Number.isFinite);
+    if (!times.length) times = ms.map(m => m.close_time).filter(Boolean).map(tsOf).filter(Number.isFinite);
+    const endTs = Math.min(...times) + 3600, startTs = endTs - HOURS * 3600;
     const out = { event: ev, start_ts: startTs, end_ts: endTs, strikes: [] };
     // only strikes within 24 points of where the trading was (the busiest strike): far strikes are 1c/99c all game
     const vol = m => num(m.volume_fp ?? m.volume) || 0, busiest = ms.slice().sort((a, b) => vol(b) - vol(a))[0], center = num(busiest.floor_strike);
@@ -82,5 +88,5 @@ const tsOf = s => Math.floor(Date.parse(s) / 1000);
     done++;
     if (done % 10 === 0) console.log('  ' + done + ' games saved (' + skipped + ' already had, ' + failed + ' failed) ... ' + ev);
   }
-  console.log('DONE: ' + done + ' new games saved, ' + skipped + ' already saved, ' + failed + ' failed. Folder: model/intra-game/kalshi-history/');
+  console.log('DONE: ' + done + ' new games saved, ' + skipped + ' already saved, ' + failed + ' failed. Folder: ' + path.relative(process.cwd(), OUT) + '/');
 })();

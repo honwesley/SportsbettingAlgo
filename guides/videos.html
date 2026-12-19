@@ -87,6 +87,10 @@
 .sbl-r a:hover{text-decoration:underline}
 .sbl-r span{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);overflow-wrap:anywhere}
 .sbl-r div{min-width:0}
+.sbl-r li>input{margin-top:3px;width:15px;height:15px;flex:0 0 auto;accent-color:#3ecf8e;cursor:pointer}
+.sbl-r li.is-done a{text-decoration:line-through;color:var(--mute)}
+.sbl-r li.is-done .sbl-k{opacity:.55}
+.sbl-c{font:600 11.5px Inter,sans-serif;color:var(--mute);flex:0 0 auto;margin-top:3px}
 .sbl-prog{font:500 13px Inter,sans-serif;color:var(--mute)}
 @media(max-width:760px){.vform{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -175,17 +179,21 @@ let LSEL=(()=>{const t=todayPT(); // opens on today (Pacific) each visit
  return(LD.find(d=>d.date===t)||LD.find(d=>d.date>t)||LD[LD.length-1]||{}).date})();
 const dlab=d=>{const x=new Date(d+'T12:00:00Z');return{w:x.toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'}),m:x.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}};
 function learn(){if(!LD.length){$('sblDays').closest('.sbl').hidden=true;return}const D=doneSet(),t=todayPT();
- const all=LD.reduce((s,d)=>s+d.topics.length,0);$('sblProg').textContent=`${D.size} of ${all} done`;
+ const all=LD.reduce((s,d)=>s+d.topics.length,0);const ri=LD.reduce((s,d)=>s+d.topics.reduce((q,x)=>q+x.r.length,0),0),items=[...D].filter(k=>k.split('#').length===3).length;$('sblProg').textContent=`${[...D].filter(k=>k.split('#').length===2).length} of ${all} topics · ${items} of ${ri} videos and reads done`;
  $('sblDays').innerHTML=LD.map(d=>{const n=d.topics.filter((_,i)=>D.has(tid(d.date,i))).length,l=dlab(d.date);
   return`<button type="button" class="sbl-day${d.date===t?' today':''}${n===d.topics.length?' done':''}" data-day="${esc(d.date)}" aria-pressed="${d.date===LSEL}">${esc(l.m)}<small>${d.date===t?'Today':esc(l.w)} · ${n}/${d.topics.length}</small></button>`}).join('');
  const day=LD.find(d=>d.date===LSEL);if(!day){$('sblBody').innerHTML='';return}
  $('sblBody').innerHTML=`<div class="sbl-grid">${day.topics.map((x,i)=>{const id=tid(day.date,i),on=D.has(id);
-  return`<article class="sbl-t${on?' is-done':''}"><div class="sbl-th"><label><input type="checkbox" data-done="${esc(id)}"${on?' checked':''}><b>${esc(x.t)}</b></label><i>${LD.indexOf(day)*10+i+1}</i></div>
+  return`<article class="sbl-t${on?' is-done':''}"><div class="sbl-th"><label><input type="checkbox" data-done="${esc(id)}"${on?' checked':''}><b>${esc(x.t)}</b></label><i>${(k=>k?k+'/'+x.r.length+' · ':'')(x.r.filter((_,j)=>D.has(id+'#'+j)).length)}${LD.indexOf(day)*10+i+1}</i></div>
    ${x.note?`<p class="sbl-note">${esc(x.note)}</p>`:''}
-   <ul class="sbl-r">${x.r.map(r=>`<li><span class="sbl-k${r.v?' v':''}">${r.v?'VIDEO':'READ'}</span><div><a href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">${esc(r.t)}</a><span>${esc(r.s)}${r.s&&r.d?' · ':''}${esc(r.d)}</span></div></li>`).join('')}</ul></article>`}).join('')}</div>`;
+   <ul class="sbl-r">${x.r.map((r,j)=>{const rid=id+'#'+j,ro=D.has(rid);return`<li class="${ro?'is-done':''}"><input type="checkbox" data-item="${esc(rid)}" data-topic="${esc(id)}" data-n="${x.r.length}" aria-label="Done: ${esc(r.t)}"${ro?' checked':''}><span class="sbl-k${r.v?' v':''}">${r.v?'VIDEO':'READ'}</span><div><a href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">${esc(r.t)}</a><span>${esc(r.s)}${r.s&&r.d?' · ':''}${esc(r.d)}</span></div></li>`}).join('')}</ul></article>`}).join('')}</div>`;
  const b=$('sblDays').querySelector('[aria-pressed="true"]');if(b&&b.scrollIntoView&&!learn.did){learn.did=true;const c=$('sblDays');c.scrollLeft=b.offsetLeft-c.offsetLeft-40}}
 $('sblDays').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;LSEL=b.dataset.day;learn()});
-$('sblBody').addEventListener('change',e=>{const c=e.target.closest('[data-done]');if(!c)return;const D=doneSet();c.checked?D.add(c.dataset.done):D.delete(c.dataset.done);try{localStorage.setItem(DK,JSON.stringify([...D]))}catch(x){}learn()});
+// a topic's box ticks (or clears) all its videos and reads; ticking every item ticks the topic, clearing one clears it
+$('sblBody').addEventListener('change',e=>{const it=e.target.closest('[data-item]'),c=e.target.closest('[data-done]');if(!it&&!c)return;const D=doneSet();
+ if(it){const t=it.dataset.topic,n=+it.dataset.n;it.checked?D.add(it.dataset.item):D.delete(it.dataset.item);const all=Array.from({length:n},(_,j)=>D.has(t+'#'+j)).every(Boolean);all?D.add(t):D.delete(t)}
+ else{const n=c.closest('.sbl-t').querySelectorAll('[data-item]').length;for(let j=0;j<n;j++)c.checked?D.add(c.dataset.done+'#'+j):D.delete(c.dataset.done+'#'+j);c.checked?D.add(c.dataset.done):D.delete(c.dataset.done)}
+try{localStorage.setItem(DK,JSON.stringify([...D]))}catch(x){}learn()});
 learn();
 }
 </script>
