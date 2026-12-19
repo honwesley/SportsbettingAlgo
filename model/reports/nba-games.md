@@ -1,6 +1,6 @@
 # NBA game table
 
-Built 2026-12-17 from the raw downloads. One row per game in `data/clean/`. Spread, total and moneyline columns are the share of games that have them.
+Built 2026-12-18 from the raw downloads. One row per game in `data/clean/`. Spread, total and moneyline columns are the share of games that have them.
 
 | Season | Games | Finished | Playoff/bowl | Spread | Total | Moneyline |
 |---|---|---|---|---|---|---|
@@ -14,7 +14,7 @@ Built 2026-12-17 from the raw downloads. One row per game in `data/clean/`. Spre
 | 2023 | 1319 | 1319 | 88 | 100% | 100% | 0% |
 | 2024 | 1321 | 1321 | 90 | 100% | 100% | 0% |
 | 2025 | 1322 | 1322 | 91 | 100% | 100% | 81% |
-| 2026 | 396 | 396 | 0 | 100% | 100% | 100% |
+| 2026 | 399 | 399 | 0 | 100% | 100% | 100% |
 
 - Source: ESPN game summaries (`model/ingest/espn-odds.js --sport nba`). Line = median of the pickcenter providers (consensus, numberFire, TeamRankings; a sportsbook in later seasons), taken near tip-off, so treat it as about the close. Where a summary has none (2023-24, 2024-25), the line comes from ESPN's core odds records (`model/ingest/espn-core-odds.js --sport nba`), which also give opening lines (`open_lines.csv`).
 - Spread is the home line, negative = home favored; the sign comes from the favorite named in the line text.

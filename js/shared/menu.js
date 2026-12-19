@@ -42,7 +42,7 @@ menu.innerHTML=`<div class="mm-grid">
   <section class="mm-sec"><h3>${I.tree}Brackets</h3><a class="mm-card" href="bracket.html" data-tier="silver" data-tier-label="Bracket viewing"${cur('bracket.html')}><b>CFP Bracket</b><span>College Football Playoff, with every game's lines</span>${I.go}</a><a class="mm-card" href="f1.html"${cur('f1.html')}><b>F1 Season</b><span>Calendar, championship by round, every driver's season</span>${I.go}</a></section>
   <section class="mm-sec"><h3>${I.book}Guides</h3>
    <div class="mm-chips" data-tier="silver" data-tier-label="League guides">${GUIDES.map(([k,n])=>`<a href="guides/${k}.html" title="${n} guide">${n}</a>`).join('')}</div>
-   <div class="mm-two"><a class="mm-card" href="guides/betting.html" data-tier="gold" data-tier-label="Sports Betting Guide"><b>Sports Betting Guide</b><span>Odds, the vig, EV and staking</span></a><a class="mm-card mm-yt" href="guides/videos.html" data-tier="gold" data-tier-label="YouTube Videos"><b><i class="mm-play" aria-hidden="true"></i>YouTube Videos</b><span>Learn from the best</span></a></div></section>
+   <div class="mm-two"><a class="mm-card" href="guides/betting.html" data-tier="gold" data-tier-label="Sports Betting Guide"><b>Sports Betting Guide</b><span>Odds, the vig, EV and staking</span></a><a class="mm-card mm-yt" href="guides/videos.html" data-tier="gold" data-tier-label="YouTube Videos &amp; Resources"><b><i class="mm-play" aria-hidden="true"></i>Videos &amp; Resources</b><span>SB Learn and the best creators</span></a></div></section>
  </div>
 </div>`;
 const slot=(k,el)=>{const s=menu.querySelector(`[data-slot="${k}"]`);if(!s)return;if(el)s.replaceWith(el);else s.remove()};

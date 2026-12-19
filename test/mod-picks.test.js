@@ -79,7 +79,7 @@ MODLOG.settleTotals([{id:'8',st:'post',a:{score:100},h:{score:100}}]);assert.str
 MODLOG.remove('strength-of-teams','t2');
 // suggested limit reads "47¢, N": the price and the quarter-Kelly contracts at that price
 {const hh=MODP.render([],{nba:[]},{bank:1000,kelly:.25,fee:.02,maxP:.8});const m=/Sugg\. limit<\/small><b>([\d.]+)¢, (\d+)<\/b>/.exec(hh);
- assert.ok(m&&+m[2]===MODP.size(.535,+m[1]/100,{bank:1000,kelly:.25,fee:.02}).n,'limit shows contracts');}
+ assert.ok(m&&+m[2]===MODP.size(.531,+m[1]/100,{bank:1000,kelly:.25,fee:.02}).n,'limit shows contracts, sized on the real-line 53.1%, not the listed 53.5%');}
 // limits are whole cents: bid 48.5 + 1 = 49.5 is capped and rounded down to 49¢
 {const b=ModRecommendedBets.LISTED_BETS.find(x=>/MIA @ MEM/.test(x.game));assert.strictEqual(MODP.preVerdict(b,'228.5','49.7','48.5').label,'LIMIT 49¢');}
 console.log('mod-picks ok');

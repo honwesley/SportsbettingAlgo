@@ -1,6 +1,6 @@
 # College football game table (games with an FBS team)
 
-Built 2026-12-17 from the raw downloads. One row per game in `data/clean/`. Spread, total and moneyline columns are the share of games that have them.
+Built 2026-12-18 from the raw downloads. One row per game in `data/clean/`. Spread, total and moneyline columns are the share of games that have them.
 
 | Season | Games | Finished | Playoff/bowl | Spread | Total | Moneyline |
 |---|---|---|---|---|---|---|
@@ -23,6 +23,6 @@ Built 2026-12-17 from the raw downloads. One row per game in `data/clean/`. Spre
 
 - Source: CollegeFootballData games and lines. The table holds every division; this report counts games with at least one FBS team.
 - Spread and total are the median across the books CFBD has for the game; moneyline from the first available of consensus, DraftKings, Bovada, ESPN Bet.
-- 1240 games have books 3+ points apart on the spread (column line_spread_range); check those before trusting a backtest on them.
+- 1239 games have books 3+ points apart on the spread (column line_spread_range); check those before trusting a backtest on them.
 - A moneyline whose favorite disagrees with the spread's favorite (home and away swapped in the source) is dropped.
 - CFBD has no lines for 2011-2012; ESPN summaries (model/ingest/espn-odds.js --sport cfb) can fill 2012.

@@ -2,7 +2,7 @@
  "format": "sports-algo-paper",
  "version": 1,
  "model": "v6.2",
- "updated_at": "2026-12-17T17:01:48.575Z",
+ "updated_at": "2026-12-18T17:47:26.364Z",
  "prereg_sha": "40c1fc7145c9ada2712520df491adeda0a26c0238ac010bb713c5026b2348d6c",
  "note": "Paper only: no real bets are placed or recommended.",
  "markets": [
@@ -38,7 +38,7 @@
     "n": 0
    },
    "verdict": "not confirmed",
-   "open_move": 0
+   "open_move": 1
   }
  ],
  "picks": [
@@ -53,16 +53,20 @@
    "home": "Air Force",
    "line": -8.5,
    "model_p": 0.588,
-   "latest": -8.5,
+   "latest": -9.5,
    "first_seen": -8.5,
    "started": false,
-   "clv": 0,
+   "clv": 1,
    "result": null,
    "final": null,
    "history": [
     [
      "2026-12-14T04:06:43.497Z",
      -8.5
+    ],
+    [
+     "2026-12-17T19:48:57.060Z",
+     -9.5
     ]
    ]
   }

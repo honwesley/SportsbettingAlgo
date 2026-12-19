@@ -121,6 +121,12 @@ function atLine(b,line){const L=parseFloat(line),R=+b.line,p0=+b.truePct/100;
  if(!isFinite(L)||!isFinite(R)||!(p0>0&&p0<1))return{truePct:+b.truePct,takeMax:+b.takeMax,breakevenMax:+b.breakevenMax,moved:false};
  const under=/under/i.test(b.bet),z=ninv(p0)+(under?1:-1)*(L-R)/(b.sd||SD_TOTAL),t=ncdf(z)*100,r=v=>Math.round(v*10)/10;
  return{truePct:r(t),takeMax:r(t-(+b.truePct-+b.takeMax)),breakevenMax:r(t-(+b.truePct-+b.breakevenMax)),moved:L!==R}}
+// the win chance a pregame bet is SIZED on (Wesley 2026-12-19: the row said 122 contracts on a 48¢ limit): never more than
+// the 53.1% the strategy won on real lines (tools/mod-signals.js REAL), lowered on the same curve when your line is worse. The listed
+// True % (53.5%, 55.1%…) still sets the take and breakeven caps, but it isn't a real-line result, so it doesn't size bets.
+const REAL_P=53.1;
+// A line better than the close isn't counted as extra edge for sizing (the books disagreeing isn't proof the model is right); a worse one lowers it.
+function realP(b,line){const p0=Math.min(+b.truePct,REAL_P),R=atLine(Object.assign({},b,{truePct:p0}),line);return Math.min(p0,R.truePct)/100}
 // A limit more than FILL_GAP cents under the ask is unlikely to fill, so the card says WAIT instead of suggesting it.
 const FILL_GAP=0.75;
 // Suggested limit: 1¢ above the current Robinhood bid, never above the paper take price (Muse's cap).
@@ -145,16 +151,16 @@ function planTxt(b,ln,q,bid){const{A,p,lim,fromBid,ok,far,gap}=suggest(b,ln,q,bi
  return p.instruction+' Edge = breakeven − price.'}
 // bet size for the card's action: the ask on TAKE ASK, the limit price on LIMIT
 function preSize(b,line,q,bid){const v=preVerdict(b,line,q,bid);if(!/^(TAKE ASK|LIMIT)/.test(v.label))return'<span class="lpm-nosize">No bet size until the action says Take ask or Limit.</span>';
- const A=atLine(b,line),take=/^TAKE/.test(v.label),pr=take?parseFloat(qv(q)):(/LIMIT (\d+(?:\.\d+)?)/.exec(v.label)||[])[1]*1,z=size(A.truePct/100,pr/100);
+ const A=atLine(b,line),take=/^TAKE/.test(v.label),pr=take?parseFloat(qv(q)):(/LIMIT (\d+(?:\.\d+)?)/.exec(v.label)||[])[1]*1,z=size(realP(b,line),pr/100);
  if(!z.n)return'<span class="lpm-nosize">Too small to size at this price.</span>';
- return`<span>Bet <b>${money(z.usd)}</b></span><span>${z.n} contract${z.n===1?'':'s'} ${take?'at the':'with a limit at'} ${ct(pr)}${take?' ask':''}</span>`}
+ return`<span>Bet <b>${money(z.usd)}</b></span><span>${z.n} contract${z.n===1?'':'s'} ${take?'at the':'with a limit at'} ${ct(pr)}${take?' ask':''}</span><small class="lpm-szn">¼ Kelly on $${(z.bank||0).toLocaleString('en-US')} at ${(realP(b,line)*100).toFixed(1)}% (real-line win chance), if it fills at ${ct(pr)}</small>`}
 // ---------- strategy logs (js/core/mod-log.js) ----------
 const hasLog=()=>typeof MODLOG!=='undefined';
 function logged(slug,ref){if(!hasLog())return'';const L=MODLOG.list(slug).filter(e=>e.ref===ref);if(!L.length)return'';
  return `<ul class="lpm-logged">${L.map(e=>`<li><b>${e.contracts} @ ${ct(e.price)}</b><span>${money(e.cost)}${e.total_cost!=null?' actual':''} · ${esc(e.order||'fill')}</span><span class="lpm-res ${esc(e.result||'open')}">${e.result?esc(e.result)+(isFinite(e.pnl)&&e.pnl!==null?' '+(e.pnl>=0?'+':'−')+money(Math.abs(e.pnl)):''):'open'}</span><button type="button" class="lpm-x" data-unlog="${esc(slug)}|${esc(e.id)}" aria-label="Remove this fill">×</button></li>`).join('')}</ul>`}
 // what the card would log right now: the action's price and its sized contracts
 function preFill(b,ln,q,bd){const v=preVerdict(b,ln,q,bd),take=/^TAKE/.test(v.label),lim=(/LIMIT (\d+(?:\.\d+)?)/.exec(v.label)||[])[1];
- const pr=take?parseFloat(qv(q)):lim?+lim:parseFloat(qv(q)),A=String(ln).trim()?atLine(b,ln):null,z=A&&isFinite(pr)?size(A.truePct/100,pr/100):{n:0};
+ const pr=take?parseFloat(qv(q)):lim?+lim:parseFloat(qv(q)),A=String(ln).trim()?atLine(b,ln):null,z=A&&isFinite(pr)?size(realP(b,ln),pr/100):{n:0};
  return{pr,n:z.n||'',order:take?'take ask':lim?'limit':'fill'}}
 // the card keeps only a small "Log fill" button and its fills; the form itself is the panel at the bottom of the left menu
 function logRow(){return''} // fills are logged from the left panel: click a row or card to pick it
@@ -164,7 +170,7 @@ function preTiles(b,line,q,bid){const{A,p,lim}=suggest(b,line,q,bid);p.edgeBid=A
  return `<span><small>True %${A.moved?' (your line)':''}</small><b>${fx(A.truePct)}%</b></span>
     <span><small>Take ≤</small><b>${fx(A.takeMax)}¢</b></span>
     <span><small>Breakeven ≤</small><b>${fx(A.breakevenMax)}¢</b></span>
-    <span><small>Sugg. limit</small><b>${lim}¢${(n=>n?`, ${n}`:'')(isFinite(lim)?size(A.truePct/100,lim/100).n:0)}</b></span>
+    <span><small>Sugg. limit</small><b>${lim}¢${(n=>n?`, ${n}`:'')(isFinite(lim)?size(realP(b,line),lim/100).n:0)}</b></span>
     <span><small>Edge @ limit</small><b class="${cl(p.edgeBid)}">${fmt(p.edgeBid)}</b></span>
     <span><small>Edge @ ask</small><b class="${cl(p.edgeAsk)}">${fmt(p.edgeAsk)}</b></span>`}
 // ---------- Strength of Teams, found automatically (wesley-tests/strength-of-teams/model.js) ----------
@@ -525,7 +531,7 @@ function logPre(el,id){const b=allBets().find(b=>b.id===id);
  const ln=pl&&pl.value.trim()?pl.value:card.querySelector('input[data-l]').value,msg=row.querySelector('.lpm-logmsg'),f=preFill(b,ln,q,bd);
  const pr=parseFloat(row.querySelector('[data-fp]').value)||f.pr,A=String(ln).trim()?atLine(b,ln):null;
  if(!A){msg.textContent='Enter the Robinhood line first.';return}if(!(pr>0&&pr<100)){msg.textContent='Enter your fill price.';return}
- const z=size(A.truePct/100,pr/100),n=parseInt(row.querySelector('[data-fn]').value,10)||z.n;if(!(n>0)){msg.textContent='Enter how many contracts filled.';return}
+ const z=size(realP(b,ln),pr/100),n=parseInt(row.querySelector('[data-fn]').value,10)||z.n;if(!(n>0)){msg.textContent='Enter how many contracts filled.';return}
  const ask=parseFloat(qv(q)),slug=MODLOG.slugOf(b.strategy);
  MODLOG.add(slug,{total_cost:(row.querySelector('[data-ftc]')||{}).value||null,ref:b.id,date:b.date,game:b.game,game_id:card.dataset.gid||null,strategy:b.strategy,hypothesis:b.reason,side:b.bet,line:parseFloat(ln),
   order:isFinite(ask)&&pr>=ask?'take ask':'limit',price:pr,contracts:n,fee:Math.round(LS.fee*100),ask:isFinite(ask)?ask:null,bid:parseFloat(qv(bd))||null,

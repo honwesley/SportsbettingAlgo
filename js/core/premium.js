@@ -484,7 +484,7 @@
     'cbb.html':['silver','League guides'], 'cfb.html':['silver','League guides'],
     'nfl.html':['silver','League guides'], 'nba.html':['silver','League guides'],
     'nhl.html':['silver','League guides'],
-    'betting.html':['gold','Sports Betting Guide'], 'videos.html':['gold','YouTube Videos'],
+    'betting.html':['gold','Sports Betting Guide'], 'videos.html':['gold','YouTube Videos & Resources'],
     'picks.html':['gold','Live Picks'], 'model.html':['gold','Model'],
     'analysts.html':['mod','Analysts (mod only)'], 'test-models.html':['mod','Test Models (mod only)'], 'test-model-bet-outside.html':['mod','The Straddle (mod only)'], 'test-model-quarter-pace.html':['mod','Quarter Pace (mod only)'], 'test-model-mod-recommended.html':['mod','Mod Recommended Bets (mod only)'],
     'strategies.html':['mod','Strategies (mod only)'], 'information.html':['mod','Information (mod only)'],
